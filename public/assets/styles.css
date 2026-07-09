@@ -111,6 +111,10 @@ dd { margin: 2px 0 0; color: #111827; font-size: 17px; font-weight: 850; overflo
 .select-field { width: 100%; min-height: 52px; padding: 0 16px; border: 1px solid var(--line); border-radius: 8px; color: var(--text); font: inherit; outline: none; background: #fff; }
 .select-field:focus { border-color: var(--brand); box-shadow: 0 0 0 4px rgba(15, 105, 112, 0.12); }
 .currency-page-body .site-header { position: static; }
+.currency-page-body .tool-hero { padding: 18px 0 28px; }
+.currency-page-body .hero-title { margin-bottom: 14px; }
+.currency-page-body .hero-title h1 { font-size: clamp(30px, 4vw, 38px); }
+.currency-page-body .hero-title p:last-child { max-width: 620px; font-size: 15px; line-height: 1.5; }
 .currency-hero { padding: 26px 0 30px; }
 .currency-shell { width: min(1160px, calc(100% - 32px)); max-width: none; }
 .currency-title { margin-bottom: 14px; }
@@ -350,12 +354,87 @@ details p { margin: 0; padding: 0 18px 18px; }
   .brand-mark { width: 46px; height: 46px; }
   .brand > span:last-child { font-size: 17px; }
   .tool-hero { padding-top: 34px; }
-  .currency-hero { padding: 22px 0 24px; }
-  .currency-title { text-align: left; }
-  .currency-title h1 { font-size: 30px; }
+  .currency-page-body .tool-hero { padding: 12px 0 18px; }
+  .currency-page-body .hero-title { margin-bottom: 10px; text-align: left; }
+  .currency-page-body .hero-title h1 { font-size: 26px; margin-top: 4px; }
+  .currency-page-body .hero-title p:last-child { display: none; }
   .tool-panel { padding: 18px; }
-  .currency-panel { padding: 14px; gap: 10px; }
+  .tool-panel,
+  .json-workbench,
+  .currency-panel,
+  .uuid-panel {
+    display: flex;
+    flex-direction: column;
+  }
+  .currency-panel { padding: 14px 14px 112px; gap: 10px; }
+  .currency-panel .result-panel { order: 1; }
+  .currency-panel .currency-rate-meta { order: 2; }
+  .currency-panel .currency-grid { order: 3; }
+  .currency-panel .json-toolbar { order: 4; }
+  .currency-panel .json-status { order: 5; }
+  .tool-panel > .result-panel { order: 1; }
+  .tool-panel > form { order: 2; }
+  .tool-panel > .my-ip-card { order: 3; }
+  .tool-panel > .error-box { order: 4; }
+  .json-workbench > .editor-shell:first-of-type { order: 3; }
+  .json-workbench > .editor-shell:last-of-type { order: 1; }
+  .json-workbench > .json-toolbar { order: 2; }
+  .json-workbench > .json-status { order: 4; }
+  .json-workbench > .lookup-form { order: 3; }
+  .uuid-control-grid { order: 2; }
+  .uuid-result-shell { order: 1; }
+  .uuid-status, .uuid-panel .json-status { order: 3; }
   .search-row, .result-list { grid-template-columns: 1fr; }
+  .result-panel { padding: 16px; }
+  .result-list { gap: 8px; }
+  .json-toolbar,
+  .uuid-actions,
+  .utm-actions {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    z-index: 40;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(104px, max-content);
+    align-items: center;
+    gap: 8px;
+    width: auto;
+    max-width: calc(100vw - 24px);
+    margin: 0;
+    padding: 10px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x proximity;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(201, 218, 224, 0.95);
+    border-radius: 16px;
+    box-shadow: 0 18px 50px rgba(23, 33, 47, 0.18);
+    backdrop-filter: blur(12px);
+    -webkit-overflow-scrolling: touch;
+  }
+  .json-toolbar::-webkit-scrollbar,
+  .uuid-actions::-webkit-scrollbar,
+  .utm-actions::-webkit-scrollbar { display: none; }
+  .json-workbench,
+  .uuid-panel,
+  .utm-builder-card {
+    padding-bottom: 112px;
+  }
+  .currency-panel .json-toolbar,
+  .uuid-panel .uuid-actions,
+  .utm-builder-card .utm-actions {
+    padding-bottom: 12px;
+  }
+  .json-toolbar button,
+  .uuid-actions button,
+  .utm-actions button {
+    width: auto;
+    min-width: 104px;
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+  }
   .highlight-summary-card, .lookup-summary-card, .postcode-summary-card { grid-template-columns: 1fr; align-items: start; }
   .highlight-summary-value, .lookup-summary-value, .postcode-summary-code { font-size: 24px; }
   .highlight-summary-meta, .lookup-summary-meta, .postcode-summary-area { white-space: normal; }
@@ -365,14 +444,18 @@ details p { margin: 0; padding: 0 18px 18px; }
   .my-ip-card { align-items: stretch; flex-direction: column; }
   .secondary-button { width: 100%; }
   .currency-rate-meta { align-items: stretch; flex-direction: column; }
+  .currency-panel .result-list { grid-template-columns: 1fr; }
   .currency-panel #currencyTargetValue { font-size: 26px; }
-  .json-toolbar button { width: 100%; }
-  .uuid-actions button { width: 100%; }
   .utm-card-head { display: grid; }
-  .utm-actions { justify-content: stretch; }
-  .utm-actions button { width: 100%; }
   .utm-hero { padding-top: 32px; }
   .utm-hero-panel { grid-template-columns: 1fr; }
+  .utm-builder-card { display: flex; flex-direction: column; }
+  .utm-card-head { order: 1; }
+  .utm-result-box { order: 2; }
+  .utm-field-wide { order: 3; }
+  .utm-field-grid { order: 4; }
+  .utm-field:last-of-type { order: 5; }
+  .utm-status { order: 6; }
   .home-hero { padding-top: 36px; }
   .home-search-row { grid-template-columns: 1fr; }
   .home-search { padding: 10px; }
@@ -381,8 +464,20 @@ details p { margin: 0; padding: 0 18px 18px; }
   .home-mini-grid { grid-template-columns: 1fr; }
   .home-section-head { display: block; }
   .featured-card { min-height: 190px; }
+  .dns-record-table { font-size: 13px; }
+  .dns-record-table th, .dns-record-table td { padding: 10px 12px; white-space: normal; }
+  .postcode-record-table { min-width: 0; table-layout: auto; }
+  .postcode-record-table th:nth-child(1) { width: 96px; }
+  .postcode-record-table th:nth-child(2) { width: auto; }
+  .postcode-record-table th:nth-child(3) { width: 110px; }
+  .postcode-record-table th:nth-child(4) { width: auto; }
+  .postcode-record-table td { white-space: normal; word-break: break-word; }
   .json-editor { min-height: 360px; font-size: 14px; }
   .uuid-result-shell .json-editor { min-height: 220px; }
+  .utm-workspace { display: flex; flex-direction: column; }
+  .utm-builder-card { order: 1; }
+  .utm-sidebar { order: 2; }
+  .utm-builder-card { padding-bottom: 112px; }
   h1 { font-size: 32px; }
   .simple-page { padding: 34px 0 56px; }
   .simple-page article { padding: 20px; }
