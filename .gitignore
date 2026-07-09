@@ -6,3 +6,4 @@ output/
 .playwright-cli/
 .env
 npm-debug.log*
+currency-mobile*.png
