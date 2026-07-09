@@ -1,0 +1,247 @@
+﻿# T-Hub
+
+T-Hub 是一个中文在线查询工具集。当前版本提供 IP 地址归属地查询、域名查询、DNS 查询、JSON 格式化工具、URL 编码解码工具、Base64 编码解码工具、时间戳转换工具、UUID 生成器、哈希生成工具和 UTM 链接生成器；IP 查询已接入 ip2region 离线数据库，域名和 DNS 查询使用 Node 内置解析能力，文本、时间和营销工具在浏览器本地完成处理，后续可继续扩展手机号归属地等工具。
+
+## 本地运行
+
+```powershell
+npm install
+npm start
+```
+
+默认访问：
+
+```text
+http://localhost:3000
+```
+
+## 项目检查
+
+```powershell
+npm run check
+npm run preflight
+```
+
+`check` 会检查首页、IP 查询接口、本机 IP 接口、限流和安全响应头。
+
+同时会检查域名查询、DNS 查询、JSON 格式化、URL 编码解码、Base64 编码解码、时间戳转换、UUID 生成器、哈希生成工具、UTM 链接生成器页面是否可访问、模板变量是否完成渲染，以及首页工具菜单是否包含对应工具入口。
+
+`preflight` 会检查上线必需文件是否存在，例如 IP 数据库文件、首页、sitemap 和 robots。
+
+## 关键环境变量
+
+复制 `.env.example` 后按实际域名修改：
+
+```bash
+cp .env.example .env
+```
+
+```text
+PORT=3000
+SITE_ORIGIN=https://你的域名
+SITE_NAME=T-Hub
+SITE_BRAND_MARK=T
+SITE_COPYRIGHT_YEAR=2026
+SITE_ICP_BEIAN=
+SITE_PUBLIC_SECURITY_BEIAN=
+BAIDU_TONGJI_ID=
+RATE_LIMIT_MAX=120
+RATE_LIMIT_WINDOW_MS=60000
+```
+
+含义：
+
+- `PORT`：Node 服务监听端口。
+- `SITE_ORIGIN`：正式网站域名，用于 canonical、sitemap 等 SEO 地址。
+- `SITE_NAME`：网站名称，默认 T-Hub，后续改品牌只需要改这里。
+- `SITE_BRAND_MARK`：Logo 方块里的单字母或符号。
+- `SITE_COPYRIGHT_YEAR`：页脚版权年份。
+- `SITE_ICP_BEIAN`：ICP备案号，例如 `京ICP备xxxxxxxx号`。
+- `SITE_PUBLIC_SECURITY_BEIAN`：公安备案号，没有可以先留空。
+- `BAIDU_TONGJI_ID`：百度统计 ID，没有接入统计时留空。
+- `RATE_LIMIT_MAX`：同一个访问 IP 在限流窗口内最多请求 API 的次数。
+- `RATE_LIMIT_WINDOW_MS`：限流窗口，默认 60000 毫秒。
+
+这些配置会自动渲染到页面标题、品牌名称、页脚备案、sitemap、robots、canonical 和统计代码中。
+
+项目启动时会自动读取根目录 `.env` 文件；服务器面板或 PM2 中设置的系统环境变量优先级更高。
+
+## IP 数据库
+
+已接入 ip2region xdb 离线数据库：
+
+```text
+data/ip2region/ip2region_v4.xdb
+data/ip2region/ip2region_v6.xdb
+```
+
+服务启动后会把 IPv4/IPv6 xdb 文件加载到内存中。查询不依赖第三方 API，适合长期免费工具站运营。
+
+如果后续要更新 IP 数据库，从 ip2region 官方仓库下载新的 xdb 文件，替换上述两个文件后重启服务即可。
+
+## 大陆服务器部署流程
+
+### 1. 准备服务器
+
+建议配置：
+
+- 系统：Ubuntu 22.04 LTS 或 Debian 12
+- 内存：至少 1GB，建议 2GB
+- Node.js：18 或更高版本
+- Nginx：用于域名反向代理和 HTTPS
+- PM2：用于守护 Node 服务
+
+### 2. 上传项目
+
+把整个项目上传到服务器，例如：
+
+```text
+/www/wwwroot/t-hub
+```
+
+确认这些文件存在：
+
+```text
+server.js
+package.json
+public/
+data/ip2region/ip2region_v4.xdb
+data/ip2region/ip2region_v6.xdb
+```
+
+### 3. 安装依赖
+
+```bash
+cd /www/wwwroot/t-hub
+npm install --omit=dev
+npm run preflight
+```
+
+### 4. 设置环境变量
+
+可以通过 PM2 环境变量、宝塔面板或系统服务配置设置：
+
+```bash
+export PORT=3000
+export SITE_ORIGIN=https://你的域名
+export RATE_LIMIT_MAX=120
+export RATE_LIMIT_WINDOW_MS=60000
+```
+
+### 5. 用 PM2 启动
+
+```bash
+npm install -g pm2
+pm2 start ecosystem.config.cjs
+pm2 save
+pm2 startup
+```
+
+常用命令：
+
+```bash
+pm2 status
+pm2 logs t-hub
+pm2 restart t-hub
+pm2 stop t-hub
+```
+
+### 6. 配置 Nginx
+
+参考文件：
+
+```text
+deploy/nginx.t-hub.conf.example
+```
+
+把里面的 `example.com` 替换为你的域名，把配置放到 Nginx 站点配置里。
+
+Nginx 需要把请求转发到：
+
+```text
+http://127.0.0.1:3000
+```
+
+### 7. 配置 HTTPS
+
+如果使用宝塔面板，可以在网站设置里申请 Let's Encrypt 免费证书。
+
+如果手动部署，可以使用 certbot：
+
+```bash
+sudo apt install certbot python3-certbot-nginx
+sudo certbot --nginx -d 你的域名 -d www.你的域名
+```
+
+### 8. 上线后检查
+
+打开：
+
+```text
+https://你的域名/tools/ip-lookup
+https://你的域名/tools/domain-lookup
+https://你的域名/tools/dns-lookup
+https://你的域名/tools/json-format
+https://你的域名/tools/url-encode
+https://你的域名/tools/base64
+https://你的域名/tools/timestamp
+https://你的域名/tools/uuid-generator
+https://你的域名/tools/hash-generator
+https://你的域名/tools/utm-builder
+https://你的域名/robots.txt
+https://你的域名/sitemap.xml
+```
+
+接口检查：
+
+```text
+https://你的域名/api/ip-lookup?ip=39.156.66.10
+https://你的域名/api/my-ip
+```
+
+## SEO 上线事项
+
+上线前确认：
+
+- `SITE_ORIGIN` 已设置为正式域名。
+- `SITE_NAME` 已设置为正式网站名称。
+- 如果部署在大陆服务器，`SITE_ICP_BEIAN` 已填写。
+- `robots.txt` 可访问。
+- `sitemap.xml` 可访问。
+- 页面标题和描述符合站点名称。
+- 百度站长平台提交 sitemap。
+- 后续接入统计工具，例如百度统计、Google Analytics 或服务器访问日志分析。
+
+## 稳定性和安全
+
+服务端已内置：
+
+- API 限流
+- 错误日志
+- 基础安全响应头
+- 静态资源缓存头
+- ip2region 离线查询，避免外部 API 依赖
+
+错误日志位置：
+
+```text
+logs/error.log
+```
+
+PM2 日志位置：
+
+```text
+logs/pm2-error.log
+logs/pm2-out.log
+```
+
+## 后续扩展建议
+
+```text
+src/services/ipLookup.js
+src/services/phoneLookup.js
+src/services/idCardLookup.js
+public/tools/...
+```
+
+已完成域名查询、DNS 查询、JSON 格式化、URL 编码解码、Base64 编码解码、时间戳转换、UUID 生成器、哈希生成工具和 UTM 链接生成器。建议下一步开始抽取公共页面模板或工具配置清单，减少多工具页面的重复 HTML，并降低后续新增工具的维护成本。
