@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>时间戳转换工具 - Unix时间戳在线转换 | {{SITE_NAME}}</title>
+    <meta name="description" content="{{SITE_NAME}} 免费时间戳转换工具，支持秒级时间戳、毫秒级时间戳、日期时间互转和当前时间戳查看。" />
+    <meta name="keywords" content="时间戳转换,Unix时间戳,在线时间戳,毫秒时间戳,秒级时间戳,{{SITE_NAME}}" />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="{{SITE_ORIGIN}}/tools/timestamp" />
+    <link rel="stylesheet" href="/assets/styles.css?v=20260709fix" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="/" aria-label="{{SITE_NAME}} 首页"><span class="brand-mark">{{SITE_BRAND_MARK}}</span><span class="brand-name">{{SITE_NAME}}</span></a>
+        <nav class="primary-nav" aria-label="主导航">
+          <a href="/tools/ip-lookup">IP查询</a>
+          <a href="/tools/domain-lookup">域名查询</a>
+          <a href="/tools/dns-lookup">DNS查询</a>
+          <a href="/tools/json-format">JSON格式化</a>
+          <a class="active" href="/tools/timestamp">时间戳</a>
+        </nav>
+        <div class="header-actions">
+          <details class="nav-menu">
+            <summary>工具菜单</summary>
+            <div class="menu-panel" aria-label="工具分类菜单">
+              <section><h2>网络查询</h2><a href="/tools/ip-lookup">IP归属地查询</a><a href="/tools/domain-lookup">域名查询</a><a href="/tools/dns-lookup">DNS查询</a><a href="/tools/postcode-lookup">邮政编码查询</a></section>
+              <section><h2>文本工具</h2><a href="/tools/json-format">JSON格式化</a><a href="/tools/url-encode">URL编码</a><a href="/tools/base64">Base64转换</a><a href="/tools/timestamp">时间戳转换</a><a href="/tools/uuid-generator">UUID生成器</a><a href="/tools/hash-generator">哈希生成</a><a href="/tools/utm-builder">UTM链接生成</a></section>
+              <section><h2>生活查询</h2><a href="/tools/currency-converter">货币换算</a><a href="/tools/postcode-lookup">邮政编码查询</a><span>手机号归属地</span><span>身份证归属地</span></section>
+            </div>
+          </details>
+          <a class="about-link" href="/about">关于本站</a>
+        </div>
+      </div>
+    </header>
+    <main>
+      <section class="tool-hero">
+        <div class="section hero-shell">
+          <div class="hero-title">
+            <p class="eyebrow">开发工具</p>
+            <h1>时间戳转换工具</h1>
+            <p>支持秒级和毫秒级 Unix 时间戳转换，同时展示当前时区时间、UTC 时间和 ISO 时间。</p>
+          </div>
+          <section class="tool-panel json-workbench" aria-label="时间戳转换工具">
+            <div class="lookup-form"><label for="timestampInput">时间戳</label><input id="timestampInput" type="text" inputmode="numeric" placeholder="输入 10 位秒级或 13 位毫秒级时间戳" autocomplete="off" /></div>
+            <div class="lookup-form"><label for="dateTimeInput">日期时间</label><input id="dateTimeInput" type="datetime-local" /></div>
+            <div class="json-toolbar" aria-label="时间戳操作"><button id="timestampToTimeButton" type="button">时间戳转时间</button><button id="timeToTimestampButton" type="button">时间转时间戳</button><button id="timestampNowButton" type="button">当前时间</button><button id="timestampCopyButton" class="secondary-button" type="button">复制毫秒</button><button id="timestampClearButton" class="secondary-button" type="button">清空</button><button id="timestampSampleButton" class="secondary-button" type="button">示例</button></div>
+            <div class="result-panel"><div class="result-title"><span class="status-dot" aria-hidden="true"></span><strong>转换结果</strong></div><dl class="result-list"><div class="result-full"><dt>当前时区时间</dt><dd id="timestampLocalTime">-</dd></div><div class="result-full"><dt>UTC 时间</dt><dd id="timestampUtcTime">-</dd></div><div><dt>秒级时间戳</dt><dd id="timestampSeconds">-</dd></div><div><dt>毫秒级时间戳</dt><dd id="timestampMilliseconds">-</dd></div><div class="result-full"><dt>ISO 8601</dt><dd id="timestampIso">-</dd></div></dl></div>
+            <p id="timestampStatus" class="json-status" hidden></p>
+          </section>
+        </div>
+      </section>
+      <section class="section content-grid">
+        <article class="content-card card-data"><span class="card-icon">TS</span><h2>时间戳转换</h2><p>把数字时间戳转换为可读日期。</p></article>
+        <article class="content-card card-use"><span class="card-icon">13</span><h2>毫秒级</h2><p>支持 13 位毫秒级时间戳。</p></article>
+        <article class="content-card card-safe"><span class="card-icon">UTC</span><h2>时区对照</h2><p>同时展示本地时间和 UTC 时间。</p></article>
+      </section>
+      <section class="article-band"><div class="section article-layout"><article class="main-article">
+        <h2>时间戳转换怎么用？</h2><p>输入 10 位或 13 位时间戳，点击时间戳转时间即可。</p>
+        <h2>秒级和毫秒级区别</h2><p>秒级通常是 10 位，毫秒级通常是 13 位。</p>
+      </article><aside class="side-panel" aria-label="相关工具"><h2>相关工具</h2><a href="/tools/ip-lookup">IP查询</a><a href="/tools/domain-lookup">域名查询</a><a href="/tools/dns-lookup">DNS查询</a><a href="/tools/json-format">JSON格式化</a><a href="/tools/url-encode">URL编码</a><a href="/tools/base64">Base64转换</a><a href="/tools/timestamp">时间戳转换</a><a href="/tools/uuid-generator">UUID生成器</a><a href="/tools/hash-generator">哈希生成</a><a href="/tools/currency-converter">货币换算</a><a href="/tools/postcode-lookup">邮政编码查询</a></aside></div></section>
+      <section id="faq" class="section faq-section"><div class="section-title"><p class="eyebrow">常见问题</p><h2>关于时间戳转换工具</h2></div><div class="faq-list">
+        <details open><summary>时间戳受时区影响吗？</summary><p>时间戳本身不受时区影响，显示成日期时才体现时区。</p></details>
+        <details><summary>可以转换未来时间吗？</summary><p>可以，只要日期时间本身有效。</p></details>
+      </div></section>
+    </main>
+    <footer class="site-footer"><span>© {{COPYRIGHT_YEAR}} {{SITE_NAME}}</span><a href="/privacy">隐私政策</a><a href="/disclaimer">免责声明</a><a href="/about">关于本站</a>{{ICP_BEIAN_HTML}}{{PUBLIC_SECURITY_BEIAN_HTML}}</footer>
+    <script src="/assets/app.js?v=20260709fix" defer></script>
+  {{ANALYTICS_SNIPPET}}
+  </body>
+</html>

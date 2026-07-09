@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DNS查询工具 - 在线查询A/MX/TXT/NS记录 | {{SITE_NAME}}</title>
+    <meta name="description" content="{{SITE_NAME}} 免费 DNS 查询工具，支持 A、AAAA、CNAME、MX、TXT、NS、SOA 等常见记录。" />
+    <meta name="keywords" content="DNS查询,DNS解析查询,A记录查询,MX记录查询,TXT记录查询,{{SITE_NAME}}" />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="{{SITE_ORIGIN}}/tools/dns-lookup" />
+    <link rel="stylesheet" href="/assets/styles.css?v=20260709fix" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="/" aria-label="{{SITE_NAME}} 首页"><span class="brand-mark">{{SITE_BRAND_MARK}}</span><span class="brand-name">{{SITE_NAME}}</span></a>
+        <nav class="primary-nav" aria-label="主导航">
+          <a href="/tools/ip-lookup">IP查询</a>
+          <a href="/tools/domain-lookup">域名查询</a>
+          <a class="active" href="/tools/dns-lookup">DNS查询</a>
+          <a href="/tools/json-format">JSON格式化</a>
+          <a href="/tools/timestamp">时间戳</a>
+        </nav>
+        <div class="header-actions">
+          <details class="nav-menu">
+            <summary>工具菜单</summary>
+            <div class="menu-panel" aria-label="工具分类菜单">
+              <section><h2>网络查询</h2><a href="/tools/ip-lookup">IP归属地查询</a><a href="/tools/domain-lookup">域名查询</a><a href="/tools/dns-lookup">DNS查询</a><a href="/tools/postcode-lookup">邮政编码查询</a></section>
+              <section><h2>文本工具</h2><a href="/tools/json-format">JSON格式化</a><a href="/tools/url-encode">URL编码</a><a href="/tools/base64">Base64转换</a><a href="/tools/timestamp">时间戳转换</a><a href="/tools/uuid-generator">UUID生成器</a><a href="/tools/hash-generator">哈希生成</a><a href="/tools/utm-builder">UTM链接生成</a></section>
+              <section><h2>生活查询</h2><a href="/tools/currency-converter">货币换算</a><a href="/tools/postcode-lookup">邮政编码查询</a><span>手机号归属地</span><span>身份证归属地</span></section>
+            </div>
+          </details>
+          <a class="about-link" href="/about">关于本站</a>
+        </div>
+      </div>
+    </header>
+    <main>
+      <section class="tool-hero">
+        <div class="section hero-shell">
+          <div class="hero-title">
+            <p class="eyebrow">网络查询工具</p>
+            <h1>DNS 查询工具</h1>
+            <p>输入域名并选择记录类型，快速查询常见 DNS 记录。</p>
+          </div>
+          <section class="tool-panel json-workbench" aria-label="DNS 查询工具"><form id="dnsLookupForm" class="json-workbench">
+            <div class="dns-form-grid"><div class="lookup-form"><label for="dnsDomainInput">域名</label><input id="dnsDomainInput" type="text" inputmode="url" placeholder="请输入域名，例如：example.com" autocomplete="off" /></div><div class="lookup-form"><label for="dnsTypeSelect">记录类型</label><select id="dnsTypeSelect" class="select-field"><option value="A">A</option><option value="AAAA">AAAA</option><option value="CNAME">CNAME</option><option value="MX">MX</option><option value="TXT">TXT</option><option value="NS">NS</option><option value="SOA">SOA</option></select></div></div>
+            <div class="json-toolbar" aria-label="DNS 操作"><button type="submit">查询</button><button id="dnsCopyButton" class="secondary-button" type="button">复制结果</button><button id="dnsClearButton" class="secondary-button" type="button">清空</button><button id="dnsSampleButton" class="secondary-button" type="button">示例域名</button></div><p class="form-tip">查询结果受 DNS 生效时间、解析器和网络环境影响，仅供参考。</p></form>
+            <section id="dnsResultBox" class="result-panel" hidden><div class="result-title"><span class="status-dot" aria-hidden="true"></span><strong id="dnsResultTitle">查询结果</strong></div><div class="dns-table-wrap"><table class="dns-record-table"><thead><tr><th>#</th><th>记录值</th><th>详情</th></tr></thead><tbody id="dnsResultBody"></tbody></table></div></section><p id="dnsErrorBox" class="error-box" hidden></p></section>
+        </div>
+      </section>
+      <section class="section content-grid">
+        <article class="content-card card-data"><span class="card-icon">DNS</span><h2>解析记录</h2><p>查看域名当前配置的 DNS 记录。</p></article>
+        <article class="content-card card-use"><span class="card-icon">MX</span><h2>邮箱排查</h2><p>检查企业邮箱和域名邮箱相关记录。</p></article>
+        <article class="content-card card-safe"><span class="card-icon">TXT</span><h2>验证记录</h2><p>用于 SPF、DKIM、DMARC 和所有权验证。</p></article>
+      </section>
+      <section class="article-band"><div class="section article-layout"><article class="main-article">
+        <h2>DNS 查询怎么用？</h2><p>输入域名，选择记录类型，点击查询即可。</p>
+        <h2>为什么结果会变化？</h2><p>DNS 缓存、CDN 调度和不同解析器都会影响结果。</p>
+      </article><aside class="side-panel" aria-label="相关工具"><h2>相关工具</h2><a href="/tools/ip-lookup">IP查询</a><a href="/tools/domain-lookup">域名查询</a><a href="/tools/dns-lookup">DNS查询</a><a href="/tools/json-format">JSON格式化</a><a href="/tools/url-encode">URL编码</a><a href="/tools/base64">Base64转换</a><a href="/tools/timestamp">时间戳转换</a><a href="/tools/uuid-generator">UUID生成器</a><a href="/tools/hash-generator">哈希生成</a><a href="/tools/currency-converter">货币换算</a><a href="/tools/postcode-lookup">邮政编码查询</a></aside></div></section>
+      <section id="faq" class="section faq-section"><div class="section-title"><p class="eyebrow">常见问题</p><h2>关于DNS 查询工具</h2></div><div class="faq-list">
+        <details open><summary>DNS 查询会保存域名吗？</summary><p>不会。域名只用于本次查询。</p></details>
+        <details><summary>A 记录和 CNAME 有什么区别？</summary><p>A 记录指向 IP 地址，CNAME 指向另一个域名。</p></details>
+      </div></section>
+    </main>
+    <footer class="site-footer"><span>© {{COPYRIGHT_YEAR}} {{SITE_NAME}}</span><a href="/privacy">隐私政策</a><a href="/disclaimer">免责声明</a><a href="/about">关于本站</a>{{ICP_BEIAN_HTML}}{{PUBLIC_SECURITY_BEIAN_HTML}}</footer>
+    <script src="/assets/app.js?v=20260709fix" defer></script>
+  {{ANALYTICS_SNIPPET}}
+  </body>
+</html>

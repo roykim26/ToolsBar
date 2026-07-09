@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>邮政编码查询工具 - 在线邮编归属地查询 | {{SITE_NAME}}</title>
+    <meta name="description" content="{{SITE_NAME}} 免费邮政编码查询工具，支持按 6 位邮编查询地区，也支持按省市区县关键词查询常用邮编。" />
+    <meta name="keywords" content="邮政编码查询,邮编查询,邮编归属地,城市邮编,中国邮政编码,{{SITE_NAME}}" />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="{{SITE_ORIGIN}}/tools/postcode-lookup" />
+    <link rel="stylesheet" href="/assets/styles.css?v=20260709fix" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="/" aria-label="{{SITE_NAME}} 首页"><span class="brand-mark">{{SITE_BRAND_MARK}}</span><span class="brand-name">{{SITE_NAME}}</span></a>
+        <nav class="primary-nav" aria-label="主导航">
+          <a href="/tools/ip-lookup">IP查询</a>
+          <a href="/tools/domain-lookup">域名查询</a>
+          <a href="/tools/dns-lookup">DNS查询</a>
+          <a href="/tools/json-format">JSON格式化</a>
+          <a href="/tools/timestamp">时间戳</a>
+        </nav>
+        <div class="header-actions">
+          <details class="nav-menu">
+            <summary>工具菜单</summary>
+            <div class="menu-panel" aria-label="工具分类菜单">
+              <section><h2>网络查询</h2><a href="/tools/ip-lookup">IP归属地查询</a><a href="/tools/domain-lookup">域名查询</a><a href="/tools/dns-lookup">DNS查询</a><a href="/tools/postcode-lookup">邮政编码查询</a></section>
+              <section><h2>文本工具</h2><a href="/tools/json-format">JSON格式化</a><a href="/tools/url-encode">URL编码</a><a href="/tools/base64">Base64转换</a><a href="/tools/timestamp">时间戳转换</a><a href="/tools/uuid-generator">UUID生成器</a><a href="/tools/hash-generator">哈希生成</a><a href="/tools/utm-builder">UTM链接生成</a></section>
+              <section><h2>生活查询</h2><a href="/tools/currency-converter">货币换算</a><a href="/tools/postcode-lookup">邮政编码查询</a><span>手机号归属地</span><span>身份证归属地</span></section>
+            </div>
+          </details>
+          <a class="about-link" href="/about">关于本站</a>
+        </div>
+      </div>
+    </header>
+    <main>
+      <section class="tool-hero">
+        <div class="section hero-shell">
+          <div class="hero-title">
+            <p class="eyebrow">生活查询</p>
+            <h1>邮政编码查询工具</h1>
+            <p>输入 6 位邮编、省市区县或地址关键词，查询常用邮政编码和归属地。</p>
+          </div>
+          <section class="tool-panel json-workbench" aria-label="邮政编码查询工具"><form id="postcodeLookupForm" class="lookup-form"><label for="postcodeInput">邮政编码或地区</label><div class="search-row"><input id="postcodeInput" name="q" type="search" placeholder="例如：100000、北京、浦东、深圳" autocomplete="off" /><button type="submit">查询</button></div><p class="form-tip">支持精确邮编、邮编前缀、省市区县名称查询，结果以常用邮编和邮编段为准。</p></form><div class="json-toolbar postcode-toolbar" aria-label="邮编操作"><button id="postcodeCopyButton" class="secondary-button" type="button">复制结果</button><button id="postcodeClearButton" class="secondary-button" type="button">清空</button><button id="postcodeSampleButton" class="secondary-button" type="button">示例</button></div><p id="postcodeErrorBox" class="error-box" hidden></p><section id="postcodeResultBox" class="result-panel postcode-result-panel" hidden><div class="result-title"><span class="status-dot"></span><strong id="postcodeResultTitle">查询结果</strong></div><div class="dns-table-wrap postcode-table-wrap"><table class="dns-record-table postcode-record-table"><thead><tr><th>邮编</th><th>地区</th><th>匹配类型</th><th>说明</th></tr></thead><tbody id="postcodeResultBody"></tbody></table></div></section></section>
+        </div>
+      </section>
+      <section class="section content-grid">
+        <article class="content-card card-data"><span class="card-icon">ZIP</span><h2>按邮编查地区</h2><p>输入 6 位邮编查询归属地。</p></article>
+        <article class="content-card card-use"><span class="card-icon">CITY</span><h2>按地区查邮编</h2><p>输入城市或区县查询常用邮编。</p></article>
+        <article class="content-card card-safe"><span class="card-icon">FAST</span><h2>快速核对</h2><p>寄件前快速确认常用邮编。</p></article>
+      </section>
+      <section class="article-band"><div class="section article-layout"><article class="main-article">
+        <h2>邮编查询怎么用？</h2><p>输入邮编或地区关键词，点击查询即可。</p>
+        <h2>为什么同城有多个邮编？</h2><p>邮编会细分到区县、街道或投递局，寄件时以详细地址为准。</p>
+      </article><aside class="side-panel" aria-label="相关工具"><h2>相关工具</h2><a href="/tools/ip-lookup">IP查询</a><a href="/tools/domain-lookup">域名查询</a><a href="/tools/dns-lookup">DNS查询</a><a href="/tools/json-format">JSON格式化</a><a href="/tools/url-encode">URL编码</a><a href="/tools/base64">Base64转换</a><a href="/tools/timestamp">时间戳转换</a><a href="/tools/uuid-generator">UUID生成器</a><a href="/tools/hash-generator">哈希生成</a><a href="/tools/currency-converter">货币换算</a><a href="/tools/postcode-lookup">邮政编码查询</a></aside></div></section>
+      <section id="faq" class="section faq-section"><div class="section-title"><p class="eyebrow">常见问题</p><h2>关于邮政编码查询工具</h2></div><div class="faq-list">
+        <details open><summary>没有查到怎么办？</summary><p>可以尝试输入上一级城市、省份或完整 6 位邮编。</p></details>
+        <details><summary>结果一定精确吗？</summary><p>结果适合常用查询，具体投递请以邮政系统为准。</p></details>
+      </div></section>
+    </main>
+    <footer class="site-footer"><span>© {{COPYRIGHT_YEAR}} {{SITE_NAME}}</span><a href="/privacy">隐私政策</a><a href="/disclaimer">免责声明</a><a href="/about">关于本站</a>{{ICP_BEIAN_HTML}}{{PUBLIC_SECURITY_BEIAN_HTML}}</footer>
+    <script src="/assets/app.js?v=20260709fix" defer></script>
+  {{ANALYTICS_SNIPPET}}
+  </body>
+</html>

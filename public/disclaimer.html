@@ -1,0 +1,69 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>免责声明 | {{SITE_NAME}}</title>
+    <meta name="description" content="{{SITE_NAME}} 免责声明，说明 IP 地址归属地等在线查询结果仅供参考，不作为精确定位或法律依据。" />
+    <link rel="canonical" href="{{SITE_ORIGIN}}/disclaimer" />
+    <link rel="stylesheet" href="/assets/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="/" aria-label="{{SITE_NAME}} 首页"><span class="brand-mark">{{SITE_BRAND_MARK}}</span><span class="brand-name">{{SITE_NAME}}</span></a>
+        <nav class="primary-nav" aria-label="主导航">
+          <a href="/">首页</a>
+          <a href="/tools/ip-lookup">IP查询</a>
+          <a href="/privacy">隐私政策</a>
+        </nav>
+        <div class="header-actions">
+          <details class="nav-menu">
+            <summary>工具菜单</summary>
+            <div class="menu-panel" aria-label="工具分类菜单">
+              <section>
+                <h2>网络查询</h2>
+                <a href="/tools/ip-lookup">IP归属地查询</a>
+                <a href="/tools/domain-lookup">域名查询</a>
+                <a href="/tools/dns-lookup">DNS查询</a>
+                <a href="/tools/postcode-lookup">邮政编码查询</a>
+              </section>
+              <section>
+                <h2>文本工具</h2>
+                <a href="/tools/json-format">JSON格式化</a>
+                <a href="/tools/url-encode">URL编码</a>
+                <a href="/tools/base64">Base64转换</a>
+                <a href="/tools/timestamp">时间戳转换</a>
+                <a href="/tools/uuid-generator">UUID生成器</a>
+                <a href="/tools/hash-generator">哈希生成</a>
+                <a href="/tools/utm-builder">UTM链接生成</a>
+              </section>
+              <section>
+                <h2>生活查询</h2>
+                <a href="/tools/currency-converter">货币换算</a>
+                <span>手机号归属地</span>
+                <span>身份证归属地</span>
+              </section>
+            </div>
+          </details>
+          <a class="about-link" href="/about">关于本站</a>
+        </div>
+      </div>
+    </header>
+    <main class="section simple-page">
+      <article>
+        <p class="eyebrow">免责声明</p>
+        <h1>免责声明</h1>
+        <p>{{SITE_NAME}} 提供的查询结果来自公开资料和参考库。由于数据更新周期、运营商分配、代理网络和云服务商机房等因素，查询结果可能存在延迟或误差。</p>
+        <p>IP 地址归属地查询结果仅供网络排查、学习参考和一般信息查询使用，不应作为个人精确定位、商业决策或法律依据。</p>
+        <p>用户使用本站工具产生的判断和行为，应自行承担相应责任。</p>
+      </article>
+    </main>
+    <footer class="site-footer">
+      <span>© {{COPYRIGHT_YEAR}} {{SITE_NAME}}</span>
+      <a href="/privacy">隐私政策</a>
+    {{ICP_BEIAN_HTML}}{{PUBLIC_SECURITY_BEIAN_HTML}}</footer>
+    <script src="/assets/app.js?v=20260709fix" defer></script>
+  {{ANALYTICS_SNIPPET}}</body>
+</html>
+

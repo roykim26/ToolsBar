@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>域名查询工具 - 域名IP解析与归属地查询 | {{SITE_NAME}}</title>
+    <meta name="description" content="{{SITE_NAME}} 免费域名查询工具，支持查询 A、AAAA、CNAME 解析结果，并展示解析 IP 的归属地信息。" />
+    <meta name="keywords" content="域名查询,域名IP查询,域名解析查询,网站IP查询,{{SITE_NAME}}" />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="{{SITE_ORIGIN}}/tools/domain-lookup" />
+    <link rel="stylesheet" href="/assets/styles.css?v=20260709fix" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="/" aria-label="{{SITE_NAME}} 首页"><span class="brand-mark">{{SITE_BRAND_MARK}}</span><span class="brand-name">{{SITE_NAME}}</span></a>
+        <nav class="primary-nav" aria-label="主导航">
+          <a href="/tools/ip-lookup">IP查询</a>
+          <a class="active" href="/tools/domain-lookup">域名查询</a>
+          <a href="/tools/dns-lookup">DNS查询</a>
+          <a href="/tools/json-format">JSON格式化</a>
+          <a href="/tools/timestamp">时间戳</a>
+        </nav>
+        <div class="header-actions">
+          <details class="nav-menu">
+            <summary>工具菜单</summary>
+            <div class="menu-panel" aria-label="工具分类菜单">
+              <section><h2>网络查询</h2><a href="/tools/ip-lookup">IP归属地查询</a><a href="/tools/domain-lookup">域名查询</a><a href="/tools/dns-lookup">DNS查询</a><a href="/tools/postcode-lookup">邮政编码查询</a></section>
+              <section><h2>文本工具</h2><a href="/tools/json-format">JSON格式化</a><a href="/tools/url-encode">URL编码</a><a href="/tools/base64">Base64转换</a><a href="/tools/timestamp">时间戳转换</a><a href="/tools/uuid-generator">UUID生成器</a><a href="/tools/hash-generator">哈希生成</a><a href="/tools/utm-builder">UTM链接生成</a></section>
+              <section><h2>生活查询</h2><a href="/tools/currency-converter">货币换算</a><a href="/tools/postcode-lookup">邮政编码查询</a><span>手机号归属地</span><span>身份证归属地</span></section>
+            </div>
+          </details>
+          <a class="about-link" href="/about">关于本站</a>
+        </div>
+      </div>
+    </header>
+    <main>
+      <section class="tool-hero">
+        <div class="section hero-shell">
+          <div class="hero-title">
+            <p class="eyebrow">网络查询工具</p>
+            <h1>域名查询工具</h1>
+            <p>输入域名，查询解析结果，并查看解析 IP 的归属地和运营商信息。</p>
+          </div>
+          <section class="tool-panel json-workbench" aria-label="域名查询工具"><form id="domainLookupForm" class="json-workbench"><div class="lookup-form"><label for="domainInput">域名</label><div class="search-row"><input id="domainInput" type="text" inputmode="url" placeholder="请输入域名，例如：example.com" autocomplete="off" /><button type="submit">查询</button></div></div><div class="json-toolbar" aria-label="域名操作"><button id="domainCopyButton" class="secondary-button" type="button">复制结果</button><button id="domainClearButton" class="secondary-button" type="button">清空</button><button id="domainSampleButton" class="secondary-button" type="button">示例域名</button></div><p class="form-tip">域名解析可能受 CDN、DNS 缓存和网络环境影响，结果仅供参考。</p></form><section id="domainResultBox" class="result-panel" hidden><div class="result-title"><span class="status-dot" aria-hidden="true"></span><strong id="domainResultTitle">查询结果</strong></div><div class="dns-table-wrap"><table class="dns-record-table"><thead><tr><th>类型</th><th>记录值</th><th>归属地 / 说明</th></tr></thead><tbody id="domainResultBody"></tbody></table></div></section><p id="domainErrorBox" class="error-box" hidden></p></section>
+        </div>
+      </section>
+      <section class="section content-grid">
+        <article class="content-card card-data"><span class="card-icon">WEB</span><h2>域名解析</h2><p>查询网站域名解析到哪些 IP。</p></article>
+        <article class="content-card card-use"><span class="card-icon">A</span><h2>IP 记录</h2><p>查看 A 和 AAAA 记录。</p></article>
+        <article class="content-card card-safe"><span class="card-icon">CDN</span><h2>节点判断</h2><p>辅助判断 CDN 或服务器节点。</p></article>
+      </section>
+      <section class="article-band"><div class="section article-layout"><article class="main-article">
+        <h2>域名查询怎么用？</h2><p>输入域名或完整 URL，工具会提取主机名并查询解析结果。</p>
+        <h2>和 DNS 查询有什么区别？</h2><p>域名查询更关注网站解析 IP，DNS 查询可按记录类型查看更多记录。</p>
+      </article><aside class="side-panel" aria-label="相关工具"><h2>相关工具</h2><a href="/tools/ip-lookup">IP查询</a><a href="/tools/domain-lookup">域名查询</a><a href="/tools/dns-lookup">DNS查询</a><a href="/tools/json-format">JSON格式化</a><a href="/tools/url-encode">URL编码</a><a href="/tools/base64">Base64转换</a><a href="/tools/timestamp">时间戳转换</a><a href="/tools/uuid-generator">UUID生成器</a><a href="/tools/hash-generator">哈希生成</a><a href="/tools/currency-converter">货币换算</a><a href="/tools/postcode-lookup">邮政编码查询</a></aside></div></section>
+      <section id="faq" class="section faq-section"><div class="section-title"><p class="eyebrow">常见问题</p><h2>关于域名查询工具</h2></div><div class="faq-list">
+        <details open><summary>域名查询可以查什么？</summary><p>可以查看 A、AAAA、CNAME 记录和解析 IP 的参考归属地。</p></details>
+        <details><summary>为什么结果不同？</summary><p>CDN、负载均衡和 DNS 缓存都可能导致结果变化。</p></details>
+      </div></section>
+    </main>
+    <footer class="site-footer"><span>© {{COPYRIGHT_YEAR}} {{SITE_NAME}}</span><a href="/privacy">隐私政策</a><a href="/disclaimer">免责声明</a><a href="/about">关于本站</a>{{ICP_BEIAN_HTML}}{{PUBLIC_SECURITY_BEIAN_HTML}}</footer>
+    <script src="/assets/app.js?v=20260709fix" defer></script>
+  {{ANALYTICS_SNIPPET}}
+  </body>
+</html>

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>URL编码解码工具 - 在线URL编码与参数解码 | {{SITE_NAME}}</title>
+    <meta name="description" content="{{SITE_NAME}} 免费 URL 编码解码工具，支持完整 URL、查询参数、中文、空格和特殊符号处理。" />
+    <meta name="keywords" content="URL编码,URL解码,在线URL编码,encodeURIComponent,decodeURIComponent,{{SITE_NAME}}" />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="{{SITE_ORIGIN}}/tools/url-encode" />
+    <link rel="stylesheet" href="/assets/styles.css?v=20260709fix" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="/" aria-label="{{SITE_NAME}} 首页"><span class="brand-mark">{{SITE_BRAND_MARK}}</span><span class="brand-name">{{SITE_NAME}}</span></a>
+        <nav class="primary-nav" aria-label="主导航">
+          <a href="/tools/ip-lookup">IP查询</a>
+          <a href="/tools/domain-lookup">域名查询</a>
+          <a href="/tools/dns-lookup">DNS查询</a>
+          <a href="/tools/json-format">JSON格式化</a>
+          <a href="/tools/timestamp">时间戳</a>
+        </nav>
+        <div class="header-actions">
+          <details class="nav-menu">
+            <summary>工具菜单</summary>
+            <div class="menu-panel" aria-label="工具分类菜单">
+              <section><h2>网络查询</h2><a href="/tools/ip-lookup">IP归属地查询</a><a href="/tools/domain-lookup">域名查询</a><a href="/tools/dns-lookup">DNS查询</a><a href="/tools/postcode-lookup">邮政编码查询</a></section>
+              <section><h2>文本工具</h2><a href="/tools/json-format">JSON格式化</a><a href="/tools/url-encode">URL编码</a><a href="/tools/base64">Base64转换</a><a href="/tools/timestamp">时间戳转换</a><a href="/tools/uuid-generator">UUID生成器</a><a href="/tools/hash-generator">哈希生成</a><a href="/tools/utm-builder">UTM链接生成</a></section>
+              <section><h2>生活查询</h2><a href="/tools/currency-converter">货币换算</a><a href="/tools/postcode-lookup">邮政编码查询</a><span>手机号归属地</span><span>身份证归属地</span></section>
+            </div>
+          </details>
+          <a class="about-link" href="/about">关于本站</a>
+        </div>
+      </div>
+    </header>
+    <main>
+      <section class="tool-hero">
+        <div class="section hero-shell">
+          <div class="hero-title">
+            <p class="eyebrow">文本工具</p>
+            <h1>URL 编码解码工具</h1>
+            <p>处理链接、查询参数和特殊字符，支持参数编码、完整 URL 编码和解码。</p>
+          </div>
+          <section class="tool-panel json-workbench" aria-label="URL 编码解码工具">
+            <div class="json-toolbar" aria-label="URL 操作"><button id="urlEncodeComponentButton" type="button">参数编码</button><button id="urlDecodeComponentButton" type="button">参数解码</button><button id="urlEncodeUriButton" type="button">完整URL编码</button><button id="urlDecodeUriButton" type="button">完整URL解码</button><button id="urlCopyButton" class="secondary-button" type="button">复制</button><button id="urlClearButton" class="secondary-button" type="button">清空</button><button id="urlSampleButton" class="secondary-button" type="button">示例 URL</button></div>
+            <div class="editor-shell"><div class="editor-head"><span>输入内容</span><span id="urlStats">输入 0 字符 / 结果 0 字符</span></div><textarea id="urlInput" class="json-editor" spellcheck="false" placeholder="粘贴 URL 或参数，例如：https://example.com/search?q=实用工具"></textarea></div>
+            <div class="editor-shell"><div class="editor-head"><span>处理结果</span><span>可直接复制</span></div><textarea id="urlOutput" class="json-editor" spellcheck="false" readonly placeholder="编码或解码结果会显示在这里"></textarea></div>
+            <p id="urlStatus" class="json-status" hidden></p>
+          </section>
+        </div>
+      </section>
+      <section class="section content-grid">
+        <article class="content-card card-data"><span class="card-icon">%</span><h2>参数编码</h2><p>适合处理查询参数值和表单字段。</p></article>
+        <article class="content-card card-use"><span class="card-icon">URI</span><h2>完整 URL</h2><p>保留 URL 结构字符，适合整条链接。</p></article>
+        <article class="content-card card-safe"><span class="card-icon">READ</span><h2>解码查看</h2><p>把百分号编码还原为可读文本。</p></article>
+      </section>
+      <section class="article-band"><div class="section article-layout"><article class="main-article">
+        <h2>URL 编码怎么用？</h2><p>粘贴 URL 或参数，选择对应编码或解码方式即可。</p>
+        <h2>参数编码和完整 URL 编码区别</h2><p>参数编码会处理更多特殊字符，完整 URL 编码会保留链接结构。</p>
+      </article><aside class="side-panel" aria-label="相关工具"><h2>相关工具</h2><a href="/tools/ip-lookup">IP查询</a><a href="/tools/domain-lookup">域名查询</a><a href="/tools/dns-lookup">DNS查询</a><a href="/tools/json-format">JSON格式化</a><a href="/tools/url-encode">URL编码</a><a href="/tools/base64">Base64转换</a><a href="/tools/timestamp">时间戳转换</a><a href="/tools/uuid-generator">UUID生成器</a><a href="/tools/hash-generator">哈希生成</a><a href="/tools/currency-converter">货币换算</a><a href="/tools/postcode-lookup">邮政编码查询</a></aside></div></section>
+      <section id="faq" class="section faq-section"><div class="section-title"><p class="eyebrow">常见问题</p><h2>关于URL 编码解码工具</h2></div><div class="faq-list">
+        <details open><summary>为什么解码失败？</summary><p>通常是百分号编码不完整，或复制时内容被截断。</p></details>
+        <details><summary>编码会改变原始含义吗？</summary><p>不会。解码后可以还原为原文本。</p></details>
+      </div></section>
+    </main>
+    <footer class="site-footer"><span>© {{COPYRIGHT_YEAR}} {{SITE_NAME}}</span><a href="/privacy">隐私政策</a><a href="/disclaimer">免责声明</a><a href="/about">关于本站</a>{{ICP_BEIAN_HTML}}{{PUBLIC_SECURITY_BEIAN_HTML}}</footer>
+    <script src="/assets/app.js?v=20260709fix" defer></script>
+  {{ANALYTICS_SNIPPET}}
+  </body>
+</html>

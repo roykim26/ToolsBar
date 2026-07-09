@@ -1,0 +1,217 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>UTM链接生成器 - 在线生成UTM追踪链接 | {{SITE_NAME}}</title>
+    <meta name="description" content="{{SITE_NAME}} 免费 UTM 链接生成器，支持 utm_source、utm_medium、utm_campaign、utm_term、utm_content 参数拼接，一键复制、清空和示例设置，适合广告投放和数据分析。" />
+    <meta name="keywords" content="UTM链接生成器,UTM参数,Campaign URL Builder,广告追踪链接,utm_source,utm_medium,utm_campaign,{{SITE_NAME}}" />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="{{SITE_ORIGIN}}/tools/utm-builder" />
+    <link rel="stylesheet" href="/assets/styles.css?v=20260627n" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"{{SITE_NAME}} UTM链接生成器","applicationCategory":"BusinessApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"description":"免费在线生成 UTM 追踪链接，支持常见广告和内容投放参数。"}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"UTM 参数是什么？","acceptedAnswer":{"@type":"Answer","text":"UTM 参数是添加在链接后面的追踪参数，用于区分流量来源、媒介、活动、关键词和素材版本。"}},{"@type":"Question","name":"UTM 链接会改变网页内容吗？","acceptedAnswer":{"@type":"Answer","text":"通常不会。UTM 参数主要用于统计分析，目标页面可以通过这些参数识别流量来源。"}},{"@type":"Question","name":"UTM 链接会保存输入内容吗？","acceptedAnswer":{"@type":"Answer","text":"不会。生成结果只显示在当前页面，不会作为历史记录保留。"}}]}</script>
+  </head>
+  <body class="utm-page-body">
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="/" aria-label="{{SITE_NAME}} 首页"><span class="brand-mark">{{SITE_BRAND_MARK}}</span><span class="brand-name">{{SITE_NAME}}</span></a>
+        <nav class="primary-nav" aria-label="主导航">
+          <a href="/tools/ip-lookup">IP查询</a>
+          <a href="/tools/json-format">JSON格式化</a>
+          <a href="/tools/uuid-generator">UUID</a>
+          <a class="active" href="/tools/utm-builder">UTM</a>
+          <a href="/tools/timestamp">时间戳</a>
+        </nav>
+        <div class="header-actions">
+          <details class="nav-menu">
+            <summary>工具菜单</summary>
+            <div class="menu-panel" aria-label="工具分类菜单">
+              <section>
+                <h2>网络查询</h2>
+                <a href="/tools/ip-lookup">IP归属地查询</a>
+                <a href="/tools/domain-lookup">域名查询</a>
+                <a href="/tools/dns-lookup">DNS查询</a>
+              </section>
+              <section>
+                <h2>文本工具</h2>
+                <a href="/tools/json-format">JSON格式化</a>
+                <a href="/tools/url-encode">URL编码</a>
+                <a href="/tools/base64">Base64转换</a>
+                <a href="/tools/timestamp">时间戳转换</a>
+                <a href="/tools/uuid-generator">UUID生成器</a>
+                <a href="/tools/hash-generator">哈希生成</a>
+                <a href="/tools/utm-builder">UTM链接生成</a>
+              </section>
+              <section>
+                <h2>生活查询</h2>
+                <span>手机号归属地</span>
+                <span>身份证归属地</span>
+              </section>
+            </div>
+          </details>
+          <a class="about-link" href="/about">关于本站</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="utm-page">
+      <section class="utm-hero">
+        <div class="section utm-hero-inner">
+          <div class="utm-hero-copy">
+            <p class="eyebrow">Campaign URL Builder</p>
+            <h1>UTM 链接生成器</h1>
+            <p>为广告、邮件、社媒和内容分发生成可追踪链接。填写目标地址和活动参数，即可得到规范编码后的 UTM URL。</p>
+          </div>
+          <div class="utm-hero-panel" aria-label="UTM 参数摘要">
+            <span>source</span>
+            <span>medium</span>
+            <span>campaign</span>
+            <span>term</span>
+            <span>content</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="section utm-workspace" aria-label="UTM 链接生成工作台">
+        <section class="utm-builder-card" aria-label="UTM 参数表单">
+          <div class="utm-card-head">
+            <div>
+              <p class="eyebrow">Build Link</p>
+              <h2>生成追踪链接</h2>
+            </div>
+            <div class="utm-actions">
+              <button id="utmBuildButton" type="button">生成链接</button>
+              <button id="utmCopyButton" class="secondary-button" type="button">复制</button>
+              <button id="utmClearButton" class="secondary-button" type="button">清空</button>
+              <button id="utmSampleButton" class="secondary-button" type="button">示例</button>
+            </div>
+          </div>
+
+          <div class="utm-field utm-field-wide">
+            <label for="utmBaseUrl">目标链接</label>
+            <input id="utmBaseUrl" type="url" placeholder="https://example.com/landing-page" />
+            <p>支持已有查询参数的 URL，例如带商品 ID、渠道 ID 或页面锚点的链接。</p>
+          </div>
+
+          <div class="utm-field-grid">
+            <div class="utm-field">
+              <label for="utmSource">utm_source</label>
+              <input id="utmSource" type="text" placeholder="google / baidu / wechat" />
+              <p>来源平台</p>
+            </div>
+            <div class="utm-field">
+              <label for="utmMedium">utm_medium</label>
+              <input id="utmMedium" type="text" placeholder="cpc / email / social" />
+              <p>媒介类型</p>
+            </div>
+            <div class="utm-field">
+              <label for="utmCampaign">utm_campaign</label>
+              <input id="utmCampaign" type="text" placeholder="summer_sale" />
+              <p>活动名称</p>
+            </div>
+            <div class="utm-field">
+              <label for="utmTerm">utm_term</label>
+              <input id="utmTerm" type="text" placeholder="running shoes" />
+              <p>关键词，可选</p>
+            </div>
+          </div>
+
+          <div class="utm-field">
+            <label for="utmContent">utm_content</label>
+            <textarea id="utmContent" spellcheck="false" placeholder="banner_a、button_blue、video_15s"></textarea>
+            <p>用于区分素材、按钮位置、A/B 测试版本或不同创意。</p>
+          </div>
+
+          <div class="utm-result-box">
+            <div class="utm-result-head">
+              <span>生成结果</span>
+              <span>已自动编码参数</span>
+            </div>
+            <textarea id="utmOutput" spellcheck="false" readonly placeholder="生成后的 UTM 链接会显示在这里"></textarea>
+          </div>
+          <p id="utmStatus" class="json-status" hidden></p>
+        </section>
+
+        <aside class="utm-sidebar" aria-label="UTM 辅助信息">
+          <section class="utm-side-section">
+            <p class="eyebrow">Preset</p>
+            <h2>渠道预设</h2>
+            <select id="utmPresetSelect" class="select-field">
+              <option value="">自定义</option>
+              <option value="google_cpc">Google CPC</option>
+              <option value="baidu_cpc">百度 CPC</option>
+              <option value="wechat_social">微信社交</option>
+              <option value="email_newsletter">邮件 Newsletter</option>
+              <option value="xiaohongshu_social">小红书社交</option>
+            </select>
+          </section>
+
+          <section class="utm-side-section">
+            <p class="eyebrow">Rules</p>
+            <h2>命名建议</h2>
+            <ul class="utm-rule-list">
+              <li>统一使用小写英文。</li>
+              <li>用下划线连接多个单词。</li>
+              <li>source 写平台，medium 写媒介。</li>
+              <li>campaign 保持活动名稳定。</li>
+            </ul>
+          </section>
+
+          <section class="utm-side-section utm-related">
+            <p class="eyebrow">Related</p>
+            <h2>相关工具</h2>
+            <a href="/tools/url-encode">URL编码</a>
+            <a href="/tools/json-format">JSON格式化</a>
+            <a href="/tools/base64">Base64转换</a>
+            <a href="/tools/hash-generator">哈希生成</a>
+          </section>
+        </aside>
+      </section>
+
+      <section id="utm-guide" class="section content-grid">
+        <article class="content-card card-data"><span class="card-icon">SRC</span><h2>utm_source</h2><p>用于标记流量来源，例如 google、baidu、wechat、newsletter，帮助区分用户从哪里进入页面。</p></article>
+        <article class="content-card card-use"><span class="card-icon">MED</span><h2>utm_medium</h2><p>用于标记媒介类型，例如 cpc、email、social、display，便于按投放渠道汇总数据。</p></article>
+        <article class="content-card card-safe"><span class="card-icon">CMP</span><h2>utm_campaign</h2><p>用于标记活动名称，例如 summer_sale、brand_launch、618_promo，是分析活动效果的核心字段。</p></article>
+        <article class="content-card card-network"><span class="card-icon">KEY</span><h2>utm_term</h2><p>常用于记录广告关键词或人群标签，搜索广告和精细化投放场景会更常用。</p></article>
+        <article class="content-card card-local"><span class="card-icon">AB</span><h2>utm_content</h2><p>适合区分不同素材、按钮、文案或 A/B 测试版本，例如 banner_a 和 banner_b。</p></article>
+        <article class="content-card card-server"><span class="card-icon">GA</span><h2>数据分析</h2><p>生成后的链接可用于广告、社媒、邮件和内容分发，再到统计工具中按 UTM 参数分析转化。</p></article>
+      </section>
+
+      <section class="article-band"><div class="section article-layout"><article class="main-article">
+        <h2>UTM 链接生成器怎么用？</h2><p>输入目标链接，填写来源、媒介和活动名称，必要时补充关键词和素材标识，然后点击生成链接即可。复制结果后放入广告、邮件、社媒内容或落地页入口中使用。</p>
+        <h2>UTM 参数有什么用？</h2><p>UTM 参数可以帮助统计工具识别访问来源，让同一个落地页在不同渠道、广告组、素材和活动下的数据能够被拆分分析。</p>
+        <h2>哪些字段必须填写？</h2><p>通常建议至少填写 utm_source、utm_medium 和 utm_campaign。utm_term 和 utm_content 可以按关键词、素材版本、按钮位置或测试版本选择性填写。</p>
+        <h2>UTM 命名有什么建议？</h2><p>建议统一使用小写英文、下划线或短横线，避免同一个渠道出现 google、Google、google_ads 多种写法。命名越稳定，后续数据分析越清晰。</p>
+        <h2>本工具会保存链接吗？</h2><p>不会。生成结果只显示在当前页面，关闭或刷新页面后不会作为历史记录保留。</p>
+      </article><aside class="side-panel" aria-label="相关工具"><h2>相关工具</h2><a href="/tools/utm-builder">UTM链接生成</a><a href="/tools/url-encode">URL编码</a><a href="/tools/json-format">JSON格式化</a><a href="/tools/base64">Base64转换</a><a href="/tools/hash-generator">哈希生成</a><a href="/tools/timestamp">时间戳转换</a></aside></div></section>
+
+      <section class="section keyword-section"><h2>热门 UTM 工具需求</h2><div class="keyword-list"><span>UTM链接生成器</span><span>UTM参数</span><span>广告追踪链接</span><span>Campaign URL Builder</span><span>utm_source</span><span>utm_medium</span><span>utm_campaign</span><span>投放链接</span></div></section>
+
+      <section class="section seo-panel">
+        <div class="seo-panel-head">
+          <span class="panel-icon">SEO</span>
+          <div>
+            <h2>更多 UTM 使用说明</h2>
+            <p>围绕广告投放、内容分发和数据分析场景整理，帮助用户更稳定地管理追踪链接。</p>
+          </div>
+        </div>
+        <div class="seo-columns">
+          <article><h3>广告投放链接</h3><p>搜索广告、信息流广告和展示广告都可以使用 UTM 参数区分来源、媒介、活动和素材版本。</p></article>
+          <article><h3>邮件营销追踪</h3><p>邮件中的按钮、图片和正文链接可以用不同 utm_content 区分点击位置，便于复盘内容表现。</p></article>
+          <article><h3>社媒内容分发</h3><p>在微信、小红书、微博或其他平台发布同一落地页时，可以用 utm_source 识别具体来源。</p></article>
+        </div>
+      </section>
+
+      <section id="faq" class="section faq-section"><div class="section-title"><p class="eyebrow">常见问题</p><h2>关于 UTM 链接生成器</h2></div><div class="faq-list">
+        <details open><summary>UTM 参数会影响页面打开吗？</summary><p>通常不会。大多数网站会忽略未知查询参数，统计工具会读取这些参数用于来源分析。</p></details>
+        <details><summary>目标链接已有参数怎么办？</summary><p>本工具会保留原有参数，并追加或覆盖同名 UTM 参数，避免手动拼接时出现多个问号或编码错误。</p></details>
+        <details><summary>UTM 参数可以写中文吗？</summary><p>可以，但更建议使用稳定的小写英文命名，方便跨工具统计、筛选和团队协作。</p></details>
+        <details><summary>source 和 medium 有什么区别？</summary><p>source 表示具体来源平台，例如 google、wechat；medium 表示媒介类型，例如 cpc、email、social。</p></details>
+        <details><summary>UTM 链接会保存输入内容吗？</summary><p>不会。生成结果只显示在当前页面，不会作为历史记录保留。</p></details>
+      </div></section>
+    </main>
+    <footer class="site-footer"><span>© {{COPYRIGHT_YEAR}} {{SITE_NAME}}</span><a href="/privacy">隐私政策</a><a href="/disclaimer">免责声明</a><a href="/about">关于本站</a>{{ICP_BEIAN_HTML}}{{PUBLIC_SECURITY_BEIAN_HTML}}</footer>
+    <script src="/assets/app.js?v=20260627n" defer></script>
+  {{ANALYTICS_SNIPPET}}</body>
+</html>

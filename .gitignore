@@ -1,0 +1,8 @@
+node_modules/
+logs/
+output/
+.gitrepo/
+.local/
+.playwright-cli/
+.env
+npm-debug.log*

@@ -1,0 +1,187 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{SITE_NAME}} - 免费在线工具箱，开发、网络与运营工具集合</title>
+    <meta name="description" content="{{SITE_NAME}} 提供免费在线工具集合，包含 IP 地址归属地查询、域名查询、DNS 查询、邮政编码查询、JSON 格式化、URL 编码、Base64 转换、时间戳转换、UUID 生成器、哈希生成、UTM 链接生成器和货币换算。" />
+    <meta name="keywords" content="在线工具,在线工具箱,IP查询,邮政编码查询,货币换算,汇率换算,JSON格式化,DNS查询,域名查询,Base64转换,URL编码,时间戳转换,UUID生成器,哈希生成,UTM链接生成,{{SITE_NAME}}" />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="{{SITE_ORIGIN}}/" />
+    <link rel="stylesheet" href="/assets/styles.css?v=20260627home2" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"{{SITE_NAME}}","url":"{{SITE_ORIGIN}}/","description":"免费在线工具箱，提供开发、网络查询、文本处理和运营辅助工具。","potentialAction":{"@type":"SearchAction","target":"{{SITE_ORIGIN}}/?q={search_term_string}","query-input":"required name=search_term_string"}}</script>
+  </head>
+  <body class="home-page">
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="/" aria-label="{{SITE_NAME}} 首页"><span class="brand-mark">{{SITE_BRAND_MARK}}</span><span class="brand-name">{{SITE_NAME}}</span></a>
+        <nav class="primary-nav" aria-label="主导航">
+          <a class="active" href="/">首页</a>
+          <a href="#network-tools">网络查询</a>
+          <a href="#developer-tools">开发工具</a>
+          <a href="#operation-tools">运营工具</a>
+        </nav>
+        <div class="header-actions">
+          <details class="nav-menu">
+            <summary>工具菜单</summary>
+            <div class="menu-panel" aria-label="工具分类菜单">
+              <section>
+                <h2>网络查询</h2>
+                <a href="/tools/ip-lookup">IP归属地查询</a>
+                <a href="/tools/domain-lookup">域名查询</a>
+                <a href="/tools/dns-lookup">DNS查询</a>
+                <a href="/tools/postcode-lookup">邮政编码查询</a>
+              </section>
+              <section>
+                <h2>文本与开发</h2>
+                <a href="/tools/json-format">JSON格式化</a>
+                <a href="/tools/url-encode">URL编码</a>
+                <a href="/tools/base64">Base64转换</a>
+                <a href="/tools/timestamp">时间戳转换</a>
+                <a href="/tools/uuid-generator">UUID生成器</a>
+                <a href="/tools/hash-generator">哈希生成</a>
+              </section>
+              <section>
+                <h2>运营效率</h2>
+                <a href="/tools/utm-builder">UTM链接生成</a>
+                <a href="/tools/currency-converter">货币换算</a>
+                <a href="/tools/postcode-lookup">邮政编码查询</a>
+                <span>身份证归属地</span>
+              </section>
+            </div>
+          </details>
+          <a class="about-link" href="/about">关于本站</a>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="home-hero">
+        <div class="section home-hero-inner">
+          <div class="home-hero-copy">
+            <p class="eyebrow">在线工具集合</p>
+            <h1>把常用查询、编码和生成工具放在一个干净首页</h1>
+            <p>面向日常查询、文本整理、网络检查和内容运营，打开即可用，不绕路，不安装插件。</p>
+            <form class="home-search" role="search" action="/" method="get">
+              <label for="homeToolSearch">搜索工具</label>
+              <div class="home-search-row">
+                <input id="homeToolSearch" name="q" type="search" placeholder="搜索 JSON、IP、DNS、Base64、UTM..." autocomplete="off" />
+                <button type="submit">搜索</button>
+              </div>
+            </form>
+            <div class="home-quick-links" aria-label="热门工具">
+              <a href="/tools/ip-lookup">IP查询</a>
+              <a href="/tools/json-format">JSON格式化</a>
+              <a href="/tools/dns-lookup">DNS查询</a>
+              <a href="/tools/utm-builder">UTM生成</a>
+            </div>
+          </div>
+          <div class="home-hero-panel" aria-label="工具概览">
+            <div class="home-stat">
+              <strong>12</strong>
+              <span>已上线工具</span>
+            </div>
+            <div class="home-stat">
+              <strong>3</strong>
+              <span>核心分类</span>
+            </div>
+            <div class="home-mini-grid">
+              <a href="/tools/ip-lookup"><span>IP</span><strong>归属地查询</strong></a>
+              <a href="/tools/json-format"><span>{ }</span><strong>JSON格式化</strong></a>
+              <a href="/tools/domain-lookup"><span>WWW</span><strong>域名查询</strong></a>
+              <a href="/tools/postcode-lookup"><span>ZIP</span><strong>邮编查询</strong></a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section home-featured" aria-labelledby="featuredTitle">
+        <div class="home-section-head">
+          <p class="eyebrow">推荐工具</p>
+          <h2 id="featuredTitle">高频使用入口</h2>
+        </div>
+        <div class="featured-grid">
+          <a class="featured-card card-network" href="/tools/ip-lookup"><span class="tool-badge">网络</span><h3>IP地址归属地查询</h3><p>查询 IPv4 或 IPv6 的国家、省份、城市、区县和运营商。</p></a>
+          <a class="featured-card card-data" href="/tools/json-format"><span class="tool-badge">文本</span><h3>JSON格式化</h3><p>格式化、压缩和校验 JSON，适合查看数据内容和整理配置文本。</p></a>
+          <a class="featured-card card-server" href="/tools/dns-lookup"><span class="tool-badge">解析</span><h3>DNS查询</h3><p>查询 A、AAAA、CNAME、MX、TXT、NS、SOA 等 DNS 记录。</p></a>
+          <a class="featured-card card-use" href="/tools/utm-builder"><span class="tool-badge">运营</span><h3>UTM链接生成器</h3><p>快速拼接推广来源、媒介、活动等 UTM 参数。</p></a>
+          <a class="featured-card card-local" href="/tools/postcode-lookup"><span class="tool-badge">查询</span><h3>邮政编码查询</h3><p>按邮编或地区关键词查询常用城市邮编和省级邮编段。</p></a>
+          <a class="featured-card card-safe" href="/tools/currency-converter"><span class="tool-badge">换算</span><h3>货币换算工具</h3><p>常用币种金额互转，支持手动调整参考汇率。</p></a>
+        </div>
+      </section>
+
+      <section class="home-band">
+        <div class="section tool-category-layout">
+          <section id="network-tools" class="tool-category">
+            <div class="category-head"><span class="category-icon">NET</span><div><p class="eyebrow">网络查询</p><h2>排查域名、IP 与解析记录</h2></div></div>
+            <div class="tool-list">
+              <a href="/tools/ip-lookup"><strong>IP归属地查询</strong><span>查询 IP 地区、运营商和参考信息</span></a>
+              <a href="/tools/domain-lookup"><strong>域名查询</strong><span>查看域名解析出的 IPv4、IPv6 和 CNAME</span></a>
+              <a href="/tools/dns-lookup"><strong>DNS查询</strong><span>按记录类型查询 DNS 解析结果</span></a>
+              <a href="/tools/postcode-lookup"><strong>邮政编码查询</strong><span>按邮编或地区关键词查询常用邮政编码</span></a>
+            </div>
+          </section>
+
+          <section id="developer-tools" class="tool-category">
+            <div class="category-head"><span class="category-icon">DEV</span><div><p class="eyebrow">文本与开发</p><h2>处理格式、编码、时间和标识符</h2></div></div>
+            <div class="tool-list">
+              <a href="/tools/json-format"><strong>JSON格式化</strong><span>格式化、压缩、校验 JSON</span></a>
+              <a href="/tools/url-encode"><strong>URL编码</strong><span>编码或解码 URL 与查询参数</span></a>
+              <a href="/tools/base64"><strong>Base64转换</strong><span>文本 Base64 编码与解码</span></a>
+              <a href="/tools/timestamp"><strong>时间戳转换</strong><span>时间戳、当前时区时间与 UTC 互转</span></a>
+              <a href="/tools/uuid-generator"><strong>UUID生成器</strong><span>批量生成 UUID，可切换大小写和连字符</span></a>
+              <a href="/tools/hash-generator"><strong>哈希生成</strong><span>生成 MD5、SHA 系列哈希摘要</span></a>
+            </div>
+          </section>
+
+          <section id="operation-tools" class="tool-category">
+            <div class="category-head"><span class="category-icon">OPS</span><div><p class="eyebrow">运营效率</p><h2>整理投放链接与常用信息</h2></div></div>
+            <div class="tool-list">
+              <a href="/tools/utm-builder"><strong>UTM链接生成器</strong><span>生成带来源、媒介、活动参数的推广链接</span></a>
+              <a href="/tools/currency-converter"><strong>货币换算</strong><span>人民币、美元、欧元、日元等常用币种互转</span></a>
+              <a href="/tools/postcode-lookup"><strong>邮政编码查询</strong><span>查询城市邮编和省级邮编段</span></a>
+              <span><strong>更多便民查询</strong><em>持续更新</em></span>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="section home-reasons" aria-labelledby="reasonsTitle">
+        <div class="home-section-head">
+          <p class="eyebrow">站点特点</p>
+          <h2 id="reasonsTitle">轻量、清楚、长期可扩展</h2>
+        </div>
+        <div class="reason-grid">
+          <article><span>01</span><h3>入口更集中</h3><p>首页按网络查询、开发处理、运营效率分组，常用工具不用在多个页面之间来回找。</p></article>
+          <article><span>02</span><h3>操作更直接</h3><p>每个工具都保留独立页面，便于收藏、分享和搜索收录，首页只负责快速到达。</p></article>
+          <article><span>03</span><h3>内容可继续增长</h3><p>后续新增手机号、身份证、单位换算等工具时，可以沿用同一套分类与卡片结构。</p></article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer"><span>© {{COPYRIGHT_YEAR}} {{SITE_NAME}}</span><a href="/privacy">隐私政策</a><a href="/disclaimer">免责声明</a><a href="/about">关于本站</a>{{ICP_BEIAN_HTML}}{{PUBLIC_SECURITY_BEIAN_HTML}}</footer>
+    <script>
+      const homeToolSearch = document.querySelector(".home-search");
+      const toolRoutes = [
+        { keys: ["ip", "归属地", "公网", "运营商"], path: "/tools/ip-lookup" },
+        { keys: ["domain", "域名", "解析"], path: "/tools/domain-lookup" },
+        { keys: ["dns", "记录", "mx", "txt", "cname"], path: "/tools/dns-lookup" },
+        { keys: ["邮编", "邮政编码", "postcode", "zip", "地址"], path: "/tools/postcode-lookup" },
+        { keys: ["json", "格式化", "校验", "压缩"], path: "/tools/json-format" },
+        { keys: ["url", "编码", "decode", "encode"], path: "/tools/url-encode" },
+        { keys: ["base64", "加密", "解码"], path: "/tools/base64" },
+        { keys: ["时间戳", "timestamp", "utc", "日期"], path: "/tools/timestamp" },
+        { keys: ["uuid", "guid"], path: "/tools/uuid-generator" },
+        { keys: ["hash", "哈希", "md5", "sha"], path: "/tools/hash-generator" },
+        { keys: ["utm", "推广", "投放", "链接"], path: "/tools/utm-builder" },
+        { keys: ["货币", "汇率", "币种", "外币", "人民币", "美元", "欧元", "日元", "currency", "exchange"], path: "/tools/currency-converter" }
+      ];
+      homeToolSearch?.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const query = new FormData(homeToolSearch).get("q").toString().trim().toLowerCase();
+        const match = toolRoutes.find((tool) => tool.keys.some((key) => query.includes(key.toLowerCase())));
+        window.location.href = match ? match.path : "#network-tools";
+      });
+    </script>
+  {{ANALYTICS_SNIPPET}}</body>
+</html>

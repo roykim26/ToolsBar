@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>货币换算工具 - 在线汇率换算与金额转换 | {{SITE_NAME}}</title>
+    <meta name="description" content="{{SITE_NAME}} 免费货币换算工具，支持人民币、美元、欧元、日元、港币等常用币种互转。" />
+    <meta name="keywords" content="货币换算,汇率换算,人民币美元换算,美元人民币换算,外币换算,{{SITE_NAME}}" />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="{{SITE_ORIGIN}}/tools/currency-converter" />
+    <link rel="stylesheet" href="/assets/styles.css?v=20260709fix" />
+  </head>
+  <body class="currency-page-body">
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="/" aria-label="{{SITE_NAME}} 首页"><span class="brand-mark">{{SITE_BRAND_MARK}}</span><span class="brand-name">{{SITE_NAME}}</span></a>
+        <nav class="primary-nav" aria-label="主导航">
+          <a href="/tools/ip-lookup">IP查询</a>
+          <a href="/tools/domain-lookup">域名查询</a>
+          <a href="/tools/dns-lookup">DNS查询</a>
+          <a href="/tools/json-format">JSON格式化</a>
+          <a href="/tools/timestamp">时间戳</a>
+        </nav>
+        <div class="header-actions">
+          <details class="nav-menu">
+            <summary>工具菜单</summary>
+            <div class="menu-panel" aria-label="工具分类菜单">
+              <section><h2>网络查询</h2><a href="/tools/ip-lookup">IP归属地查询</a><a href="/tools/domain-lookup">域名查询</a><a href="/tools/dns-lookup">DNS查询</a><a href="/tools/postcode-lookup">邮政编码查询</a></section>
+              <section><h2>文本工具</h2><a href="/tools/json-format">JSON格式化</a><a href="/tools/url-encode">URL编码</a><a href="/tools/base64">Base64转换</a><a href="/tools/timestamp">时间戳转换</a><a href="/tools/uuid-generator">UUID生成器</a><a href="/tools/hash-generator">哈希生成</a><a href="/tools/utm-builder">UTM链接生成</a></section>
+              <section><h2>生活查询</h2><a href="/tools/currency-converter">货币换算</a><a href="/tools/postcode-lookup">邮政编码查询</a><span>手机号归属地</span><span>身份证归属地</span></section>
+            </div>
+          </details>
+          <a class="about-link" href="/about">关于本站</a>
+        </div>
+      </div>
+    </header>
+    <main>
+      <section class="tool-hero">
+        <div class="section hero-shell">
+          <div class="hero-title">
+            <p class="eyebrow">生活查询</p>
+            <h1>货币换算工具</h1>
+            <p>输入金额并选择币种，快速查看参考汇率下的换算结果。</p>
+          </div>
+          <section class="tool-panel currency-panel" aria-label="货币换算工具"><div class="currency-rate-meta" aria-live="polite"><div><span class="mini-label">汇率状态</span><strong id="currencyRateSource">正在更新汇率</strong><p id="currencyRateMeta">正在为你更新今日参考汇率，稍后即可开始换算。</p></div><button id="currencyRefreshButton" class="secondary-button" type="button">刷新汇率</button></div><div class="currency-grid"><div class="lookup-form"><label for="currencyAmount">金额</label><input id="currencyAmount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="输入金额，例如：1000" /></div><div class="lookup-form"><label for="currencyFrom">原币种</label><select id="currencyFrom" class="select-field"></select></div><div class="lookup-form"><label for="currencyTo">目标币种</label><select id="currencyTo" class="select-field"></select></div><div class="lookup-form"><label for="currencyRate">当前汇率</label><input id="currencyRate" type="number" inputmode="decimal" min="0" step="0.000001" placeholder="自动计算，可手动调整" /></div></div><div class="json-toolbar" aria-label="货币换算操作"><button id="currencyConvertButton" type="button">换算</button><button id="currencySwapButton" class="secondary-button" type="button">互换币种</button><button id="currencyCopyButton" class="secondary-button" type="button">复制结果</button><button id="currencyResetButton" class="secondary-button" type="button">恢复汇率</button><button id="currencySampleButton" class="secondary-button" type="button">示例</button></div><div class="result-panel"><div class="result-title"><span class="status-dot" aria-hidden="true"></span><strong>换算结果</strong></div><dl class="result-list"><div class="result-full"><dt>原始金额</dt><dd id="currencySourceValue">-</dd></div><div class="result-full"><dt>目标金额</dt><dd id="currencyTargetValue">-</dd></div><div><dt>使用汇率</dt><dd id="currencyRateValue">-</dd></div><div><dt>反向汇率</dt><dd id="currencyReverseRateValue">-</dd></div></dl></div><p id="currencyStatus" class="json-status" hidden></p></section>
+        </div>
+      </section>
+      <section class="section content-grid">
+        <article class="content-card card-data"><span class="card-icon">FX</span><h2>快速换算</h2><p>支持常用币种之间金额换算。</p></article>
+        <article class="content-card card-use"><span class="card-icon">RATE</span><h2>汇率参考</h2><p>自动获取今日参考汇率，也可手动调整。</p></article>
+        <article class="content-card card-safe"><span class="card-icon">COPY</span><h2>复制结果</h2><p>一键复制换算结果用于记录。</p></article>
+      </section>
+      <section class="article-band"><div class="section article-layout"><article class="main-article">
+        <h2>货币换算怎么用？</h2><p>输入金额，选择原币种和目标币种，点击换算即可。</p>
+        <h2>结果可以直接付款吗？</h2><p>结果适合估算，付款前请以银行或支付平台最终汇率为准。</p>
+      </article><aside class="side-panel" aria-label="相关工具"><h2>相关工具</h2><a href="/tools/ip-lookup">IP查询</a><a href="/tools/domain-lookup">域名查询</a><a href="/tools/dns-lookup">DNS查询</a><a href="/tools/json-format">JSON格式化</a><a href="/tools/url-encode">URL编码</a><a href="/tools/base64">Base64转换</a><a href="/tools/timestamp">时间戳转换</a><a href="/tools/uuid-generator">UUID生成器</a><a href="/tools/hash-generator">哈希生成</a><a href="/tools/currency-converter">货币换算</a><a href="/tools/postcode-lookup">邮政编码查询</a></aside></div></section>
+      <section id="faq" class="section faq-section"><div class="section-title"><p class="eyebrow">常见问题</p><h2>关于货币换算工具</h2></div><div class="faq-list">
+        <details open><summary>为什么不同平台汇率不同？</summary><p>报价来源、更新时间、手续费和结算规则可能不同。</p></details>
+        <details><summary>可以手动调整汇率吗？</summary><p>可以。填写当前汇率后重新换算即可。</p></details>
+      </div></section>
+    </main>
+    <footer class="site-footer"><span>© {{COPYRIGHT_YEAR}} {{SITE_NAME}}</span><a href="/privacy">隐私政策</a><a href="/disclaimer">免责声明</a><a href="/about">关于本站</a>{{ICP_BEIAN_HTML}}{{PUBLIC_SECURITY_BEIAN_HTML}}</footer>
+    <script src="/assets/app.js?v=20260709fix" defer></script>
+  {{ANALYTICS_SNIPPET}}
+  </body>
+</html>

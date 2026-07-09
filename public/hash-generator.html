@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>哈希生成工具 - 在线SHA哈希计算 | {{SITE_NAME}}</title>
+    <meta name="description" content="{{SITE_NAME}} 免费哈希生成工具，支持 SHA-1、SHA-256、SHA-384、SHA-512 文本哈希计算。" />
+    <meta name="keywords" content="哈希生成,SHA256,在线SHA,SHA1,SHA512,文本哈希,{{SITE_NAME}}" />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="{{SITE_ORIGIN}}/tools/hash-generator" />
+    <link rel="stylesheet" href="/assets/styles.css?v=20260709fix" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="/" aria-label="{{SITE_NAME}} 首页"><span class="brand-mark">{{SITE_BRAND_MARK}}</span><span class="brand-name">{{SITE_NAME}}</span></a>
+        <nav class="primary-nav" aria-label="主导航">
+          <a href="/tools/ip-lookup">IP查询</a>
+          <a href="/tools/domain-lookup">域名查询</a>
+          <a href="/tools/dns-lookup">DNS查询</a>
+          <a href="/tools/json-format">JSON格式化</a>
+          <a href="/tools/timestamp">时间戳</a>
+        </nav>
+        <div class="header-actions">
+          <details class="nav-menu">
+            <summary>工具菜单</summary>
+            <div class="menu-panel" aria-label="工具分类菜单">
+              <section><h2>网络查询</h2><a href="/tools/ip-lookup">IP归属地查询</a><a href="/tools/domain-lookup">域名查询</a><a href="/tools/dns-lookup">DNS查询</a><a href="/tools/postcode-lookup">邮政编码查询</a></section>
+              <section><h2>文本工具</h2><a href="/tools/json-format">JSON格式化</a><a href="/tools/url-encode">URL编码</a><a href="/tools/base64">Base64转换</a><a href="/tools/timestamp">时间戳转换</a><a href="/tools/uuid-generator">UUID生成器</a><a href="/tools/hash-generator">哈希生成</a><a href="/tools/utm-builder">UTM链接生成</a></section>
+              <section><h2>生活查询</h2><a href="/tools/currency-converter">货币换算</a><a href="/tools/postcode-lookup">邮政编码查询</a><span>手机号归属地</span><span>身份证归属地</span></section>
+            </div>
+          </details>
+          <a class="about-link" href="/about">关于本站</a>
+        </div>
+      </div>
+    </header>
+    <main>
+      <section class="tool-hero">
+        <div class="section hero-shell">
+          <div class="hero-title">
+            <p class="eyebrow">开发工具</p>
+            <h1>哈希生成工具</h1>
+            <p>输入文本即可计算 SHA-1、SHA-256、SHA-384、SHA-512 哈希。</p>
+          </div>
+          <section class="tool-panel uuid-panel" aria-label="哈希生成工具"><div class="uuid-control-grid"><div class="uuid-control-main"><label for="hashAlgorithmSelect">哈希算法</label><select id="hashAlgorithmSelect" class="select-field"><option value="SHA-256">SHA-256</option><option value="SHA-1">SHA-1</option><option value="SHA-384">SHA-384</option><option value="SHA-512">SHA-512</option></select><div class="uuid-actions" aria-label="哈希操作"><button id="hashGenerateButton" type="button">生成哈希</button><button id="hashCopyButton" class="secondary-button" type="button">复制</button><button id="hashClearButton" class="secondary-button" type="button">清空</button><button id="hashSampleButton" class="secondary-button" type="button">示例文本</button></div></div><div class="uuid-options" aria-label="输出选项"><strong>输出选项</strong><label class="switch-row" for="hashUppercaseInput"><span>使用大写</span><input id="hashUppercaseInput" type="checkbox" /><span class="switch-ui" aria-hidden="true"></span></label></div></div><div class="editor-shell"><div class="editor-head"><span>输入文本</span><span>UTF-8</span></div><textarea id="hashInput" class="json-editor" spellcheck="false" placeholder="输入需要计算哈希的文本"></textarea></div><div class="editor-shell uuid-result-shell"><div class="editor-head"><span>哈希结果</span><span>十六进制</span></div><textarea id="hashOutput" class="json-editor" spellcheck="false" readonly placeholder="哈希结果会显示在这里"></textarea></div><p id="hashStatus" class="json-status" hidden></p></section>
+        </div>
+      </section>
+      <section class="section content-grid">
+        <article class="content-card card-data"><span class="card-icon">SHA</span><h2>多算法</h2><p>支持 SHA-1、SHA-256、SHA-384、SHA-512。</p></article>
+        <article class="content-card card-use"><span class="card-icon">TXT</span><h2>文本哈希</h2><p>适合内容校验和去重标识。</p></article>
+        <article class="content-card card-safe"><span class="card-icon">CASE</span><h2>大小写</h2><p>可输出大写或小写结果。</p></article>
+      </section>
+      <section class="article-band"><div class="section article-layout"><article class="main-article">
+        <h2>哈希生成怎么用？</h2><p>输入文本，选择算法，点击生成哈希即可。</p>
+        <h2>哈希和加密区别</h2><p>哈希是单向摘要，不是可还原的加密。</p>
+      </article><aside class="side-panel" aria-label="相关工具"><h2>相关工具</h2><a href="/tools/ip-lookup">IP查询</a><a href="/tools/domain-lookup">域名查询</a><a href="/tools/dns-lookup">DNS查询</a><a href="/tools/json-format">JSON格式化</a><a href="/tools/url-encode">URL编码</a><a href="/tools/base64">Base64转换</a><a href="/tools/timestamp">时间戳转换</a><a href="/tools/uuid-generator">UUID生成器</a><a href="/tools/hash-generator">哈希生成</a><a href="/tools/currency-converter">货币换算</a><a href="/tools/postcode-lookup">邮政编码查询</a></aside></div></section>
+      <section id="faq" class="section faq-section"><div class="section-title"><p class="eyebrow">常见问题</p><h2>关于哈希生成工具</h2></div><div class="faq-list">
+        <details open><summary>哈希可以解密吗？</summary><p>不能。哈希只能重新计算并比较。</p></details>
+        <details><summary>中文可以计算哈希吗？</summary><p>可以。本工具使用 UTF-8 编码处理文本。</p></details>
+      </div></section>
+    </main>
+    <footer class="site-footer"><span>© {{COPYRIGHT_YEAR}} {{SITE_NAME}}</span><a href="/privacy">隐私政策</a><a href="/disclaimer">免责声明</a><a href="/about">关于本站</a>{{ICP_BEIAN_HTML}}{{PUBLIC_SECURITY_BEIAN_HTML}}</footer>
+    <script src="/assets/app.js?v=20260709fix" defer></script>
+  {{ANALYTICS_SNIPPET}}
+  </body>
+</html>

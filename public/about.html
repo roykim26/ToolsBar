@@ -1,0 +1,70 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>关于 {{SITE_NAME}} - 免费在线查询工具集</title>
+    <meta name="description" content="{{SITE_NAME}} 是面向中文用户的免费在线查询工具集，第一版提供 IP 地址归属地查询，后续将扩展 JSON、手机号、身份证等实用工具。" />
+    <link rel="canonical" href="{{SITE_ORIGIN}}/about" />
+    <link rel="stylesheet" href="/assets/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="/" aria-label="{{SITE_NAME}} 首页"><span class="brand-mark">{{SITE_BRAND_MARK}}</span><span class="brand-name">{{SITE_NAME}}</span></a>
+        <nav class="primary-nav" aria-label="主导航">
+          <a href="/">首页</a>
+          <a href="/tools/ip-lookup">IP查询</a>
+          <a href="/privacy">隐私政策</a>
+        </nav>
+        <div class="header-actions">
+          <details class="nav-menu">
+            <summary>工具菜单</summary>
+            <div class="menu-panel" aria-label="工具分类菜单">
+              <section>
+                <h2>网络查询</h2>
+                <a href="/tools/ip-lookup">IP归属地查询</a>
+                <a href="/tools/domain-lookup">域名查询</a>
+                <a href="/tools/dns-lookup">DNS查询</a>
+                <a href="/tools/postcode-lookup">邮政编码查询</a>
+              </section>
+              <section>
+                <h2>文本工具</h2>
+                <a href="/tools/json-format">JSON格式化</a>
+                <a href="/tools/url-encode">URL编码</a>
+                <a href="/tools/base64">Base64转换</a>
+                <a href="/tools/timestamp">时间戳转换</a>
+                <a href="/tools/uuid-generator">UUID生成器</a>
+                <a href="/tools/hash-generator">哈希生成</a>
+                <a href="/tools/utm-builder">UTM链接生成</a>
+              </section>
+              <section>
+                <h2>生活查询</h2>
+                <a href="/tools/currency-converter">货币换算</a>
+                <span>手机号归属地</span>
+                <span>身份证归属地</span>
+              </section>
+            </div>
+          </details>
+          <a class="about-link" href="/about">关于本站</a>
+        </div>
+      </div>
+    </header>
+    <main class="section simple-page">
+      <article>
+        <p class="eyebrow">关于本站</p>
+        <h1>关于 {{SITE_NAME}}</h1>
+        <p>{{SITE_NAME}} 是一个免费在线查询工具集，面向日常办公、网络排查、开发辅助和运营处理等使用场景。</p>
+        <p>当前已上线 IP 地址归属地查询、域名查询、DNS 查询、JSON 格式化、URL 编码、Base64 转换、时间戳转换、UUID 生成器、哈希生成工具和 UTM 链接生成器。后续会逐步增加手机号归属地、身份证归属地等工具。</p>
+        <p>网站名称、域名、统计代码和广告位都预留了后期调整空间，适合长期 SEO 运营。</p>
+      </article>
+    </main>
+    <footer class="site-footer">
+      <span>© {{COPYRIGHT_YEAR}} {{SITE_NAME}}</span>
+      <a href="/privacy">隐私政策</a>
+      <a href="/disclaimer">免责声明</a>
+    {{ICP_BEIAN_HTML}}{{PUBLIC_SECURITY_BEIAN_HTML}}</footer>
+    <script src="/assets/app.js?v=20260709fix" defer></script>
+  {{ANALYTICS_SNIPPET}}</body>
+</html>
+
