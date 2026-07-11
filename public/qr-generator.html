@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>二维码生成器 - 在线生成二维码图片 | {{SITE_NAME}}</title>
+    <meta name="description" content="{{SITE_NAME}} 免费二维码生成器，支持把链接、文本、联系方式等内容生成二维码图片，可自定义尺寸和颜色，并下载 PNG。" />
+    <meta name="keywords" content="二维码生成器,在线二维码,QR Code,二维码图片,链接二维码,{{SITE_NAME}}" />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="{{SITE_ORIGIN}}/tools/qr-generator" />
+    <link rel="stylesheet" href="/assets/styles.css?v=20260711layerfix" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"{{SITE_NAME}} 二维码生成器","applicationCategory":"UtilityApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"description":"在线把网址链接、短文本、联系方式和活动入口生成二维码图片，支持尺寸和颜色设置。"}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"二维码生成器可以生成哪些内容？","acceptedAnswer":{"@type":"Answer","text":"可以生成网址、短文本、活动入口、联系方式、表单链接和文档链接等常见二维码。"}},{"@type":"Question","name":"生成二维码会上传内容吗？","acceptedAnswer":{"@type":"Answer","text":"不会。二维码在浏览器本地生成，输入内容不会上传到第三方服务。"}},{"@type":"Question","name":"为什么长文本二维码不容易扫码？","acceptedAnswer":{"@type":"Answer","text":"二维码内容越长，图形越复杂，印刷或截图后更容易识别失败。建议优先使用短链接。"}}]}</script>
+  </head>
+  <body class="compact-tool-page workbench-v2">
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="/" aria-label="{{SITE_NAME}} 首页"><span class="brand-mark">{{SITE_BRAND_MARK}}</span><span class="brand-name">{{SITE_NAME}}</span></a>
+        <nav class="primary-nav" aria-label="主导航"><a href="/tools/ip-lookup">IP查询</a><a href="/tools/json-format">JSON格式化</a><a class="active" href="/tools/qr-generator">二维码</a><a href="/tools/uuid-generator">UUID</a><a href="/tools/utm-builder">UTM</a></nav>
+        <div class="header-actions"><details class="nav-menu"><summary>工具菜单</summary><div class="menu-panel"></div></details><a class="about-link" href="/about">关于本站</a></div>
+      </div>
+    </header>
+    <main class="utm-page">
+      <section class="utm-hero"><div class="section utm-hero-inner"><div class="utm-hero-copy"><p class="eyebrow">QR Code</p><h1>二维码生成器</h1><p>输入链接或短文本，本地生成二维码图片。适合制作活动页、联系方式、Wi-Fi 说明和内部测试入口。</p></div><div class="utm-hero-panel"><span>本地生成</span><span>PNG下载</span><span>颜色设置</span><span>短文本二维码</span></div></div></section>
+      <section class="section utm-workspace" aria-label="二维码生成工作台">
+        <section class="utm-builder-card">
+          <div class="utm-card-head"><div><p class="eyebrow">Generate</p><h2>生成二维码</h2></div><div class="utm-actions"><button id="qrGenerateButton" type="button">生成</button><button id="qrCopyButton" class="secondary-button" type="button">复制图片</button><button id="qrDownloadButton" class="secondary-button" type="button">下载</button><button id="qrClearButton" class="secondary-button" type="button">清空</button><button id="qrSampleButton" class="secondary-button" type="button">示例</button></div></div>
+          <div class="utm-field"><label for="qrInput">二维码内容</label><textarea id="qrInput" spellcheck="false" placeholder="https://example.com"></textarea><p>建议使用较短的链接或文本；内容越短，扫码识别越稳定。</p></div>
+          <div class="utm-field-grid">
+            <div class="utm-field"><label for="qrSizeInput">图片尺寸</label><input id="qrSizeInput" type="number" min="180" max="640" value="320" /><p>输出 PNG 的边长，单位为像素。</p></div>
+            <div class="color-row"><div class="utm-field"><label for="qrForeground">前景色</label><input id="qrForeground" type="color" value="#111827" /></div><div class="utm-field"><label for="qrBackground">背景色</label><input id="qrBackground" type="color" value="#ffffff" /></div></div>
+          </div>
+          <p id="qrStatus" class="json-status" hidden></p>
+        </section>
+        <aside class="utm-sidebar"><section class="utm-side-section"><p class="eyebrow">Preview</p><h2>二维码预览</h2><div class="tool-preview"><canvas id="qrCanvas" width="320" height="320" aria-label="二维码预览"></canvas></div></section><section class="utm-side-section utm-related"><p class="eyebrow">Related</p><h2>相关工具</h2><a href="/tools/url-encode">URL编码</a><a href="/tools/utm-builder">UTM链接生成</a><a href="/tools/text-dedupe-sort">文本去重排序</a></section></aside>
+      </section>
+      <section class="section content-grid"><article class="content-card card-data"><span class="card-icon">QR</span><h2>链接二维码</h2><p>把活动页、表单、文档或下载地址转换成二维码。</p></article><article class="content-card card-safe"><span class="card-icon">PNG</span><h2>图片保存</h2><p>生成后可以下载 PNG，便于放进海报、文档或页面。</p></article><article class="content-card card-use"><span class="card-icon">LOCAL</span><h2>浏览器本地处理</h2><p>输入内容只在当前浏览器中处理，不上传到第三方服务。</p></article></section>
+      <section class="article-band"><div class="section article-layout"><article class="main-article"><h2>二维码生成器怎么用？</h2><p>在输入框中粘贴网址、活动页、表单链接或短文本，设置图片尺寸和颜色，然后点击生成。预览确认后可以复制图片或下载 PNG 文件。</p><h2>哪些内容适合生成二维码？</h2><p>二维码适合承载短链接、活动页、问卷表单、联系方式、客服入口、Wi-Fi 说明、地图位置和在线文档。对于较长文本，建议先转换为网页或短链接，再生成二维码。</p><h2>二维码识别失败怎么办？</h2><p>优先检查内容是否过长、图片是否被压缩、前景色和背景色对比是否足够。用于印刷、海报和展架时，建议使用较大尺寸并保留四周空白边距。</p><h2>本工具会保存二维码内容吗？</h2><p>不会。二维码在浏览器本地生成，页面刷新或关闭后不会保留输入内容和生成结果。</p></article><aside class="side-panel" aria-label="二维码相关工具"><h2>二维码相关工具</h2><a href="/tools/utm-builder">UTM链接生成器</a><a href="/tools/url-encode">URL编码解码</a><a href="/tools/text-dedupe-sort">文本去重排序</a><a href="/tools/regex-tester">正则表达式测试器</a></aside></div></section>
+      <section class="section keyword-section"><h2>热门二维码生成需求</h2><div class="keyword-list"><span>二维码生成器</span><span>在线二维码</span><span>链接二维码</span><span>网址二维码</span><span>文本二维码</span><span>QR Code生成器</span><span>二维码图片下载</span><span>活动二维码</span><span>表单二维码</span></div></section>
+      <section id="faq" class="section faq-section"><div class="section-title"><p class="eyebrow">常见问题</p><h2>关于二维码生成器</h2></div><div class="faq-list"><details open><summary>二维码可以用中文内容吗？</summary><p>可以，但中文会占用更多字节，二维码图形会更复杂。需要稳定扫码时，建议使用短链接。</p></details><details><summary>彩色二维码会影响扫码吗？</summary><p>可能会。前景色和背景色需要保持明显对比，避免浅色前景、透明背景或复杂底图。</p></details><details><summary>下载的二维码能用于商业物料吗？</summary><p>可以。下载的是普通 PNG 图片，使用前建议在目标尺寸和目标材质上测试扫码效果。</p></details></div></section>
+    </main>
+    <footer class="site-footer"><span>© {{COPYRIGHT_YEAR}} {{SITE_NAME}}</span><a href="/privacy">隐私政策</a><a href="/disclaimer">免责声明</a><a href="/about">关于本站</a>{{ICP_BEIAN_HTML}}{{PUBLIC_SECURITY_BEIAN_HTML}}</footer>
+    <script src="/assets/app.js?v=20260711layerfix" defer></script>
+  {{ANALYTICS_SNIPPET}}</body>
+</html>

@@ -1,6 +1,6 @@
 ﻿# T-Hub
 
-T-Hub 是一个中文在线查询工具集。当前版本提供 IP 地址归属地查询、域名查询、DNS 查询、JSON 格式化工具、URL 编码解码工具、Base64 编码解码工具、时间戳转换工具、UUID 生成器、哈希生成工具和 UTM 链接生成器；IP 查询已接入 ip2region 离线数据库，域名和 DNS 查询使用 Node 内置解析能力，文本、时间和营销工具在浏览器本地完成处理，后续可继续扩展手机号归属地等工具。
+T-Hub 是一个中文在线查询工具集。当前版本提供 IP 地址归属地查询、域名查询、DNS 查询、邮政编码查询、JSON 格式化工具、URL 编码解码工具、Base64 编码解码工具、时间戳转换工具、UUID 生成器、哈希生成工具、二维码生成器、正则表达式测试器、文本去重排序工具、随机密码生成器、UTM 链接生成器和货币换算工具；IP 查询已接入 ip2region 离线数据库，域名和 DNS 查询使用 Node 内置解析能力，文本、时间、生成和营销工具在浏览器本地完成处理，后续可继续扩展手机号归属地等工具。
 
 ## 本地运行
 
@@ -24,7 +24,7 @@ npm run preflight
 
 `check` 会检查首页、IP 查询接口、本机 IP 接口、限流和安全响应头。
 
-同时会检查域名查询、DNS 查询、JSON 格式化、URL 编码解码、Base64 编码解码、时间戳转换、UUID 生成器、哈希生成工具、UTM 链接生成器页面是否可访问、模板变量是否完成渲染，以及首页工具菜单是否包含对应工具入口。
+同时会检查域名查询、DNS 查询、邮政编码查询、JSON 格式化、URL 编码解码、Base64 编码解码、时间戳转换、UUID 生成器、哈希生成工具、二维码生成器、正则表达式测试器、文本去重排序工具、随机密码生成器、UTM 链接生成器和货币换算页面是否可访问、模板变量是否完成渲染，以及首页工具菜单是否包含对应工具入口。
 
 `preflight` 会检查上线必需文件是否存在，例如 IP 数据库文件、首页、sitemap 和 robots。
 
@@ -187,6 +187,10 @@ https://你的域名/tools/base64
 https://你的域名/tools/timestamp
 https://你的域名/tools/uuid-generator
 https://你的域名/tools/hash-generator
+https://你的域名/tools/qr-generator
+https://你的域名/tools/regex-tester
+https://你的域名/tools/text-dedupe-sort
+https://你的域名/tools/password-generator
 https://你的域名/tools/utm-builder
 https://你的域名/robots.txt
 https://你的域名/sitemap.xml

@@ -1,6 +1,24 @@
 ﻿initIpTool();
 
 initSiteNavigation();
+initMobileActionToolbars();
+
+initRecentToolTracking();
+
+function initRecentToolTracking() {
+  document.addEventListener("click", (event) => {
+    const link = event.target.closest?.('a[href^="/tools/"]');
+    if (!link) return;
+    try {
+      const storageKey = "tHubRecentTools";
+      const href = link.getAttribute("href");
+      const recent = JSON.parse(localStorage.getItem(storageKey) || "[]");
+      localStorage.setItem(storageKey, JSON.stringify([href, ...recent.filter((path) => path !== href)].slice(0, 4)));
+    } catch (error) {
+      // 本地存储不可用时不影响工具导航。
+    }
+  });
+}
 
 function initSiteNavigation() {
   const header = document.querySelector(".site-header");
@@ -14,7 +32,7 @@ function initSiteNavigation() {
     { label: "域名查询", href: "/tools/domain-lookup" },
     { label: "DNS查询", href: "/tools/dns-lookup" },
     { label: "JSON格式化", href: "/tools/json-format" },
-    { label: "时间戳", href: "/tools/timestamp" }
+    { label: "二维码", href: "/tools/qr-generator" }
   ];
 
   const toolGroups = [
@@ -36,6 +54,23 @@ function initSiteNavigation() {
         { label: "时间戳转换", href: "/tools/timestamp" },
         { label: "UUID生成器", href: "/tools/uuid-generator" },
         { label: "哈希生成", href: "/tools/hash-generator" },
+        { label: "二维码生成器", href: "/tools/qr-generator" },
+        { label: "正则测试器", href: "/tools/regex-tester" },
+        { label: "文本去重排序", href: "/tools/text-dedupe-sort" },
+        { label: "随机密码生成器", href: "/tools/password-generator" },
+        { label: "颜色转换工具", href: "/tools/color-converter" },
+        { label: "大小写转换", href: "/tools/case-converter" },
+        { label: "JWT解析器", href: "/tools/jwt-parser" },
+        { label: "Cron解析器", href: "/tools/cron-parser" },
+        { label: "URL解析器", href: "/tools/url-parser" },
+        { label: "JSON转CSV", href: "/tools/json-to-csv" },
+        { label: "文本字符统计", href: "/tools/text-stats" },
+        { label: "时区换算器", href: "/tools/timezone-converter" },
+        { label: "UTM参数提取", href: "/tools/utm-analyzer" },
+        { label: "关键词分组", href: "/tools/keyword-grouper" },
+        { label: "文本批量替换", href: "/tools/batch-replace" },
+        { label: "字符限制检查", href: "/tools/character-limit" },
+        { label: "跑步配速计算器", href: "/tools/running-pace-calculator" },
         { label: "UTM链接生成", href: "/tools/utm-builder" }
       ]
     },
@@ -60,13 +95,62 @@ function initSiteNavigation() {
   if (navMenu) {
     const summary = navMenu.querySelector("summary");
     if (summary) {
-      summary.textContent = "工具菜单";
+      summary.textContent = "全部工具";
     }
 
     const panel = navMenu.querySelector(".menu-panel");
     if (panel) {
       panel.setAttribute("aria-label", "工具分类菜单");
-      panel.replaceChildren(...toolGroups.map((group) => createMenuSection(group, currentPath)));
+      const panelHead = document.createElement("div");
+      panelHead.className = "menu-panel-head";
+
+      const panelTitle = document.createElement("strong");
+      panelTitle.textContent = "查找工具";
+
+      const searchLabel = document.createElement("label");
+      searchLabel.className = "menu-search";
+      searchLabel.setAttribute("for", "globalToolSearch");
+
+      const searchInput = document.createElement("input");
+      searchInput.id = "globalToolSearch";
+      searchInput.type = "search";
+      searchInput.placeholder = "搜索 JSON、IP、时间戳……";
+      searchInput.autocomplete = "off";
+      searchInput.setAttribute("aria-label", "搜索全部工具");
+      searchLabel.appendChild(searchInput);
+      panelHead.append(panelTitle, searchLabel);
+
+      const groups = document.createElement("div");
+      groups.className = "menu-groups";
+      groups.append(...toolGroups.map((group) => createMenuSection(group, currentPath)));
+
+      const emptyState = document.createElement("p");
+      emptyState.className = "menu-empty";
+      emptyState.textContent = "没有找到匹配的工具";
+      emptyState.hidden = true;
+
+      panel.replaceChildren(panelHead, groups, emptyState);
+      setupToolMenuSearch(searchInput, groups, emptyState);
+
+      const headerSearch = document.createElement("button");
+      headerSearch.type = "button";
+      headerSearch.className = "header-search-trigger";
+      headerSearch.setAttribute("aria-label", "搜索工具");
+      headerSearch.textContent = "搜索工具";
+      header.querySelector(".header-actions")?.insertBefore(headerSearch, navMenu);
+
+      headerSearch.addEventListener("click", () => {
+        navMenu.open = true;
+        window.requestAnimationFrame(() => searchInput.focus());
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+          event.preventDefault();
+          navMenu.open = true;
+          window.requestAnimationFrame(() => searchInput.focus());
+        }
+      });
     }
 
     setupNavMenuClose(navMenu);
@@ -92,6 +176,7 @@ function createNavLink(item, currentPath) {
 
 function createMenuSection(group, currentPath) {
   const section = document.createElement("section");
+  section.dataset.group = group.title;
   const title = document.createElement("h2");
   title.textContent = group.title;
   section.appendChild(title);
@@ -107,6 +192,26 @@ function createMenuSection(group, currentPath) {
   }
 
   return section;
+}
+
+function setupToolMenuSearch(input, groups, emptyState) {
+  input.addEventListener("input", () => {
+    const query = input.value.trim().toLowerCase();
+    let visibleCount = 0;
+
+    for (const section of groups.querySelectorAll("section")) {
+      let sectionCount = 0;
+      for (const item of section.querySelectorAll("a, span")) {
+        const matched = !query || item.textContent.toLowerCase().includes(query);
+        item.hidden = !matched;
+        if (matched) sectionCount += 1;
+      }
+      section.hidden = sectionCount === 0;
+      visibleCount += sectionCount;
+    }
+
+    emptyState.hidden = visibleCount > 0;
+  });
 }
 
 function setupNavMenuClose(navMenu) {
@@ -130,6 +235,75 @@ function setupNavMenuClose(navMenu) {
     if (event.target.closest(".menu-panel a")) {
       navMenu.open = false;
     }
+  });
+
+  navMenu.addEventListener("toggle", () => {
+    const mobileOpen = navMenu.open && window.matchMedia("(max-width: 760px)").matches;
+    document.body.classList.toggle("nav-open", mobileOpen);
+    navMenu.querySelector("summary")?.setAttribute("aria-label", navMenu.open ? "关闭工具菜单" : "打开工具菜单");
+    if (navMenu.open) {
+      document.querySelectorAll(".mobile-action-overflow.is-open, .mobile-actions-backdrop.is-open").forEach((item) => item.classList.remove("is-open"));
+      document.querySelectorAll('.mobile-action-more[aria-expanded="true"]').forEach((button) => {
+        button.setAttribute("aria-expanded", "false");
+        button.textContent = "更多";
+      });
+    }
+  });
+}
+
+function initMobileActionToolbars() {
+  const toolbars = document.querySelectorAll(".json-workbench > .json-toolbar, .tool-app-actions, .workbench-v2 .utm-actions");
+
+  toolbars.forEach((toolbar, index) => {
+    const buttons = Array.from(toolbar.children).filter((node) => node.tagName === "BUTTON");
+    if (buttons.length < 4 || toolbar.dataset.mobileEnhanced === "true") return;
+
+    toolbar.dataset.mobileEnhanced = "true";
+    toolbar.classList.add("is-mobile-enhanced");
+
+    const overflow = document.createElement("div");
+    overflow.id = `mobileActionOverflow${index}`;
+    overflow.className = "mobile-action-overflow";
+    overflow.setAttribute("aria-label", "更多操作");
+    buttons.slice(2).forEach((button) => overflow.appendChild(button));
+
+    const moreButton = document.createElement("button");
+    moreButton.type = "button";
+    moreButton.className = "mobile-action-more secondary-button";
+    moreButton.textContent = "更多";
+    moreButton.setAttribute("aria-expanded", "false");
+    moreButton.setAttribute("aria-controls", overflow.id);
+
+    const backdrop = document.createElement("button");
+    backdrop.type = "button";
+    backdrop.className = "mobile-actions-backdrop";
+    backdrop.setAttribute("aria-label", "关闭更多操作");
+
+    toolbar.append(overflow, moreButton);
+    toolbar.before(backdrop);
+
+    const closeOverflow = () => {
+      overflow.classList.remove("is-open");
+      backdrop.classList.remove("is-open");
+      moreButton.setAttribute("aria-expanded", "false");
+      moreButton.textContent = "更多";
+    };
+
+    moreButton.addEventListener("click", () => {
+      const willOpen = !overflow.classList.contains("is-open");
+      closeOverflow();
+      if (willOpen) {
+        overflow.classList.add("is-open");
+        backdrop.classList.add("is-open");
+        moreButton.setAttribute("aria-expanded", "true");
+        moreButton.textContent = "收起";
+      }
+    });
+    backdrop.addEventListener("click", closeOverflow);
+    overflow.addEventListener("click", (event) => {
+      if (event.target.closest("button")) closeOverflow();
+    });
+    window.addEventListener("resize", closeOverflow, { passive: true });
   });
 }
 
@@ -286,6 +460,23 @@ initHashTool();
 initUtmTool();
 initCurrencyTool();
 initPostcodeTool();
+initQrTool();
+initRegexTool();
+initTextDedupeTool();
+initPasswordTool();
+initColorTool();
+initCaseTool();
+initJwtTool();
+initCronTool();
+initUrlParserTool();
+initJsonToCsvTool();
+initTextStatsTool();
+initTimezoneConverterTool();
+initUtmAnalyzerTool();
+initKeywordGrouperTool();
+initBatchReplaceTool();
+initCharacterLimitTool();
+initRunalyzePaceTool();
 
 // const GENERATE_SUCCESS_MESSAGE = "生成成功，点击“复制”按钮即可一键复制生成结果";
 
@@ -2123,4 +2314,1378 @@ function initPostcodeTool() {
     errorBox.textContent = message;
     errorBox.hidden = !message;
   }
+}
+
+function initQrTool() {
+  const input = document.querySelector("#qrInput");
+  if (!input) return;
+
+  const generateButton = document.querySelector("#qrGenerateButton");
+  const copyButton = document.querySelector("#qrCopyButton");
+  const downloadButton = document.querySelector("#qrDownloadButton");
+  const clearButton = document.querySelector("#qrClearButton");
+  const sampleButton = document.querySelector("#qrSampleButton");
+  const canvas = document.querySelector("#qrCanvas");
+  const statusBox = document.querySelector("#qrStatus");
+  const sizeInput = document.querySelector("#qrSizeInput");
+  const foregroundInput = document.querySelector("#qrForeground");
+  const backgroundInput = document.querySelector("#qrBackground");
+  const ctx = canvas.getContext("2d");
+
+  let lastDataUrl = "";
+
+  generateButton.addEventListener("click", () => runGenerateAction(generateButton, generateQr));
+  copyButton.addEventListener("click", copyQr);
+  downloadButton.addEventListener("click", downloadQr);
+  clearButton.addEventListener("click", clearQr);
+  sampleButton.addEventListener("click", loadQrSample);
+
+  loadQrSample();
+
+  function generateQr() {
+    const value = input.value.trim();
+    if (!value) {
+      setQrStatus("请输入需要生成二维码的文本或链接。", "error");
+      input.focus();
+      return false;
+    }
+
+    try {
+      const qr = createQrMatrix(value);
+      drawQr(qr);
+      lastDataUrl = canvas.toDataURL("image/png");
+      setQrStatus(`二维码已生成，当前内容 ${new TextEncoder().encode(value).length} 字节。`, "success");
+      return true;
+    } catch (error) {
+      setQrStatus(error.message || "二维码生成失败，请缩短内容后重试。", "error");
+      return false;
+    }
+  }
+
+  async function copyQr() {
+    if (!lastDataUrl || !navigator.clipboard || !window.ClipboardItem) {
+      setQrStatus("当前没有可复制的二维码，或浏览器不支持图片复制。", "error");
+      return;
+    }
+
+    try {
+      const blob = await (await fetch(lastDataUrl)).blob();
+      await navigator.clipboard.write([new ClipboardItem({ [blob.type]: blob })]);
+      setQrStatus("二维码图片已复制到剪贴板。", "success");
+    } catch (error) {
+      setQrStatus("复制失败，可以使用下载按钮保存图片。", "error");
+    }
+  }
+
+  function downloadQr() {
+    if (!lastDataUrl) {
+      setQrStatus("当前没有可下载的二维码。", "error");
+      return;
+    }
+
+    const link = document.createElement("a");
+    link.href = lastDataUrl;
+    link.download = "t-hub-qrcode.png";
+    link.click();
+    setQrStatus("二维码 PNG 已准备下载。", "success");
+  }
+
+  function clearQr() {
+    input.value = "";
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    lastDataUrl = "";
+    setQrStatus("已清空二维码内容。", "success");
+    input.focus();
+  }
+
+  function loadQrSample() {
+    input.value = "https://example.com/?utm_source=t-hub";
+    generateQr();
+  }
+
+  function drawQr(qr) {
+    const requestedSize = Number(sizeInput.value);
+    const size = Number.isFinite(requestedSize) ? Math.min(640, Math.max(180, requestedSize)) : 320;
+    const quiet = 4;
+    const count = qr.length;
+    const cell = Math.floor(size / (count + quiet * 2));
+    const canvasSize = cell * (count + quiet * 2);
+    canvas.width = canvasSize;
+    canvas.height = canvasSize;
+    ctx.fillStyle = backgroundInput.value || "#ffffff";
+    ctx.fillRect(0, 0, canvasSize, canvasSize);
+    ctx.fillStyle = foregroundInput.value || "#111827";
+
+    for (let row = 0; row < count; row += 1) {
+      for (let col = 0; col < count; col += 1) {
+        if (qr[row][col]) {
+          ctx.fillRect((col + quiet) * cell, (row + quiet) * cell, cell, cell);
+        }
+      }
+    }
+  }
+
+  function setQrStatus(message, type) {
+    statusBox.textContent = message;
+    statusBox.className = `json-status ${type || ""}`.trim();
+    statusBox.hidden = !message;
+  }
+}
+
+function initRegexTool() {
+  const patternInput = document.querySelector("#regexPattern");
+  if (!patternInput) return;
+
+  const flagsInput = document.querySelector("#regexFlags");
+  const testInput = document.querySelector("#regexText");
+  const runButton = document.querySelector("#regexRunButton");
+  const clearButton = document.querySelector("#regexClearButton");
+  const sampleButton = document.querySelector("#regexSampleButton");
+  const output = document.querySelector("#regexOutput");
+  const statusBox = document.querySelector("#regexStatus");
+
+  runButton.addEventListener("click", () => runGenerateAction(runButton, runRegex));
+  clearButton.addEventListener("click", clearRegex);
+  sampleButton.addEventListener("click", loadRegexSample);
+
+  loadRegexSample();
+
+  function runRegex() {
+    const pattern = patternInput.value;
+    const text = testInput.value;
+    const flags = normalizeRegexFlags(flagsInput.value);
+    output.textContent = "";
+
+    if (!pattern) {
+      setRegexStatus("请输入正则表达式。", "error");
+      patternInput.focus();
+      return false;
+    }
+
+    try {
+      const regex = new RegExp(pattern, flags.includes("g") ? flags : `${flags}g`);
+      const matches = [...text.matchAll(regex)];
+      if (matches.length === 0) {
+        output.innerHTML = '<p class="tool-empty">未匹配到内容。</p>';
+        setRegexStatus("测试完成，未找到匹配结果。", "success");
+        return true;
+      }
+
+      output.innerHTML = matches.map((match, index) => {
+        const groups = match.slice(1).map((group, groupIndex) => `<li>捕获组 ${groupIndex + 1}：<code>${escapeText(group ?? "")}</code></li>`).join("");
+        return `<article class="match-card"><strong>#${index + 1} ${escapeText(match[0])}</strong><span>位置：${match.index}</span>${groups ? `<ul>${groups}</ul>` : ""}</article>`;
+      }).join("");
+      setRegexStatus(`测试完成，共找到 ${matches.length} 个匹配。`, "success");
+      return true;
+    } catch (error) {
+      setRegexStatus(`正则表达式无效：${error.message}`, "error");
+      return false;
+    }
+  }
+
+  function normalizeRegexFlags(value) {
+    return [...new Set(String(value).replace(/[^dgimsuy]/g, "").split(""))].join("");
+  }
+
+  function clearRegex() {
+    patternInput.value = "";
+    flagsInput.value = "gi";
+    testInput.value = "";
+    output.textContent = "";
+    setRegexStatus("已清空测试内容。", "success");
+    patternInput.focus();
+  }
+
+  function loadRegexSample() {
+    patternInput.value = "\\b[a-z0-9._%+-]+@[a-z0-9.-]+\\.[a-z]{2,}\\b";
+    flagsInput.value = "gi";
+    testInput.value = "联系邮箱：hello@example.com、sales@t-hub.test，也可以在正文中继续查找。";
+    runRegex();
+  }
+
+  function setRegexStatus(message, type) {
+    statusBox.textContent = message;
+    statusBox.className = `json-status ${type || ""}`.trim();
+    statusBox.hidden = !message;
+  }
+}
+
+function initTextDedupeTool() {
+  const input = document.querySelector("#dedupeInput");
+  if (!input) return;
+
+  const output = document.querySelector("#dedupeOutput");
+  const trimInput = document.querySelector("#dedupeTrimInput");
+  const emptyInput = document.querySelector("#dedupeEmptyInput");
+  const sortInput = document.querySelector("#dedupeSortInput");
+  const caseInput = document.querySelector("#dedupeCaseInput");
+  const runButton = document.querySelector("#dedupeRunButton");
+  const copyButton = document.querySelector("#dedupeCopyButton");
+  const clearButton = document.querySelector("#dedupeClearButton");
+  const sampleButton = document.querySelector("#dedupeSampleButton");
+  const statusBox = document.querySelector("#dedupeStatus");
+
+  runButton.addEventListener("click", () => runGenerateAction(runButton, transformTextLines));
+  copyButton.addEventListener("click", copyDedupeOutput);
+  clearButton.addEventListener("click", clearDedupe);
+  sampleButton.addEventListener("click", loadDedupeSample);
+
+  loadDedupeSample();
+
+  function transformTextLines() {
+    const rawLines = input.value.split(/\r?\n/);
+    const seen = new Set();
+    const result = [];
+
+    for (const rawLine of rawLines) {
+      const line = trimInput.checked ? rawLine.trim() : rawLine;
+      if (emptyInput.checked && !line) continue;
+      const key = caseInput.checked ? line.toLowerCase() : line;
+      if (!seen.has(key)) {
+        seen.add(key);
+        result.push(line);
+      }
+    }
+
+    if (sortInput.checked) {
+      result.sort((left, right) => left.localeCompare(right, "zh-CN", { numeric: true }));
+    }
+
+    output.value = result.join("\n");
+    setDedupeStatus(`处理完成：输入 ${rawLines.length} 行，输出 ${result.length} 行，去除 ${rawLines.length - result.length} 行。`, "success");
+    return true;
+  }
+
+  async function copyDedupeOutput() {
+    if (!output.value) {
+      setDedupeStatus("当前没有可复制的结果。", "error");
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(output.value);
+      setDedupeStatus("结果已复制到剪贴板。", "success");
+    } catch (error) {
+      setDedupeStatus("复制失败，请手动复制结果。", "error");
+    }
+  }
+
+  function clearDedupe() {
+    input.value = "";
+    output.value = "";
+    setDedupeStatus("已清空文本。", "success");
+    input.focus();
+  }
+
+  function loadDedupeSample() {
+    input.value = "apple\nbanana\nApple\norange\nbanana\n\npear\norange";
+    trimInput.checked = true;
+    emptyInput.checked = true;
+    sortInput.checked = true;
+    caseInput.checked = true;
+    transformTextLines();
+  }
+
+  function setDedupeStatus(message, type) {
+    statusBox.textContent = message;
+    statusBox.className = `json-status ${type || ""}`.trim();
+    statusBox.hidden = !message;
+  }
+}
+
+function initPasswordTool() {
+  const output = document.querySelector("#passwordOutput");
+  if (!output) return;
+
+  const lengthInput = document.querySelector("#passwordLengthInput");
+  const countInput = document.querySelector("#passwordCountInput");
+  const upperInput = document.querySelector("#passwordUpperInput");
+  const lowerInput = document.querySelector("#passwordLowerInput");
+  const numberInput = document.querySelector("#passwordNumberInput");
+  const symbolInput = document.querySelector("#passwordSymbolInput");
+  const generateButton = document.querySelector("#passwordGenerateButton");
+  const copyButton = document.querySelector("#passwordCopyButton");
+  const clearButton = document.querySelector("#passwordClearButton");
+  const sampleButton = document.querySelector("#passwordSampleButton");
+  const statusBox = document.querySelector("#passwordStatus");
+
+  generateButton.addEventListener("click", () => runGenerateAction(generateButton, generatePasswords));
+  copyButton.addEventListener("click", copyPasswords);
+  clearButton.addEventListener("click", clearPasswords);
+  sampleButton.addEventListener("click", loadPasswordSample);
+
+  loadPasswordSample();
+
+  function generatePasswords() {
+    const length = Math.min(64, Math.max(6, Number(lengthInput.value) || 16));
+    const count = Math.min(50, Math.max(1, Number(countInput.value) || 5));
+    const groups = [
+      upperInput.checked ? "ABCDEFGHJKLMNPQRSTUVWXYZ" : "",
+      lowerInput.checked ? "abcdefghijkmnopqrstuvwxyz" : "",
+      numberInput.checked ? "23456789" : "",
+      symbolInput.checked ? "!@#$%^&*()-_=+[]{};:,.?" : ""
+    ].filter(Boolean);
+
+    if (groups.length === 0) {
+      setPasswordStatus("请至少选择一种字符类型。", "error");
+      return false;
+    }
+
+    const pool = groups.join("");
+    const passwords = Array.from({ length: count }, () => createPassword(length, groups, pool));
+    output.value = passwords.join("\n");
+    setPasswordStatus(`已生成 ${count} 个 ${length} 位随机密码。`, "success");
+    return true;
+  }
+
+  function createPassword(length, groups, pool) {
+    const chars = groups.map((group) => group[randomInt(group.length)]);
+    while (chars.length < length) {
+      chars.push(pool[randomInt(pool.length)]);
+    }
+    return shuffle(chars).join("");
+  }
+
+  function randomInt(max) {
+    const buffer = new Uint32Array(1);
+    crypto.getRandomValues(buffer);
+    return buffer[0] % max;
+  }
+
+  function shuffle(values) {
+    for (let index = values.length - 1; index > 0; index -= 1) {
+      const swapIndex = randomInt(index + 1);
+      [values[index], values[swapIndex]] = [values[swapIndex], values[index]];
+    }
+    return values;
+  }
+
+  async function copyPasswords() {
+    if (!output.value) {
+      setPasswordStatus("当前没有可复制的密码。", "error");
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(output.value);
+      setPasswordStatus("密码已复制到剪贴板。", "success");
+    } catch (error) {
+      setPasswordStatus("复制失败，请手动复制结果。", "error");
+    }
+  }
+
+  function clearPasswords() {
+    output.value = "";
+    setPasswordStatus("已清空生成结果。", "success");
+  }
+
+  function loadPasswordSample() {
+    lengthInput.value = "16";
+    countInput.value = "5";
+    upperInput.checked = true;
+    lowerInput.checked = true;
+    numberInput.checked = true;
+    symbolInput.checked = true;
+    generatePasswords();
+  }
+
+  function setPasswordStatus(message, type) {
+    statusBox.textContent = message;
+    statusBox.className = `json-status ${type || ""}`.trim();
+    statusBox.hidden = !message;
+  }
+}
+
+function initColorTool() {
+  const input = document.querySelector("#colorInput");
+  if (!input) return;
+
+  const preview = document.querySelector("#colorPreview");
+  const hexOutput = document.querySelector("#colorHexOutput");
+  const rgbOutput = document.querySelector("#colorRgbOutput");
+  const hslOutput = document.querySelector("#colorHslOutput");
+  const runButton = document.querySelector("#colorConvertButton");
+  const copyButton = document.querySelector("#colorCopyButton");
+  const clearButton = document.querySelector("#colorClearButton");
+  const sampleButton = document.querySelector("#colorSampleButton");
+  const statusBox = document.querySelector("#colorStatus");
+
+  runButton.addEventListener("click", () => runGenerateAction(runButton, convertColor));
+  copyButton.addEventListener("click", copyColor);
+  clearButton.addEventListener("click", clearColor);
+  sampleButton.addEventListener("click", loadColorSample);
+
+  loadColorSample();
+
+  function convertColor() {
+    const color = parseColor(input.value.trim());
+    if (!color) {
+      setColorStatus("请输入有效颜色，例如 #0f6970、rgb(15,105,112) 或 hsl(184,76%,25%)。", "error");
+      input.focus();
+      return false;
+    }
+
+    const hsl = rgbToHsl(color.r, color.g, color.b);
+    const hex = rgbToHex(color.r, color.g, color.b);
+    const rgb = `rgb(${color.r}, ${color.g}, ${color.b})`;
+    const hslText = `hsl(${hsl.h}, ${hsl.s}%, ${hsl.l}%)`;
+    preview.style.background = hex;
+    preview.textContent = hex;
+    hexOutput.value = hex;
+    rgbOutput.value = rgb;
+    hslOutput.value = hslText;
+    setColorStatus("颜色转换完成。", "success");
+    return true;
+  }
+
+  async function copyColor() {
+    const value = [hexOutput.value, rgbOutput.value, hslOutput.value].filter(Boolean).join("\n");
+    if (!value) {
+      setColorStatus("当前没有可复制的颜色结果。", "error");
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(value);
+      setColorStatus("颜色结果已复制到剪贴板。", "success");
+    } catch (error) {
+      setColorStatus("复制失败，请手动复制结果。", "error");
+    }
+  }
+
+  function clearColor() {
+    input.value = "";
+    preview.style.background = "#f8fbf9";
+    preview.textContent = "预览";
+    hexOutput.value = "";
+    rgbOutput.value = "";
+    hslOutput.value = "";
+    setColorStatus("已清空颜色内容。", "success");
+    input.focus();
+  }
+
+  function loadColorSample() {
+    input.value = "#0f6970";
+    convertColor();
+  }
+
+  function setColorStatus(message, type) {
+    statusBox.textContent = message;
+    statusBox.className = `json-status ${type || ""}`.trim();
+    statusBox.hidden = !message;
+  }
+}
+
+function initCaseTool() {
+  const input = document.querySelector("#caseInput");
+  if (!input) return;
+
+  const output = document.querySelector("#caseOutput");
+  const modeSelect = document.querySelector("#caseModeSelect");
+  const runButton = document.querySelector("#caseConvertButton");
+  const copyButton = document.querySelector("#caseCopyButton");
+  const clearButton = document.querySelector("#caseClearButton");
+  const sampleButton = document.querySelector("#caseSampleButton");
+  const statusBox = document.querySelector("#caseStatus");
+
+  runButton.addEventListener("click", () => runGenerateAction(runButton, convertCase));
+  copyButton.addEventListener("click", copyCase);
+  clearButton.addEventListener("click", clearCase);
+  sampleButton.addEventListener("click", loadCaseSample);
+
+  loadCaseSample();
+
+  function convertCase() {
+    const words = splitCaseWords(input.value);
+    if (words.length === 0) {
+      setCaseStatus("请输入需要转换的文本。", "error");
+      input.focus();
+      return false;
+    }
+
+    const mode = modeSelect.value;
+    const result = formatCaseWords(words, mode);
+    output.value = result;
+    setCaseStatus(`已转换为 ${modeSelect.options[modeSelect.selectedIndex].textContent}。`, "success");
+    return true;
+  }
+
+  async function copyCase() {
+    if (!output.value) {
+      setCaseStatus("当前没有可复制的转换结果。", "error");
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(output.value);
+      setCaseStatus("结果已复制到剪贴板。", "success");
+    } catch (error) {
+      setCaseStatus("复制失败，请手动复制结果。", "error");
+    }
+  }
+
+  function clearCase() {
+    input.value = "";
+    output.value = "";
+    setCaseStatus("已清空文本。", "success");
+    input.focus();
+  }
+
+  function loadCaseSample() {
+    input.value = "user profile page title";
+    modeSelect.value = "camel";
+    convertCase();
+  }
+
+  function setCaseStatus(message, type) {
+    statusBox.textContent = message;
+    statusBox.className = `json-status ${type || ""}`.trim();
+    statusBox.hidden = !message;
+  }
+}
+
+function initJwtTool() {
+  const input = document.querySelector("#jwtInput");
+  if (!input) return;
+
+  const headerOutput = document.querySelector("#jwtHeaderOutput");
+  const payloadOutput = document.querySelector("#jwtPayloadOutput");
+  const runButton = document.querySelector("#jwtParseButton");
+  const copyButton = document.querySelector("#jwtCopyButton");
+  const clearButton = document.querySelector("#jwtClearButton");
+  const sampleButton = document.querySelector("#jwtSampleButton");
+  const statusBox = document.querySelector("#jwtStatus");
+  const resultTabs = document.querySelectorAll("[data-jwt-tab]");
+  const resultPanes = document.querySelectorAll("[data-jwt-pane]");
+
+  runButton.addEventListener("click", () => runGenerateAction(runButton, parseJwt));
+  copyButton.addEventListener("click", copyJwt);
+  clearButton.addEventListener("click", clearJwt);
+  sampleButton.addEventListener("click", loadJwtSample);
+  resultTabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      const target = tab.dataset.jwtTab;
+      resultTabs.forEach((item) => {
+        const active = item === tab;
+        item.classList.toggle("active", active);
+        item.setAttribute("aria-selected", String(active));
+      });
+      resultPanes.forEach((pane) => {
+        const active = pane.dataset.jwtPane === target;
+        pane.classList.toggle("active", active);
+        pane.hidden = !active;
+      });
+    });
+  });
+
+  loadJwtSample();
+
+  function parseJwt() {
+    const token = input.value.trim();
+    const parts = token.split(".");
+    if (parts.length < 2) {
+      setJwtStatus("请输入标准 JWT，至少包含 header.payload.signature 三段。", "error");
+      input.focus();
+      return false;
+    }
+
+    try {
+      const header = JSON.parse(base64UrlDecode(parts[0]));
+      const payload = JSON.parse(base64UrlDecode(parts[1]));
+      headerOutput.value = JSON.stringify(header, null, 2);
+      payloadOutput.value = JSON.stringify(payload, null, 2);
+      const exp = typeof payload.exp === "number" ? `；过期时间：${formatLocalDateTime(new Date(payload.exp * 1000))}` : "";
+      setJwtStatus(`JWT 解析完成。本工具只解码内容，不验证签名${exp}。`, "success");
+      return true;
+    } catch (error) {
+      setJwtStatus("JWT 解析失败，请检查 token 是否完整且 Base64URL 内容有效。", "error");
+      return false;
+    }
+  }
+
+  async function copyJwt() {
+    const value = `Header:\n${headerOutput.value}\n\nPayload:\n${payloadOutput.value}`.trim();
+    if (!headerOutput.value && !payloadOutput.value) {
+      setJwtStatus("当前没有可复制的解析结果。", "error");
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(value);
+      setJwtStatus("解析结果已复制到剪贴板。", "success");
+    } catch (error) {
+      setJwtStatus("复制失败，请手动复制结果。", "error");
+    }
+  }
+
+  function clearJwt() {
+    input.value = "";
+    headerOutput.value = "";
+    payloadOutput.value = "";
+    setJwtStatus("已清空 JWT 内容。", "success");
+    input.focus();
+  }
+
+  function loadJwtSample() {
+    input.value = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMDAxIiwibmFtZSI6IlQtSHViIFVzZXIiLCJyb2xlIjoiZGVtbyIsImlhdCI6MTcyMDAwMDAwMCwiZXhwIjo0MTAyNDQ0ODAwfQ.demo-signature";
+    parseJwt();
+  }
+
+  function setJwtStatus(message, type) {
+    statusBox.textContent = message;
+    statusBox.className = `json-status ${type || ""}`.trim();
+    statusBox.hidden = !message;
+  }
+}
+
+function initCronTool() {
+  const input = document.querySelector("#cronInput");
+  if (!input) return;
+
+  const output = document.querySelector("#cronOutput");
+  const runButton = document.querySelector("#cronParseButton");
+  const copyButton = document.querySelector("#cronCopyButton");
+  const clearButton = document.querySelector("#cronClearButton");
+  const sampleButton = document.querySelector("#cronSampleButton");
+  const statusBox = document.querySelector("#cronStatus");
+
+  runButton.addEventListener("click", () => runGenerateAction(runButton, parseCron));
+  copyButton.addEventListener("click", copyCron);
+  clearButton.addEventListener("click", clearCron);
+  sampleButton.addEventListener("click", loadCronSample);
+
+  loadCronSample();
+
+  function parseCron() {
+    const expression = input.value.trim();
+    const fields = expression.split(/\s+/);
+    if (fields.length !== 5) {
+      setCronStatus("请输入 5 段 Cron 表达式：分钟 小时 日期 月份 星期。", "error");
+      input.focus();
+      return false;
+    }
+
+    try {
+      const cron = {
+        minute: parseCronField(fields[0], 0, 59),
+        hour: parseCronField(fields[1], 0, 23),
+        day: parseCronField(fields[2], 1, 31),
+        month: parseCronField(fields[3], 1, 12),
+        weekday: parseCronField(fields[4], 0, 6, true)
+      };
+      const dates = nextCronDates(cron, 8);
+      output.value = dates.map((date, index) => `${index + 1}. ${formatLocalDateTime(date)}`).join("\n");
+      setCronStatus("Cron 表达式解析完成，已列出接下来 8 次执行时间。", "success");
+      return true;
+    } catch (error) {
+      setCronStatus(error.message || "Cron 表达式解析失败，请检查字段范围。", "error");
+      return false;
+    }
+  }
+
+  async function copyCron() {
+    if (!output.value) {
+      setCronStatus("当前没有可复制的解析结果。", "error");
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(output.value);
+      setCronStatus("执行时间已复制到剪贴板。", "success");
+    } catch (error) {
+      setCronStatus("复制失败，请手动复制结果。", "error");
+    }
+  }
+
+  function clearCron() {
+    input.value = "";
+    output.value = "";
+    setCronStatus("已清空 Cron 内容。", "success");
+    input.focus();
+  }
+
+  function loadCronSample() {
+    input.value = "*/15 9-18 * * 1-5";
+    parseCron();
+  }
+
+  function setCronStatus(message, type) {
+    statusBox.textContent = message;
+    statusBox.className = `json-status ${type || ""}`.trim();
+    statusBox.hidden = !message;
+  }
+}
+
+function initUrlParserTool() {
+  const input = document.querySelector("#urlParserInput");
+  const output = document.querySelector("#urlParserOutput");
+  const status = document.querySelector("#urlParserStatus");
+  const parseButton = document.querySelector("#urlParserRunButton");
+  const copyButton = document.querySelector("#urlParserCopyButton");
+  const clearButton = document.querySelector("#urlParserClearButton");
+  const sampleButton = document.querySelector("#urlParserSampleButton");
+  if (!input || !output || !status || !parseButton || !copyButton || !clearButton || !sampleButton) return;
+
+  const parse = () => {
+    const raw = input.value.trim();
+    if (!raw) return setToolStatus(status, "请输入需要解析的网址。", true);
+    try {
+      const url = new URL(/^[a-z][a-z\d+.-]*:\/\//i.test(raw) ? raw : `https://${raw}`);
+      const params = {};
+      url.searchParams.forEach((value, key) => {
+        if (Object.prototype.hasOwnProperty.call(params, key)) {
+          params[key] = Array.isArray(params[key]) ? [...params[key], value] : [params[key], value];
+        } else params[key] = value;
+      });
+      output.value = JSON.stringify({
+        href: url.href,
+        protocol: url.protocol.replace(":", ""),
+        hostname: url.hostname,
+        port: url.port || "默认端口",
+        pathname: url.pathname || "/",
+        hash: url.hash || "无",
+        query: params
+      }, null, 2);
+      setToolStatus(status, "已解析 URL 结构。", false);
+    } catch (error) {
+      setToolStatus(status, "URL 格式无效，请检查协议、域名或特殊字符。", true);
+    }
+  };
+
+  parseButton.addEventListener("click", parse);
+  sampleButton.addEventListener("click", () => { input.value = "https://example.com/products/list?category=tools&tag=online#details"; parse(); });
+  clearButton.addEventListener("click", () => { input.value = ""; output.value = ""; status.hidden = true; input.focus(); });
+  copyButton.addEventListener("click", async () => {
+    if (!output.value) return setToolStatus(status, "请先解析 URL。", true);
+    try { await navigator.clipboard.writeText(output.value); setToolStatus(status, "解析结果已复制。", false); } catch { setToolStatus(status, "复制失败，请手动复制结果。", true); }
+  });
+}
+
+function initJsonToCsvTool() {
+  const input = document.querySelector("#jsonCsvInput");
+  const output = document.querySelector("#jsonCsvOutput");
+  const status = document.querySelector("#jsonCsvStatus");
+  const runButton = document.querySelector("#jsonCsvRunButton");
+  const copyButton = document.querySelector("#jsonCsvCopyButton");
+  const clearButton = document.querySelector("#jsonCsvClearButton");
+  const sampleButton = document.querySelector("#jsonCsvSampleButton");
+  if (!input || !output || !status || !runButton || !copyButton || !clearButton || !sampleButton) return;
+
+  const convert = () => {
+    try {
+      const value = JSON.parse(input.value);
+      const rows = Array.isArray(value) ? value : value.data;
+      if (!Array.isArray(rows) || rows.length === 0 || rows.some((row) => !row || Array.isArray(row) || typeof row !== "object")) {
+        throw new Error("请输入对象数组，或包含 data 对象数组的 JSON。");
+      }
+      const headers = [...new Set(rows.flatMap((row) => Object.keys(row)))];
+      const escape = (cell) => {
+        const text = cell === null || cell === undefined ? "" : typeof cell === "object" ? JSON.stringify(cell) : String(cell);
+        return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+      };
+      output.value = [headers.map(escape).join(","), ...rows.map((row) => headers.map((header) => escape(row[header])).join(","))].join("\n");
+      setToolStatus(status, `已转换 ${rows.length} 行、${headers.length} 列。`, false);
+    } catch (error) {
+      setToolStatus(status, error.message || "JSON 格式无效。", true);
+    }
+  };
+
+  runButton.addEventListener("click", convert);
+  sampleButton.addEventListener("click", () => { input.value = '[\n  {"name":"Alice","role":"编辑","score":92},\n  {"name":"Bob","role":"访客","score":86}\n]'; convert(); });
+  clearButton.addEventListener("click", () => { input.value = ""; output.value = ""; status.hidden = true; input.focus(); });
+  copyButton.addEventListener("click", async () => {
+    if (!output.value) return setToolStatus(status, "请先转换 JSON。", true);
+    try { await navigator.clipboard.writeText(output.value); setToolStatus(status, "CSV 已复制。", false); } catch { setToolStatus(status, "复制失败，请手动复制结果。", true); }
+  });
+}
+
+function initTextStatsTool() {
+  const input = document.querySelector("#textStatsInput");
+  const output = document.querySelector("#textStatsOutput");
+  const status = document.querySelector("#textStatsStatus");
+  const runButton = document.querySelector("#textStatsRunButton");
+  const copyButton = document.querySelector("#textStatsCopyButton");
+  const clearButton = document.querySelector("#textStatsClearButton");
+  const sampleButton = document.querySelector("#textStatsSampleButton");
+  if (!input || !output || !status || !runButton || !copyButton || !clearButton || !sampleButton) return;
+
+  const calculate = () => {
+    const value = input.value;
+    if (!value) return setToolStatus(status, "请输入需要统计的文本。", true);
+    const characters = [...value].length;
+    const noWhitespace = [...value.replace(/\s/g, "")].length;
+    const lines = value.split(/\r?\n/).length;
+    const words = value.trim().match(/[A-Za-z0-9]+(?:['-][A-Za-z0-9]+)*/g)?.length || 0;
+    const chinese = value.match(/[\u3400-\u9fff]/g)?.length || 0;
+    output.value = [
+      `字符数（含空格）：${characters}`,
+      `字符数（不含空格）：${noWhitespace}`,
+      `行数：${lines}`,
+      `英文单词数：${words}`,
+      `中文字符数：${chinese}`
+    ].join("\n");
+    setToolStatus(status, "统计完成。", false);
+  };
+
+  runButton.addEventListener("click", calculate);
+  sampleButton.addEventListener("click", () => { input.value = "写清楚，做得快。\nUse simple tools to finish small tasks."; calculate(); });
+  clearButton.addEventListener("click", () => { input.value = ""; output.value = ""; status.hidden = true; input.focus(); });
+  copyButton.addEventListener("click", async () => {
+    if (!output.value) return setToolStatus(status, "请先统计文本。", true);
+    try { await navigator.clipboard.writeText(output.value); setToolStatus(status, "统计结果已复制。", false); } catch { setToolStatus(status, "复制失败，请手动复制结果。", true); }
+  });
+}
+
+function initTimezoneConverterTool() {
+  const datetime = document.querySelector("#timezoneDateTime");
+  const source = document.querySelector("#timezoneSource");
+  const target = document.querySelector("#timezoneTarget");
+  const output = document.querySelector("#timezoneOutput");
+  const status = document.querySelector("#timezoneStatus");
+  const runButton = document.querySelector("#timezoneConvertButton");
+  const copyButton = document.querySelector("#timezoneCopyButton");
+  const sampleButton = document.querySelector("#timezoneSampleButton");
+  const nowButton = document.querySelector("#timezoneNowButton");
+  if (!datetime || !source || !target || !output || !status || !runButton || !copyButton || !sampleButton || !nowButton) return;
+
+  const offsetAt = (date, timeZone) => {
+    const parts = new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" }).formatToParts(date);
+    const value = Object.fromEntries(parts.filter((part) => part.type !== "literal").map((part) => [part.type, part.value]));
+    return Date.UTC(value.year, Number(value.month) - 1, value.day, value.hour, value.minute, value.second) - date.getTime();
+  };
+  const format = (date, timeZone) => new Intl.DateTimeFormat("zh-CN", { timeZone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23", timeZoneName: "short" }).format(date);
+  const convert = () => {
+    if (!datetime.value) return setToolStatus(status, "请选择日期和时间。", true);
+    const [datePart, timePart] = datetime.value.split("T");
+    const [year, month, day] = datePart.split("-").map(Number);
+    const [hour, minute] = timePart.split(":").map(Number);
+    const localAsUtc = new Date(Date.UTC(year, month - 1, day, hour, minute));
+    let instant = new Date(localAsUtc.getTime() - offsetAt(localAsUtc, source.value));
+    instant = new Date(localAsUtc.getTime() - offsetAt(instant, source.value));
+    output.value = [`原时区：${format(instant, source.value)}`, `目标时区：${format(instant, target.value)}`, `UTC：${instant.toISOString().replace("T", " ").replace(".000Z", " UTC")}`].join("\n");
+    setToolStatus(status, "换算完成。夏令时规则会按所选时区自动处理。", false);
+  };
+  const setNow = () => { const now = new Date(); datetime.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}T${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`; convert(); };
+  runButton.addEventListener("click", convert); nowButton.addEventListener("click", setNow);
+  sampleButton.addEventListener("click", () => { datetime.value = "2026-07-11T09:30"; source.value = "Asia/Shanghai"; target.value = "America/New_York"; convert(); });
+  copyButton.addEventListener("click", async () => { if (!output.value) return setToolStatus(status, "请先完成换算。", true); try { await navigator.clipboard.writeText(output.value); setToolStatus(status, "换算结果已复制。", false); } catch { setToolStatus(status, "复制失败，请手动复制结果。", true); } });
+}
+
+function initUtmAnalyzerTool() {
+  const input = document.querySelector("#utmAnalyzerInput"); const output = document.querySelector("#utmAnalyzerOutput"); const status = document.querySelector("#utmAnalyzerStatus");
+  const runButton = document.querySelector("#utmAnalyzerRunButton"); const copyButton = document.querySelector("#utmAnalyzerCopyButton"); const clearButton = document.querySelector("#utmAnalyzerClearButton"); const sampleButton = document.querySelector("#utmAnalyzerSampleButton");
+  if (!input || !output || !status || !runButton || !copyButton || !clearButton || !sampleButton) return;
+  const analyze = () => {
+    const lines = input.value.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+    if (!lines.length) return setToolStatus(status, "每行输入一条推广链接。", true);
+    const keys = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"];
+    const rows = lines.map((line, index) => { try { const url = new URL(line); return { index: index + 1, host: url.hostname, ...Object.fromEntries(keys.map((key) => [key, url.searchParams.get(key) || "-"])) }; } catch { throw new Error(`第 ${index + 1} 行不是有效 URL。`); } });
+    output.value = ["序号\t域名\t来源\t媒介\t活动\t关键词\t内容", ...rows.map((row) => [row.index, row.host, row.utm_source, row.utm_medium, row.utm_campaign, row.utm_term, row.utm_content].join("\t"))].join("\n");
+    const missing = rows.filter((row) => row.utm_source === "-" || row.utm_medium === "-" || row.utm_campaign === "-").length;
+    setToolStatus(status, missing ? `已解析 ${rows.length} 条链接，其中 ${missing} 条缺少核心 UTM 参数。` : `已解析 ${rows.length} 条链接，核心 UTM 参数完整。`, false);
+  };
+  runButton.addEventListener("click", () => { try { analyze(); } catch (error) { setToolStatus(status, error.message, true); } });
+  sampleButton.addEventListener("click", () => { input.value = "https://example.com/?utm_source=wechat&utm_medium=social&utm_campaign=summer\nhttps://example.com/?utm_source=google&utm_medium=cpc&utm_campaign=summer&utm_content=a01"; analyze(); });
+  clearButton.addEventListener("click", () => { input.value = ""; output.value = ""; status.hidden = true; input.focus(); });
+  copyButton.addEventListener("click", async () => { if (!output.value) return setToolStatus(status, "请先解析推广链接。", true); try { await navigator.clipboard.writeText(output.value); setToolStatus(status, "结果已复制，可直接粘贴到表格。", false); } catch { setToolStatus(status, "复制失败，请手动复制结果。", true); } });
+}
+
+function initKeywordGrouperTool() {
+  const input = document.querySelector("#keywordGrouperInput"); const rules = document.querySelector("#keywordGrouperRules"); const output = document.querySelector("#keywordGrouperOutput"); const status = document.querySelector("#keywordGrouperStatus");
+  const runButton = document.querySelector("#keywordGrouperRunButton"); const copyButton = document.querySelector("#keywordGrouperCopyButton"); const clearButton = document.querySelector("#keywordGrouperClearButton"); const sampleButton = document.querySelector("#keywordGrouperSampleButton");
+  if (!input || !rules || !output || !status || !runButton || !copyButton || !clearButton || !sampleButton) return;
+  const group = () => {
+    const keywords = input.value.split(/\r?\n/).map((value) => value.trim()).filter(Boolean);
+    const groups = rules.value.split(/\r?\n/).map((line) => { const [name, terms] = line.split(/[:：]/); return { name: name?.trim(), terms: terms?.split(/[，,]/).map((term) => term.trim().toLowerCase()).filter(Boolean) || [] }; }).filter((item) => item.name && item.terms.length);
+    if (!keywords.length || !groups.length) return setToolStatus(status, "请输入关键词，并至少配置一条“分组名：匹配词”规则。", true);
+    const result = new Map(groups.map((item) => [item.name, []])); const other = [];
+    keywords.forEach((keyword) => { const match = groups.find((item) => item.terms.some((term) => keyword.toLowerCase().includes(term))); if (match) result.get(match.name).push(keyword); else other.push(keyword); });
+    output.value = [...groups.map((item) => `【${item.name}】\n${result.get(item.name).join("\n") || "（无匹配）"}`), `【未分组】\n${other.join("\n") || "（无匹配）"}`].join("\n\n");
+    setToolStatus(status, `已处理 ${keywords.length} 个关键词，命中 ${groups.length} 个分组规则。`, false);
+  };
+  runButton.addEventListener("click", group); sampleButton.addEventListener("click", () => { input.value = "无线蓝牙耳机\n降噪耳机推荐\n手机壳透明\niPhone 手机壳"; rules.value = "耳机：耳机,降噪\n手机壳：手机壳,保护壳"; group(); });
+  clearButton.addEventListener("click", () => { input.value = ""; rules.value = ""; output.value = ""; status.hidden = true; input.focus(); }); copyButton.addEventListener("click", async () => { if (!output.value) return setToolStatus(status, "请先完成分组。", true); try { await navigator.clipboard.writeText(output.value); setToolStatus(status, "分组结果已复制。", false); } catch { setToolStatus(status, "复制失败，请手动复制结果。", true); } });
+}
+
+function initBatchReplaceTool() {
+  const input = document.querySelector("#batchReplaceInput"); const rules = document.querySelector("#batchReplaceRules"); const output = document.querySelector("#batchReplaceOutput"); const status = document.querySelector("#batchReplaceStatus");
+  const runButton = document.querySelector("#batchReplaceRunButton"); const copyButton = document.querySelector("#batchReplaceCopyButton"); const clearButton = document.querySelector("#batchReplaceClearButton"); const sampleButton = document.querySelector("#batchReplaceSampleButton");
+  if (!input || !rules || !output || !status || !runButton || !copyButton || !clearButton || !sampleButton) return;
+  const replace = () => {
+    const entries = rules.value.split(/\r?\n/).map((line) => line.trim()).filter(Boolean).map((line, index) => { const match = line.match(/^(.*?)\s*(?:=>|→)\s*(.*)$/); if (!match || !match[1]) throw new Error(`第 ${index + 1} 条规则格式应为“查找 => 替换”。`); return [match[1], match[2]]; });
+    if (!input.value || !entries.length) return setToolStatus(status, "请输入原文，并至少配置一条替换规则。", true);
+    output.value = entries.reduce((value, [from, to]) => value.split(from).join(to), input.value); setToolStatus(status, `已按 ${entries.length} 条规则完成替换。`, false);
+  };
+  runButton.addEventListener("click", () => { try { replace(); } catch (error) { setToolStatus(status, error.message, true); } }); sampleButton.addEventListener("click", () => { input.value = "夏季活动 - 新品上线\n活动页面：/summer"; rules.value = "夏季 => 夏日\n活动 => 专题\n/summer => /campaign/summer"; replace(); });
+  clearButton.addEventListener("click", () => { input.value = ""; rules.value = ""; output.value = ""; status.hidden = true; input.focus(); }); copyButton.addEventListener("click", async () => { if (!output.value) return setToolStatus(status, "请先完成替换。", true); try { await navigator.clipboard.writeText(output.value); setToolStatus(status, "替换结果已复制。", false); } catch { setToolStatus(status, "复制失败，请手动复制结果。", true); } });
+}
+
+function initCharacterLimitTool() {
+  const title = document.querySelector("#limitTitle"); const description = document.querySelector("#limitDescription"); const content = document.querySelector("#limitContent"); const output = document.querySelector("#characterLimitOutput"); const status = document.querySelector("#characterLimitStatus");
+  const runButton = document.querySelector("#characterLimitRunButton"); const copyButton = document.querySelector("#characterLimitCopyButton"); const clearButton = document.querySelector("#characterLimitClearButton"); const sampleButton = document.querySelector("#characterLimitSampleButton");
+  if (!title || !description || !content || !output || !status || !runButton || !copyButton || !clearButton || !sampleButton) return;
+  const check = () => {
+    const fields = [["标题", title.value, 30], ["描述", description.value, 80], ["正文摘要", content.value, 200]];
+    output.value = fields.map(([name, value, limit]) => { const length = [...value].length; return `${name}：${length}/${limit} ${length > limit ? "超出 " + (length - limit) + " 个字符" : "剩余 " + (limit - length) + " 个字符"}`; }).join("\n");
+    setToolStatus(status, fields.some(([, value, limit]) => [...value].length > limit) ? "存在超限字段，请调整后再发布。" : "全部字段都在建议限制内。", false);
+  };
+  runButton.addEventListener("click", check); sampleButton.addEventListener("click", () => { title.value = "夏日新品限时优惠"; description.value = "精选夏日好物限时上线，领取优惠后即可下单。"; content.value = "活动摘要示例：适合用于落地页、社交平台和广告素材发布前的篇幅检查。"; check(); });
+  clearButton.addEventListener("click", () => { title.value = ""; description.value = ""; content.value = ""; output.value = ""; status.hidden = true; title.focus(); }); copyButton.addEventListener("click", async () => { if (!output.value) return setToolStatus(status, "请先检查字符限制。", true); try { await navigator.clipboard.writeText(output.value); setToolStatus(status, "检查结果已复制。", false); } catch { setToolStatus(status, "复制失败，请手动复制结果。", true); } });
+}
+
+function initRunningPaceTool() {
+  const root = document.querySelector("#runningPaceTool");
+  if (!root) return;
+  const modeButtons = [...root.querySelectorAll("[data-pace-mode]")];
+  const modeInput = root.querySelector("#paceMode");
+  const distance = root.querySelector("#paceDistance");
+  const hours = root.querySelector("#paceHours");
+  const minutes = root.querySelector("#paceMinutes");
+  const seconds = root.querySelector("#paceSeconds");
+  const paceMinutes = root.querySelector("#pacePaceMinutes");
+  const paceSeconds = root.querySelector("#pacePaceSeconds");
+  const output = root.querySelector("#runningPaceOutput");
+  const status = root.querySelector("#runningPaceStatus");
+  const calculateButton = root.querySelector("#runningPaceCalculate");
+  const copyButton = root.querySelector("#runningPaceCopy");
+  const sampleButton = root.querySelector("#runningPaceSample");
+  const resetButton = root.querySelector("#runningPaceReset");
+  const setMode = (mode) => {
+    modeInput.value = mode;
+    modeButtons.forEach((button) => button.classList.toggle("active", button.dataset.paceMode === mode));
+    root.querySelectorAll("[data-pace-fields]").forEach((group) => { group.hidden = group.dataset.paceFields.split(" ").includes(mode); });
+    output.value = ""; status.hidden = true;
+  };
+  const formatTime = (totalSeconds) => {
+    const rounded = Math.round(totalSeconds); const h = Math.floor(rounded / 3600); const m = Math.floor((rounded % 3600) / 60); const s = rounded % 60;
+    return h ? `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}` : `${m}:${String(s).padStart(2, "0")}`;
+  };
+  const calculate = () => {
+    const mode = modeInput.value; const km = Number(distance.value); const total = Number(hours.value || 0) * 3600 + Number(minutes.value || 0) * 60 + Number(seconds.value || 0); const pace = Number(paceMinutes.value || 0) * 60 + Number(paceSeconds.value || 0);
+    try {
+      let resolvedDistance = km; let resolvedTime = total; let resolvedPace = pace;
+      if (mode === "pace") { if (!(km > 0) || !(total > 0)) throw new Error("请输入大于 0 的距离和用时。"); resolvedPace = total / km; }
+      if (mode === "time") { if (!(km > 0) || !(pace > 0)) throw new Error("请输入大于 0 的距离和配速。"); resolvedTime = km * pace; }
+      if (mode === "distance") { if (!(total > 0) || !(pace > 0)) throw new Error("请输入大于 0 的用时和配速。"); resolvedDistance = total / pace; }
+      const speed = 3600 / resolvedPace;
+      output.value = [
+        `距离：${resolvedDistance.toFixed(resolvedDistance < 10 ? 2 : 1)} km`,
+        `总用时：${formatTime(resolvedTime)}`,
+        `平均配速：${formatTime(resolvedPace)} /km`,
+        `平均速度：${speed.toFixed(2)} km/h`,
+        "",
+        "常用分段预估",
+        `1 km：${formatTime(resolvedPace)}`,
+        `5 km：${formatTime(resolvedPace * 5)}`,
+        `10 km：${formatTime(resolvedPace * 10)}`
+      ].join("\n");
+      setToolStatus(status, "计算完成。分段时间按全程平均配速估算。", false);
+    } catch (error) { setToolStatus(status, error.message, true); }
+  };
+  modeButtons.forEach((button) => button.addEventListener("click", () => setMode(button.dataset.paceMode)));
+  calculateButton.addEventListener("click", calculate);
+  sampleButton.addEventListener("click", () => { setMode("pace"); distance.value = "10"; hours.value = "0"; minutes.value = "52"; seconds.value = "30"; calculate(); });
+  resetButton.addEventListener("click", () => { root.querySelectorAll("input").forEach((input) => { if (input.type !== "hidden") input.value = ""; }); output.value = ""; status.hidden = true; setMode("pace"); });
+  copyButton.addEventListener("click", async () => { if (!output.value) return setToolStatus(status, "请先完成计算。", true); try { await navigator.clipboard.writeText(output.value); setToolStatus(status, "结果已复制。", false); } catch { setToolStatus(status, "复制失败，请手动复制结果。", true); } });
+  setMode("pace");
+}
+
+function initRunalyzePaceTool() {
+  const root = document.querySelector("#runalyzePaceTool");
+  if (!root) return;
+  const value = root.querySelector("#runalyzePaceValue");
+  const unit = root.querySelector("#runalyzePaceUnit");
+  const output = root.querySelector("#runalyzePaceOutput");
+  const status = root.querySelector("#runalyzePaceStatus");
+  const calculateButton = root.querySelector("#runalyzePaceCalculate");
+  const copyButton = root.querySelector("#runalyzePaceCopy");
+  const sampleButton = root.querySelector("#runalyzePaceSample");
+  const resetButton = root.querySelector("#runalyzePaceReset");
+  if (!value || !unit || !output || !status || !calculateButton || !copyButton || !sampleButton || !resetButton) return;
+
+  const parsePace = (raw) => {
+    const normalized = raw.trim().replace(/,/g, ".");
+    if (!normalized) return 0;
+    const [minutesText, secondsText] = normalized.split(/[.:]/);
+    const minutes = Number(minutesText);
+    const seconds = secondsText === undefined ? 0 : Number(secondsText);
+    if (!Number.isFinite(minutes) || !Number.isFinite(seconds) || minutes < 0 || seconds < 0 || seconds >= 60) return NaN;
+    return minutes * 60 + seconds;
+  };
+  const formatPace = (seconds) => { const rounded = Math.round(seconds); return `${Math.floor(rounded / 60)}:${String(rounded % 60).padStart(2, "0")}`; };
+  const formatTime = (seconds) => {
+    const rounded = Math.round(seconds); const hours = Math.floor(rounded / 3600); const minutes = Math.floor((rounded % 3600) / 60); const rest = rounded % 60;
+    return hours ? `${hours}:${String(minutes).padStart(2, "0")}:${String(rest).padStart(2, "0")}` : `${minutes}:${String(rest).padStart(2, "0")}`;
+  };
+  const calculate = () => {
+    let paceSeconds = parsePace(value.value);
+    if (unit.value === "kmh" || unit.value === "mph") {
+      const speed = Number(value.value);
+      if (!Number.isFinite(speed) || speed <= 0) return setToolStatus(status, "请输入大于 0 的速度。", true);
+      paceSeconds = unit.value === "kmh" ? 3600 / speed : 3600 / (speed * 1.609344);
+    }
+    if (!Number.isFinite(paceSeconds) || paceSeconds <= 0) return setToolStatus(status, "请输入正确配速，例如 5:30 或 5.30。", true);
+    if (unit.value === "mi") paceSeconds /= 1.609344;
+    const speedKmh = 3600 / paceSeconds;
+    const rows = [["100 米", 0.1], ["400 米", 0.4], ["1 公里", 1], ["1 英里", 1.609344], ["5 公里", 5], ["10 公里", 10], ["半程马拉松", 21.0975], ["马拉松", 42.195]];
+    output.value = [
+      `配速：${formatPace(paceSeconds)} /km`,
+      `配速：${formatPace(paceSeconds * 1.609344)} /mi`,
+      `速度：${speedKmh.toFixed(2)} km/h`,
+      `速度：${(speedKmh / 1.609344).toFixed(2)} mph`,
+      "",
+      "标准距离完赛时间",
+      ...rows.map(([name, distance]) => `${name.padEnd(8, "　")} ${formatTime(paceSeconds * distance)}`)
+    ].join("\n");
+    setToolStatus(status, "换算完成。距离时间按匀速配速估算。", false);
+  };
+  calculateButton.addEventListener("click", calculate);
+  sampleButton.addEventListener("click", () => { value.value = "5.30"; unit.value = "km"; calculate(); });
+  resetButton.addEventListener("click", () => { value.value = ""; unit.value = "km"; output.value = ""; status.hidden = true; value.focus(); });
+  copyButton.addEventListener("click", async () => { if (!output.value) return setToolStatus(status, "请先完成换算。", true); try { await navigator.clipboard.writeText(output.value); setToolStatus(status, "换算表已复制。", false); } catch { setToolStatus(status, "复制失败，请手动复制结果。", true); } });
+  const query = new URLSearchParams(window.location.search);
+  const queryUnit = { "/km": "km", "/mi": "mi", "km/h": "kmh", mph: "mph" }[query.get("unit")];
+  if (query.get("pace")) {
+    value.value = query.get("pace");
+    if (queryUnit) unit.value = queryUnit;
+    calculate();
+  }
+}
+
+function parseColor(value) {
+  const hex = value.match(/^#?([a-f\d]{3}|[a-f\d]{6})$/i);
+  if (hex) {
+    const raw = hex[1].length === 3 ? hex[1].split("").map((char) => char + char).join("") : hex[1];
+    return {
+      r: parseInt(raw.slice(0, 2), 16),
+      g: parseInt(raw.slice(2, 4), 16),
+      b: parseInt(raw.slice(4, 6), 16)
+    };
+  }
+
+  const rgb = value.match(/^rgba?\(([^)]+)\)$/i);
+  if (rgb) {
+    const parts = rgb[1].split(",").slice(0, 3).map((part) => Number(part.trim()));
+    if (parts.length === 3 && parts.every((part) => Number.isFinite(part) && part >= 0 && part <= 255)) {
+      return { r: Math.round(parts[0]), g: Math.round(parts[1]), b: Math.round(parts[2]) };
+    }
+  }
+
+  const hsl = value.match(/^hsla?\(([^)]+)\)$/i);
+  if (hsl) {
+    const parts = hsl[1].split(",").slice(0, 3).map((part) => part.trim().replace("%", ""));
+    const h = Number(parts[0]);
+    const s = Number(parts[1]);
+    const l = Number(parts[2]);
+    if ([h, s, l].every(Number.isFinite) && s >= 0 && s <= 100 && l >= 0 && l <= 100) {
+      return hslToRgb(h, s, l);
+    }
+  }
+
+  return null;
+}
+
+function rgbToHex(r, g, b) {
+  return `#${[r, g, b].map((value) => value.toString(16).padStart(2, "0")).join("")}`;
+}
+
+function rgbToHsl(r, g, b) {
+  const red = r / 255;
+  const green = g / 255;
+  const blue = b / 255;
+  const max = Math.max(red, green, blue);
+  const min = Math.min(red, green, blue);
+  const lightness = (max + min) / 2;
+  let hue = 0;
+  let saturation = 0;
+
+  if (max !== min) {
+    const delta = max - min;
+    saturation = lightness > 0.5 ? delta / (2 - max - min) : delta / (max + min);
+    if (max === red) hue = (green - blue) / delta + (green < blue ? 6 : 0);
+    if (max === green) hue = (blue - red) / delta + 2;
+    if (max === blue) hue = (red - green) / delta + 4;
+    hue /= 6;
+  }
+
+  return { h: Math.round(hue * 360), s: Math.round(saturation * 100), l: Math.round(lightness * 100) };
+}
+
+function hslToRgb(h, s, l) {
+  const hue = (((h % 360) + 360) % 360) / 360;
+  const saturation = s / 100;
+  const lightness = l / 100;
+
+  if (saturation === 0) {
+    const value = Math.round(lightness * 255);
+    return { r: value, g: value, b: value };
+  }
+
+  const q = lightness < 0.5 ? lightness * (1 + saturation) : lightness + saturation - lightness * saturation;
+  const p = 2 * lightness - q;
+  const channel = (t) => {
+    let value = t;
+    if (value < 0) value += 1;
+    if (value > 1) value -= 1;
+    if (value < 1 / 6) return p + (q - p) * 6 * value;
+    if (value < 1 / 2) return q;
+    if (value < 2 / 3) return p + (q - p) * (2 / 3 - value) * 6;
+    return p;
+  };
+
+  return {
+    r: Math.round(channel(hue + 1 / 3) * 255),
+    g: Math.round(channel(hue) * 255),
+    b: Math.round(channel(hue - 1 / 3) * 255)
+  };
+}
+
+function splitCaseWords(value) {
+  return String(value)
+    .replace(/([a-z\d])([A-Z])/g, "$1 $2")
+    .replace(/[_\-\s]+/g, " ")
+    .trim()
+    .split(" ")
+    .filter(Boolean)
+    .map((word) => word.toLowerCase());
+}
+
+function formatCaseWords(words, mode) {
+  const titleWords = words.map((word) => word.charAt(0).toUpperCase() + word.slice(1));
+  if (mode === "camel") return words[0] + titleWords.slice(1).join("");
+  if (mode === "pascal") return titleWords.join("");
+  if (mode === "snake") return words.join("_");
+  if (mode === "kebab") return words.join("-");
+  if (mode === "constant") return words.join("_").toUpperCase();
+  if (mode === "title") return titleWords.join(" ");
+  if (mode === "upper") return words.join(" ").toUpperCase();
+  if (mode === "lower") return words.join(" ");
+  return words.join(" ");
+}
+
+function base64UrlDecode(value) {
+  const normalized = value.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(value.length / 4) * 4, "=");
+  const binary = atob(normalized);
+  const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+
+function parseCronField(field, min, max, normalizeWeekday = false) {
+  const values = new Set();
+  for (const part of field.split(",")) {
+    const [rangePart, stepPart] = part.split("/");
+    const step = stepPart ? Number(stepPart) : 1;
+    if (!Number.isInteger(step) || step <= 0) throw new Error(`字段 ${field} 的步长无效。`);
+
+    let start;
+    let end;
+    if (rangePart === "*") {
+      start = min;
+      end = max;
+    } else if (rangePart.includes("-")) {
+      const [left, right] = rangePart.split("-").map(Number);
+      start = left;
+      end = right;
+    } else {
+      start = Number(rangePart);
+      end = Number(rangePart);
+    }
+
+    if (normalizeWeekday) {
+      if (start === 7) start = 0;
+      if (end === 7) end = 0;
+    }
+
+    if (!Number.isInteger(start) || !Number.isInteger(end) || start < min || start > max || end < min || end > max) {
+      throw new Error(`字段 ${field} 超出允许范围 ${min}-${max}。`);
+    }
+
+    if (start <= end) {
+      for (let value = start; value <= end; value += step) values.add(value);
+    } else {
+      for (let value = start; value <= max; value += step) values.add(value);
+      for (let value = min; value <= end; value += step) values.add(value);
+    }
+  }
+  return values;
+}
+
+function nextCronDates(cron, count) {
+  const results = [];
+  const current = new Date();
+  current.setSeconds(0, 0);
+  current.setMinutes(current.getMinutes() + 1);
+  const limit = new Date(current.getTime() + 366 * 24 * 60 * 60 * 1000);
+
+  while (results.length < count && current <= limit) {
+    if (
+      cron.minute.has(current.getMinutes()) &&
+      cron.hour.has(current.getHours()) &&
+      cron.day.has(current.getDate()) &&
+      cron.month.has(current.getMonth() + 1) &&
+      cron.weekday.has(current.getDay())
+    ) {
+      results.push(new Date(current));
+    }
+    current.setMinutes(current.getMinutes() + 1);
+  }
+
+  if (results.length === 0) {
+    throw new Error("未来一年内没有找到执行时间，请检查日期、月份和星期组合。");
+  }
+  return results;
+}
+
+function createQrMatrix(value) {
+  const version = 4;
+  const size = 33;
+  const dataCapacity = 80;
+  const eccLength = 20;
+  const bytes = [...new TextEncoder().encode(value)];
+  if (bytes.length > 78) {
+    throw new Error("当前二维码支持最多 78 字节内容，请缩短文本或链接。");
+  }
+
+  const bits = [0, 1, 0, 0, ...numberBits(bytes.length, 8)];
+  for (const byte of bytes) bits.push(...numberBits(byte, 8));
+  bits.push(...Array(Math.min(4, dataCapacity * 8 - bits.length)).fill(0));
+  while (bits.length % 8) bits.push(0);
+
+  const data = [];
+  for (let index = 0; index < bits.length; index += 8) {
+    data.push(parseInt(bits.slice(index, index + 8).join(""), 2));
+  }
+  for (let pad = 0; data.length < dataCapacity; pad += 1) {
+    data.push(pad % 2 === 0 ? 0xec : 0x11);
+  }
+
+  const codewords = [...data, ...createQrEcc(data, eccLength)];
+  const modules = Array.from({ length: size }, () => Array(size).fill(null));
+  const reserved = Array.from({ length: size }, () => Array(size).fill(false));
+
+  addFinder(0, 0);
+  addFinder(size - 7, 0);
+  addFinder(0, size - 7);
+  addAlignment(26, 26);
+  addTiming();
+  addDarkModule();
+  addFormatInfo();
+  addData();
+
+  return modules.map((row) => row.map(Boolean));
+
+  function setModule(row, col, dark, isReserved = true) {
+    if (row < 0 || col < 0 || row >= size || col >= size) return;
+    modules[row][col] = Boolean(dark);
+    if (isReserved) reserved[row][col] = true;
+  }
+
+  function addFinder(col, row) {
+    for (let y = -1; y <= 7; y += 1) {
+      for (let x = -1; x <= 7; x += 1) {
+        const xx = col + x;
+        const yy = row + y;
+        const dark = x >= 0 && x <= 6 && y >= 0 && y <= 6 && (x === 0 || x === 6 || y === 0 || y === 6 || (x >= 2 && x <= 4 && y >= 2 && y <= 4));
+        setModule(yy, xx, dark);
+      }
+    }
+  }
+
+  function addAlignment(col, row) {
+    for (let y = -2; y <= 2; y += 1) {
+      for (let x = -2; x <= 2; x += 1) {
+        setModule(row + y, col + x, Math.max(Math.abs(x), Math.abs(y)) !== 1);
+      }
+    }
+  }
+
+  function addTiming() {
+    for (let index = 8; index < size - 8; index += 1) {
+      setModule(6, index, index % 2 === 0);
+      setModule(index, 6, index % 2 === 0);
+    }
+  }
+
+  function addDarkModule() {
+    setModule(4 * version + 9, 8, true);
+  }
+
+  function addFormatInfo() {
+    const format = "111011111000100".split("").map((bit) => bit === "1");
+    const first = [[8, 0], [8, 1], [8, 2], [8, 3], [8, 4], [8, 5], [8, 7], [8, 8], [7, 8], [5, 8], [4, 8], [3, 8], [2, 8], [1, 8], [0, 8]];
+    const second = [[size - 1, 8], [size - 2, 8], [size - 3, 8], [size - 4, 8], [size - 5, 8], [size - 6, 8], [size - 7, 8], [8, size - 8], [8, size - 7], [8, size - 6], [8, size - 5], [8, size - 4], [8, size - 3], [8, size - 2], [8, size - 1]];
+    first.forEach(([row, col], index) => setModule(row, col, format[index]));
+    second.forEach(([row, col], index) => setModule(row, col, format[index]));
+  }
+
+  function addData() {
+    const dataBits = codewords.flatMap((codeword) => numberBits(codeword, 8));
+    let bitIndex = 0;
+    let upward = true;
+
+    for (let col = size - 1; col > 0; col -= 2) {
+      if (col === 6) col -= 1;
+      for (let step = 0; step < size; step += 1) {
+        const row = upward ? size - 1 - step : step;
+        for (let offset = 0; offset < 2; offset += 1) {
+          const targetCol = col - offset;
+          if (reserved[row][targetCol]) continue;
+          const rawBit = bitIndex < dataBits.length ? dataBits[bitIndex] : 0;
+          const masked = Boolean(rawBit) !== ((row + targetCol) % 2 === 0);
+          setModule(row, targetCol, masked, false);
+          bitIndex += 1;
+        }
+      }
+      upward = !upward;
+    }
+  }
+}
+
+function numberBits(value, width) {
+  return value.toString(2).padStart(width, "0").slice(-width).split("").map((bit) => Number(bit));
+}
+
+function createQrEcc(data, length) {
+  const generator = createQrGenerator(length);
+  const result = Array(length).fill(0);
+
+  for (const byte of data) {
+    const factor = byte ^ result.shift();
+    result.push(0);
+    generator.forEach((coefficient, index) => {
+      result[index] ^= qrGfMultiply(coefficient, factor);
+    });
+  }
+
+  return result;
+}
+
+function createQrGenerator(degree) {
+  let poly = [1];
+  for (let index = 0; index < degree; index += 1) {
+    const next = Array(poly.length + 1).fill(0);
+    poly.forEach((coefficient, coefficientIndex) => {
+      next[coefficientIndex] ^= qrGfMultiply(coefficient, 1);
+      next[coefficientIndex + 1] ^= qrGfMultiply(coefficient, qrGfPow(index));
+    });
+    poly = next;
+  }
+  return poly.slice(1);
+}
+
+function qrGfPow(power) {
+  let value = 1;
+  for (let index = 0; index < power; index += 1) {
+    value = qrGfMultiply(value, 2);
+  }
+  return value;
+}
+
+function qrGfMultiply(left, right) {
+  let result = 0;
+  let a = left;
+  let b = right;
+  while (b > 0) {
+    if (b & 1) result ^= a;
+    a <<= 1;
+    if (a & 0x100) a ^= 0x11d;
+    b >>= 1;
+  }
+  return result;
 }

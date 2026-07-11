@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>正则表达式测试器 - 在线 Regex 匹配测试 | {{SITE_NAME}}</title>
+    <meta name="description" content="{{SITE_NAME}} 免费正则表达式测试器，支持输入正则、flags 和测试文本，查看匹配结果、位置和捕获组。" />
+    <meta name="keywords" content="正则表达式测试器,Regex测试,在线正则,正则匹配,捕获组,{{SITE_NAME}}" />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="{{SITE_ORIGIN}}/tools/regex-tester" />
+    <link rel="stylesheet" href="/assets/styles.css?v=20260711layerfix" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"{{SITE_NAME}} 正则表达式测试器","applicationCategory":"DeveloperApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"description":"在线测试正则表达式，查看匹配结果、位置和捕获组。"}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"正则表达式测试器支持哪些 flags？","acceptedAnswer":{"@type":"Answer","text":"支持 JavaScript RegExp 常用 flags，包括 d、g、i、m、s、u、y。工具会自动去除重复和无效字符。"}},{"@type":"Question","name":"为什么不要填写首尾斜杠？","acceptedAnswer":{"@type":"Answer","text":"本工具把表达式主体和 flags 分开输入，因此正则主体中不需要填写 /pattern/ 形式的首尾斜杠。"}},{"@type":"Question","name":"正则测试内容会上传吗？","acceptedAnswer":{"@type":"Answer","text":"不会。表达式和测试文本都在浏览器本地执行匹配。"}}]}</script>
+  </head>
+  <body class="compact-tool-page workbench-v2">
+    <header class="site-header"><div class="header-inner"><a class="brand" href="/" aria-label="{{SITE_NAME}} 首页"><span class="brand-mark">{{SITE_BRAND_MARK}}</span><span class="brand-name">{{SITE_NAME}}</span></a><nav class="primary-nav" aria-label="主导航"><a href="/tools/ip-lookup">IP查询</a><a href="/tools/json-format">JSON格式化</a><a class="active" href="/tools/regex-tester">正则</a><a href="/tools/qr-generator">二维码</a><a href="/tools/uuid-generator">UUID</a></nav><div class="header-actions"><details class="nav-menu"><summary>工具菜单</summary><div class="menu-panel"></div></details><a class="about-link" href="/about">关于本站</a></div></div></header>
+    <main class="utm-page">
+      <section class="utm-hero"><div class="section utm-hero-inner"><div class="utm-hero-copy"><p class="eyebrow">Regex Tester</p><h1>正则表达式测试器</h1><p>快速验证正则表达式，查看每个匹配项的位置和捕获组，适合清洗文本、校验格式和排查规则。</p></div><div class="utm-hero-panel"><span>flags</span><span>matchAll</span><span>捕获组</span><span>本地测试</span></div></div></section>
+      <section class="section utm-workspace">
+        <section class="utm-builder-card">
+          <div class="utm-card-head"><div><p class="eyebrow">Test</p><h2>匹配测试</h2></div><div class="utm-actions"><button id="regexRunButton" type="button">测试</button><button id="regexClearButton" class="secondary-button" type="button">清空</button><button id="regexSampleButton" class="secondary-button" type="button">示例</button></div></div>
+          <div class="utm-field-grid"><div class="utm-field"><label for="regexPattern">正则表达式</label><input id="regexPattern" type="text" placeholder="\\d+" /><p>不要填写首尾斜杠，只输入表达式主体。</p></div><div class="utm-field"><label for="regexFlags">flags</label><input id="regexFlags" type="text" value="gi" placeholder="gi" /><p>支持 d、g、i、m、s、u、y，工具会自动去重。</p></div></div>
+          <div class="utm-field"><label for="regexText">测试文本</label><textarea id="regexText" spellcheck="false" placeholder="把需要匹配的文本粘贴到这里"></textarea></div>
+          <p id="regexStatus" class="json-status" hidden></p>
+        </section>
+        <aside class="utm-sidebar"><section class="utm-side-section"><p class="eyebrow">Result</p><h2>匹配结果</h2><div id="regexOutput" class="tool-output-list"></div></section><section class="utm-side-section utm-related"><p class="eyebrow">Related</p><h2>相关工具</h2><a href="/tools/json-format">JSON格式化</a><a href="/tools/text-dedupe-sort">文本去重排序</a><a href="/tools/url-encode">URL编码</a></section></aside>
+      </section>
+      <section class="section content-grid"><article class="content-card card-data"><span class="card-icon">MATCH</span><h2>正则匹配测试</h2><p>输入表达式和测试文本后，快速查看匹配数量、匹配内容和出现位置。</p></article><article class="content-card card-use"><span class="card-icon">GROUP</span><h2>捕获组查看</h2><p>对带括号的正则规则展示捕获组结果，便于确认提取字段是否正确。</p></article><article class="content-card card-safe"><span class="card-icon">LOCAL</span><h2>浏览器本地执行</h2><p>测试逻辑基于 JavaScript RegExp，在当前浏览器中完成，不上传测试文本。</p></article></section>
+      <section class="article-band"><div class="section article-layout"><article class="main-article"><h2>正则表达式测试器怎么用？</h2><p>在正则表达式输入框填写规则主体，在 flags 中填写匹配模式，再粘贴测试文本并点击测试。结果区会展示每条匹配内容、位置和捕获组。</p><h2>常见正则测试场景</h2><p>常见用途包括邮箱匹配、手机号校验、URL 提取、日志字段提取、HTML 片段检查、关键词过滤、配置文件清洗和接口返回内容验证。</p><h2>flags 应该怎么选？</h2><p>g 表示全局匹配，i 表示忽略大小写，m 适合多行文本，s 可以让点号匹配换行。多数文本提取场景可以先使用 gi 或 gm。</p><h2>正则测试结果和后端语言一样吗？</h2><p>本工具使用 JavaScript RegExp，不同语言在断言、命名捕获、Unicode 和转义细节上可能不同。上线前建议在目标运行环境再验证一次。</p></article><aside class="side-panel" aria-label="正则相关工具"><h2>正则相关工具</h2><a href="/tools/text-dedupe-sort">文本去重排序</a><a href="/tools/json-format">JSON格式化</a><a href="/tools/url-encode">URL编码解码</a><a href="/tools/base64">Base64转换</a></aside></div></section>
+      <section class="section keyword-section"><h2>热门正则测试需求</h2><div class="keyword-list"><span>正则表达式测试器</span><span>Regex测试</span><span>在线正则</span><span>正则匹配</span><span>捕获组测试</span><span>邮箱正则</span><span>URL正则</span><span>手机号正则</span><span>文本提取</span></div></section>
+      <section id="faq" class="section faq-section"><div class="section-title"><p class="eyebrow">常见问题</p><h2>关于正则表达式测试器</h2></div><div class="faq-list"><details open><summary>为什么输入 /abc/g 会报错？</summary><p>工具将表达式和 flags 分成两个输入框，表达式里填写 abc，flags 里填写 g 即可。</p></details><details><summary>可以测试多行文本吗？</summary><p>可以。把多行文本粘贴到测试文本框中，按需要使用 m 或 s flag。</p></details><details><summary>正则测试器会保存我的文本吗？</summary><p>不会。测试在浏览器本地完成，页面关闭后不会保存输入内容。</p></details></div></section>
+    </main>
+    <footer class="site-footer"><span>© {{COPYRIGHT_YEAR}} {{SITE_NAME}}</span><a href="/privacy">隐私政策</a><a href="/disclaimer">免责声明</a><a href="/about">关于本站</a>{{ICP_BEIAN_HTML}}{{PUBLIC_SECURITY_BEIAN_HTML}}</footer>
+    <script src="/assets/app.js?v=20260711layerfix" defer></script>
+  {{ANALYTICS_SNIPPET}}</body>
+</html>

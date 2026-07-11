@@ -1,14 +1,14 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{{SITE_NAME}} - 免费在线工具箱，开发、网络与运营工具集合</title>
-    <meta name="description" content="{{SITE_NAME}} 提供免费在线工具集合，包含 IP 地址归属地查询、域名查询、DNS 查询、邮政编码查询、JSON 格式化、URL 编码、Base64 转换、时间戳转换、UUID 生成器、哈希生成、UTM 链接生成器和货币换算。" />
-    <meta name="keywords" content="在线工具,在线工具箱,IP查询,邮政编码查询,货币换算,汇率换算,JSON格式化,DNS查询,域名查询,Base64转换,URL编码,时间戳转换,UUID生成器,哈希生成,UTM链接生成,{{SITE_NAME}}" />
+    <meta name="description" content="{{SITE_NAME}} 提供免费在线工具集合，包含 IP 地址归属地查询、域名查询、DNS 查询、邮政编码查询、JSON 格式化、URL 编码、Base64 转换、时间戳转换、UUID 生成器、哈希生成、二维码生成器、正则测试器、文本去重排序、随机密码生成器、颜色转换、大小写转换、JWT 解析、Cron 解析、UTM 链接生成器和货币换算。" />
+    <meta name="keywords" content="在线工具,在线工具箱,IP查询,邮政编码查询,二维码生成器,正则测试器,文本去重,随机密码生成器,颜色转换,大小写转换,JWT解析,Cron解析,货币换算,汇率换算,JSON格式化,DNS查询,域名查询,Base64转换,URL编码,时间戳转换,UUID生成器,哈希生成,UTM链接生成,{{SITE_NAME}}" />
     <meta name="robots" content="index,follow" />
     <link rel="canonical" href="{{SITE_ORIGIN}}/" />
-    <link rel="stylesheet" href="/assets/styles.css?v=20260627home2" />
+    <link rel="stylesheet" href="/assets/styles.css?v=20260711home3" />
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"{{SITE_NAME}}","url":"{{SITE_ORIGIN}}/","description":"免费在线工具箱，提供开发、网络查询、文本处理和运营辅助工具。","potentialAction":{"@type":"SearchAction","target":"{{SITE_ORIGIN}}/?q={search_term_string}","query-input":"required name=search_term_string"}}</script>
   </head>
   <body class="home-page">
@@ -40,6 +40,23 @@
                 <a href="/tools/timestamp">时间戳转换</a>
                 <a href="/tools/uuid-generator">UUID生成器</a>
                 <a href="/tools/hash-generator">哈希生成</a>
+                <a href="/tools/qr-generator">二维码生成器</a>
+                <a href="/tools/regex-tester">正则测试器</a>
+                <a href="/tools/text-dedupe-sort">文本去重排序</a>
+                <a href="/tools/password-generator">随机密码生成器</a>
+                <a href="/tools/color-converter">颜色转换工具</a>
+                <a href="/tools/case-converter">大小写转换</a>
+                <a href="/tools/jwt-parser">JWT解析器</a>
+                <a href="/tools/cron-parser">Cron解析器</a>
+                <a href="/tools/url-parser">URL解析器</a>
+                <a href="/tools/json-to-csv">JSON转CSV</a>
+                <a href="/tools/text-stats">文本字符统计</a>
+                <a href="/tools/timezone-converter">时区换算器</a>
+                <a href="/tools/utm-analyzer">UTM参数提取</a>
+                <a href="/tools/keyword-grouper">关键词分组</a>
+                <a href="/tools/batch-replace">文本批量替换</a>
+                <a href="/tools/character-limit">字符限制检查</a>
+                <a href="/tools/running-pace-calculator">跑步配速计算器</a>
               </section>
               <section>
                 <h2>运营效率</h2>
@@ -55,64 +72,89 @@
       </div>
     </header>
 
-    <main>
+    <main class="home-workspace">
       <section class="home-hero">
         <div class="section home-hero-inner">
           <div class="home-hero-copy">
-            <p class="eyebrow">在线工具集合</p>
-            <h1>把常用查询、编码和生成工具放在一个干净首页</h1>
-            <p>面向日常查询、文本整理、网络检查和内容运营，打开即可用，不绕路，不安装插件。</p>
+            <p class="eyebrow">29 个轻量在线工具</p>
+            <h1>常用在线工具，<span>打开即用</span></h1>
+            <p>开发、网络、文本和运营工具集中在一个地方。无需安装或登录，搜索后直接开始处理。</p>
             <form class="home-search" role="search" action="/" method="get">
               <label for="homeToolSearch">搜索工具</label>
               <div class="home-search-row">
-                <input id="homeToolSearch" name="q" type="search" placeholder="搜索 JSON、IP、DNS、Base64、UTM..." autocomplete="off" />
+                <input id="homeToolSearch" name="q" type="search" placeholder="搜索工具或任务，例如 JSON、IP、时间戳…" autocomplete="off" aria-autocomplete="list" aria-controls="homeSearchSuggestions" aria-expanded="false" />
                 <button type="submit">搜索</button>
               </div>
+              <div id="homeSearchSuggestions" class="home-search-suggestions" role="listbox" hidden></div>
             </form>
-            <div class="home-quick-links" aria-label="热门工具">
-              <a href="/tools/ip-lookup">IP查询</a>
-              <a href="/tools/json-format">JSON格式化</a>
-              <a href="/tools/dns-lookup">DNS查询</a>
-              <a href="/tools/utm-builder">UTM生成</a>
+            <div class="home-hot-terms" aria-label="热门搜索"><span>热门：</span><button type="button" data-search-term="JSON">JSON</button><button type="button" data-search-term="IP">IP 查询</button><button type="button" data-search-term="Base64">Base64</button><button type="button" data-search-term="时间戳">时间戳</button><button type="button" data-search-term="二维码">二维码</button></div>
+            <div class="home-trust-row" aria-label="站点特点">
+              <span>无需登录</span>
+              <span>浏览器直接使用</span>
+              <span>适配手机与电脑</span>
             </div>
           </div>
-          <div class="home-hero-panel" aria-label="工具概览">
-            <div class="home-stat">
-              <strong>12</strong>
-              <span>已上线工具</span>
-            </div>
-            <div class="home-stat">
-              <strong>3</strong>
-              <span>核心分类</span>
-            </div>
-            <div class="home-mini-grid">
-              <a href="/tools/ip-lookup"><span>IP</span><strong>归属地查询</strong></a>
-              <a href="/tools/json-format"><span>{ }</span><strong>JSON格式化</strong></a>
-              <a href="/tools/domain-lookup"><span>WWW</span><strong>域名查询</strong></a>
-              <a href="/tools/postcode-lookup"><span>ZIP</span><strong>邮编查询</strong></a>
+          <div class="home-hero-panel" aria-label="按任务开始">
+            <div class="home-panel-head"><strong>按任务开始</strong><span>选择场景，快速定位</span></div>
+            <div class="home-scene-grid">
+              <a href="#all-tools" data-filter-target="network"><span class="scene-mark scene-network">NET</span><span><strong>排查网络</strong><small>IP、域名与 DNS</small></span><b>→</b></a>
+              <a href="#all-tools" data-filter-target="developer"><span class="scene-mark scene-developer">DEV</span><span><strong>开发调试</strong><small>格式、编码与解析</small></span><b>→</b></a>
+              <a href="#all-tools" data-filter-target="text"><span class="scene-mark scene-text">TXT</span><span><strong>处理文本</strong><small>转换、去重与校验</small></span><b>→</b></a>
+              <a href="#all-tools" data-filter-target="operation"><span class="scene-mark scene-operation">OPS</span><span><strong>运营提效</strong><small>链接、换算与词库</small></span><b>→</b></a>
             </div>
           </div>
         </div>
+      </section>
+
+      <section id="recentToolsSection" class="section home-recent" aria-labelledby="recentToolsTitle" hidden>
+        <div class="recent-head"><div><p class="eyebrow">继续使用</p><h2 id="recentToolsTitle">最近打开</h2></div><button id="clearRecentTools" type="button">清除记录</button></div>
+        <div id="recentToolsGrid" class="recent-tools-grid"></div>
       </section>
 
       <section class="section home-featured" aria-labelledby="featuredTitle">
         <div class="home-section-head">
-          <p class="eyebrow">推荐工具</p>
-          <h2 id="featuredTitle">高频使用入口</h2>
+          <div><p class="eyebrow">高频入口</p><h2 id="featuredTitle">常用工具</h2><p class="section-description">选择一个工具，立即开始处理。</p></div>
+          <a class="section-more" href="#all-tools">查看全部工具</a>
         </div>
-        <div class="featured-grid">
-          <a class="featured-card card-network" href="/tools/ip-lookup"><span class="tool-badge">网络</span><h3>IP地址归属地查询</h3><p>查询 IPv4 或 IPv6 的国家、省份、城市、区县和运营商。</p></a>
-          <a class="featured-card card-data" href="/tools/json-format"><span class="tool-badge">文本</span><h3>JSON格式化</h3><p>格式化、压缩和校验 JSON，适合查看数据内容和整理配置文本。</p></a>
-          <a class="featured-card card-server" href="/tools/dns-lookup"><span class="tool-badge">解析</span><h3>DNS查询</h3><p>查询 A、AAAA、CNAME、MX、TXT、NS、SOA 等 DNS 记录。</p></a>
-          <a class="featured-card card-use" href="/tools/utm-builder"><span class="tool-badge">运营</span><h3>UTM链接生成器</h3><p>快速拼接推广来源、媒介、活动等 UTM 参数。</p></a>
-          <a class="featured-card card-local" href="/tools/postcode-lookup"><span class="tool-badge">查询</span><h3>邮政编码查询</h3><p>按邮编或地区关键词查询常用城市邮编和省级邮编段。</p></a>
-          <a class="featured-card card-safe" href="/tools/currency-converter"><span class="tool-badge">换算</span><h3>货币换算工具</h3><p>常用币种金额互转，支持手动调整参考汇率。</p></a>
+        <div class="featured-grid featured-grid-v3">
+          <a class="featured-card featured-card-primary" href="/tools/json-format"><span class="featured-symbol">{ }</span><span class="tool-badge">开发常用</span><h3>JSON格式化</h3><p>格式化、压缩和校验 JSON 内容。</p><em>打开工具 →</em></a>
+          <a class="featured-card" href="/tools/ip-lookup"><span class="featured-symbol">IP</span><span class="tool-badge">网络查询</span><h3>IP归属地查询</h3><p>查询地区、城市和运营商信息。</p></a>
+          <a class="featured-card" href="/tools/timestamp"><span class="featured-symbol">TIME</span><span class="tool-badge">时间处理</span><h3>时间戳转换</h3><p>本地时间、UTC 与时间戳互转。</p></a>
+          <a class="featured-card" href="/tools/base64"><span class="featured-symbol">64</span><span class="tool-badge">编码转换</span><h3>Base64转换</h3><p>在浏览器内完成文本编码与解码。</p></a>
+          <a class="featured-card" href="/tools/qr-generator"><span class="featured-symbol">QR</span><span class="tool-badge">快速生成</span><h3>二维码生成器</h3><p>将链接或文本生成二维码图片。</p></a>
         </div>
       </section>
 
-      <section class="home-band">
+      <section class="home-trust-band" aria-label="产品特点">
+        <div class="section home-trust-grid">
+          <div><strong>29</strong><span>实用工具持续更新</span></div>
+          <div><strong>本地优先</strong><span>敏感文本尽量留在浏览器</span></div>
+          <div><strong>无需账号</strong><span>打开页面即可开始使用</span></div>
+        </div>
+      </section>
+
+      <section id="all-tools" class="home-band home-tools-directory">
+        <div class="section">
+          <div class="directory-head">
+            <div><p class="eyebrow">工具目录</p><h2>按场景找到合适工具</h2><p class="section-description">筛选分类，或回到顶部直接搜索。</p></div>
+            <span class="directory-count"><b id="visibleToolCount">29</b> 个工具</span>
+          </div>
+          <div class="tool-filter-bar" role="group" aria-label="工具分类筛选">
+            <button class="active" type="button" data-tool-filter="all">全部</button>
+            <button id="network-tools" type="button" data-tool-filter="network">网络查询</button>
+            <button id="developer-tools" type="button" data-tool-filter="developer">开发调试</button>
+            <button type="button" data-tool-filter="text">文本处理</button>
+            <button type="button" data-tool-filter="generator">生成工具</button>
+            <button id="operation-tools" type="button" data-tool-filter="operation">运营效率</button>
+          </div>
+          <div class="all-tools-grid" aria-live="polite"></div>
+          <div class="directory-actions"><button id="toggleAllTools" class="secondary-button" type="button">展开全部工具</button></div>
+        </div>
+      </section>
+
+      <section id="legacy-tools" class="home-band home-legacy-directory" aria-hidden="true">
         <div class="section tool-category-layout">
-          <section id="network-tools" class="tool-category">
+          <section id="legacy-network-tools" class="tool-category">
             <div class="category-head"><span class="category-icon">NET</span><div><p class="eyebrow">网络查询</p><h2>排查域名、IP 与解析记录</h2></div></div>
             <div class="tool-list">
               <a href="/tools/ip-lookup"><strong>IP归属地查询</strong><span>查询 IP 地区、运营商和参考信息</span></a>
@@ -122,7 +164,7 @@
             </div>
           </section>
 
-          <section id="developer-tools" class="tool-category">
+          <section id="legacy-developer-tools" class="tool-category">
             <div class="category-head"><span class="category-icon">DEV</span><div><p class="eyebrow">文本与开发</p><h2>处理格式、编码、时间和标识符</h2></div></div>
             <div class="tool-list">
               <a href="/tools/json-format"><strong>JSON格式化</strong><span>格式化、压缩、校验 JSON</span></a>
@@ -131,13 +173,30 @@
               <a href="/tools/timestamp"><strong>时间戳转换</strong><span>时间戳、当前时区时间与 UTC 互转</span></a>
               <a href="/tools/uuid-generator"><strong>UUID生成器</strong><span>批量生成 UUID，可切换大小写和连字符</span></a>
               <a href="/tools/hash-generator"><strong>哈希生成</strong><span>生成 MD5、SHA 系列哈希摘要</span></a>
+              <a href="/tools/qr-generator"><strong>二维码生成器</strong><span>把链接、文本生成二维码图片</span></a>
+              <a href="/tools/regex-tester"><strong>正则测试器</strong><span>测试正则匹配、位置和捕获组</span></a>
+              <a href="/tools/text-dedupe-sort"><strong>文本去重排序</strong><span>按行去重、去空行和排序</span></a>
+              <a href="/tools/password-generator"><strong>随机密码生成器</strong><span>生成强密码和临时凭据</span></a>
+              <a href="/tools/color-converter"><strong>颜色转换工具</strong><span>HEX、RGB、HSL 互转</span></a>
+              <a href="/tools/case-converter"><strong>大小写转换</strong><span>驼峰、下划线、短横线格式转换</span></a>
+              <a href="/tools/jwt-parser"><strong>JWT解析器</strong><span>本地解码 Header 和 Payload</span></a>
+              <a href="/tools/cron-parser"><strong>Cron解析器</strong><span>查看定时任务最近执行时间</span></a>
+              <a href="/tools/url-parser"><strong>URL解析器</strong><span>拆解网址结构与查询参数</span></a>
+              <a href="/tools/json-to-csv"><strong>JSON转CSV</strong><span>将对象数组转换为表格文本</span></a>
+              <a href="/tools/text-stats"><strong>文本字符统计</strong><span>统计字数、行数和单词数</span></a>
+              <a href="/tools/timezone-converter"><strong>时区换算器</strong><span>换算全球日期与时间</span></a>
             </div>
           </section>
 
-          <section id="operation-tools" class="tool-category">
+          <section id="legacy-operation-tools" class="tool-category">
             <div class="category-head"><span class="category-icon">OPS</span><div><p class="eyebrow">运营效率</p><h2>整理投放链接与常用信息</h2></div></div>
             <div class="tool-list">
               <a href="/tools/utm-builder"><strong>UTM链接生成器</strong><span>生成带来源、媒介、活动参数的推广链接</span></a>
+              <a href="/tools/utm-analyzer"><strong>UTM参数提取器</strong><span>批量检查推广链接参数</span></a>
+              <a href="/tools/keyword-grouper"><strong>关键词分组工具</strong><span>按规则整理 SEO 与广告词库</span></a>
+              <a href="/tools/batch-replace"><strong>文本批量替换</strong><span>多条规则统一文案和链接</span></a>
+              <a href="/tools/character-limit"><strong>字符限制检查器</strong><span>发布前检查标题和描述篇幅</span></a>
+              <a href="/tools/running-pace-calculator"><strong>跑步配速计算器</strong><span>计算配速、用时、距离和分段时间</span></a>
               <a href="/tools/currency-converter"><strong>货币换算</strong><span>人民币、美元、欧元、日元等常用币种互转</span></a>
               <a href="/tools/postcode-lookup"><strong>邮政编码查询</strong><span>查询城市邮编和省级邮编段</span></a>
               <span><strong>更多便民查询</strong><em>持续更新</em></span>
@@ -148,19 +207,18 @@
 
       <section class="section home-reasons" aria-labelledby="reasonsTitle">
         <div class="home-section-head">
-          <p class="eyebrow">站点特点</p>
-          <h2 id="reasonsTitle">轻量、清楚、长期可扩展</h2>
+          <div><p class="eyebrow">使用体验</p><h2 id="reasonsTitle">找得到，用得快，处理更安心</h2></div>
         </div>
         <div class="reason-grid">
-          <article><span>01</span><h3>入口更集中</h3><p>首页按网络查询、开发处理、运营效率分组，常用工具不用在多个页面之间来回找。</p></article>
-          <article><span>02</span><h3>操作更直接</h3><p>每个工具都保留独立页面，便于收藏、分享和搜索收录，首页只负责快速到达。</p></article>
-          <article><span>03</span><h3>内容可继续增长</h3><p>后续新增手机号、身份证、单位换算等工具时，可以沿用同一套分类与卡片结构。</p></article>
+          <article><span>01</span><h3>按场景快速找到工具</h3><p>网络查询、文本处理、开发调试和运营效率分组展示，常用功能一眼就能定位。</p></article>
+          <article><span>02</span><h3>打开页面就能开始处理</h3><p>输入内容、查看结果、复制使用，常见操作尽量压缩到一个页面内完成。</p></article>
+          <article><span>03</span><h3>敏感内容优先本地处理</h3><p>能在浏览器完成的转换和生成不会上传；涉及在线查询时，也会清楚说明查询范围。</p></article>
         </div>
       </section>
     </main>
 
     <footer class="site-footer"><span>© {{COPYRIGHT_YEAR}} {{SITE_NAME}}</span><a href="/privacy">隐私政策</a><a href="/disclaimer">免责声明</a><a href="/about">关于本站</a>{{ICP_BEIAN_HTML}}{{PUBLIC_SECURITY_BEIAN_HTML}}</footer>
-    <script src="/assets/app.js?v=20260709fix" defer></script>
+    <script src="/assets/app.js?v=20260711home3" defer></script>
     <script>
       const homeToolSearch = document.querySelector(".home-search");
       const toolRoutes = [
@@ -174,15 +232,176 @@
         { keys: ["时间戳", "timestamp", "utc", "日期"], path: "/tools/timestamp" },
         { keys: ["uuid", "guid"], path: "/tools/uuid-generator" },
         { keys: ["hash", "哈希", "md5", "sha"], path: "/tools/hash-generator" },
+        { keys: ["二维码", "qr", "qrcode"], path: "/tools/qr-generator" },
+        { keys: ["正则", "regex", "regexp", "匹配"], path: "/tools/regex-tester" },
+        { keys: ["去重", "排序", "文本", "空行"], path: "/tools/text-dedupe-sort" },
+        { keys: ["密码", "password", "随机"], path: "/tools/password-generator" },
+        { keys: ["颜色", "color", "hex", "rgb", "hsl"], path: "/tools/color-converter" },
+        { keys: ["大小写", "驼峰", "case", "snake", "kebab"], path: "/tools/case-converter" },
+        { keys: ["jwt", "token", "令牌", "解析"], path: "/tools/jwt-parser" },
+        { keys: ["cron", "crontab", "定时", "计划任务"], path: "/tools/cron-parser" },
+        { keys: ["url解析", "网址解析", "url parser", "查询参数", "链接结构"], path: "/tools/url-parser" },
+        { keys: ["json转csv", "json csv", "csv", "表格转换", "对象数组"], path: "/tools/json-to-csv" },
+        { keys: ["字符统计", "字数", "行数", "单词", "文本统计"], path: "/tools/text-stats" },
+        { keys: ["时区", "timezone", "世界时间", "utc", "夏令时", "时差"], path: "/tools/timezone-converter" },
+        { keys: ["utm提取", "utm参数", "推广链接", "链接检查"], path: "/tools/utm-analyzer" },
+        { keys: ["关键词分组", "词库", "关键词分类", "广告词"], path: "/tools/keyword-grouper" },
+        { keys: ["批量替换", "文本替换", "查找替换", "文案替换"], path: "/tools/batch-replace" },
+        { keys: ["字符限制", "标题字数", "描述字数", "篇幅检查"], path: "/tools/character-limit" },
+        { keys: ["跑步", "配速", "马拉松", "5公里", "10公里", "pace"], path: "/tools/running-pace-calculator" },
         { keys: ["utm", "推广", "投放", "链接"], path: "/tools/utm-builder" },
         { keys: ["货币", "汇率", "币种", "外币", "人民币", "美元", "欧元", "日元", "currency", "exchange"], path: "/tools/currency-converter" }
       ];
+      const toolMeta = {
+        "/tools/ip-lookup": ["IP归属地查询", "地区、城市与运营商信息", "network", "IP"],
+        "/tools/domain-lookup": ["域名查询", "查看 IPv4、IPv6 与 CNAME", "network", "WWW"],
+        "/tools/dns-lookup": ["DNS查询", "查询常见 DNS 解析记录", "network", "DNS"],
+        "/tools/postcode-lookup": ["邮政编码查询", "按邮编或地区关键词查询", "operation", "ZIP"],
+        "/tools/json-format": ["JSON格式化", "格式化、压缩与校验 JSON", "developer", "{ }"],
+        "/tools/url-encode": ["URL编码", "编码或解码 URL 参数", "developer", "URL"],
+        "/tools/base64": ["Base64转换", "文本编码与解码", "developer", "64"],
+        "/tools/timestamp": ["时间戳转换", "本地时间、UTC 与时间戳互转", "developer", "TS"],
+        "/tools/uuid-generator": ["UUID生成器", "批量生成通用唯一标识符", "generator", "ID"],
+        "/tools/hash-generator": ["哈希生成", "生成 MD5 与 SHA 摘要", "generator", "#"],
+        "/tools/qr-generator": ["二维码生成器", "将链接或文本生成二维码", "generator", "QR"],
+        "/tools/regex-tester": ["正则测试器", "测试匹配、位置和捕获组", "developer", ".*"],
+        "/tools/text-dedupe-sort": ["文本去重排序", "按行去重、清理和排序", "text", "TXT"],
+        "/tools/password-generator": ["随机密码生成器", "生成强密码和临时凭据", "generator", "KEY"],
+        "/tools/color-converter": ["颜色转换", "HEX、RGB、HSL 互转", "developer", "RGB"],
+        "/tools/case-converter": ["大小写转换", "驼峰、下划线和短横线格式", "text", "Aa"],
+        "/tools/jwt-parser": ["JWT解析器", "本地解码 Header 与 Payload", "developer", "JWT"],
+        "/tools/cron-parser": ["Cron解析器", "查看未来执行时间", "developer", "CRON"],
+        "/tools/url-parser": ["URL解析器", "拆解网址结构与查询参数", "developer", "URL"],
+        "/tools/json-to-csv": ["JSON转CSV", "将对象数组转换为表格文本", "developer", "CSV"],
+        "/tools/text-stats": ["文本字符统计", "统计字数、行数和单词数", "text", "123"],
+        "/tools/timezone-converter": ["时区换算器", "换算全球日期与时间", "developer", "UTC"],
+        "/tools/utm-analyzer": ["UTM参数提取", "批量检查推广链接参数", "operation", "UTM"],
+        "/tools/keyword-grouper": ["关键词分组", "整理 SEO 与广告词库", "operation", "SEO"],
+        "/tools/batch-replace": ["文本批量替换", "使用多条规则统一替换", "text", "REP"],
+        "/tools/character-limit": ["字符限制检查", "检查标题与描述篇幅", "operation", "LEN"],
+        "/tools/running-pace-calculator": ["跑步配速计算器", "换算配速、速度与完赛时间", "operation", "PACE"],
+        "/tools/utm-builder": ["UTM链接生成器", "生成结构清晰的推广链接", "operation", "UTM"],
+        "/tools/currency-converter": ["货币换算", "常用币种快速换算", "operation", "¥$" ]
+      };
+      const toolCatalog = toolRoutes.map((tool) => {
+        const [name, description, category, mark] = toolMeta[tool.path];
+        return { ...tool, name, description, category, mark, searchText: [name, description, ...tool.keys].join(" ").toLowerCase() };
+      });
+      const searchInput = document.querySelector("#homeToolSearch");
+      const suggestions = document.querySelector("#homeSearchSuggestions");
+      const directoryGrid = document.querySelector(".all-tools-grid");
+      const filterButtons = [...document.querySelectorAll("[data-tool-filter]")];
+      const visibleToolCount = document.querySelector("#visibleToolCount");
+      const toggleAllTools = document.querySelector("#toggleAllTools");
+      let activeFilter = "all";
+      let showAllTools = false;
+
+      function findTools(query) {
+        const normalized = query.trim().toLowerCase();
+        if (!normalized) return toolCatalog.slice(0, 6);
+        return toolCatalog.filter((tool) => tool.searchText.includes(normalized));
+      }
+
+      function createDirectoryCard(tool, compact = false) {
+        const link = document.createElement("a");
+        link.className = compact ? "recent-tool-card" : "directory-card";
+        link.href = tool.path;
+        const mark = document.createElement("i");
+        mark.textContent = tool.mark;
+        const copy = document.createElement("span");
+        const name = document.createElement("strong");
+        const description = document.createElement("small");
+        name.textContent = tool.name;
+        description.textContent = tool.description;
+        copy.append(name, description);
+        const arrow = document.createElement("b");
+        arrow.textContent = "→";
+        link.append(mark, copy, arrow);
+        return link;
+      }
+
+      function renderDirectory() {
+        const filtered = activeFilter === "all" ? toolCatalog : toolCatalog.filter((tool) => tool.category === activeFilter);
+        const visible = activeFilter === "all" && !showAllTools ? filtered.slice(0, 12) : filtered;
+        directoryGrid?.replaceChildren(...visible.map((tool) => createDirectoryCard(tool)));
+        if (visibleToolCount) visibleToolCount.textContent = String(filtered.length);
+        if (toggleAllTools) {
+          toggleAllTools.hidden = activeFilter !== "all" || filtered.length <= 12;
+          toggleAllTools.textContent = showAllTools ? "收起工具" : `展开全部 ${filtered.length} 个工具`;
+        }
+      }
+
+      function setFilter(filter) {
+        activeFilter = filter;
+        showAllTools = filter !== "all";
+        filterButtons.forEach((button) => button.classList.toggle("active", button.dataset.toolFilter === filter));
+        renderDirectory();
+      }
+
+      function renderSuggestions(query) {
+        if (!suggestions || !searchInput) return;
+        const matches = findTools(query).slice(0, 6);
+        if (!matches.length) {
+          const empty = document.createElement("p");
+          empty.textContent = `没有找到“${query.trim()}”，请换个关键词试试。`;
+          suggestions.replaceChildren(empty);
+        } else {
+          suggestions.replaceChildren(...matches.map((tool) => {
+            const link = createDirectoryCard(tool, true);
+            link.setAttribute("role", "option");
+            return link;
+          }));
+        }
+        suggestions.hidden = false;
+        searchInput.setAttribute("aria-expanded", "true");
+      }
+
       homeToolSearch?.addEventListener("submit", (event) => {
         event.preventDefault();
-        const query = new FormData(homeToolSearch).get("q").toString().trim().toLowerCase();
-        const match = toolRoutes.find((tool) => tool.keys.some((key) => query.includes(key.toLowerCase())));
-        window.location.href = match ? match.path : "#network-tools";
+        const query = searchInput?.value || "";
+        const match = findTools(query)[0];
+        if (match && query.trim()) window.location.href = match.path;
+        else renderSuggestions(query);
       });
+      searchInput?.addEventListener("input", () => renderSuggestions(searchInput.value));
+      searchInput?.addEventListener("focus", () => renderSuggestions(searchInput.value));
+      searchInput?.addEventListener("keydown", (event) => {
+        const links = [...(suggestions?.querySelectorAll("a") || [])];
+        if (!links.length || !["ArrowDown", "ArrowUp"].includes(event.key)) return;
+        event.preventDefault();
+        (event.key === "ArrowDown" ? links[0] : links[links.length - 1]).focus();
+      });
+      document.addEventListener("click", (event) => {
+        if (!homeToolSearch?.contains(event.target)) {
+          suggestions.hidden = true;
+          searchInput?.setAttribute("aria-expanded", "false");
+        }
+      });
+      document.querySelectorAll("[data-search-term]").forEach((button) => button.addEventListener("click", () => {
+        searchInput.value = button.dataset.searchTerm;
+        renderSuggestions(searchInput.value);
+        searchInput.focus();
+      }));
+      filterButtons.forEach((button) => button.addEventListener("click", () => setFilter(button.dataset.toolFilter)));
+      document.querySelectorAll("[data-filter-target]").forEach((link) => link.addEventListener("click", () => setFilter(link.dataset.filterTarget)));
+      toggleAllTools?.addEventListener("click", () => { showAllTools = !showAllTools; renderDirectory(); });
+
+      function renderRecentTools() {
+        const section = document.querySelector("#recentToolsSection");
+        const grid = document.querySelector("#recentToolsGrid");
+        let recent = [];
+        try { recent = JSON.parse(localStorage.getItem("tHubRecentTools") || "[]"); } catch (error) { recent = []; }
+        const tools = recent.map((path) => toolCatalog.find((tool) => tool.path === path)).filter(Boolean).slice(0, 4);
+        if (!section || !grid || !tools.length) return;
+        grid.replaceChildren(...tools.map((tool) => createDirectoryCard(tool, true)));
+        section.hidden = false;
+      }
+      document.querySelector("#clearRecentTools")?.addEventListener("click", () => {
+        localStorage.removeItem("tHubRecentTools");
+        document.querySelector("#recentToolsSection").hidden = true;
+      });
+      renderDirectory();
+      renderRecentTools();
     </script>
   {{ANALYTICS_SNIPPET}}</body>
 </html>

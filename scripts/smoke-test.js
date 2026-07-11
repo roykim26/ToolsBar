@@ -38,12 +38,29 @@ async function run() {
   const domainTool = await request("/tools/domain-lookup");
   const uuidTool = await request("/tools/uuid-generator");
   const hashTool = await request("/tools/hash-generator");
+  const qrTool = await request("/tools/qr-generator");
+  const regexTool = await request("/tools/regex-tester");
+  const dedupeTool = await request("/tools/text-dedupe-sort");
+  const passwordTool = await request("/tools/password-generator");
+  const colorTool = await request("/tools/color-converter");
+  const caseTool = await request("/tools/case-converter");
+  const jwtTool = await request("/tools/jwt-parser");
+  const cronTool = await request("/tools/cron-parser");
+  const urlParserTool = await request("/tools/url-parser");
+  const jsonCsvTool = await request("/tools/json-to-csv");
+  const textStatsTool = await request("/tools/text-stats");
+  const timezoneTool = await request("/tools/timezone-converter");
+  const utmAnalyzerTool = await request("/tools/utm-analyzer");
+  const keywordGrouperTool = await request("/tools/keyword-grouper");
+  const batchReplaceTool = await request("/tools/batch-replace");
+  const characterLimitTool = await request("/tools/character-limit");
+  const runningPaceTool = await request("/tools/running-pace-calculator");
   const utmTool = await request("/tools/utm-builder");
   const currencyTool = await request("/tools/currency-converter");
   const postcodeTool = await request("/tools/postcode-lookup");
   const privacy = await request("/privacy");
 
-  if (home.status !== 200 || !home.body.includes("在线工具集合") || !home.body.includes("高频使用入口")) {
+  if (home.status !== 200 || !home.body.includes("常用工具")) {
     throw new Error("首页检查失败");
   }
 
@@ -82,6 +99,57 @@ async function run() {
   if (home.status !== 200 || !home.body.includes('/tools/hash-generator') || !home.body.includes("哈希生成")) {
     throw new Error("首页哈希生成工具入口检查失败");
   }
+
+  if (home.status !== 200 || !home.body.includes('/tools/qr-generator') || !home.body.includes("二维码生成器")) {
+    throw new Error("首页二维码生成器入口检查失败");
+  }
+
+  if (home.status !== 200 || !home.body.includes('/tools/regex-tester') || !home.body.includes("正则测试器")) {
+    throw new Error("首页正则测试器入口检查失败");
+  }
+
+  if (home.status !== 200 || !home.body.includes('/tools/text-dedupe-sort') || !home.body.includes("文本去重排序")) {
+    throw new Error("首页文本去重排序入口检查失败");
+  }
+
+  if (home.status !== 200 || !home.body.includes('/tools/password-generator') || !home.body.includes("随机密码生成器")) {
+    throw new Error("首页随机密码生成器入口检查失败");
+  }
+
+  if (home.status !== 200 || !home.body.includes('/tools/color-converter') || !home.body.includes("颜色转换工具")) {
+    throw new Error("首页颜色转换工具入口检查失败");
+  }
+
+  if (home.status !== 200 || !home.body.includes('/tools/case-converter') || !home.body.includes("大小写转换")) {
+    throw new Error("首页大小写转换工具入口检查失败");
+  }
+
+  if (home.status !== 200 || !home.body.includes('/tools/jwt-parser') || !home.body.includes("JWT解析器")) {
+    throw new Error("首页 JWT 解析器入口检查失败");
+  }
+
+  if (home.status !== 200 || !home.body.includes('/tools/cron-parser') || !home.body.includes("Cron解析器")) {
+    throw new Error("首页 Cron 解析器入口检查失败");
+  }
+
+  if (home.status !== 200 || !home.body.includes('/tools/url-parser') || !home.body.includes("URL解析器")) {
+    throw new Error("首页 URL 解析器入口检查失败");
+  }
+
+  if (home.status !== 200 || !home.body.includes('/tools/json-to-csv') || !home.body.includes("JSON转CSV")) {
+    throw new Error("首页 JSON 转 CSV 入口检查失败");
+  }
+
+  if (home.status !== 200 || !home.body.includes('/tools/text-stats') || !home.body.includes("文本字符统计")) {
+    throw new Error("首页文本统计入口检查失败");
+  }
+
+  if (home.status !== 200 || !home.body.includes('/tools/timezone-converter') || !home.body.includes("时区换算器")) throw new Error("首页时区换算器入口检查失败");
+  if (home.status !== 200 || !home.body.includes('/tools/utm-analyzer') || !home.body.includes("UTM参数提取器")) throw new Error("首页 UTM 提取器入口检查失败");
+  if (home.status !== 200 || !home.body.includes('/tools/keyword-grouper') || !home.body.includes("关键词分组工具")) throw new Error("首页关键词分组入口检查失败");
+  if (home.status !== 200 || !home.body.includes('/tools/batch-replace') || !home.body.includes("文本批量替换")) throw new Error("首页批量替换入口检查失败");
+  if (home.status !== 200 || !home.body.includes('/tools/character-limit') || !home.body.includes("字符限制检查器")) throw new Error("首页字符限制入口检查失败");
+  if (home.status !== 200 || !home.body.includes('/tools/running-pace-calculator') || !home.body.includes("跑步配速计算器")) throw new Error("首页跑步配速入口检查失败");
 
   if (home.status !== 200 || !home.body.includes('/tools/utm-builder') || !home.body.includes("UTM链接生成")) {
     throw new Error("首页 UTM 链接生成工具入口检查失败");
@@ -177,6 +245,128 @@ async function run() {
     hashTool.body.includes("{{SITE_NAME}}")
   ) {
     throw new Error("哈希生成工具页面检查失败");
+  }
+
+  if (
+    qrTool.status !== 200 ||
+    !qrTool.body.includes("二维码生成器") ||
+    !qrTool.body.includes("qrGenerateButton") ||
+    qrTool.body.includes("{{SITE_NAME}}")
+  ) {
+    throw new Error("二维码生成器页面检查失败");
+  }
+
+  if (
+    regexTool.status !== 200 ||
+    !regexTool.body.includes("正则表达式测试器") ||
+    !regexTool.body.includes("regexRunButton") ||
+    regexTool.body.includes("{{SITE_NAME}}")
+  ) {
+    throw new Error("正则测试器页面检查失败");
+  }
+
+  if (
+    dedupeTool.status !== 200 ||
+    !dedupeTool.body.includes("文本去重排序工具") ||
+    !dedupeTool.body.includes("dedupeRunButton") ||
+    dedupeTool.body.includes("{{SITE_NAME}}")
+  ) {
+    throw new Error("文本去重排序工具页面检查失败");
+  }
+
+  if (
+    passwordTool.status !== 200 ||
+    !passwordTool.body.includes("随机密码生成器") ||
+    !passwordTool.body.includes("passwordGenerateButton") ||
+    passwordTool.body.includes("{{SITE_NAME}}")
+  ) {
+    throw new Error("随机密码生成器页面检查失败");
+  }
+
+  if (
+    colorTool.status !== 200 ||
+    !colorTool.body.includes("颜色转换工具") ||
+    !colorTool.body.includes("colorConvertButton") ||
+    colorTool.body.includes("{{SITE_NAME}}")
+  ) {
+    throw new Error("颜色转换工具页面检查失败");
+  }
+
+  if (
+    caseTool.status !== 200 ||
+    !caseTool.body.includes("大小写转换工具") ||
+    !caseTool.body.includes("caseConvertButton") ||
+    caseTool.body.includes("{{SITE_NAME}}")
+  ) {
+    throw new Error("大小写转换工具页面检查失败");
+  }
+
+  if (
+    jwtTool.status !== 200 ||
+    !jwtTool.body.includes("JWT 解析器") ||
+    !jwtTool.body.includes("jwtParseButton") ||
+    !jwtTool.body.includes("tool-app-workspace") ||
+    !jwtTool.body.includes('data-jwt-tab="payload"') ||
+    jwtTool.body.includes("{{SITE_NAME}}")
+  ) {
+    throw new Error("JWT 解析器页面检查失败");
+  }
+
+  if (
+    cronTool.status !== 200 ||
+    !cronTool.body.includes("Cron 表达式解析器") ||
+    !cronTool.body.includes("cronParseButton") ||
+    !cronTool.body.includes("tool-app-workspace") ||
+    !cronTool.body.includes("cron-field-guide") ||
+    cronTool.body.includes("{{SITE_NAME}}")
+  ) {
+    throw new Error("Cron 解析器页面检查失败");
+  }
+
+  if (
+    urlParserTool.status !== 200 ||
+    !urlParserTool.body.includes("URL 解析器") ||
+    !urlParserTool.body.includes("urlParserRunButton") ||
+    !urlParserTool.body.includes("FAQPage") ||
+    urlParserTool.body.includes("{{SITE_NAME}}")
+  ) {
+    throw new Error("URL 解析器页面检查失败");
+  }
+
+  if (
+    jsonCsvTool.status !== 200 ||
+    !jsonCsvTool.body.includes("JSON 转 CSV") ||
+    !jsonCsvTool.body.includes("jsonCsvRunButton") ||
+    !jsonCsvTool.body.includes("FAQPage") ||
+    jsonCsvTool.body.includes("{{SITE_NAME}}")
+  ) {
+    throw new Error("JSON 转 CSV 页面检查失败");
+  }
+
+  if (
+    textStatsTool.status !== 200 ||
+    !textStatsTool.body.includes("文本字符统计") ||
+    !textStatsTool.body.includes("textStatsRunButton") ||
+    !textStatsTool.body.includes("FAQPage") ||
+    textStatsTool.body.includes("{{SITE_NAME}}")
+  ) {
+    throw new Error("文本字符统计页面检查失败");
+  }
+
+  for (const [name, page, button] of [
+    ["时区换算器", timezoneTool, "timezoneConvertButton"],
+    ["UTM 参数提取器", utmAnalyzerTool, "utmAnalyzerRunButton"],
+    ["关键词分组工具", keywordGrouperTool, "keywordGrouperRunButton"],
+    ["文本批量替换", batchReplaceTool, "batchReplaceRunButton"],
+    ["字符限制检查器", characterLimitTool, "characterLimitRunButton"]
+  ]) {
+    if (page.status !== 200 || !page.body.includes(name) || !page.body.includes(button) || !page.body.includes("FAQPage") || page.body.includes("{{SITE_NAME}}")) {
+      throw new Error(`${name}页面检查失败`);
+    }
+  }
+
+  if (runningPaceTool.status !== 200 || !runningPaceTool.body.includes("跑步配速换算器") || !runningPaceTool.body.includes("runalyzePaceCalculate") || !runningPaceTool.body.includes("FAQPage") || runningPaceTool.body.includes("{{SITE_NAME}}")) {
+    throw new Error("跑步配速计算器页面检查失败");
   }
 
   if (

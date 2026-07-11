@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>大小写转换工具 - 驼峰、下划线、短横线命名转换 | {{SITE_NAME}}</title>
+    <meta name="description" content="{{SITE_NAME}} 免费大小写转换工具，支持 camelCase、PascalCase、snake_case、kebab-case、CONSTANT_CASE、标题格式和大小写互转。" />
+    <meta name="keywords" content="大小写转换,驼峰转换,snake_case,kebab-case,PascalCase,命名转换,{{SITE_NAME}}" />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="{{SITE_ORIGIN}}/tools/case-converter" />
+    <link rel="stylesheet" href="/assets/styles.css?v=20260711layerfix" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"{{SITE_NAME}} 大小写转换工具","applicationCategory":"DeveloperApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"description":"在线转换 camelCase、PascalCase、snake_case、kebab-case、常量格式和标题格式。"}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"大小写转换工具支持哪些命名格式？","acceptedAnswer":{"@type":"Answer","text":"支持 camelCase、PascalCase、snake_case、kebab-case、CONSTANT_CASE、标题格式、全大写和全小写。"}},{"@type":"Question","name":"工具能识别已有的驼峰命名吗？","acceptedAnswer":{"@type":"Answer","text":"可以。工具会识别空格、下划线、短横线和常见的驼峰边界，再按选定目标格式重新组合单词。"}},{"@type":"Question","name":"输入文本会被保存吗？","acceptedAnswer":{"@type":"Answer","text":"不会。文本仅在浏览器中转换，页面不会保存转换历史。"}}]}</script>
+  </head>
+  <body class="compact-tool-page workbench-v2">
+    <header class="site-header"><div class="header-inner"><a class="brand" href="/" aria-label="{{SITE_NAME}} 首页"><span class="brand-mark">{{SITE_BRAND_MARK}}</span><span class="brand-name">{{SITE_NAME}}</span></a><nav class="primary-nav" aria-label="主导航"><a href="/tools/json-format">JSON格式化</a><a href="/tools/color-converter">颜色</a><a class="active" href="/tools/case-converter">大小写</a><a href="/tools/regex-tester">正则</a><a href="/tools/jwt-parser">JWT</a></nav><div class="header-actions"><details class="nav-menu"><summary>工具菜单</summary><div class="menu-panel"></div></details><a class="about-link" href="/about">关于本站</a></div></div></header>
+    <main class="utm-page">
+      <section class="utm-hero"><div class="section utm-hero-inner"><div class="utm-hero-copy"><p class="eyebrow">Case Converter</p><h1>大小写转换工具</h1><p>把普通文本转换成变量名、文件名、接口字段和标题常用格式，适合代码命名、文档整理和批量文本规范化。</p></div><div class="utm-hero-panel"><span>camelCase</span><span>snake_case</span><span>kebab-case</span><span>CONSTANT</span></div></div></section>
+      <section class="section utm-workspace">
+        <section class="utm-builder-card">
+          <div class="utm-card-head"><div><p class="eyebrow">Convert</p><h2>转换命名格式</h2></div><div class="utm-actions"><button id="caseConvertButton" type="button">转换</button><button id="caseCopyButton" class="secondary-button" type="button">复制</button><button id="caseClearButton" class="secondary-button" type="button">清空</button><button id="caseSampleButton" class="secondary-button" type="button">示例</button></div></div>
+          <div class="utm-field"><label for="caseInput">输入文本</label><textarea id="caseInput" spellcheck="false" placeholder="user profile page title"></textarea></div>
+          <div class="utm-field"><label for="caseModeSelect">转换格式</label><select id="caseModeSelect" class="select-field"><option value="camel">camelCase</option><option value="pascal">PascalCase</option><option value="snake">snake_case</option><option value="kebab">kebab-case</option><option value="constant">CONSTANT_CASE</option><option value="title">Title Case</option><option value="upper">UPPER CASE</option><option value="lower">lower case</option></select></div>
+          <p id="caseStatus" class="json-status" hidden></p>
+        </section>
+        <aside class="utm-sidebar"><section class="utm-side-section"><p class="eyebrow">Output</p><h2>转换结果</h2><div class="utm-result-box"><div class="utm-result-head"><span>结果</span><span>可复制</span></div><textarea id="caseOutput" spellcheck="false" readonly></textarea></div></section><section class="utm-side-section utm-related"><p class="eyebrow">Related</p><h2>相关工具</h2><a href="/tools/text-dedupe-sort">文本去重排序</a><a href="/tools/regex-tester">正则测试器</a><a href="/tools/json-format">JSON格式化</a></section></aside>
+      </section>
+      <section class="article-band"><div class="section article-layout"><article class="main-article"><h2>大小写转换工具怎么用？</h2><p>输入短语、变量名或文件名，选择目标格式后点击转换。工具会自动识别空格、下划线、短横线和驼峰边界。</p><h2>常见命名格式</h2><p>JavaScript 变量常用 camelCase，类名和组件名常用 PascalCase，数据库字段常用 snake_case，URL 和文件名常用 kebab-case，常量常用 CONSTANT_CASE。</p></article><aside class="side-panel"><h2>相关工具</h2><a href="/tools/regex-tester">正则表达式测试器</a><a href="/tools/text-dedupe-sort">文本去重排序</a><a href="/tools/color-converter">颜色转换工具</a></aside></div></section>
+      <section class="section keyword-section"><h2>热门命名转换需求</h2><div class="keyword-list"><span>驼峰转换</span><span>下划线转换</span><span>短横线转换</span><span>变量命名</span><span>大小写转换</span><span>Title Case</span></div></section>
+      <section class="section content-grid"><article class="content-card card-data"><span class="card-icon">CODE</span><h2>统一代码命名</h2><p>将接口字段、变量名和组件名快速转换为团队约定格式，减少手改时遗漏分隔符或大小写的问题。</p></article><article class="content-card card-use"><span class="card-icon">FILE</span><h2>整理文件与 URL</h2><p>kebab-case 适合 URL 和文件名，snake_case 常见于数据库和后端字段，可直接用于批量规范化文本。</p></article><article class="content-card card-safe"><span class="card-icon">LOCAL</span><h2>本地处理文本</h2><p>转换在当前浏览器完成，适合处理尚未提交的字段名、文档标题和代码片段。</p></article></section>
+      <section id="faq" class="section faq-section"><div class="section-title"><p class="eyebrow">常见问题</p><h2>关于大小写转换工具</h2></div><div class="faq-list"><details open><summary>camelCase 和 PascalCase 有什么区别？</summary><p>camelCase 首个单词以小写开头，常用于变量和函数；PascalCase 每个单词首字母大写，常用于类、组件和类型名称。</p></details><details><summary>CONSTANT_CASE 适合哪些场景？</summary><p>它通常用于固定配置、枚举键和不可变常量，单词之间以下划线连接并全部使用大写字母。</p></details><details><summary>转换结果能直接用于所有编程语言吗？</summary><p>结果可作为命名基础，但不同语言会有保留字、字符限制和框架惯例，上线前请按目标语言规则再确认。</p></details></div></section>
+    </main>
+    <footer class="site-footer"><span>© {{COPYRIGHT_YEAR}} {{SITE_NAME}}</span><a href="/privacy">隐私政策</a><a href="/disclaimer">免责声明</a><a href="/about">关于本站</a>{{ICP_BEIAN_HTML}}{{PUBLIC_SECURITY_BEIAN_HTML}}</footer>
+    <script src="/assets/app.js?v=20260711layerfix" defer></script>
+  {{ANALYTICS_SNIPPET}}</body>
+</html>

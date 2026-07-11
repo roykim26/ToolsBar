@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cron 表达式解析器 - 在线查看最近执行时间 | {{SITE_NAME}}</title>
+    <meta name="description" content="{{SITE_NAME}} 免费 Cron 表达式解析器，支持 5 段 Cron 表达式解析，在线查看接下来多次执行时间，适合定时任务、脚本计划和运维排查。" />
+    <meta name="keywords" content="Cron表达式解析,Cron在线解析,定时任务,crontab,最近执行时间,{{SITE_NAME}}" />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="{{SITE_ORIGIN}}/tools/cron-parser" />
+    <link rel="stylesheet" href="/assets/styles.css?v=20260711layerfix" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"{{SITE_NAME}} Cron表达式解析器","applicationCategory":"DeveloperApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"description":"在线解析 5 段 Cron 表达式，查看下一次执行时间，适合 crontab 和定时任务排查。"}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Cron 表达式的五段分别是什么？","acceptedAnswer":{"@type":"Answer","text":"从左至右为分钟、小时、日期、月份、星期。工具使用常见 crontab 风格的五段表达式。"}},{"@type":"Question","name":"支持秒级 Cron 或 L、W、# 语法吗？","acceptedAnswer":{"@type":"Answer","text":"不支持。当前工具面向常见五段 crontab 格式，不包含秒级字段和 Quartz 扩展语法。"}},{"@type":"Question","name":"显示的执行时间使用哪个时区？","acceptedAnswer":{"@type":"Answer","text":"结果按照当前浏览器的本地时间显示。部署任务前还需确认目标服务器或调度平台的时区设置。"}}]}</script>
+  </head>
+  <body class="compact-tool-page workbench-v2">
+    <header class="site-header"><div class="header-inner"><a class="brand" href="/" aria-label="{{SITE_NAME}} 首页"><span class="brand-mark">{{SITE_BRAND_MARK}}</span><span class="brand-name">{{SITE_NAME}}</span></a><nav class="primary-nav" aria-label="主导航"><a href="/tools/timestamp">时间戳</a><a href="/tools/jwt-parser">JWT</a><a class="active" href="/tools/cron-parser">Cron</a><a href="/tools/regex-tester">正则</a><a href="/tools/json-format">JSON</a></nav><div class="header-actions"><details class="nav-menu"><summary>工具菜单</summary><div class="menu-panel"></div></details><a class="about-link" href="/about">关于本站</a></div></div></header>
+    <main class="tool-app-page">
+      <section class="tool-app-intro">
+        <div class="section tool-app-intro-inner">
+          <div><p class="tool-app-kicker">运维工具 · 五段式 Cron</p><h1>Cron 表达式解析器</h1><p>输入表达式，立即查看未来 8 次执行时间，无需在多个卡片之间来回滚动。</p></div>
+          <span class="tool-trust-chip">本地时间计算</span>
+        </div>
+      </section>
+      <section class="section tool-app-workspace cron-workbench" aria-label="Cron 解析工作台">
+        <section class="tool-app-panel tool-app-input-panel">
+          <div class="tool-app-panel-head">
+            <div><span class="panel-step">01 · 输入</span><h2>Cron 表达式</h2></div>
+            <div class="tool-app-actions"><button id="cronParseButton" type="button">解析</button><button id="cronCopyButton" class="secondary-button" type="button">复制结果</button><button id="cronClearButton" class="secondary-button" type="button">清空</button><button id="cronSampleButton" class="secondary-button" type="button">填入示例</button></div>
+          </div>
+          <label class="tool-app-field cron-expression-field" for="cronInput"><span>分钟　小时　日期　月份　星期</span><input id="cronInput" type="text" inputmode="text" placeholder="*/15 9-18 * * 1-5" /></label>
+          <div class="cron-field-guide" aria-label="Cron 字段说明"><span><b>1</b>分钟</span><span><b>2</b>小时</span><span><b>3</b>日期</span><span><b>4</b>月份</span><span><b>5</b>星期</span></div>
+          <p class="tool-field-note">支持常见五段格式；星期 0 和 7 均代表周日。</p>
+          <p id="cronStatus" class="json-status" hidden></p>
+        </section>
+        <section class="tool-app-panel tool-app-output-panel cron-output-panel">
+          <div class="tool-app-panel-head result-head"><div><span class="panel-step">02 · 结果</span><h2>最近执行时间</h2></div><span class="result-count-chip">未来 8 次 · 本地时间</span></div>
+          <div class="cron-result-shell"><textarea id="cronOutput" class="code-output" spellcheck="false" readonly placeholder="解析结果将显示在这里"></textarea></div>
+        </section>
+      </section>
+      <section class="article-band"><div class="section article-layout"><article class="main-article"><h2>Cron 表达式解析器怎么用？</h2><p>输入 5 段 Cron 表达式，例如 */15 9-18 * * 1-5，点击解析后会显示接下来 8 次执行时间。</p><h2>5 段 Cron 分别代表什么？</h2><p>从左到右依次是分钟、小时、日期、月份、星期。星号代表任意值，斜杠代表步长，短横线代表范围，逗号代表多个值。</p><h2>使用限制</h2><p>本工具用于常见 crontab 风格的 5 段表达式，不支持秒级字段、L、W、# 等扩展语法。</p></article><aside class="side-panel"><h2>相关工具</h2><a href="/tools/timestamp">时间戳转换</a><a href="/tools/jwt-parser">JWT解析器</a><a href="/tools/regex-tester">正则表达式测试器</a></aside></div></section>
+      <section class="section keyword-section"><h2>热门 Cron 解析需求</h2><div class="keyword-list"><span>Cron表达式解析</span><span>crontab</span><span>定时任务</span><span>最近执行时间</span><span>计划任务</span><span>自动化调度</span></div></section>
+      <section class="section content-grid"><article class="content-card card-data"><span class="card-icon">5 FIELD</span><h2>拆解常见 crontab</h2><p>按分钟、小时、日期、月份和星期读取规则，快速确认一条定时任务到底会在什么时候运行。</p></article><article class="content-card card-use"><span class="card-icon">NEXT</span><h2>预览未来执行时间</h2><p>一次列出未来八次本地执行时间，适合排查范围、步长、工作日和周末条件是否写反。</p></article><article class="content-card card-safe"><span class="card-icon">LOCAL</span><h2>离线规则核对</h2><p>表达式在浏览器中解析，不会提交任务名称、脚本路径或业务配置内容。</p></article></section>
+      <section id="faq" class="section faq-section"><div class="section-title"><p class="eyebrow">常见问题</p><h2>关于 Cron 表达式解析器</h2></div><div class="faq-list"><details open><summary>星号、斜杠、逗号和短横线分别是什么意思？</summary><p>星号表示任意值，斜杠表示步长，逗号用于列出多个值，短横线表示一段连续范围。例如 1-5 表示 1 到 5，*/15 表示每隔 15 个单位。</p></details><details><summary>星期的 0 和 7 都代表周日吗？</summary><p>在本工具支持的常见 crontab 写法中，0 和 7 都可表示周日。不同平台仍可能存在差异，重要任务应以实际调度器文档为准。</p></details><details><summary>为什么本页时间与服务器不一致？</summary><p>本页按浏览器本地时区计算，而服务器、容器或云调度平台可能采用 UTC 或其他时区。部署时请明确任务实际运行环境的时区。</p></details></div></section>
+    </main>
+    <footer class="site-footer"><span>© {{COPYRIGHT_YEAR}} {{SITE_NAME}}</span><a href="/privacy">隐私政策</a><a href="/disclaimer">免责声明</a><a href="/about">关于本站</a>{{ICP_BEIAN_HTML}}{{PUBLIC_SECURITY_BEIAN_HTML}}</footer>
+    <script src="/assets/app.js?v=20260711layerfix" defer></script>
+  {{ANALYTICS_SNIPPET}}</body>
+</html>
