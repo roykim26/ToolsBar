@@ -553,6 +553,7 @@ function createServer() {
     ["/tools/batch-replace", "batch-replace.html"],
     ["/tools/character-limit", "character-limit.html"],
     ["/tools/running-pace-calculator", "running-pace-calculator.html"],
+    ["/tools/mbti-test", "mbti-test.html"],
     ["/tools/utm-builder", "utm-builder.html"],
     ["/tools/currency-converter", "currency-converter.html"],
     ["/tools/postcode-lookup", "postcode-lookup.html"],

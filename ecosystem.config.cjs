@@ -13,7 +13,7 @@ module.exports = {
         SITE_NAME: process.env.SITE_NAME || "实用工具吧",
         SITE_BRAND_MARK: process.env.SITE_BRAND_MARK || '<img src="/assets/logo.png" alt="" decoding="async" />',
         SITE_COPYRIGHT_YEAR: process.env.SITE_COPYRIGHT_YEAR || "2026",
-        SITE_ICP_BEIAN: process.env.SITE_ICP_BEIAN || "",
+        SITE_ICP_BEIAN: process.env.SITE_ICP_BEIAN || "黔ICP备2026012117号-1",
         SITE_PUBLIC_SECURITY_BEIAN: process.env.SITE_PUBLIC_SECURITY_BEIAN || "",
         BAIDU_TONGJI_ID: process.env.BAIDU_TONGJI_ID || "",
         RATE_LIMIT_MAX: process.env.RATE_LIMIT_MAX || 120,

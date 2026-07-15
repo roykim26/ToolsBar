@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MBTI性格类型测试 - 44道题了解性格偏好 | {{SITE_NAME}}</title>
+    <meta name="description" content="免费在线 MBTI 性格类型测试，通过 44 道原创情境题了解 E/I、S/N、T/F、J/P 四个维度的性格偏好。答题和计分均在浏览器本地完成。" />
+    <meta name="keywords" content="MBTI测试,性格测试,人格测试,16型人格,E和I,S和N,T和F,J和P,{{SITE_NAME}}" />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="{{SITE_ORIGIN}}/tools/mbti-test" />
+    <link rel="stylesheet" href="/assets/styles.css?v=20260716mbti1" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"{{SITE_NAME}} MBTI 性格类型测试","applicationCategory":"LifestyleApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"description":"通过 44 道原创情境题了解四个维度上的性格偏好，答案在浏览器本地处理。"}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"测试结果是专业心理诊断吗？","acceptedAnswer":{"@type":"Answer","text":"不是。本测试用于自我探索和娱乐参考，不属于官方 MBTI 测评，也不能替代心理咨询或专业评估。"}},{"@type":"Question","name":"为什么重复测试的类型可能变化？","acceptedAnswer":{"@type":"Answer","text":"接近 50% 的边界维度容易受到近期状态和作答理解影响，因此结果会同时展示维度比例和稳定度提示。"}},{"@type":"Question","name":"答题数据会被保存或上传吗？","acceptedAnswer":{"@type":"Answer","text":"不会上传服务器。答题进度只暂存在当前浏览器标签页，关闭标签页后会自动清除。"}}]}</script>
+  </head>
+  <body class="compact-tool-page workbench-v2 mbti-page">
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="/" aria-label="{{SITE_NAME}} 首页"><span class="brand-mark">{{SITE_BRAND_MARK}}</span><span class="brand-name">{{SITE_NAME}}</span></a>
+        <nav class="primary-nav" aria-label="主导航"><a class="active" href="/tools/mbti-test">MBTI测试</a><a href="/tools/running-pace-calculator">跑步配速</a><a href="/tools/text-stats">字符统计</a></nav>
+        <div class="header-actions"><details class="nav-menu"><summary>工具菜单</summary><div class="menu-panel"></div></details><a class="about-link" href="/about">关于本站</a></div>
+      </div>
+    </header>
+
+    <main id="mbtiTestApp" class="tool-app-page">
+      <section class="tool-app-intro mbti-intro">
+        <div class="section tool-app-intro-inner">
+          <div><p class="tool-app-kicker">生活实用 · 性格偏好探索</p><h1>MBTI 性格类型测试</h1><p>通过 44 道原创情境题，了解你在四个性格维度上的当前偏好。</p></div>
+          <span class="tool-trust-chip">答案仅在本地处理</span>
+        </div>
+      </section>
+
+      <section class="section mbti-shell" aria-live="polite">
+        <section id="mbtiWelcome" class="mbti-card mbti-welcome">
+          <div class="mbti-welcome-mark" aria-hidden="true">MBTI</div>
+          <p class="eyebrow">开始前</p>
+          <h2>按过去半年的真实状态作答</h2>
+          <p>不要选择理想中的自己，也不必花太久思考。选择多数情况下更接近你的描述，通常能得到更稳定的结果。</p>
+          <div class="mbti-facts" aria-label="测试说明">
+            <span><strong>44</strong> 道原创题</span><span><strong>4–6</strong> 分钟</span><span><strong>4</strong> 个性格维度</span>
+          </div>
+          <div class="mbti-notice"><strong>使用说明</strong><p>本测试并非官方 MBTI 测评，仅用于自我探索和娱乐参考，不适用于心理诊断、招聘筛选或重大决策。</p></div>
+          <button id="mbtiStart" class="mbti-primary-action" type="button">开始测试</button>
+          <button id="mbtiResume" class="secondary-button" type="button" hidden>继续上次进度</button>
+        </section>
+
+        <section id="mbtiQuiz" class="mbti-card mbti-quiz" hidden>
+          <div class="mbti-progress-head"><span id="mbtiProgressText">第 1 / 44 题</span><span id="mbtiProgressPercent">2%</span></div>
+          <div class="mbti-progress-track" role="progressbar" aria-label="答题进度" aria-valuemin="0" aria-valuemax="44" aria-valuenow="1"><span id="mbtiProgressBar"></span></div>
+          <form id="mbtiQuestionForm">
+            <fieldset class="mbti-question-fieldset">
+              <legend id="mbtiQuestion">遇到一个新的社交场合时，你通常会怎么做？</legend>
+              <p class="mbti-question-hint">选择更接近你多数时候真实表现的一项</p>
+              <div id="mbtiOptions" class="mbti-options"></div>
+            </fieldset>
+          </form>
+          <div class="mbti-quiz-actions"><button id="mbtiPrevious" class="secondary-button" type="button">上一题</button><button id="mbtiExit" class="mbti-text-button" type="button">暂时退出</button></div>
+        </section>
+
+        <section id="mbtiResult" class="mbti-result" hidden>
+          <section class="mbti-card mbti-result-hero">
+            <p class="eyebrow">你的当前偏好类型</p>
+            <div id="mbtiType" class="mbti-type-code">INFP</div>
+            <h2 id="mbtiTypeLabel">内倾 · 直觉 · 情感 · 感知</h2>
+            <p id="mbtiSummary"></p>
+            <div id="mbtiStability" class="mbti-stability"></div>
+            <div class="mbti-result-actions"><button id="mbtiCopy" type="button">复制结果</button><button id="mbtiRestart" class="secondary-button" type="button">重新测试</button></div>
+            <p id="mbtiCopyStatus" class="json-status" role="status" hidden></p>
+          </section>
+
+          <section class="mbti-card mbti-dimensions-card">
+            <div class="mbti-section-head"><div><p class="eyebrow">维度详情</p><h2>比四个字母更值得关注</h2></div><span>比例表示相对偏好</span></div>
+            <div id="mbtiDimensions" class="mbti-dimensions"></div>
+          </section>
+
+          <section class="mbti-card mbti-profile-card">
+            <div class="mbti-section-head"><div><p class="eyebrow">结果解读</p><h2 id="mbtiProfileTitle">你的性格偏好画像</h2></div></div>
+            <div class="mbti-profile-grid"><article><h3>可能的优势</h3><ul id="mbtiStrengths"></ul></article><article><h3>可能的挑战</h3><ul id="mbtiChallenges"></ul></article><article><h3>工作与学习</h3><p id="mbtiWork"></p></article><article><h3>沟通与关系</h3><p id="mbtiRelations"></p></article></div>
+            <div class="mbti-growth"><h3>成长建议</h3><p id="mbtiGrowth"></p></div>
+          </section>
+
+          <section class="mbti-card mbti-result-note"><strong>如何理解结果</strong><p>类型代码是四个连续维度的简写，不是固定标签。接近 50% 的维度可能随生活阶段和当前状态变化，请优先关注比例、稳定度和对你有启发的部分。</p></section>
+        </section>
+      </section>
+
+      <section class="article-band"><div class="section article-layout"><article class="main-article"><h2>MBTI 性格测试怎么看？</h2><p>测试从精力来源、信息偏好、决策方式和生活节奏四个方向整理你的回答。结果中的四字母只是一种摘要，维度比例能更完整地说明偏好的强弱。</p><h2>为什么连续测试可能得到不同类型？</h2><p>自我报告会受到近期状态、场景理解和作答速度影响。强倾向通常相对稳定，接近 50% 的边界维度则可能在重复测试中切换。本工具因此同时展示比例和稳定度，而不是只强调类型代码。</p><h2>44 道题是否足够？</h2><p>每个维度包含 11 道不同情境题，适合日常自我探索，并通过正反位置平衡降低固定选择一侧的偏差。它仍不是经过专业施测的心理量表，结果应作为观察自己的起点。</p></article><aside class="side-panel"><h2>测试原则</h2><span>按过去半年作答</span><span>答案没有好坏</span><span>不要追求理想类型</span><span>关注维度而非标签</span></aside></div></section>
+
+      <section id="faq" class="section faq-section"><div class="section-title"><p class="eyebrow">常见问题</p><h2>关于 MBTI 性格类型测试</h2></div><div class="faq-list"><details open><summary>这是官方 MBTI 测试吗？</summary><p>不是。题目与结果文案均为本站原创，用于自我探索和娱乐参考，与官方 MBTI 评估无关。</p></details><details><summary>为什么会显示“边界倾向”？</summary><p>当某个维度接近 50% 时，说明两侧偏好都可能在不同场景出现。此时字母容易变化，维度比例比单个类型代码更有参考价值。</p></details><details><summary>答题记录会上传吗？</summary><p>不会。答案和计分均在浏览器内完成，进度只暂存在当前标签页，关闭标签页后自动清除。</p></details></div></section>
+    </main>
+
+    <footer class="site-footer"><span>© {{COPYRIGHT_YEAR}} {{SITE_NAME}}</span><a href="/privacy">隐私政策</a><a href="/disclaimer">免责声明</a><a href="/about">关于本站</a>{{ICP_BEIAN_HTML}}{{PUBLIC_SECURITY_BEIAN_HTML}}</footer>
+    <script src="/assets/app.js?v=20260711ops" defer></script>
+    <script src="/assets/mbti-test.js?v=20260716mbti2" defer></script>
+    {{ANALYTICS_SNIPPET}}
+  </body>
+</html>

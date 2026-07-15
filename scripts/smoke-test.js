@@ -1,5 +1,7 @@
 ﻿const http = require("node:http");
 
+const mbti = require("../public/assets/mbti-test.js");
+
 const port = 3999;
 process.env.PORT = String(port);
 process.env.SITE_ORIGIN = `http://localhost:${port}`;
@@ -25,6 +27,18 @@ function request(path, headers = {}) {
 }
 
 async function run() {
+  const dimensionCounts = mbti.validateQuestionBank();
+  if (mbti.QUESTIONS.length !== 44 || Object.values(dimensionCounts).some((count) => count !== 11) || Object.keys(mbti.PROFILES).length !== 16) {
+    throw new Error("MBTI 题库结构检查失败");
+  }
+  for (const type of Object.keys(mbti.PROFILES)) {
+    const answers = mbti.QUESTIONS.map((question) => type.includes(question.a[1]) ? 0 : 3);
+    const result = mbti.scoreAnswers(answers, 180000);
+    if (result.type !== type || result.dimensions.some((dimension) => dimension.leftPercent + dimension.rightPercent !== 100 || dimension.leftScore === dimension.rightScore)) {
+      throw new Error(`MBTI ${type} 计分检查失败`);
+    }
+  }
+
   await new Promise((resolve) => server.listen(port, resolve));
 
   const home = await request("/");
@@ -55,6 +69,7 @@ async function run() {
   const batchReplaceTool = await request("/tools/batch-replace");
   const characterLimitTool = await request("/tools/character-limit");
   const runningPaceTool = await request("/tools/running-pace-calculator");
+  const mbtiTool = await request("/tools/mbti-test");
   const utmTool = await request("/tools/utm-builder");
   const currencyTool = await request("/tools/currency-converter");
   const postcodeTool = await request("/tools/postcode-lookup");
@@ -150,6 +165,7 @@ async function run() {
   if (home.status !== 200 || !home.body.includes('/tools/batch-replace') || !home.body.includes("文本批量替换")) throw new Error("首页批量替换入口检查失败");
   if (home.status !== 200 || !home.body.includes('/tools/character-limit') || !home.body.includes("字符限制检查器")) throw new Error("首页字符限制入口检查失败");
   if (home.status !== 200 || !home.body.includes('/tools/running-pace-calculator') || !home.body.includes("跑步配速计算器")) throw new Error("首页跑步配速入口检查失败");
+  if (home.status !== 200 || !home.body.includes('/tools/mbti-test') || !home.body.includes("MBTI性格类型测试")) throw new Error("首页 MBTI 测试入口检查失败");
 
   if (home.status !== 200 || !home.body.includes('/tools/utm-builder') || !home.body.includes("UTM链接生成")) {
     throw new Error("首页 UTM 链接生成工具入口检查失败");
@@ -367,6 +383,10 @@ async function run() {
 
   if (runningPaceTool.status !== 200 || !runningPaceTool.body.includes("跑步配速换算器") || !runningPaceTool.body.includes("runalyzePaceCalculate") || !runningPaceTool.body.includes("FAQPage") || runningPaceTool.body.includes("{{SITE_NAME}}")) {
     throw new Error("跑步配速计算器页面检查失败");
+  }
+
+  if (mbtiTool.status !== 200 || !mbtiTool.body.includes("MBTI 性格类型测试") || !mbtiTool.body.includes("mbtiTestApp") || !mbtiTool.body.includes("mbti-test.js") || !mbtiTool.body.includes("FAQPage") || mbtiTool.body.includes("{{SITE_NAME}}")) {
+    throw new Error("MBTI 性格类型测试页面检查失败");
   }
 
   if (

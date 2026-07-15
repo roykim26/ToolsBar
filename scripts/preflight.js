@@ -17,6 +17,8 @@ const requiredFiles = [
   "public/hash-generator.html",
   "public/utm-builder.html",
   "public/postcode-lookup.html",
+  "public/mbti-test.html",
+  "public/assets/mbti-test.js",
   "public/robots.txt",
   "public/sitemap.xml",
   "data/ip2region/ip2region_v4.xdb",

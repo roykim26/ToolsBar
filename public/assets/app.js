@@ -1,6 +1,84 @@
 ﻿initIpTool();
 
+const TOOL_GROUPS = [
+  {
+    id: "network",
+    title: "网络查询",
+    items: [
+      { label: "IP归属地查询", href: "/tools/ip-lookup", match: ["/tools/ip-lookup", "/ip/"] },
+      { label: "域名查询", href: "/tools/domain-lookup" },
+      { label: "DNS查询", href: "/tools/dns-lookup" }
+    ]
+  },
+  {
+    id: "developer",
+    title: "开发调试",
+    items: [
+      { label: "JSON格式化", href: "/tools/json-format" },
+      { label: "URL编码", href: "/tools/url-encode" },
+      { label: "Base64转换", href: "/tools/base64" },
+      { label: "时间戳转换", href: "/tools/timestamp" },
+      { label: "正则测试器", href: "/tools/regex-tester" },
+      { label: "颜色转换", href: "/tools/color-converter" },
+      { label: "JWT解析器", href: "/tools/jwt-parser" },
+      { label: "Cron解析器", href: "/tools/cron-parser" },
+      { label: "URL解析器", href: "/tools/url-parser" },
+      { label: "JSON转CSV", href: "/tools/json-to-csv" }
+    ]
+  },
+  {
+    id: "text",
+    title: "文本处理",
+    items: [
+      { label: "文本去重排序", href: "/tools/text-dedupe-sort" },
+      { label: "大小写转换", href: "/tools/case-converter" },
+      { label: "文本字符统计", href: "/tools/text-stats" },
+      { label: "文本批量替换", href: "/tools/batch-replace" },
+      { label: "字符限制检查", href: "/tools/character-limit" }
+    ]
+  },
+  {
+    id: "generator",
+    title: "生成工具",
+    items: [
+      { label: "UUID生成器", href: "/tools/uuid-generator" },
+      { label: "哈希生成", href: "/tools/hash-generator" },
+      { label: "二维码生成器", href: "/tools/qr-generator" },
+      { label: "随机密码生成器", href: "/tools/password-generator" }
+    ]
+  },
+  {
+    id: "operation",
+    title: "运营效率",
+    items: [
+      { label: "UTM链接生成器", href: "/tools/utm-builder" },
+      { label: "UTM参数提取", href: "/tools/utm-analyzer" },
+      { label: "关键词分组", href: "/tools/keyword-grouper" }
+    ]
+  },
+  {
+    id: "life",
+    title: "生活实用",
+    items: [
+      { label: "时区换算器", href: "/tools/timezone-converter" },
+      { label: "货币换算", href: "/tools/currency-converter" },
+      { label: "邮政编码查询", href: "/tools/postcode-lookup" },
+      { label: "跑步配速计算器", href: "/tools/running-pace-calculator" },
+      { label: "MBTI性格类型测试", href: "/tools/mbti-test" }
+    ]
+  }
+];
+
+const PRIMARY_NAV_ITEMS = TOOL_GROUPS.map((group) => ({
+  label: group.title,
+  href: `/?category=${group.id}#all-tools`,
+  category: group.id
+}));
+window.TOOL_GROUPS = TOOL_GROUPS;
+
 initSiteNavigation();
+initBreadcrumbs();
+window.addEventListener("DOMContentLoaded", syncHomeCategoryFromLocation);
 initMobileActionToolbars();
 
 initRecentToolTracking();
@@ -25,70 +103,12 @@ function initSiteNavigation() {
   if (!header) return;
 
   const currentPath = normalizePath(window.location.pathname);
-  const isToolPage = currentPath.startsWith("/tools/") || currentPath.startsWith("/ip/");
-
-  const primaryTools = [
-    { label: "IP查询", href: "/tools/ip-lookup", match: ["/tools/ip-lookup", "/ip/"] },
-    { label: "域名查询", href: "/tools/domain-lookup" },
-    { label: "DNS查询", href: "/tools/dns-lookup" },
-    { label: "JSON格式化", href: "/tools/json-format" },
-    { label: "二维码", href: "/tools/qr-generator" }
-  ];
-
-  const toolGroups = [
-    {
-      title: "网络查询",
-      items: [
-        { label: "IP归属地查询", href: "/tools/ip-lookup", match: ["/tools/ip-lookup", "/ip/"] },
-        { label: "域名查询", href: "/tools/domain-lookup" },
-        { label: "DNS查询", href: "/tools/dns-lookup" },
-        { label: "邮政编码查询", href: "/tools/postcode-lookup" }
-      ]
-    },
-    {
-      title: "文本工具",
-      items: [
-        { label: "JSON格式化", href: "/tools/json-format" },
-        { label: "URL编码", href: "/tools/url-encode" },
-        { label: "Base64转换", href: "/tools/base64" },
-        { label: "时间戳转换", href: "/tools/timestamp" },
-        { label: "UUID生成器", href: "/tools/uuid-generator" },
-        { label: "哈希生成", href: "/tools/hash-generator" },
-        { label: "二维码生成器", href: "/tools/qr-generator" },
-        { label: "正则测试器", href: "/tools/regex-tester" },
-        { label: "文本去重排序", href: "/tools/text-dedupe-sort" },
-        { label: "随机密码生成器", href: "/tools/password-generator" },
-        { label: "颜色转换工具", href: "/tools/color-converter" },
-        { label: "大小写转换", href: "/tools/case-converter" },
-        { label: "JWT解析器", href: "/tools/jwt-parser" },
-        { label: "Cron解析器", href: "/tools/cron-parser" },
-        { label: "URL解析器", href: "/tools/url-parser" },
-        { label: "JSON转CSV", href: "/tools/json-to-csv" },
-        { label: "文本字符统计", href: "/tools/text-stats" },
-        { label: "时区换算器", href: "/tools/timezone-converter" },
-        { label: "UTM参数提取", href: "/tools/utm-analyzer" },
-        { label: "关键词分组", href: "/tools/keyword-grouper" },
-        { label: "文本批量替换", href: "/tools/batch-replace" },
-        { label: "字符限制检查", href: "/tools/character-limit" },
-        { label: "跑步配速计算器", href: "/tools/running-pace-calculator" },
-        { label: "UTM链接生成", href: "/tools/utm-builder" }
-      ]
-    },
-    {
-      title: "生活查询",
-      items: [
-        { label: "货币换算", href: "/tools/currency-converter" },
-        { label: "邮政编码查询", href: "/tools/postcode-lookup" },
-        { label: "手机号归属地" },
-        { label: "身份证归属地" }
-      ]
-    }
-  ];
+  const currentCategory = getCurrentCategory(currentPath);
 
   const primaryNav = header.querySelector(".primary-nav");
-  if (primaryNav && isToolPage) {
-    primaryNav.setAttribute("aria-label", "主导航");
-    primaryNav.replaceChildren(...primaryTools.map((item) => createNavLink(item, currentPath)));
+  if (primaryNav) {
+    primaryNav.setAttribute("aria-label", "工具分类导航");
+    primaryNav.replaceChildren(...PRIMARY_NAV_ITEMS.map((item) => createNavLink(item, currentPath, currentCategory)));
   }
 
   const navMenu = header.querySelector(".nav-menu");
@@ -122,7 +142,7 @@ function initSiteNavigation() {
 
       const groups = document.createElement("div");
       groups.className = "menu-groups";
-      groups.append(...toolGroups.map((group) => createMenuSection(group, currentPath)));
+      groups.append(...TOOL_GROUPS.map((group) => createMenuSection(group, currentPath)));
 
       const emptyState = document.createElement("p");
       emptyState.className = "menu-empty";
@@ -163,23 +183,105 @@ function initSiteNavigation() {
   }
 }
 
-function createNavLink(item, currentPath) {
+function getCurrentTool(currentPath) {
+  for (const group of TOOL_GROUPS) {
+    for (const item of group.items) {
+      const matches = item.match || [item.href];
+      const matched = matches.some((match) => match.endsWith("/") ? currentPath.startsWith(match) : currentPath === normalizePath(match));
+      if (matched) return { ...item, category: group.id, categoryLabel: group.title };
+    }
+  }
+  return null;
+}
+
+function getCurrentCategory(currentPath) {
+  const tool = getCurrentTool(currentPath);
+  if (tool) return tool.category;
+  if (currentPath !== "/") return "";
+  const category = new URLSearchParams(window.location.search).get("category") || "";
+  return TOOL_GROUPS.some((group) => group.id === category) ? category : "";
+}
+
+function getCategoryHref(category) {
+  return `/?category=${category}#all-tools`;
+}
+
+function syncHomeCategoryFromLocation() {
+  if (normalizePath(window.location.pathname) !== "/") return;
+  const category = getCurrentCategory("/");
+  if (!category) return;
+  document.querySelector(`[data-tool-filter="${category}"]`)?.click();
+}
+
+function initBreadcrumbs() {
+  const header = document.querySelector(".site-header");
+  const currentPath = normalizePath(window.location.pathname);
+  if (!header || currentPath === "/" || document.querySelector(".site-breadcrumbs")) return;
+
+  const staticPages = {
+    "/about": "关于本站",
+    "/privacy": "隐私政策",
+    "/disclaimer": "免责声明"
+  };
+  const tool = getCurrentTool(currentPath);
+  const crumbs = [{ label: "首页", href: "/" }];
+
+  if (tool) {
+    crumbs.push({ label: tool.categoryLabel, href: getCategoryHref(tool.category) });
+    crumbs.push({ label: tool.label });
+  } else {
+    crumbs.push({ label: staticPages[currentPath] || "页面未找到" });
+  }
+
+  const nav = document.createElement("nav");
+  nav.className = "site-breadcrumbs";
+  nav.setAttribute("aria-label", "面包屑");
+  const list = document.createElement("ol");
+  list.className = "section";
+
+  crumbs.forEach((crumb, index) => {
+    const item = document.createElement("li");
+    if (crumb.href) {
+      const link = document.createElement("a");
+      link.href = crumb.href;
+      link.textContent = crumb.label;
+      item.appendChild(link);
+    } else {
+      const current = document.createElement("span");
+      current.textContent = crumb.label;
+      current.setAttribute("aria-current", "page");
+      item.appendChild(current);
+    }
+    if (index > 0) item.classList.add("has-separator");
+    list.appendChild(item);
+  });
+
+  nav.appendChild(list);
+  header.insertAdjacentElement("afterend", nav);
+}
+
+function createNavLink(item, currentPath, currentCategory = "") {
   const link = document.createElement("a");
   link.href = item.href;
   link.textContent = item.label;
-  if (isCurrentNavItem(item, currentPath)) {
+  if (isCurrentNavItem(item, currentPath, currentCategory)) {
     link.className = "active";
-    link.setAttribute("aria-current", "page");
+    link.setAttribute("aria-current", item.category ? "true" : "page");
   }
   return link;
 }
 
 function createMenuSection(group, currentPath) {
   const section = document.createElement("section");
-  section.dataset.group = group.title;
+  section.dataset.group = group.id;
+  const heading = document.createElement("div");
+  heading.className = "menu-group-heading";
   const title = document.createElement("h2");
   title.textContent = group.title;
-  section.appendChild(title);
+  const count = document.createElement("small");
+  count.textContent = String(group.items.length);
+  heading.append(title, count);
+  section.appendChild(heading);
 
   for (const item of group.items) {
     if (item.href) {
@@ -201,7 +303,7 @@ function setupToolMenuSearch(input, groups, emptyState) {
 
     for (const section of groups.querySelectorAll("section")) {
       let sectionCount = 0;
-      for (const item of section.querySelectorAll("a, span")) {
+      for (const item of section.querySelectorAll("a")) {
         const matched = !query || item.textContent.toLowerCase().includes(query);
         item.hidden = !matched;
         if (matched) sectionCount += 1;
@@ -311,7 +413,8 @@ function normalizePath(pathname) {
   return pathname.replace(/\/+$/, "") || "/";
 }
 
-function isCurrentNavItem(item, currentPath) {
+function isCurrentNavItem(item, currentPath, currentCategory = "") {
+  if (item.category) return item.category === currentCategory;
   const matches = item.match || [item.href];
   return matches.some((match) => {
     if (match.endsWith("/")) {

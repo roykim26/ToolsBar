@@ -10,8 +10,10 @@ const siteConfig = {
   origin: process.env.SITE_ORIGIN || `http://localhost:${PORT}`,
   name: process.env.SITE_NAME || "实用工具吧",
   brandMark: process.env.SITE_BRAND_MARK || '<img src="/assets/logo.png" alt="" decoding="async" />',
+  stylesVersion: process.env.SITE_STYLES_VERSION || "20260716mbti1",
+  scriptsVersion: process.env.SITE_SCRIPTS_VERSION || "20260716nav3",
   copyrightYear: process.env.SITE_COPYRIGHT_YEAR || "2026",
-  icpBeian: process.env.SITE_ICP_BEIAN || "",
+  icpBeian: process.env.SITE_ICP_BEIAN || "黔ICP备2026012117号-1",
   publicSecurityBeian: process.env.SITE_PUBLIC_SECURITY_BEIAN || "",
   baiduTongjiId: process.env.BAIDU_TONGJI_ID || ""
 };
@@ -54,9 +56,18 @@ function getTemplateVariables(extra = {}) {
 
 function renderTemplate(content, extra = {}) {
   const variables = getTemplateVariables(extra);
-  return Object.entries(variables).reduce((html, [key, value]) => {
+  const rendered = Object.entries(variables).reduce((html, [key, value]) => {
     return html.replaceAll(`{{${key}}}`, String(value ?? ""));
   }, content);
+  return rendered
+    .replace(
+      /\/assets\/styles\.css\?v=[^"'\s>]+/g,
+      `/assets/styles.css?v=${siteConfig.stylesVersion}`
+    )
+    .replace(
+      /\/assets\/app\.js\?v=[^"'\s>]+/g,
+      `/assets/app.js?v=${siteConfig.scriptsVersion}`
+    );
 }
 
 module.exports = { siteConfig, renderTemplate };
