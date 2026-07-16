@@ -35,6 +35,22 @@ if (missing.length > 0) {
   process.exit(1);
 }
 
+const standardFooter = '<footer class="site-footer"><span>© {{COPYRIGHT_YEAR}} {{SITE_NAME}}</span><a href="/privacy">隐私政策</a><a href="/disclaimer">免责声明</a><a href="/about">关于本站</a>{{ICP_BEIAN_HTML}}{{PUBLIC_SECURITY_BEIAN_HTML}}</footer>';
+const publicDir = path.join(root, "public");
+const htmlFiles = fs.readdirSync(publicDir).filter((file) => file.endsWith(".html"));
+const inconsistentFooters = htmlFiles.filter((file) => {
+  const html = fs.readFileSync(path.join(publicDir, file), "utf8");
+  return !html.includes(standardFooter);
+});
+
+if (inconsistentFooters.length > 0) {
+  console.error("Preflight failed. Pages with a missing or inconsistent shared footer:");
+  for (const file of inconsistentFooters) {
+    console.error(`- public/${file}`);
+  }
+  process.exit(1);
+}
+
 const siteOrigin = siteConfig.origin || "";
 if (!siteOrigin) {
   console.warn("Warning: SITE_ORIGIN is not set. Production SEO URLs will default to localhost.");
