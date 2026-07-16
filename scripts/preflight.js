@@ -1,6 +1,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { siteConfig } = require("../src/config/siteConfig");
+const { publicRoutes } = require("../src/config/publicRoutes");
 
 const root = path.join(__dirname, "..");
 const requiredFiles = [
@@ -48,6 +49,34 @@ if (inconsistentFooters.length > 0) {
   for (const file of inconsistentFooters) {
     console.error(`- public/${file}`);
   }
+  process.exit(1);
+}
+
+const sitemap = fs.readFileSync(path.join(publicDir, "sitemap.xml"), "utf8");
+const sitemapUrls = new Set(
+  Array.from(sitemap.matchAll(/<loc>(.*?)<\/loc>/g), (match) => match[1])
+);
+const expectedSitemapUrls = new Set(
+  Array.from(publicRoutes.keys(), (route) =>
+    route === "/" ? "{{SITE_ORIGIN}}/" : `{{SITE_ORIGIN}}${route}`
+  )
+);
+const missingSitemapUrls = Array.from(expectedSitemapUrls).filter(
+  (url) => !sitemapUrls.has(url)
+);
+const unexpectedSitemapUrls = Array.from(sitemapUrls).filter(
+  (url) => !expectedSitemapUrls.has(url)
+);
+
+if (missingSitemapUrls.length > 0 || unexpectedSitemapUrls.length > 0) {
+  console.error("Preflight failed. Sitemap does not match the public routes.");
+  for (const url of missingSitemapUrls) {
+    console.error(`- Missing: ${url}`);
+  }
+  for (const url of unexpectedSitemapUrls) {
+    console.error(`- Unexpected: ${url}`);
+  }
+  console.error("Run npm run sitemap to regenerate public/sitemap.xml.");
   process.exit(1);
 }
 
