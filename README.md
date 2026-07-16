@@ -1,6 +1,6 @@
-﻿# T-Hub
+# ToolsBar
 
-T-Hub 是一个中文在线查询工具集。当前版本提供 IP 地址归属地查询、域名查询、DNS 查询、邮政编码查询、JSON 格式化工具、URL 编码解码工具、Base64 编码解码工具、时间戳转换工具、UUID 生成器、哈希生成工具、二维码生成器、正则表达式测试器、文本去重排序工具、随机密码生成器、UTM 链接生成器、货币换算和 MBTI 性格类型测试；IP 查询已接入 ip2region 离线数据库，域名和 DNS 查询使用 Node 内置解析能力，文本、时间、生成、营销和性格测试工具在浏览器本地完成处理，后续可继续扩展手机号归属地等工具。
+ToolsBar 是一个中文在线查询与实用工具集。当前版本提供 IP 地址归属地查询、域名查询、DNS 查询、邮政编码查询、JSON 格式化工具、URL 编码解码工具、Base64 编码解码工具、时间戳转换工具、UUID 生成器、哈希生成工具、二维码生成器、正则表达式测试器、文本去重排序工具、随机密码生成器、UTM 链接生成器、货币换算和 MBTI 性格类型测试；IP 查询已接入 ip2region 离线数据库，域名和 DNS 查询使用 Node 内置解析能力，文本、时间、生成、营销和性格测试工具在浏览器本地完成处理，后续可继续扩展手机号归属地等工具。
 
 ## 本地运行
 
@@ -38,8 +38,8 @@ cp .env.example .env
 
 ```text
 PORT=3000
-SITE_ORIGIN=https://你的域名
-SITE_NAME=T-Hub
+SITE_ORIGIN=https://toolsbar.cn
+SITE_NAME=ToolsBar
 SITE_BRAND_MARK=T
 SITE_COPYRIGHT_YEAR=2026
 SITE_ICP_BEIAN=黔ICP备2026012117号-1
@@ -53,10 +53,10 @@ RATE_LIMIT_WINDOW_MS=60000
 
 - `PORT`：Node 服务监听端口。
 - `SITE_ORIGIN`：正式网站域名，用于 canonical、sitemap 等 SEO 地址。
-- `SITE_NAME`：网站名称，默认 T-Hub，后续改品牌只需要改这里。
+- `SITE_NAME`：网站名称，默认 ToolsBar，后续改品牌只需要改这里。
 - `SITE_BRAND_MARK`：Logo 方块里的单字母或符号。
 - `SITE_COPYRIGHT_YEAR`：页脚版权年份。
-- `SITE_ICP_BEIAN`：ICP备案号，例如 `京ICP备xxxxxxxx号`。
+- `SITE_ICP_BEIAN`：ICP备案号，例如 `黔ICP备xxxxxxxx号-1`。
 - `SITE_PUBLIC_SECURITY_BEIAN`：公安备案号，没有可以先留空。
 - `BAIDU_TONGJI_ID`：百度统计 ID，没有接入统计时留空。
 - `RATE_LIMIT_MAX`：同一个访问 IP 在限流窗口内最多请求 API 的次数。
@@ -96,7 +96,7 @@ data/ip2region/ip2region_v6.xdb
 把整个项目上传到服务器，例如：
 
 ```text
-/www/wwwroot/t-hub
+/www/wwwroot/toolsbar
 ```
 
 确认这些文件存在：
@@ -112,7 +112,7 @@ data/ip2region/ip2region_v6.xdb
 ### 3. 安装依赖
 
 ```bash
-cd /www/wwwroot/t-hub
+cd /www/wwwroot/toolsbar
 npm install --omit=dev
 npm run preflight
 ```
@@ -123,7 +123,7 @@ npm run preflight
 
 ```bash
 export PORT=3000
-export SITE_ORIGIN=https://你的域名
+export SITE_ORIGIN=https://toolsbar.cn
 export RATE_LIMIT_MAX=120
 export RATE_LIMIT_WINDOW_MS=60000
 ```
@@ -141,9 +141,9 @@ pm2 startup
 
 ```bash
 pm2 status
-pm2 logs t-hub
-pm2 restart t-hub
-pm2 stop t-hub
+pm2 logs toolsbar
+pm2 restart toolsbar
+pm2 stop toolsbar
 ```
 
 ### 6. 配置 Nginx
@@ -151,10 +151,10 @@ pm2 stop t-hub
 参考文件：
 
 ```text
-deploy/nginx.t-hub.conf.example
+deploy/nginx.toolsbar.conf.example
 ```
 
-把里面的 `example.com` 替换为你的域名，把配置放到 Nginx 站点配置里。
+把里面的 `toolsbar.cn` 替换为你的实际域名，把配置放到 Nginx 站点配置里。
 
 Nginx 需要把请求转发到：
 
@@ -170,7 +170,7 @@ http://127.0.0.1:3000
 
 ```bash
 sudo apt install certbot python3-certbot-nginx
-sudo certbot --nginx -d 你的域名 -d www.你的域名
+sudo certbot --nginx -d toolsbar.cn -d www.toolsbar.cn
 ```
 
 ### 8. 上线后检查
@@ -178,29 +178,29 @@ sudo certbot --nginx -d 你的域名 -d www.你的域名
 打开：
 
 ```text
-https://你的域名/tools/ip-lookup
-https://你的域名/tools/domain-lookup
-https://你的域名/tools/dns-lookup
-https://你的域名/tools/json-format
-https://你的域名/tools/url-encode
-https://你的域名/tools/base64
-https://你的域名/tools/timestamp
-https://你的域名/tools/uuid-generator
-https://你的域名/tools/hash-generator
-https://你的域名/tools/qr-generator
-https://你的域名/tools/regex-tester
-https://你的域名/tools/text-dedupe-sort
-https://你的域名/tools/password-generator
-https://你的域名/tools/utm-builder
-https://你的域名/robots.txt
-https://你的域名/sitemap.xml
+https://toolsbar.cn/tools/ip-lookup
+https://toolsbar.cn/tools/domain-lookup
+https://toolsbar.cn/tools/dns-lookup
+https://toolsbar.cn/tools/json-format
+https://toolsbar.cn/tools/url-encode
+https://toolsbar.cn/tools/base64
+https://toolsbar.cn/tools/timestamp
+https://toolsbar.cn/tools/uuid-generator
+https://toolsbar.cn/tools/hash-generator
+https://toolsbar.cn/tools/qr-generator
+https://toolsbar.cn/tools/regex-tester
+https://toolsbar.cn/tools/text-dedupe-sort
+https://toolsbar.cn/tools/password-generator
+https://toolsbar.cn/tools/utm-builder
+https://toolsbar.cn/robots.txt
+https://toolsbar.cn/sitemap.xml
 ```
 
 接口检查：
 
 ```text
-https://你的域名/api/ip-lookup?ip=39.156.66.10
-https://你的域名/api/my-ip
+https://toolsbar.cn/api/ip-lookup?ip=39.156.66.10
+https://toolsbar.cn/api/my-ip
 ```
 
 ## SEO 上线事项
@@ -248,4 +248,4 @@ src/services/idCardLookup.js
 public/tools/...
 ```
 
-已完成域名查询、DNS 查询、JSON 格式化、URL 编码解码、Base64 编码解码、时间戳转换、UUID 生成器、哈希生成工具和 UTM 链接生成器。建议下一步开始抽取公共页面模板或工具配置清单，减少多工具页面的重复 HTML，并降低后续新增工具的维护成本。
+已完成域名查询、DNS 查询、JSON 格式化、URL 编码解码、Base64 编码解码、时间戳转换、UUID 生成器、哈希生成工具、二维码生成器、正则表达式测试器、文本去重排序工具、随机密码生成器、UTM 链接生成器、货币换算和 MBTI 性格类型测试。建议下一步开始抽取公共页面模板或工具配置清单，减少多工具页面的重复 HTML，并降低后续新增工具的维护成本。

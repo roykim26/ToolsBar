@@ -1,6 +1,6 @@
 server {
     listen 80;
-    server_name example.com www.example.com;
+    server_name toolsbar.cn www.toolsbar.cn;
 
     # If HTTPS is already configured, redirect HTTP to HTTPS.
     # return 301 https://$host$request_uri;
@@ -29,4 +29,3 @@ server {
         add_header Cache-Control "public, max-age=604800";
     }
 }
-
