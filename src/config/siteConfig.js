@@ -4,6 +4,7 @@ const path = require("node:path");
 loadDotEnv();
 
 const PORT = Number(process.env.PORT || 3000);
+const DEFAULT_BAIDU_TONGJI_ID = "fa321c88e91e8898aa92a339b2d9d854";
 
 const siteConfig = {
   port: PORT,
@@ -15,7 +16,7 @@ const siteConfig = {
   copyrightYear: process.env.SITE_COPYRIGHT_YEAR || "2026",
   icpBeian: process.env.SITE_ICP_BEIAN || "黔ICP备2026012117号-1",
   publicSecurityBeian: process.env.SITE_PUBLIC_SECURITY_BEIAN || "",
-  baiduTongjiId: process.env.BAIDU_TONGJI_ID || ""
+  baiduTongjiId: process.env.BAIDU_TONGJI_ID || DEFAULT_BAIDU_TONGJI_ID
 };
 
 function getAnalyticsSnippet() {
@@ -43,7 +44,7 @@ function getTemplateVariables(extra = {}) {
     COPYRIGHT_YEAR: siteConfig.copyrightYear,
     ICP_BEIAN: siteConfig.icpBeian,
     PUBLIC_SECURITY_BEIAN: siteConfig.publicSecurityBeian,
-    ANALYTICS_SNIPPET: getAnalyticsSnippet(),
+    ANALYTICS_SNIPPET: "",
     ICP_BEIAN_HTML: siteConfig.icpBeian
       ? `<a href="https://beian.miit.gov.cn/" target="_blank" rel="nofollow noopener">${siteConfig.icpBeian}</a>`
       : "",
@@ -56,9 +57,15 @@ function getTemplateVariables(extra = {}) {
 
 function renderTemplate(content, extra = {}) {
   const variables = getTemplateVariables(extra);
-  const rendered = Object.entries(variables).reduce((html, [key, value]) => {
+  let rendered = Object.entries(variables).reduce((html, [key, value]) => {
     return html.replaceAll(`{{${key}}}`, String(value ?? ""));
   }, content);
+
+  const analyticsSnippet = getAnalyticsSnippet();
+  if (analyticsSnippet && rendered.includes("</head>")) {
+    rendered = rendered.replace("</head>", `${analyticsSnippet}\n</head>`);
+  }
+
   return rendered
     .replace(
       /\/assets\/styles\.css\?v=[^"'\s>]+/g,
