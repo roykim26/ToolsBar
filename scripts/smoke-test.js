@@ -74,6 +74,8 @@ async function run() {
   const currencyTool = await request("/tools/currency-converter");
   const postcodeTool = await request("/tools/postcode-lookup");
   const privacy = await request("/privacy");
+  const robots = await request("/robots.txt");
+  const sitemap = await request("/sitemap.xml");
 
   if (home.status !== 200 || !home.body.includes("常用工具")) {
     throw new Error("首页检查失败");
@@ -81,6 +83,10 @@ async function run() {
 
   if (home.body.includes("{{SITE_NAME}}") || home.body.includes("{{ANALYTICS_SNIPPET}}")) {
     throw new Error("模板变量渲染检查失败");
+  }
+
+  if (!home.body.includes('<meta name="baidu-site-verification" content="codeva-0fMZ2fGkBq" />')) {
+    throw new Error("百度站点验证标签检查失败");
   }
 
   if (home.status !== 200 || !home.body.includes('/tools/json-format') || !home.body.includes("JSON格式化")) {
@@ -439,6 +445,26 @@ async function run() {
 
   if (privacy.status !== 200 || !privacy.body.includes("隐私政策")) {
     throw new Error("隐私页检查失败");
+  }
+
+  const sitemapUrlCount = (sitemap.body.match(/<loc>/g) || []).length;
+  if (
+    robots.status !== 200 ||
+    !robots.body.includes(`Sitemap: http://localhost:${port}/sitemap.xml`) ||
+    robots.body.includes("{{SITE_ORIGIN}}")
+  ) {
+    throw new Error("robots.txt Sitemap 地址检查失败");
+  }
+
+  if (
+    sitemap.status !== 200 ||
+    sitemapUrlCount !== 34 ||
+    !sitemap.body.includes(`<loc>http://localhost:${port}/</loc>`) ||
+    sitemap.body.includes("{{SITE_ORIGIN}}") ||
+    sitemap.body.includes("/404") ||
+    sitemap.body.includes("/api/")
+  ) {
+    throw new Error("Sitemap 渲染检查失败");
   }
 
   console.log("Smoke test passed.");
