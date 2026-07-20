@@ -1,5 +1,8 @@
+const { articles } = require("../content/articles");
+
 const publicRoutes = new Map([
   ["/", "index.html"],
+  ["/articles", "articles.html"],
   ["/tools/ip-lookup", "ip.html"],
   ["/tools/domain-lookup", "domain-lookup.html"],
   ["/tools/json-format", "json-format.html"],
@@ -34,5 +37,9 @@ const publicRoutes = new Map([
   ["/disclaimer", "disclaimer.html"],
   ["/about", "about.html"]
 ]);
+
+for (const article of articles) {
+  publicRoutes.set(`/articles/${article.slug}`, `articles/${article.slug}.html`);
+}
 
 module.exports = { publicRoutes };

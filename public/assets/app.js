@@ -69,11 +69,14 @@ const TOOL_GROUPS = [
   }
 ];
 
-const PRIMARY_NAV_ITEMS = TOOL_GROUPS.map((group) => ({
-  label: group.title,
-  href: `/?category=${group.id}#all-tools`,
-  category: group.id
-}));
+const PRIMARY_NAV_ITEMS = [
+  ...TOOL_GROUPS.map((group) => ({
+    label: group.title,
+    href: `/?category=${group.id}#all-tools`,
+    category: group.id
+  })),
+  { label: "文章指南", href: "/articles", match: ["/articles", "/articles/"] }
+];
 window.TOOL_GROUPS = TOOL_GROUPS;
 
 initSiteNavigation();

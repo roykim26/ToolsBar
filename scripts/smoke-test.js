@@ -7,8 +7,11 @@ process.env.PORT = String(port);
 process.env.SITE_ORIGIN = `http://localhost:${port}`;
 process.env.RATE_LIMIT_MAX = "3";
 process.env.RATE_LIMIT_WINDOW_MS = "60000";
+process.env.ADS_ENABLED = "false";
+process.env.APP_VERSION = "smoke-test-version";
 
 const { createServer } = require("../server");
+const { articles } = require("../src/content/articles");
 const server = createServer();
 
 function request(path, headers = {}) {
@@ -42,6 +45,7 @@ async function run() {
   await new Promise((resolve) => server.listen(port, resolve));
 
   const home = await request("/");
+  const health = await request("/healthz");
   const api = await request("/api/ip-lookup?ip=39.156.66.10", { "x-forwarded-for": "203.0.113.1" });
   const myIp = await request("/api/my-ip", { "x-forwarded-for": "203.0.113.2" });
   const jsonTool = await request("/tools/json-format");
@@ -76,16 +80,46 @@ async function run() {
   const privacy = await request("/privacy");
   const robots = await request("/robots.txt");
   const sitemap = await request("/sitemap.xml");
+  const articleIndex = await request("/articles");
+  const articlePages = await Promise.all(
+    articles.map((article) => request(`/articles/${article.slug}`))
+  );
+
+  const healthPayload = JSON.parse(health.body);
+  if (
+    health.status !== 200 ||
+    healthPayload.ok !== true ||
+    healthPayload.version !== "smoke-test-version" ||
+    health.headers["cache-control"] !== "no-store, no-cache, must-revalidate"
+  ) {
+    throw new Error("健康检查接口失败");
+  }
 
   if (home.status !== 200 || !home.body.includes("常用工具")) {
     throw new Error("首页检查失败");
+  }
+
+  if (
+    !home.body.includes("文章指南") ||
+    !home.body.includes("/articles/json-format-error-guide") ||
+    home.body.includes('class="ad-slot') ||
+    !home.body.includes("ad slot home-01 disabled")
+  ) {
+    throw new Error("首页文章入口或广告默认状态检查失败");
   }
 
   if (home.body.includes("{{SITE_NAME}}") || home.body.includes("{{ANALYTICS_SNIPPET}}")) {
     throw new Error("模板变量渲染检查失败");
   }
 
-  if (!home.body.includes('<meta name="baidu-site-verification" content="codeva-0fMZ2fGkBq" />')) {
+  if (
+    !home.body.includes("/assets/styles.css?v=smoke-test-version") ||
+    !home.body.includes("/assets/app.js?v=smoke-test-version")
+  ) {
+    throw new Error("发布版本未用于静态资源缓存刷新");
+  }
+
+  if (!home.body.includes('<meta name="baidu-site-verification" content="codeva-eZ7kBRCfwy" />')) {
     throw new Error("百度站点验证标签检查失败");
   }
 
@@ -203,6 +237,15 @@ async function run() {
     jsonTool.body.includes("{{SITE_NAME}}")
   ) {
     throw new Error("JSON 格式化页面检查失败");
+  }
+
+  if (
+    !jsonTool.body.includes("tool-related-guides") ||
+    !jsonTool.body.includes("/articles/json-format-error-guide") ||
+    jsonTool.body.includes('class="ad-slot') ||
+    !jsonTool.body.includes("ad slot tool-after-workspace disabled")
+  ) {
+    throw new Error("工具页相关文章或广告默认状态检查失败");
   }
 
   if (
@@ -447,6 +490,34 @@ async function run() {
     throw new Error("隐私页检查失败");
   }
 
+  if (
+    articleIndex.status !== 200 ||
+    !articleIndex.body.includes("ItemList") ||
+    !articleIndex.body.includes("最新指南") ||
+    articles.some((article) => !articleIndex.body.includes(`/articles/${article.slug}`)) ||
+    articleIndex.body.includes("AD_SLOT:") ||
+    articleIndex.body.includes('class="ad-slot')
+  ) {
+    throw new Error("文章列表页检查失败");
+  }
+
+  articlePages.forEach((page, index) => {
+    const article = articles[index];
+    if (
+      page.status !== 200 ||
+      !page.body.includes(article.title) ||
+      !page.body.includes('"@type":"Article"') ||
+      !page.body.includes('"@type":"BreadcrumbList"') ||
+      !page.body.includes('"@type":"FAQPage"') ||
+      page.body.includes("AD_SLOT:") ||
+      page.body.includes('class="ad-slot') ||
+      page.body.includes("{{SITE_ORIGIN}}") ||
+      page.body.includes("{{SITE_NAME}}")
+    ) {
+      throw new Error(`文章详情页检查失败：${article.slug}`);
+    }
+  });
+
   const sitemapUrlCount = (sitemap.body.match(/<loc>/g) || []).length;
   if (
     robots.status !== 200 ||
@@ -458,8 +529,10 @@ async function run() {
 
   if (
     sitemap.status !== 200 ||
-    sitemapUrlCount !== 34 ||
+    sitemapUrlCount !== 43 ||
     !sitemap.body.includes(`<loc>http://localhost:${port}/</loc>`) ||
+    !sitemap.body.includes(`<loc>http://localhost:${port}/articles</loc>`) ||
+    articles.some((article) => !sitemap.body.includes(`<loc>http://localhost:${port}/articles/${article.slug}</loc>`)) ||
     sitemap.body.includes("{{SITE_ORIGIN}}") ||
     sitemap.body.includes("/404") ||
     sitemap.body.includes("/api/")

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>文章指南 - {{SITE_NAME}}</title>
+    <meta name="description" content="实用工具吧文章指南，提供开发调试、网络排查、运营增长和文本处理的实用教程。" />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="{{SITE_ORIGIN}}/articles" />
+    <link rel="stylesheet" href="/assets/styles.css?v=20260720articles1" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"实用工具文章指南","itemListElement":[{"@type":"ListItem","position":1,"url":"{{SITE_ORIGIN}}/articles/json-format-error-guide","name":"JSON 格式化报错怎么办？常见原因与排查方法"},{"@type":"ListItem","position":2,"url":"{{SITE_ORIGIN}}/articles/unix-timestamp-10-vs-13","name":"Unix 时间戳 10 位和 13 位有什么区别？"},{"@type":"ListItem","position":3,"url":"{{SITE_ORIGIN}}/articles/base64-chinese-garbled-text","name":"Base64 解码出现中文乱码怎么办？"},{"@type":"ListItem","position":4,"url":"{{SITE_ORIGIN}}/articles/jwt-three-parts-explained","name":"JWT 为什么由三段组成？Header、Payload、Signature 详解"},{"@type":"ListItem","position":5,"url":"{{SITE_ORIGIN}}/articles/dns-record-types-guide","name":"DNS 中 A、AAAA、CNAME、MX、TXT 记录有什么区别？"},{"@type":"ListItem","position":6,"url":"{{SITE_ORIGIN}}/articles/utm-parameters-guide","name":"UTM 参数怎么设置？来源、媒介和活动命名指南"},{"@type":"ListItem","position":7,"url":"{{SITE_ORIGIN}}/articles/cron-expression-examples","name":"Cron 表达式常用写法：从每分钟到每月任务"},{"@type":"ListItem","position":8,"url":"{{SITE_ORIGIN}}/articles/text-deduplicate-sort-guide","name":"文本批量去重和排序：名单、关键词与日志整理方法"}]}</script>
+  </head>
+  <body class="articles-page">
+    <header class="site-header"><div class="header-inner"><a class="brand" href="/" aria-label="{{SITE_NAME}} 首页"><span class="brand-mark">{{SITE_BRAND_MARK}}</span><span class="brand-name">{{SITE_NAME}}</span></a><nav class="primary-nav" aria-label="主导航"><a href="/">首页</a><a class="active" href="/articles">文章指南</a></nav><div class="header-actions"><details class="nav-menu"><summary>全部工具</summary><div class="menu-panel" aria-label="工具分类菜单"></div></details><a class="about-link" href="/about">关于本站</a></div></div></header>
+    
+      <nav class="site-breadcrumbs" aria-label="面包屑"><ol class="section"><li><a href="/">首页</a></li><li class="has-separator"><span aria-current="page">文章指南</span></li></ol></nav>
+      <main>
+        <section class="article-index-hero">
+          <div class="section article-index-hero-inner">
+            <p class="eyebrow">实用指南</p>
+            <h1>把常见问题讲清楚，再用工具快速解决</h1>
+            <p>围绕开发调试、网络排查、运营推广和文本处理，整理可以直接应用的步骤、示例和注意事项。</p>
+          </div>
+        </section>
+        <section class="section article-index-content" aria-labelledby="latestArticlesTitle">
+          <div class="article-index-head">
+            <div><p class="eyebrow">全部文章</p><h2 id="latestArticlesTitle">最新指南</h2></div>
+            <p>当前共 8 篇，内容会根据工具更新和实际问题持续补充。</p>
+          </div>
+          <div class="article-filter-bar" aria-label="按分类筛选文章">
+            <button class="active" type="button" data-article-filter="all">全部</button><button type="button" data-article-filter="development">开发与数据</button><button type="button" data-article-filter="network">网络与域名</button><button type="button" data-article-filter="operation">运营与增长</button><button type="button" data-article-filter="productivity">效率与实用</button>
+          </div>
+          <div class="article-card-grid" id="articleCardGrid"><article class="article-card" data-article-category="development">
+    <div class="article-card-meta"><span>开发与数据</span><time datetime="2026-07-20">2026 年 7 月 20 日</time></div>
+    <h3><a href="/articles/json-format-error-guide">JSON 格式化报错怎么办？常见原因与排查方法</a></h3>
+    <p>整理 JSON 格式化失败时最常见的引号、逗号、转义和数据类型问题，并给出逐步排查方法。</p>
+    <div class="article-card-footer"><span>约 6 分钟</span><a href="/articles/json-format-error-guide" aria-label="阅读：JSON 格式化报错怎么办？常见原因与排查方法">阅读全文 →</a></div>
+  </article>
+<article class="article-card" data-article-category="productivity">
+    <div class="article-card-meta"><span>效率与实用</span><time datetime="2026-07-20">2026 年 7 月 20 日</time></div>
+    <h3><a href="/articles/unix-timestamp-10-vs-13">Unix 时间戳 10 位和 13 位有什么区别？</a></h3>
+    <p>解释秒级与毫秒级 Unix 时间戳的区别、识别方法、换算规则以及常见时区误区。</p>
+    <div class="article-card-footer"><span>约 5 分钟</span><a href="/articles/unix-timestamp-10-vs-13" aria-label="阅读：Unix 时间戳 10 位和 13 位有什么区别？">阅读全文 →</a></div>
+  </article>
+<article class="article-card" data-article-category="development">
+    <div class="article-card-meta"><span>开发与数据</span><time datetime="2026-07-20">2026 年 7 月 20 日</time></div>
+    <h3><a href="/articles/base64-chinese-garbled-text">Base64 解码出现中文乱码怎么办？</a></h3>
+    <p>说明 Base64 中文乱码与字符编码的关系，并提供 UTF-8、字节流和浏览器处理的排查思路。</p>
+    <div class="article-card-footer"><span>约 6 分钟</span><a href="/articles/base64-chinese-garbled-text" aria-label="阅读：Base64 解码出现中文乱码怎么办？">阅读全文 →</a></div>
+  </article>
+<article class="article-card" data-article-category="development">
+    <div class="article-card-meta"><span>开发与数据</span><time datetime="2026-07-20">2026 年 7 月 20 日</time></div>
+    <h3><a href="/articles/jwt-three-parts-explained">JWT 为什么由三段组成？Header、Payload、Signature 详解</a></h3>
+    <p>介绍 JWT 三段结构、常见声明、解码与验签区别，以及调试 Token 时的安全注意事项。</p>
+    <div class="article-card-footer"><span>约 7 分钟</span><a href="/articles/jwt-three-parts-explained" aria-label="阅读：JWT 为什么由三段组成？Header、Payload、Signature 详解">阅读全文 →</a></div>
+  </article>
+<article class="article-card" data-article-category="network">
+    <div class="article-card-meta"><span>网络与域名</span><time datetime="2026-07-20">2026 年 7 月 20 日</time></div>
+    <h3><a href="/articles/dns-record-types-guide">DNS 中 A、AAAA、CNAME、MX、TXT 记录有什么区别？</a></h3>
+    <p>梳理常见 DNS 记录的用途、查询方法和配置排查重点，帮助理解域名解析结果。</p>
+    <div class="article-card-footer"><span>约 7 分钟</span><a href="/articles/dns-record-types-guide" aria-label="阅读：DNS 中 A、AAAA、CNAME、MX、TXT 记录有什么区别？">阅读全文 →</a></div>
+  </article>
+<article class="article-card" data-article-category="operation">
+    <div class="article-card-meta"><span>运营与增长</span><time datetime="2026-07-20">2026 年 7 月 20 日</time></div>
+    <h3><a href="/articles/utm-parameters-guide">UTM 参数怎么设置？来源、媒介和活动命名指南</a></h3>
+    <p>解释 utm_source、utm_medium、utm_campaign 等参数，并提供可持续维护的推广链接命名规则。</p>
+    <div class="article-card-footer"><span>约 7 分钟</span><a href="/articles/utm-parameters-guide" aria-label="阅读：UTM 参数怎么设置？来源、媒介和活动命名指南">阅读全文 →</a></div>
+  </article>
+<article class="article-card" data-article-category="development">
+    <div class="article-card-meta"><span>开发与数据</span><time datetime="2026-07-20">2026 年 7 月 20 日</time></div>
+    <h3><a href="/articles/cron-expression-examples">Cron 表达式常用写法：从每分钟到每月任务</a></h3>
+    <p>通过常见示例解释五字段 Cron 表达式，并说明星期、月份和服务器时区等易错点。</p>
+    <div class="article-card-footer"><span>约 7 分钟</span><a href="/articles/cron-expression-examples" aria-label="阅读：Cron 表达式常用写法：从每分钟到每月任务">阅读全文 →</a></div>
+  </article>
+<article class="article-card" data-article-category="productivity">
+    <div class="article-card-meta"><span>效率与实用</span><time datetime="2026-07-20">2026 年 7 月 20 日</time></div>
+    <h3><a href="/articles/text-deduplicate-sort-guide">文本批量去重和排序：名单、关键词与日志整理方法</a></h3>
+    <p>介绍按行去重、空白清理、大小写处理和排序策略，适用于名单、关键词与日志片段。</p>
+    <div class="article-card-footer"><span>约 6 分钟</span><a href="/articles/text-deduplicate-sort-guide" aria-label="阅读：文本批量去重和排序：名单、关键词与日志整理方法">阅读全文 →</a></div>
+  </article></div>
+          <p class="article-filter-empty" id="articleFilterEmpty" hidden>当前分类暂无文章。</p>
+        </section>
+        <!-- AD_SLOT:article-list-01 -->
+      </main>
+    
+    <footer class="site-footer"><span>© {{COPYRIGHT_YEAR}} {{SITE_NAME}}</span><a href="/privacy">隐私政策</a><a href="/disclaimer">免责声明</a><a href="/about">关于本站</a>{{ICP_BEIAN_HTML}}{{PUBLIC_SECURITY_BEIAN_HTML}}</footer>
+    <script src="/assets/app.js?v=20260716nav3"></script>
+    <script>
+    (() => {
+      const buttons = [...document.querySelectorAll("[data-article-filter]")];
+      const cards = [...document.querySelectorAll("[data-article-category]")];
+      const empty = document.querySelector("#articleFilterEmpty");
+      const apply = (category) => {
+        let visible = 0;
+        cards.forEach((card) => { const show = category === "all" || card.dataset.articleCategory === category; card.hidden = !show; if (show) visible += 1; });
+        buttons.forEach((button) => button.classList.toggle("active", button.dataset.articleFilter === category));
+        if (empty) empty.hidden = visible > 0;
+        const url = new URL(window.location.href); category === "all" ? url.searchParams.delete("category") : url.searchParams.set("category", category); history.replaceState({}, "", url);
+      };
+      buttons.forEach((button) => button.addEventListener("click", () => apply(button.dataset.articleFilter)));
+      const initial = new URLSearchParams(location.search).get("category");
+      apply(buttons.some((button) => button.dataset.articleFilter === initial) ? initial : "all");
+    })();
+  </script>
+  </body>
+</html>

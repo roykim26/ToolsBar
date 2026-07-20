@@ -1,0 +1,150 @@
+name: Test and deploy production
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: toolsbar-production
+  cancel-in-progress: false
+
+env:
+  DEPLOY_PATH: ${{ vars.DEPLOY_PATH || '/srv/toolsbar' }}
+  PRODUCTION_URL: ${{ vars.PRODUCTION_URL || 'https://toolsbar.cn' }}
+  APP_PORT: ${{ vars.APP_PORT || '3000' }}
+  SSH_PORT: ${{ secrets.DEPLOY_PORT || '22' }}
+
+jobs:
+  deploy:
+    name: Verify and deploy
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out the exact commit
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Run preflight checks
+        run: npm run preflight
+
+      - name: Run smoke tests
+        run: npm run check
+
+      - name: Build release archive
+        id: package
+        shell: bash
+        run: |
+          archive="$RUNNER_TEMP/toolsbar-$GITHUB_SHA.tar.gz"
+          tar \
+            --exclude=.git \
+            --exclude=node_modules \
+            --exclude=.env \
+            --exclude=logs \
+            -czf "$archive" .
+          echo "archive=$archive" >> "$GITHUB_OUTPUT"
+
+      - name: Prepare SSH
+        id: prepare_ssh
+        shell: bash
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          test -n "$DEPLOY_SSH_KEY"
+          test -n "$DEPLOY_KNOWN_HOSTS"
+          install -m 700 -d "$HOME/.ssh"
+          printf '%s\n' "$DEPLOY_SSH_KEY" | tr -d '\r' > "$HOME/.ssh/deploy_key"
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" | tr -d '\r' > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/deploy_key" "$HOME/.ssh/known_hosts"
+
+      - name: Upload release
+        shell: bash
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          ARCHIVE: ${{ steps.package.outputs.archive }}
+        run: |
+          test -n "$DEPLOY_HOST"
+          test -n "$DEPLOY_USER"
+          scp -i "$HOME/.ssh/deploy_key" -P "$SSH_PORT" \
+            "$ARCHIVE" "$DEPLOY_USER@$DEPLOY_HOST:/tmp/toolsbar-$GITHUB_SHA.tar.gz"
+          scp -i "$HOME/.ssh/deploy_key" -P "$SSH_PORT" \
+            deploy/deploy.sh "$DEPLOY_USER@$DEPLOY_HOST:/tmp/toolsbar-deploy-$GITHUB_SHA.sh"
+
+      - name: Deploy and run local health check
+        id: deploy
+        shell: bash
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+        run: |
+          ssh -i "$HOME/.ssh/deploy_key" -p "$SSH_PORT" "$DEPLOY_USER@$DEPLOY_HOST" \
+            bash "/tmp/toolsbar-deploy-$GITHUB_SHA.sh" deploy "$GITHUB_SHA" \
+            "/tmp/toolsbar-$GITHUB_SHA.tar.gz" "$DEPLOY_PATH" "$PRODUCTION_URL" "$APP_PORT"
+
+      - name: Verify the public version
+        id: public_health
+        shell: bash
+        run: |
+          for attempt in {1..12}; do
+            response="$(curl --fail --silent --show-error --max-time 10 \
+              -H 'Cache-Control: no-cache' \
+              "$PRODUCTION_URL/healthz?expected=$GITHUB_SHA&cacheBust=$(date +%s)")" || true
+            if [[ "$response" == *'"ok":true'* && "$response" == *"\"version\":\"$GITHUB_SHA\""* ]]; then
+              echo "Production is serving $GITHUB_SHA"
+              exit 0
+            fi
+            echo "Public health check $attempt/12 has not reported $GITHUB_SHA yet"
+            sleep 5
+          done
+          echo "Production did not report the expected commit" >&2
+          exit 1
+
+      - name: Confirm release
+        id: confirm
+        shell: bash
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+        run: |
+          ssh -i "$HOME/.ssh/deploy_key" -p "$SSH_PORT" "$DEPLOY_USER@$DEPLOY_HOST" \
+            bash "/tmp/toolsbar-deploy-$GITHUB_SHA.sh" confirm "$GITHUB_SHA" \
+            "$DEPLOY_PATH" "$PRODUCTION_URL" "$APP_PORT"
+
+      - name: Roll back an unconfirmed release
+        if: ${{ failure() && steps.deploy.outcome == 'success' && steps.confirm.outcome != 'success' }}
+        continue-on-error: true
+        shell: bash
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+        run: |
+          ssh -i "$HOME/.ssh/deploy_key" -p "$SSH_PORT" "$DEPLOY_USER@$DEPLOY_HOST" \
+            bash "/tmp/toolsbar-deploy-$GITHUB_SHA.sh" rollback "$GITHUB_SHA" \
+            "$DEPLOY_PATH" "$PRODUCTION_URL" "$APP_PORT"
+
+      - name: Remove temporary server files
+        if: ${{ always() && steps.prepare_ssh.outcome == 'success' }}
+        continue-on-error: true
+        shell: bash
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+        run: |
+          ssh -i "$HOME/.ssh/deploy_key" -p "$SSH_PORT" "$DEPLOY_USER@$DEPLOY_HOST" \
+            rm -f "/tmp/toolsbar-$GITHUB_SHA.tar.gz" "/tmp/toolsbar-deploy-$GITHUB_SHA.sh"

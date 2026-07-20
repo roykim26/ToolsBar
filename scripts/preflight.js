@@ -2,12 +2,16 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { siteConfig } = require("../src/config/siteConfig");
 const { publicRoutes } = require("../src/config/publicRoutes");
+const { articles } = require("../src/content/articles");
 
 const root = path.join(__dirname, "..");
 const requiredFiles = [
   "server.js",
   "package.json",
+  "src/content/articles.js",
+  "scripts/generate-articles.js",
   "public/index.html",
+  "public/articles.html",
   "public/json-format.html",
   "public/url-encode.html",
   "public/base64.html",
@@ -23,7 +27,8 @@ const requiredFiles = [
   "public/robots.txt",
   "public/sitemap.xml",
   "data/ip2region/ip2region_v4.xdb",
-  "data/ip2region/ip2region_v6.xdb"
+  "data/ip2region/ip2region_v6.xdb",
+  ...articles.map((article) => `public/articles/${article.slug}.html`)
 ];
 
 const missing = requiredFiles.filter((file) => !fs.existsSync(path.join(root, file)));

@@ -9,7 +9,9 @@
     "local:stop": "node scripts/local-service.js stop",
     "local:restart": "node scripts/local-service.js restart",
     "local:status": "node scripts/local-service.js status",
-    "sitemap": "node scripts/generate-sitemap.js",
+    "release": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/ship.ps1",
+    "articles": "node scripts/generate-articles.js",
+    "sitemap": "npm run articles && node scripts/generate-sitemap.js",
     "check": "node scripts/smoke-test.js",
     "preflight": "node scripts/preflight.js"
   },

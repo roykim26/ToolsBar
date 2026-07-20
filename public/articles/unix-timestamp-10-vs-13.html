@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Unix 时间戳 10 位和 13 位有什么区别？ - {{SITE_NAME}}</title>
+    <meta name="description" content="解释秒级与毫秒级 Unix 时间戳的区别、识别方法、换算规则以及常见时区误区。" />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="{{SITE_ORIGIN}}/articles/unix-timestamp-10-vs-13" />
+    <link rel="stylesheet" href="/assets/styles.css?v=20260720articles1" />
+    <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Article","headline":"Unix 时间戳 10 位和 13 位有什么区别？","description":"解释秒级与毫秒级 Unix 时间戳的区别、识别方法、换算规则以及常见时区误区。","datePublished":"2026-07-20","dateModified":"2026-07-20","inLanguage":"zh-CN","mainEntityOfPage":"{{SITE_ORIGIN}}/articles/unix-timestamp-10-vs-13","author":{"@type":"Organization","name":"{{SITE_NAME}}"},"publisher":{"@type":"Organization","name":"{{SITE_NAME}}"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"{{SITE_ORIGIN}}/"},{"@type":"ListItem","position":2,"name":"文章指南","item":"{{SITE_ORIGIN}}/articles"},{"@type":"ListItem","position":3,"name":"Unix 时间戳 10 位和 13 位有什么区别？","item":"{{SITE_ORIGIN}}/articles/unix-timestamp-10-vs-13"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"为什么转换结果是 1970 年？","acceptedAnswer":{"@type":"Answer","text":"通常是把毫秒值当成秒值处理，或传入了过小的数字。"}},{"@type":"Question","name":"北京时间时间戳需要额外加 8 小时吗？","acceptedAnswer":{"@type":"Answer","text":"不需要。时间戳表示绝对时刻，显示时选择 Asia/Shanghai 时区即可。"}}]}]</script>
+  </head>
+  <body class="article-detail-page">
+    <header class="site-header"><div class="header-inner"><a class="brand" href="/" aria-label="{{SITE_NAME}} 首页"><span class="brand-mark">{{SITE_BRAND_MARK}}</span><span class="brand-name">{{SITE_NAME}}</span></a><nav class="primary-nav" aria-label="主导航"><a href="/">首页</a><a class="active" href="/articles">文章指南</a></nav><div class="header-actions"><details class="nav-menu"><summary>全部工具</summary><div class="menu-panel" aria-label="工具分类菜单"></div></details><a class="about-link" href="/about">关于本站</a></div></div></header>
+    
+      <nav class="site-breadcrumbs" aria-label="面包屑"><ol class="section"><li><a href="/">首页</a></li><li class="has-separator"><a href="/articles">文章指南</a></li><li class="has-separator"><span aria-current="page">Unix 时间戳 10 位和 13 位有什么区别？</span></li></ol></nav>
+      <main>
+        <article class="article-detail">
+          <header class="article-detail-header">
+            <div class="section article-detail-header-inner">
+              <a class="article-category-label" href="/articles?category=productivity">效率与实用</a>
+              <h1>Unix 时间戳 10 位和 13 位有什么区别？</h1>
+              <p class="article-lead">当前常见的 10 位时间戳通常以秒为单位，13 位时间戳通常以毫秒为单位。两者相差 1000 倍，转换时选错单位会得到远离预期的日期。</p>
+              <div class="article-meta"><span>发布于 <time datetime="2026-07-20">2026 年 7 月 20 日</time></span><span>更新于 <time datetime="2026-07-20">2026 年 7 月 20 日</time></span><span>约 5 分钟阅读</span></div>
+            </div>
+          </header>
+          <div class="section article-layout-v2">
+            <aside class="article-toc" aria-label="文章目录"><strong>本文目录</strong><ol><li><a href="#unit">核心区别是时间单位</a></li><li><a href="#timezone">时间戳本身不包含时区</a></li><li><a href="#checks">接口联调时如何避免单位错误</a></li><li><a href="#recognize-values">如何判断一个数字是不是时间戳</a></li><li><a href="#language-differences">不同语言和数据库的默认单位</a></li><li><a href="#timestamp-checklist">时间问题的系统排查顺序</a></li></ol></aside>
+            <div class="article-body">
+              <p class="article-answer">当前常见的 10 位时间戳通常以秒为单位，13 位时间戳通常以毫秒为单位。两者相差 1000 倍，转换时选错单位会得到远离预期的日期。</p>
+              
+<section id="unit" class="article-section">
+      <h2>核心区别是时间单位</h2>
+      <p>Unix 时间戳表示从 1970 年 1 月 1 日 00:00:00 UTC 开始经过的时间。10 位值通常记录秒数，13 位值通常记录毫秒数。</p>
+<p>从秒转换为毫秒需要乘以 1000，从毫秒转换为秒需要除以 1000。位数只是快速判断方式，最终仍应以接口文档为准。</p>
+      <ul><li>秒级：常见于后端接口和传统系统</li><li>毫秒级：常见于 JavaScript 和前端日志</li><li>微秒、纳秒时间戳可能更长</li></ul>
+    </section>
+
+<!-- AD_SLOT:article-inline-01 -->
+<section id="timezone" class="article-section">
+      <h2>时间戳本身不包含时区</h2>
+      <p>同一个时间戳代表同一个绝对时刻。页面显示为北京时间、UTC 或其他地区时间，是格式化阶段应用时区后的结果。</p>
+<p>遇到固定相差 8 小时的情况，通常不是时间戳错误，而是把 UTC 当成本地时间，或重复执行了时区换算。</p>
+      
+    </section>
+
+<!-- AD_SLOT:article-inline-02 -->
+<section id="checks" class="article-section">
+      <h2>接口联调时如何避免单位错误</h2>
+      <p>在字段名中明确使用 createdAtSeconds、createdAtMs 等单位信息；写入数据库前统一单位；在边界位置使用固定样例做自动化测试。</p>
+<p>转换异常时先检查数量级，再检查时区，最后检查日期字符串是否被浏览器按本地时间自动解释。</p>
+      
+    </section>
+
+<section id="recognize-values" class="article-section">
+      <h2>如何判断一个数字是不是时间戳</h2>
+      <p>位数只能作为第一步判断。当前日期附近的秒级时间戳通常是 10 位，毫秒级通常是 13 位，但历史时间、未来时间以及前导零都可能改变位数。更可靠的方法是分别按秒和毫秒转换，观察哪个结果落在合理时间范围。</p>
+<p>还要排除业务流水号、递增主键和随机数字。时间戳通常随事件发生时间递增，并能对应到明确日期；如果数字长度相似但转换结果毫无业务意义，就不应强行把它解释为时间。</p>
+      <ul><li>检查数量级是否接近当前时间</li><li>分别尝试秒和毫秒单位</li><li>结合字段名和接口文档判断</li><li>确认数值是否随事件时间变化</li></ul>
+    </section>
+
+<section id="language-differences" class="article-section">
+      <h2>不同语言和数据库的默认单位</h2>
+      <p>JavaScript 的 Date.now() 返回毫秒，而许多 Unix 命令和后端语言的时间函数默认返回秒。把前端值直接传给只接受秒的接口，会把日期推到遥远未来；把秒值直接交给 JavaScript Date，则常常落在 1970 年附近。</p>
+<p>数据库字段可能保存整数时间戳，也可能保存带时区或不带时区的日期类型。数据在接口、数据库和前端之间传递时，应在边界处明确转换一次，避免每一层都猜测单位并重复处理。</p>
+      <ul><li>JavaScript Date 常用毫秒</li><li>Unix 和部分后端函数常用秒</li><li>数据库日期类型不等于 Unix 时间戳</li><li>接口字段名应直接注明 seconds 或 milliseconds</li></ul>
+    </section>
+
+<section id="timestamp-checklist" class="article-section">
+      <h2>时间问题的系统排查顺序</h2>
+      <p>首先确认原始值和单位，其次确认转换函数期望的单位，然后检查时区，最后再检查字符串解析规则。按照这个顺序可以避免把单位错误误判为时区错误，也能减少无意义的加减八小时操作。</p>
+<p>在日志中同时记录原始时间戳、ISO 8601 时间和业务时区时间，能显著降低跨系统排查成本。关键任务还应监控服务器时间同步，时钟漂移会影响签名有效期、定时任务和事件排序。</p>
+      <ul><li>确认原始单位</li><li>确认转换函数输入单位</li><li>明确显示时区</li><li>使用 ISO 8601 作为跨系统可读格式</li><li>检查服务器时钟同步</li></ul>
+    </section>
+              <section class="article-tool-cta" aria-labelledby="articleToolsTitle"><p class="eyebrow">立即处理</p><h2 id="articleToolsTitle">使用相关工具</h2><div><a href="/tools/timestamp"><strong>时间戳转换</strong><span>时间戳转换工具</span></a><a href="/tools/timezone-converter"><strong>时区换算</strong><span>时区换算器</span></a><a href="/tools/cron-parser"><strong>Cron 解析</strong><span>Cron 表达式解析器</span></a></div></section>
+              <section class="article-faq" aria-labelledby="articleFaqTitle"><p class="eyebrow">常见问题</p><h2 id="articleFaqTitle">关于这个问题</h2><div><details open><summary>为什么转换结果是 1970 年？</summary><p>通常是把毫秒值当成秒值处理，或传入了过小的数字。</p></details><details><summary>北京时间时间戳需要额外加 8 小时吗？</summary><p>不需要。时间戳表示绝对时刻，显示时选择 Asia/Shanghai 时区即可。</p></details></div></section>
+              <!-- AD_SLOT:article-end-01 -->
+            </div>
+          </div>
+        </article>
+        <section class="article-related-band" aria-labelledby="relatedArticlesTitle"><div class="section"><div class="article-related-head"><p class="eyebrow">继续阅读</p><h2 id="relatedArticlesTitle">相关文章</h2></div><div class="article-related-grid"><a class="article-related-card" href="/articles/text-deduplicate-sort-guide"><span>效率与实用</span><strong>文本批量去重和排序：名单、关键词与日志整理方法</strong><small>介绍按行去重、空白清理、大小写处理和排序策略，适用于名单、关键词与日志片段。</small></a></div></div></section>
+      </main>
+    
+    <footer class="site-footer"><span>© {{COPYRIGHT_YEAR}} {{SITE_NAME}}</span><a href="/privacy">隐私政策</a><a href="/disclaimer">免责声明</a><a href="/about">关于本站</a>{{ICP_BEIAN_HTML}}{{PUBLIC_SECURITY_BEIAN_HTML}}</footer>
+    <script src="/assets/app.js?v=20260716nav3"></script>
+    
+  </body>
+</html>

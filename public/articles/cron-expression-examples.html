@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cron 表达式常用写法：从每分钟到每月任务 - {{SITE_NAME}}</title>
+    <meta name="description" content="通过常见示例解释五字段 Cron 表达式，并说明星期、月份和服务器时区等易错点。" />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="{{SITE_ORIGIN}}/articles/cron-expression-examples" />
+    <link rel="stylesheet" href="/assets/styles.css?v=20260720articles1" />
+    <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Article","headline":"Cron 表达式常用写法：从每分钟到每月任务","description":"通过常见示例解释五字段 Cron 表达式，并说明星期、月份和服务器时区等易错点。","datePublished":"2026-07-20","dateModified":"2026-07-20","inLanguage":"zh-CN","mainEntityOfPage":"{{SITE_ORIGIN}}/articles/cron-expression-examples","author":{"@type":"Organization","name":"{{SITE_NAME}}"},"publisher":{"@type":"Organization","name":"{{SITE_NAME}}"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"{{SITE_ORIGIN}}/"},{"@type":"ListItem","position":2,"name":"文章指南","item":"{{SITE_ORIGIN}}/articles"},{"@type":"ListItem","position":3,"name":"Cron 表达式常用写法：从每分钟到每月任务","item":"{{SITE_ORIGIN}}/articles/cron-expression-examples"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Cron 支持秒吗？","acceptedAnswer":{"@type":"Answer","text":"传统 Unix Cron 通常不支持秒，但部分框架采用六或七字段格式。"}},{"@type":"Question","name":"日期和星期同时填写时如何判断？","acceptedAnswer":{"@type":"Answer","text":"不同实现可能采用或关系或其他规则，必须以运行环境文档为准并测试。"}}]}]</script>
+  </head>
+  <body class="article-detail-page">
+    <header class="site-header"><div class="header-inner"><a class="brand" href="/" aria-label="{{SITE_NAME}} 首页"><span class="brand-mark">{{SITE_BRAND_MARK}}</span><span class="brand-name">{{SITE_NAME}}</span></a><nav class="primary-nav" aria-label="主导航"><a href="/">首页</a><a class="active" href="/articles">文章指南</a></nav><div class="header-actions"><details class="nav-menu"><summary>全部工具</summary><div class="menu-panel" aria-label="工具分类菜单"></div></details><a class="about-link" href="/about">关于本站</a></div></div></header>
+    
+      <nav class="site-breadcrumbs" aria-label="面包屑"><ol class="section"><li><a href="/">首页</a></li><li class="has-separator"><a href="/articles">文章指南</a></li><li class="has-separator"><span aria-current="page">Cron 表达式常用写法：从每分钟到每月任务</span></li></ol></nav>
+      <main>
+        <article class="article-detail">
+          <header class="article-detail-header">
+            <div class="section article-detail-header-inner">
+              <a class="article-category-label" href="/articles?category=development">开发与数据</a>
+              <h1>Cron 表达式常用写法：从每分钟到每月任务</h1>
+              <p class="article-lead">传统五字段 Cron 依次表示分钟、小时、日期、月份和星期。写表达式前应先确认执行环境使用哪种语法以及服务器时区。</p>
+              <div class="article-meta"><span>发布于 <time datetime="2026-07-20">2026 年 7 月 20 日</time></span><span>更新于 <time datetime="2026-07-20">2026 年 7 月 20 日</time></span><span>约 7 分钟阅读</span></div>
+            </div>
+          </header>
+          <div class="section article-layout-v2">
+            <aside class="article-toc" aria-label="文章目录"><strong>本文目录</strong><ol><li><a href="#fields">五个字段如何阅读</a></li><li><a href="#examples">常见任务示例</a></li><li><a href="#timezone">时区和重复执行问题</a></li><li><a href="#special-cases">日期与星期组合的特殊规则</a></li><li><a href="#reliability">定时任务不能只依赖表达式</a></li><li><a href="#cron-checklist">上线定时任务前的检查清单</a></li></ol></aside>
+            <div class="article-body">
+              <p class="article-answer">传统五字段 Cron 依次表示分钟、小时、日期、月份和星期。写表达式前应先确认执行环境使用哪种语法以及服务器时区。</p>
+              
+<section id="fields" class="article-section">
+      <h2>五个字段如何阅读</h2>
+      <p>从左到右依次是分钟、小时、一个月中的日期、月份和一周中的星期。星号表示任意值，逗号表示多个值，短横线表示范围，斜杠表示步长。</p>
+<p>例如 0 9 * * 1-5 表示周一到周五的 9:00 执行。实际星期编号在不同实现中可能略有差异。</p>
+      
+    </section>
+
+<!-- AD_SLOT:article-inline-01 -->
+<section id="examples" class="article-section">
+      <h2>常见任务示例</h2>
+      <p>每 5 分钟可写为 */5 * * * *；每天凌晨 2:30 可写为 30 2 * * *；每月 1 日 8:00 可写为 0 8 1 * *。</p>
+<p>如果平台使用六字段格式，最左侧可能多出秒字段。直接复制五字段表达式前必须阅读平台说明。</p>
+      
+    </section>
+
+<!-- AD_SLOT:article-inline-02 -->
+<section id="timezone" class="article-section">
+      <h2>时区和重复执行问题</h2>
+      <p>Cron 通常按服务器或任务平台配置的时区运行。容器、云函数和托管平台可能默认使用 UTC，与本地时间存在偏差。</p>
+<p>涉及夏令时地区时，某些本地时刻可能不存在或重复。关键任务应记录实际触发时间并设计幂等逻辑，避免重复处理。</p>
+      
+    </section>
+
+<section id="special-cases" class="article-section">
+      <h2>日期与星期组合的特殊规则</h2>
+      <p>不同 Cron 实现对“日期”和“星期”同时受限时的解释并不完全一致，有些实现满足任意一个字段就触发，有些框架提供额外符号表达第几个星期几或每月最后一天。</p>
+<p>不要仅凭在线解析结果推断生产环境行为。应使用与目标环境相同的解析器，在测试环境观察未来多次执行时间，尤其是月底、跨年和星期边界。</p>
+      <ul><li>确认是五字段、六字段还是七字段</li><li>查看日期与星期的组合规则</li><li>确认是否支持 L、W、#、? 等扩展符号</li><li>在目标运行环境验证</li></ul>
+    </section>
+
+<section id="reliability" class="article-section">
+      <h2>定时任务不能只依赖表达式</h2>
+      <p>Cron 只负责触发，不保证任务一定成功。应用还需要记录开始、结束、耗时和失败原因，并对可重试错误设计重试策略。多个实例同时运行时，还要避免同一任务被重复执行。</p>
+<p>耗时可能超过调度间隔的任务应设置并发控制或分布式锁。任务逻辑最好具备幂等性，即使重复触发，也不会重复扣款、重复发信或重复生成数据。</p>
+      <ul><li>记录每次执行状态</li><li>配置超时和重试</li><li>避免多实例重复执行</li><li>业务操作尽量幂等</li><li>为连续失败配置告警</li></ul>
+    </section>
+
+<section id="cron-checklist" class="article-section">
+      <h2>上线定时任务前的检查清单</h2>
+      <p>先写出自然语言需求，例如“北京时间每个工作日 9:00”，再确定平台时区和 Cron 方言，最后编写表达式并列出未来至少十次触发时间。自然语言和样例时间都符合预期后再上线。</p>
+<p>同时检查任务在节假日、夏令时、服务器重启和上次执行未完成时应如何处理。关键任务应提供人工补跑入口，而不是只能等待下一个周期。</p>
+      <ul><li>写清自然语言调度需求</li><li>确认平台时区</li><li>验证未来多次触发时间</li><li>设计漏跑和补跑机制</li><li>准备监控与失败告警</li></ul>
+    </section>
+              <section class="article-tool-cta" aria-labelledby="articleToolsTitle"><p class="eyebrow">立即处理</p><h2 id="articleToolsTitle">使用相关工具</h2><div><a href="/tools/cron-parser"><strong>Cron 解析</strong><span>Cron 表达式解析器</span></a><a href="/tools/timezone-converter"><strong>时区换算</strong><span>时区换算器</span></a><a href="/tools/timestamp"><strong>时间戳转换</strong><span>时间戳转换工具</span></a></div></section>
+              <section class="article-faq" aria-labelledby="articleFaqTitle"><p class="eyebrow">常见问题</p><h2 id="articleFaqTitle">关于这个问题</h2><div><details open><summary>Cron 支持秒吗？</summary><p>传统 Unix Cron 通常不支持秒，但部分框架采用六或七字段格式。</p></details><details><summary>日期和星期同时填写时如何判断？</summary><p>不同实现可能采用或关系或其他规则，必须以运行环境文档为准并测试。</p></details></div></section>
+              <!-- AD_SLOT:article-end-01 -->
+            </div>
+          </div>
+        </article>
+        <section class="article-related-band" aria-labelledby="relatedArticlesTitle"><div class="section"><div class="article-related-head"><p class="eyebrow">继续阅读</p><h2 id="relatedArticlesTitle">相关文章</h2></div><div class="article-related-grid"><a class="article-related-card" href="/articles/json-format-error-guide"><span>开发与数据</span><strong>JSON 格式化报错怎么办？常见原因与排查方法</strong><small>整理 JSON 格式化失败时最常见的引号、逗号、转义和数据类型问题，并给出逐步排查方法。</small></a><a class="article-related-card" href="/articles/base64-chinese-garbled-text"><span>开发与数据</span><strong>Base64 解码出现中文乱码怎么办？</strong><small>说明 Base64 中文乱码与字符编码的关系，并提供 UTF-8、字节流和浏览器处理的排查思路。</small></a><a class="article-related-card" href="/articles/jwt-three-parts-explained"><span>开发与数据</span><strong>JWT 为什么由三段组成？Header、Payload、Signature 详解</strong><small>介绍 JWT 三段结构、常见声明、解码与验签区别，以及调试 Token 时的安全注意事项。</small></a></div></div></section>
+      </main>
+    
+    <footer class="site-footer"><span>© {{COPYRIGHT_YEAR}} {{SITE_NAME}}</span><a href="/privacy">隐私政策</a><a href="/disclaimer">免责声明</a><a href="/about">关于本站</a>{{ICP_BEIAN_HTML}}{{PUBLIC_SECURITY_BEIAN_HTML}}</footer>
+    <script src="/assets/app.js?v=20260716nav3"></script>
+    
+  </body>
+</html>

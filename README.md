@@ -20,6 +20,8 @@ http://localhost:3000
 ```powershell
 npm run check
 npm run preflight
+npm run articles
+npm run sitemap
 ```
 
 `check` 会检查首页、IP 查询接口、本机 IP 接口、限流和安全响应头。
@@ -27,6 +29,8 @@ npm run preflight
 同时会检查域名查询、DNS 查询、邮政编码查询、JSON 格式化、URL 编码解码、Base64 编码解码、时间戳转换、UUID 生成器、哈希生成工具、二维码生成器、正则表达式测试器、文本去重排序工具、随机密码生成器、UTM 链接生成器、货币换算和 MBTI 性格类型测试页面是否可访问、模板变量是否完成渲染，以及首页工具菜单是否包含对应工具入口；MBTI 还会验证题库结构和 16 种类型的计分结果。
 
 `preflight` 会检查上线必需文件是否存在，例如 IP 数据库文件、首页、sitemap 和 robots。
+
+`articles` 会根据 `src/content/articles.js` 重新生成文章列表、文章详情页和首页最新文章模块；`sitemap` 会先生成文章，再将全部公开路由写入站点地图。
 
 ## 关键环境变量
 
@@ -43,8 +47,9 @@ SITE_NAME=ToolsBar
 SITE_BRAND_MARK=T
 SITE_COPYRIGHT_YEAR=2026
 SITE_ICP_BEIAN=黔ICP备2026012117号-1
-SITE_PUBLIC_SECURITY_BEIAN=
+SITE_PUBLIC_SECURITY_BEIAN=贵公网安备52011502010128号
 BAIDU_TONGJI_ID=fa321c88e91e8898aa92a339b2d9d854
+ADS_ENABLED=false
 RATE_LIMIT_MAX=120
 RATE_LIMIT_WINDOW_MS=60000
 ```
@@ -57,8 +62,9 @@ RATE_LIMIT_WINDOW_MS=60000
 - `SITE_BRAND_MARK`：Logo 方块里的单字母或符号。
 - `SITE_COPYRIGHT_YEAR`：页脚版权年份。
 - `SITE_ICP_BEIAN`：ICP备案号，例如 `黔ICP备xxxxxxxx号-1`。
-- `SITE_PUBLIC_SECURITY_BEIAN`：公安备案号，没有可以先留空。
+- `SITE_PUBLIC_SECURITY_BEIAN`：公安备案号，例如 `贵公网安备52011502010128号`。
 - `BAIDU_TONGJI_ID`：百度统计 ID；当前默认使用站点已配置的统计 ID，如需停用可在环境变量中留空并同步调整默认配置。
+- `ADS_ENABLED`：广告位总开关，默认关闭；关闭时不渲染广告容器，也不占用页面空间。
 - `RATE_LIMIT_MAX`：同一个访问 IP 在限流窗口内最多请求 API 的次数。
 - `RATE_LIMIT_WINDOW_MS`：限流窗口，默认 60000 毫秒。
 

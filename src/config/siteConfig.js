@@ -5,18 +5,20 @@ loadDotEnv();
 
 const PORT = Number(process.env.PORT || 3000);
 const DEFAULT_BAIDU_TONGJI_ID = "fa321c88e91e8898aa92a339b2d9d854";
+const RELEASE_VERSION = normalizeAssetVersion(process.env.APP_VERSION);
 
 const siteConfig = {
   port: PORT,
   origin: process.env.SITE_ORIGIN || `http://localhost:${PORT}`,
   name: process.env.SITE_NAME || "实用工具吧",
-  brandMark: process.env.SITE_BRAND_MARK || '<img src="/assets/logo.png" alt="" decoding="async" />',
-  stylesVersion: process.env.SITE_STYLES_VERSION || "20260716mbti1",
-  scriptsVersion: process.env.SITE_SCRIPTS_VERSION || "20260716nav3",
+  brandMark: process.env.SITE_BRAND_MARK || '<img src="/assets/logo.png" alt="Toolsbar 在线工具平台" decoding="async" />',
+  stylesVersion: RELEASE_VERSION || process.env.SITE_STYLES_VERSION || "20260720content2",
+  scriptsVersion: RELEASE_VERSION || process.env.SITE_SCRIPTS_VERSION || "20260720content2",
   copyrightYear: process.env.SITE_COPYRIGHT_YEAR || "2026",
   icpBeian: process.env.SITE_ICP_BEIAN || "黔ICP备2026012117号-1",
-  publicSecurityBeian: process.env.SITE_PUBLIC_SECURITY_BEIAN || "",
-  baiduTongjiId: process.env.BAIDU_TONGJI_ID || DEFAULT_BAIDU_TONGJI_ID
+  publicSecurityBeian: process.env.SITE_PUBLIC_SECURITY_BEIAN || "贵公网安备52011502010128号",
+  baiduTongjiId: process.env.BAIDU_TONGJI_ID || DEFAULT_BAIDU_TONGJI_ID,
+  adsEnabled: /^(1|true|yes)$/i.test(process.env.ADS_ENABLED || "")
 };
 
 function getAnalyticsSnippet() {
@@ -36,6 +38,18 @@ var _hmt = _hmt || [];
 </script>`;
 }
 
+function getToutiaoPushSnippet() {
+  return `<script>
+(function(){
+var el = document.createElement("script");
+el.src = "https://lf1-cdn-tos.bytegoofy.com/goofy/ttzz/push.js?429a901aa91b547d1fcdb7caeb9ddef6c9c7fcb5b0f7cc19838651853541c70e19d1c501ebd3301f5e2290626f5b53d078c8250527fa0dfd9783a026ff3cf719";
+el.id = "ttzz";
+var s = document.getElementsByTagName("script")[0];
+s.parentNode.insertBefore(el, s);
+})(window)
+</script>`;
+}
+
 function getTemplateVariables(extra = {}) {
   return {
     SITE_ORIGIN: siteConfig.origin,
@@ -49,7 +63,7 @@ function getTemplateVariables(extra = {}) {
       ? `<a href="https://beian.miit.gov.cn/" target="_blank" rel="nofollow noopener">${siteConfig.icpBeian}</a>`
       : "",
     PUBLIC_SECURITY_BEIAN_HTML: siteConfig.publicSecurityBeian
-      ? `<span>${siteConfig.publicSecurityBeian}</span>`
+      ? `<a href="https://beian.mps.gov.cn/#/query/webSearch?code=52011502010128" rel="noreferrer" target="_blank">${siteConfig.publicSecurityBeian}</a>`
       : "",
     ...extra
   };
@@ -61,9 +75,9 @@ function renderTemplate(content, extra = {}) {
     return html.replaceAll(`{{${key}}}`, String(value ?? ""));
   }, content);
 
-  const analyticsSnippet = getAnalyticsSnippet();
-  if (analyticsSnippet && rendered.includes("</head>")) {
-    rendered = rendered.replace("</head>", `${analyticsSnippet}\n</head>`);
+  const headSnippets = [getAnalyticsSnippet(), getToutiaoPushSnippet()].filter(Boolean);
+  if (headSnippets.length > 0 && rendered.includes("</head>")) {
+    rendered = rendered.replace("</head>", `${headSnippets.join("\n")}\n</head>`);
   }
 
   return rendered
@@ -78,6 +92,11 @@ function renderTemplate(content, extra = {}) {
 }
 
 module.exports = { siteConfig, renderTemplate };
+
+function normalizeAssetVersion(value) {
+  const normalized = String(value || "").trim();
+  return /^[a-zA-Z0-9._-]{1,64}$/.test(normalized) ? normalized : "";
+}
 
 function loadDotEnv() {
   const envPath = path.join(__dirname, "..", "..", ".env");

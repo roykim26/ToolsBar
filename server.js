@@ -4,11 +4,13 @@ const path = require("node:path");
 const dns = require("node:dns").promises;
 const { URL, domainToASCII } = require("node:url");
 const { lookupIp } = require("./src/services/ipLookup");
+const { enhancePageHtml } = require("./src/services/pageEnhancer");
 const { siteConfig, renderTemplate } = require("./src/config/siteConfig");
 const { publicRoutes } = require("./src/config/publicRoutes");
 
 const PORT = siteConfig.port;
 const SITE_ORIGIN = siteConfig.origin;
+const APP_VERSION = String(process.env.APP_VERSION || "development").trim() || "development";
 const PUBLIC_DIR = path.join(__dirname, "public");
 const LOG_DIR = path.join(__dirname, "logs");
 const ERROR_LOG_PATH = path.join(LOG_DIR, "error.log");
@@ -66,7 +68,7 @@ function sendFile(res, filePath, cacheControl = "public, max-age=300") {
   });
 }
 
-function sendStaticPage(res, page, statusCode = 200) {
+function sendStaticPage(res, page, statusCode = 200, route = "") {
   const filePath = path.join(PUBLIC_DIR, page);
   fs.readFile(filePath, "utf8", (error, html) => {
     if (error) {
@@ -81,7 +83,7 @@ function sendStaticPage(res, page, statusCode = 200) {
       "Cache-Control": "public, max-age=300",
       "X-Content-Type-Options": "nosniff"
     });
-    res.end(renderTemplate(html));
+    res.end(renderTemplate(enhancePageHtml(html, route, { adsEnabled: siteConfig.adsEnabled })));
   });
 }
 
@@ -487,12 +489,28 @@ function cleanupRateLimitBuckets(now) {
 
 function securityHeaders() {
   const analyticsScriptSource = siteConfig.baiduTongjiId ? " https://hm.baidu.com" : "";
+  const toutiaoScriptSource = " https://lf1-cdn-tos.bytegoofy.com";
   return {
     "Referrer-Policy": "strict-origin-when-cross-origin",
     "X-Frame-Options": "SAMEORIGIN",
     "Permissions-Policy": "geolocation=(), microphone=(), camera=()",
-    "Content-Security-Policy": `default-src 'self'; script-src 'self' 'unsafe-inline'${analyticsScriptSource}; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://hm.baidu.com; connect-src 'self' https://hm.baidu.com; base-uri 'self'; frame-ancestors 'self'`
+    "Content-Security-Policy": `default-src 'self'; script-src 'self' 'unsafe-inline'${analyticsScriptSource}${toutiaoScriptSource}; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://hm.baidu.com; connect-src 'self' https://hm.baidu.com; base-uri 'self'; frame-ancestors 'self'`
   };
+}
+
+function sendHealth(res) {
+  res.writeHead(200, {
+    ...securityHeaders(),
+    "Content-Type": "application/json; charset=utf-8",
+    "Cache-Control": "no-store, no-cache, must-revalidate",
+    "X-Content-Type-Options": "nosniff"
+  });
+  res.end(JSON.stringify({
+    ok: true,
+    version: APP_VERSION,
+    uptime: Math.round(process.uptime()),
+    timestamp: new Date().toISOString()
+  }));
 }
 
 function logError(error, context = {}) {
@@ -514,6 +532,20 @@ function createServer() {
   return http.createServer((req, res) => {
   const url = new URL(req.url, SITE_ORIGIN);
 
+  if (url.pathname === "/healthz") {
+    if (req.method !== "GET" && req.method !== "HEAD") {
+      res.writeHead(405, {
+        ...securityHeaders(),
+        "Allow": "GET, HEAD",
+        "Cache-Control": "no-store"
+      });
+      res.end();
+      return;
+    }
+    sendHealth(res);
+    return;
+  }
+
   if (url.pathname.startsWith("/api/")) {
     handleApi(req, res, url).catch((error) => {
       logError(error, { path: url.pathname, clientIp: getClientIp(req) });
@@ -523,12 +555,12 @@ function createServer() {
   }
 
   if (url.pathname.startsWith("/ip/")) {
-    sendStaticPage(res, "ip.html");
+    sendStaticPage(res, "ip.html", 200, "/tools/ip-lookup");
     return;
   }
 
   if (publicRoutes.has(url.pathname)) {
-    sendStaticPage(res, publicRoutes.get(url.pathname));
+    sendStaticPage(res, publicRoutes.get(url.pathname), 200, url.pathname);
     return;
   }
 
