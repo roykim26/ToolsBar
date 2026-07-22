@@ -2,10 +2,17 @@ const {
   getArticlesForTool,
   getCategoryById
 } = require("../content/articles");
+const { getToolCatalogForClient, getToolDirectoryPageByRoute } = require("../config/toolsSeo");
+const { renderToolsDirectoryPage } = require("./toolsDirectoryRenderer");
 
 function enhancePageHtml(html, route, options = {}) {
   const adsEnabled = options.adsEnabled === true;
   let enhanced = replaceAdMarkers(html, adsEnabled);
+  enhanced = insertToolCatalogData(enhanced);
+
+  if (getToolDirectoryPageByRoute(route)) {
+    return renderToolsDirectoryPage(enhanced, route);
+  }
 
   if (!route.startsWith("/tools/")) {
     return enhanced;
@@ -14,6 +21,15 @@ function enhancePageHtml(html, route, options = {}) {
   enhanced = insertToolAdSlot(enhanced, adsEnabled);
   enhanced = insertRelatedGuides(enhanced, route);
   return enhanced;
+}
+
+function insertToolCatalogData(html) {
+  if (!html.includes("</head>") || html.includes("window.TOOL_GROUPS=")) {
+    return html;
+  }
+
+  const catalogScript = `<script>window.TOOL_GROUPS=${JSON.stringify(getToolCatalogForClient())};</script>`;
+  return html.replace("</head>", `    ${catalogScript}\n  </head>`);
 }
 
 function replaceAdMarkers(html, adsEnabled) {

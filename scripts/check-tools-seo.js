@@ -1,0 +1,48 @@
+const {
+  toolsSeo,
+  toolCategories,
+  getToolsByCategory,
+  getToolCatalogForClient,
+  getToolDirectoryPageByRoute
+} = require("../src/config/toolsSeo");
+const { publicRoutes } = require("../src/config/publicRoutes");
+
+const expectedCategories = {
+  network: ["ip-lookup", "domain-lookup", "dns-lookup", "postcode-lookup"],
+  developer: ["json-format", "json-to-csv", "url-parser", "base64", "timestamp", "uuid-generator", "hash-generator", "regex-tester", "jwt-parser", "cron-parser"],
+  marketing: ["utm-builder", "utm-analyzer", "keyword-grouper"],
+  text: ["text-stats", "text-dedupe-sort", "character-limit", "batch-replace", "case-converter"],
+  converter: ["currency-converter", "timezone-converter", "color-converter", "url-encode"],
+  productivity: ["qr-generator", "password-generator", "mbti-test", "running-pace-calculator"]
+};
+
+assert(toolsSeo.length === 30, `Expected 30 tools, found ${toolsSeo.length}.`);
+assert(toolCategories.length === 6, `Expected 6 categories, found ${toolCategories.length}.`);
+assert(getToolCatalogForClient().length === 6, "Client catalog should expose 6 categories.");
+assert(getToolDirectoryPageByRoute("/tools"), "Missing /tools directory page config.");
+assert(publicRoutes.get("/tools") === "tools-directory.html", "Missing /tools public route.");
+
+for (const [category, expectedSlugs] of Object.entries(expectedCategories)) {
+  const actualSlugs = getToolsByCategory(category).map((tool) => tool.slug);
+  assert(sameList(actualSlugs, expectedSlugs), `Category ${category} mismatch. Expected ${expectedSlugs.join(", ")}, got ${actualSlugs.join(", ")}.`);
+  assert(publicRoutes.get(`/tools/${category}`) === "tools-directory.html", `Missing /tools/${category} public route.`);
+  assert(getToolDirectoryPageByRoute(`/tools/${category}`), `Missing /tools/${category} page config.`);
+}
+
+for (const tool of toolsSeo) {
+  assert(tool.seo.title && tool.seo.description && tool.seo.h1, `Missing SEO fields for ${tool.slug}.`);
+  assert(tool.faq.length >= 5, `Expected at least 5 FAQs for ${tool.slug}.`);
+  assert(tool.relatedTools.length >= 3 && tool.relatedTools.length <= 5, `Expected 3-5 related tools for ${tool.slug}.`);
+}
+
+console.log("Tools SEO structure check passed.");
+
+function sameList(left, right) {
+  return left.length === right.length && left.every((value, index) => value === right[index]);
+}
+
+function assert(condition, message) {
+  if (!condition) {
+    throw new Error(message);
+  }
+}

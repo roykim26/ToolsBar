@@ -13,6 +13,7 @@
     "articles": "node scripts/generate-articles.js",
     "sitemap": "npm run articles && node scripts/generate-sitemap.js",
     "check": "node scripts/smoke-test.js",
+    "seo:structure": "node scripts/check-tools-seo.js",
     "preflight": "node scripts/preflight.js"
   },
   "engines": {

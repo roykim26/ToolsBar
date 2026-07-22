@@ -1,4 +1,5 @@
 const { articles } = require("../content/articles");
+const { toolDirectoryPages } = require("./toolsSeo");
 
 const publicRoutes = new Map([
   ["/", "index.html"],
@@ -37,6 +38,10 @@ const publicRoutes = new Map([
   ["/disclaimer", "disclaimer.html"],
   ["/about", "about.html"]
 ]);
+
+for (const page of toolDirectoryPages) {
+  publicRoutes.set(page.route, "tools-directory.html");
+}
 
 for (const article of articles) {
   publicRoutes.set(`/articles/${article.slug}`, `articles/${article.slug}.html`);

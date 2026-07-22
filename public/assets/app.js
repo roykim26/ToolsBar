@@ -1,6 +1,6 @@
 ﻿initIpTool();
 
-const TOOL_GROUPS = [
+const TOOL_GROUPS = window.TOOL_GROUPS || [
   {
     id: "network",
     title: "网络查询",
@@ -72,7 +72,7 @@ const TOOL_GROUPS = [
 const PRIMARY_NAV_ITEMS = [
   ...TOOL_GROUPS.map((group) => ({
     label: group.title,
-    href: `/?category=${group.id}#all-tools`,
+    href: group.href || `/tools/${group.id}`,
     category: group.id
   })),
   { label: "文章指南", href: "/articles", match: ["/articles", "/articles/"] }
@@ -200,13 +200,16 @@ function getCurrentTool(currentPath) {
 function getCurrentCategory(currentPath) {
   const tool = getCurrentTool(currentPath);
   if (tool) return tool.category;
+  const categoryPage = TOOL_GROUPS.find((group) => normalizePath(group.href || `/tools/${group.id}`) === currentPath);
+  if (categoryPage) return categoryPage.id;
   if (currentPath !== "/") return "";
   const category = new URLSearchParams(window.location.search).get("category") || "";
   return TOOL_GROUPS.some((group) => group.id === category) ? category : "";
 }
 
 function getCategoryHref(category) {
-  return `/?category=${category}#all-tools`;
+  const group = TOOL_GROUPS.find((item) => item.id === category);
+  return group?.href || `/tools/${category}`;
 }
 
 function syncHomeCategoryFromLocation() {

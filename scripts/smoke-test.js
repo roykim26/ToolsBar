@@ -12,6 +12,7 @@ process.env.APP_VERSION = "smoke-test-version";
 
 const { createServer } = require("../server");
 const { articles } = require("../src/content/articles");
+const { toolDirectoryPages } = require("../src/config/toolsSeo");
 const server = createServer();
 
 function request(path, headers = {}) {
@@ -83,6 +84,9 @@ async function run() {
   const articleIndex = await request("/articles");
   const articlePages = await Promise.all(
     articles.map((article) => request(`/articles/${article.slug}`))
+  );
+  const toolDirectoryResponses = await Promise.all(
+    toolDirectoryPages.map((page) => request(page.route))
   );
 
   const healthPayload = JSON.parse(health.body);
@@ -518,6 +522,20 @@ async function run() {
     }
   });
 
+  toolDirectoryResponses.forEach((page, index) => {
+    const directoryPage = toolDirectoryPages[index];
+    if (
+      page.status !== 200 ||
+      !page.body.includes(directoryPage.h1) ||
+      !page.body.includes('"@type":"CollectionPage"') ||
+      !page.body.includes('"@type":"ItemList"') ||
+      page.body.includes("{{SITE_ORIGIN}}") ||
+      page.body.includes("{{SITE_NAME}}")
+    ) {
+      throw new Error(`工具目录页检查失败：${directoryPage.route}`);
+    }
+  });
+
   const sitemapUrlCount = (sitemap.body.match(/<loc>/g) || []).length;
   if (
     robots.status !== 200 ||
@@ -529,8 +547,10 @@ async function run() {
 
   if (
     sitemap.status !== 200 ||
-    sitemapUrlCount !== 43 ||
+    sitemapUrlCount !== 50 ||
     !sitemap.body.includes(`<loc>http://localhost:${port}/</loc>`) ||
+    !sitemap.body.includes(`<loc>http://localhost:${port}/tools</loc>`) ||
+    toolDirectoryPages.some((page) => !sitemap.body.includes(`<loc>http://localhost:${port}${page.route}</loc>`)) ||
     !sitemap.body.includes(`<loc>http://localhost:${port}/articles</loc>`) ||
     articles.some((article) => !sitemap.body.includes(`<loc>http://localhost:${port}/articles/${article.slug}</loc>`)) ||
     sitemap.body.includes("{{SITE_ORIGIN}}") ||

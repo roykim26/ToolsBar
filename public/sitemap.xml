@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>{{SITE_ORIGIN}}/</loc>
-    <lastmod>2026-07-20</lastmod>
+    <lastmod>2026-07-22</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/articles</loc>
@@ -139,6 +139,34 @@
   <url>
     <loc>{{SITE_ORIGIN}}/about</loc>
     <lastmod>2026-07-16</lastmod>
+  </url>
+  <url>
+    <loc>{{SITE_ORIGIN}}/tools</loc>
+    <lastmod>2026-07-22</lastmod>
+  </url>
+  <url>
+    <loc>{{SITE_ORIGIN}}/tools/network</loc>
+    <lastmod>2026-07-22</lastmod>
+  </url>
+  <url>
+    <loc>{{SITE_ORIGIN}}/tools/developer</loc>
+    <lastmod>2026-07-22</lastmod>
+  </url>
+  <url>
+    <loc>{{SITE_ORIGIN}}/tools/marketing</loc>
+    <lastmod>2026-07-22</lastmod>
+  </url>
+  <url>
+    <loc>{{SITE_ORIGIN}}/tools/text</loc>
+    <lastmod>2026-07-22</lastmod>
+  </url>
+  <url>
+    <loc>{{SITE_ORIGIN}}/tools/converter</loc>
+    <lastmod>2026-07-22</lastmod>
+  </url>
+  <url>
+    <loc>{{SITE_ORIGIN}}/tools/productivity</loc>
+    <lastmod>2026-07-22</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/articles/json-format-error-guide</loc>
