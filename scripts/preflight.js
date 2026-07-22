@@ -12,6 +12,7 @@ const requiredFiles = [
   "src/services/homeSeoRenderer.js",
   "src/services/toolSeoRenderer.js",
   "scripts/generate-articles.js",
+  "scripts/check-sitemap-urls.js",
   "scripts/check-tools-seo.js",
   "public/index.html",
   "public/articles.html",
