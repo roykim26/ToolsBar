@@ -523,6 +523,12 @@ async function run() {
     ) {
       throw new Error(`文章详情页检查失败：${article.slug}`);
     }
+    if (
+      article.relatedTools.some((toolPath) => !page.body.includes(toolPath)) ||
+      !page.body.includes('"@type":"SoftwareApplication"')
+    ) {
+      throw new Error(`文章工具绑定检查失败：${article.slug}`);
+    }
   });
 
   toolDirectoryResponses.forEach((page, index) => {

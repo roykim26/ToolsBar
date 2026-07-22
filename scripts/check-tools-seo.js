@@ -5,6 +5,7 @@ const {
   getToolCatalogForClient,
   getToolDirectoryPageByRoute
 } = require("../src/config/toolsSeo");
+const { articles } = require("../src/content/articles");
 const { publicRoutes } = require("../src/config/publicRoutes");
 
 const expectedCategories = {
@@ -28,6 +29,13 @@ const requiredRelatedTools = {
   "text-stats": ["character-limit", "text-dedupe-sort", "case-converter"]
 };
 
+const requiredArticleToolBindings = {
+  "json-format-error-guide": ["/tools/json-format", "/tools/json-to-csv"],
+  "dns-record-types-guide": ["/tools/dns-lookup", "/tools/domain-lookup"],
+  "jwt-three-parts-explained": ["/tools/jwt-parser", "/tools/base64"],
+  "utm-parameters-guide": ["/tools/utm-builder", "/tools/utm-analyzer"]
+};
+
 assert(toolsSeo.length === 30, `Expected 30 tools, found ${toolsSeo.length}.`);
 assert(toolCategories.length === 6, `Expected 6 categories, found ${toolCategories.length}.`);
 assert(getToolCatalogForClient().length === 6, "Client catalog should expose 6 categories.");
@@ -49,6 +57,14 @@ for (const tool of toolsSeo) {
     for (const relatedSlug of requiredRelatedTools[tool.slug]) {
       assert(tool.relatedTools.includes(relatedSlug), `Missing required related tool ${relatedSlug} for ${tool.slug}.`);
     }
+  }
+}
+
+for (const [articleSlug, requiredToolPaths] of Object.entries(requiredArticleToolBindings)) {
+  const article = articles.find((item) => item.slug === articleSlug);
+  assert(article, `Missing article ${articleSlug}.`);
+  for (const toolPath of requiredToolPaths) {
+    assert(article.relatedTools.includes(toolPath), `Missing required article-tool binding ${toolPath} for ${articleSlug}.`);
   }
 }
 

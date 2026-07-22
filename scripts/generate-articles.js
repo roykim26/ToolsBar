@@ -7,6 +7,23 @@ const {
   articles,
   getCategoryById
 } = require("../src/content/articles");
+const { toolsSeo } = require("../src/config/toolsSeo");
+
+const seoToolCatalog = Object.fromEntries(toolsSeo.map((tool) => [
+  tool.route,
+  {
+    label: tool.seo.h1,
+    shortLabel: tool.name,
+    description: tool.seo.description
+  }
+]));
+
+const requiredArticleToolBindings = {
+  "json-format-error-guide": ["/tools/json-format", "/tools/json-to-csv"],
+  "dns-record-types-guide": ["/tools/dns-lookup", "/tools/domain-lookup"],
+  "jwt-three-parts-explained": ["/tools/jwt-parser", "/tools/base64"],
+  "utm-parameters-guide": ["/tools/utm-builder", "/tools/utm-analyzer"]
+};
 
 const root = path.join(__dirname, "..");
 const publicDir = path.join(root, "public");
@@ -52,8 +69,13 @@ function validateContent() {
       throw new Error(`Article needs at least two FAQs: ${article.slug}`);
     }
     for (const toolPath of article.relatedTools) {
-      if (!toolCatalog[toolPath]) {
+      if (!seoToolCatalog[toolPath] && !toolCatalog[toolPath]) {
         throw new Error(`Unknown related tool ${toolPath} in ${article.slug}`);
+      }
+    }
+    for (const requiredToolPath of requiredArticleToolBindings[article.slug] || []) {
+      if (!article.relatedTools.includes(requiredToolPath)) {
+        throw new Error(`Missing required article-tool binding ${requiredToolPath} in ${article.slug}`);
       }
     }
   }
@@ -130,9 +152,17 @@ function renderArticlePage(article) {
   const toc = article.sections.map((section) => `<li><a href="#${escapeHtml(section.id)}">${escapeHtml(section.title)}</a></li>`).join("");
   const faq = article.faqs.map((item, index) => `<details${index === 0 ? " open" : ""}><summary>${escapeHtml(item.question)}</summary><p>${escapeHtml(item.answer)}</p></details>`).join("");
   const tools = article.relatedTools.map((toolPath) => {
-    const tool = toolCatalog[toolPath];
-    return `<a href="${escapeHtml(toolPath)}"><strong>${escapeHtml(tool.shortLabel)}</strong><span>${escapeHtml(tool.label)}</span></a>`;
+    const tool = seoToolCatalog[toolPath] || toolCatalog[toolPath];
+    return `<a href="${escapeHtml(toolPath)}"><strong>${escapeHtml(tool.shortLabel)}</strong><span>${escapeHtml(tool.description || tool.label)}</span></a>`;
   }).join("");
+  const relatedToolEntities = article.relatedTools.map((toolPath) => {
+    const tool = seoToolCatalog[toolPath] || toolCatalog[toolPath];
+    return {
+      "@type": "SoftwareApplication",
+      name: tool.shortLabel,
+      url: `{{SITE_ORIGIN}}${toolPath}`
+    };
+  });
   const related = relatedArticles.length
     ? relatedArticles.map(renderCompactArticleCard).join("")
     : articles.filter((candidate) => candidate.slug !== article.slug).slice(0, 3).map(renderCompactArticleCard).join("");
@@ -154,7 +184,8 @@ function renderArticlePage(article) {
         inLanguage: "zh-CN",
         mainEntityOfPage: articleUrl,
         author: { "@type": "Organization", name: "{{SITE_NAME}}" },
-        publisher: { "@type": "Organization", name: "{{SITE_NAME}}" }
+        publisher: { "@type": "Organization", name: "{{SITE_NAME}}" },
+        about: relatedToolEntities
       },
       {
         "@context": "https://schema.org",
