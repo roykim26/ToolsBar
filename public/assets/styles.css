@@ -1409,6 +1409,17 @@ details p { font-size: 0.9375rem; }
 
 /* Homepage SEO content modules */
 .home-seo-section { padding: 58px 0; background: #fff; }
+.home-seo-topical-hub { background: #f7f9fc; border-block: 1px solid var(--line); }
+.home-seo-hub-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.home-seo-hub-card { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1fr); gap: 16px; min-height: 236px; padding: 20px; background: #fff; border: 1px solid #dfe6ef; border-radius: 14px; box-shadow: 0 8px 24px rgba(27, 43, 71, .04); }
+.home-seo-hub-card[data-home-seo-group="popular"], .home-seo-hub-card[data-home-seo-group="all"] { grid-column: 1 / -1; }
+.home-seo-hub-card h3 { margin: 4px 0 8px; font-size: 1.32rem; }
+.home-seo-hub-card p { margin: 0; color: var(--muted); line-height: 1.65; }
+.home-seo-hub-more { display: inline-flex; margin-top: 14px; color: var(--brand); font-weight: 850; text-decoration: none; }
+.home-seo-hub-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.home-seo-hub-tools a { display: grid; align-content: start; gap: 5px; min-height: 88px; padding: 12px; color: inherit; text-decoration: none; background: #f8fafc; border: 1px solid #e3e9f2; border-radius: 10px; }
+.home-seo-hub-tools a:hover, .home-seo-hub-tools a:focus { color: var(--brand); background: #fff; border-color: #b9caf5; box-shadow: 0 8px 20px rgba(26, 39, 64, .06); }
+.home-seo-hub-tools span { color: var(--muted); font-size: .77rem; line-height: 1.5; }
 .home-content-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, .72fr); align-items: end; gap: 48px; margin-bottom: 26px; }
 .home-content-head h2, .processing-copy h2, .update-panel h2, .needs-panel h2, .faq-intro h2 { margin: 4px 0 0; font-size: clamp(1.55rem, 2.5vw, 2rem); line-height: 1.28; }
 .home-content-head > p, .faq-intro > p:not(.eyebrow), .processing-copy > p:not(.eyebrow) { margin: 0; color: var(--muted); font-size: .9375rem; line-height: 1.75; }
@@ -1501,6 +1512,9 @@ details p { font-size: 0.9375rem; }
 
 @media (max-width: 760px) {
   .home-seo-section { padding: 38px 0; }
+  .home-seo-hub-grid, .home-seo-hub-card, .home-seo-hub-tools { grid-template-columns: 1fr; }
+  .home-seo-hub-card[data-home-seo-group="popular"], .home-seo-hub-card[data-home-seo-group="all"] { grid-column: auto; }
+  .home-seo-hub-card { min-height: 0; padding: 17px; }
   .home-content-head, .home-content-head.compact { grid-template-columns: 1fr; gap: 10px; margin-bottom: 19px; }
   .home-content-head h2, .processing-copy h2, .update-panel h2, .needs-panel h2, .faq-intro h2 { font-size: 1.5rem; }
   .home-content-head > p { font-size: .875rem; }

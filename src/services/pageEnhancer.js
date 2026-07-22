@@ -1,4 +1,5 @@
 const { getToolCatalogForClient, getToolDirectoryPageByRoute } = require("../config/toolsSeo");
+const { enhanceHomeSeoHtml } = require("./homeSeoRenderer");
 const { enhanceToolSeoHtml } = require("./toolSeoRenderer");
 const { renderToolsDirectoryPage } = require("./toolsDirectoryRenderer");
 
@@ -6,6 +7,7 @@ function enhancePageHtml(html, route, options = {}) {
   const adsEnabled = options.adsEnabled === true;
   let enhanced = replaceAdMarkers(html, adsEnabled);
   enhanced = insertToolCatalogData(enhanced);
+  enhanced = enhanceHomeSeoHtml(enhanced, route);
 
   if (getToolDirectoryPageByRoute(route)) {
     return renderToolsDirectoryPage(enhanced, route);

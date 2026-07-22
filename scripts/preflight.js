@@ -9,6 +9,7 @@ const requiredFiles = [
   "server.js",
   "package.json",
   "src/content/articles.js",
+  "src/services/homeSeoRenderer.js",
   "src/services/toolSeoRenderer.js",
   "scripts/generate-articles.js",
   "scripts/check-tools-seo.js",

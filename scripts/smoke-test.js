@@ -115,6 +115,23 @@ async function run() {
     throw new Error("首页文章入口或广告默认状态检查失败");
   }
 
+  if (
+    !home.body.includes("home-seo-topical-hub") ||
+    !home.body.includes("Popular Tools") ||
+    !home.body.includes("Network Tools") ||
+    !home.body.includes("Developer Tools") ||
+    !home.body.includes("Marketing Tools") ||
+    !home.body.includes("Text Tools") ||
+    !home.body.includes("All Tools") ||
+    !home.body.includes("/tools/network") ||
+    !home.body.includes("/tools/developer") ||
+    !home.body.includes("/tools/marketing") ||
+    !home.body.includes("/tools/text") ||
+    !home.body.includes("/tools")
+  ) {
+    throw new Error("首页 SEO 分类结构检查失败");
+  }
+
   if (home.body.includes("{{SITE_NAME}}") || home.body.includes("{{ANALYTICS_SNIPPET}}")) {
     throw new Error("模板变量渲染检查失败");
   }
