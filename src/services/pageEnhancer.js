@@ -1,8 +1,5 @@
-const {
-  getArticlesForTool,
-  getCategoryById
-} = require("../content/articles");
 const { getToolCatalogForClient, getToolDirectoryPageByRoute } = require("../config/toolsSeo");
+const { enhanceToolSeoHtml } = require("./toolSeoRenderer");
 const { renderToolsDirectoryPage } = require("./toolsDirectoryRenderer");
 
 function enhancePageHtml(html, route, options = {}) {
@@ -19,7 +16,7 @@ function enhancePageHtml(html, route, options = {}) {
   }
 
   enhanced = insertToolAdSlot(enhanced, adsEnabled);
-  enhanced = insertRelatedGuides(enhanced, route);
+  enhanced = enhanceToolSeoHtml(enhanced, route);
   return enhanced;
 }
 
@@ -54,27 +51,6 @@ function insertToolAdSlot(html, adsEnabled) {
     return html;
   }
   return `${html.slice(0, insertionIndex)}${placement}\n      ${html.slice(insertionIndex)}`;
-}
-
-function insertRelatedGuides(html, route) {
-  const relatedArticles = getArticlesForTool(route, 3);
-  if (relatedArticles.length === 0) {
-    return html;
-  }
-
-  const cards = relatedArticles.map((article) => {
-    const category = getCategoryById(article.category);
-    return `<a href="/articles/${escapeHtml(article.slug)}"><span>${escapeHtml(category.label)}</span><strong>${escapeHtml(article.title)}</strong><small>${escapeHtml(article.description)}</small></a>`;
-  }).join("");
-  const block = `<section class="tool-related-guides" aria-labelledby="toolRelatedGuidesTitle"><div class="section"><div class="tool-related-guides-head"><div><p class="eyebrow">相关指南</p><h2 id="toolRelatedGuidesTitle">先了解方法，再使用工具</h2></div><a href="/articles">查看全部文章 →</a></div><div class="tool-related-guides-grid">${cards}</div></div></section>`;
-  const faqIndex = html.indexOf('<section id="faq"');
-  const mainEndIndex = html.indexOf("</main>");
-  const insertionIndex = faqIndex >= 0 ? faqIndex : mainEndIndex;
-
-  if (insertionIndex < 0) {
-    return html;
-  }
-  return `${html.slice(0, insertionIndex)}${block}\n      ${html.slice(insertionIndex)}`;
 }
 
 function renderAdPlacement(slotName, adsEnabled) {

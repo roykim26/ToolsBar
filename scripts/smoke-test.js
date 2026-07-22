@@ -12,7 +12,7 @@ process.env.APP_VERSION = "smoke-test-version";
 
 const { createServer } = require("../server");
 const { articles } = require("../src/content/articles");
-const { toolDirectoryPages } = require("../src/config/toolsSeo");
+const { toolsSeo, toolDirectoryPages } = require("../src/config/toolsSeo");
 const server = createServer();
 
 function request(path, headers = {}) {
@@ -87,6 +87,9 @@ async function run() {
   );
   const toolDirectoryResponses = await Promise.all(
     toolDirectoryPages.map((page) => request(page.route))
+  );
+  const seoToolPages = await Promise.all(
+    toolsSeo.map((tool) => request(tool.route))
   );
 
   const healthPayload = JSON.parse(health.body);
@@ -533,6 +536,26 @@ async function run() {
       page.body.includes("{{SITE_NAME}}")
     ) {
       throw new Error(`工具目录页检查失败：${directoryPage.route}`);
+    }
+  });
+
+  seoToolPages.forEach((page, index) => {
+    const tool = toolsSeo[index];
+    if (
+      page.status !== 200 ||
+      !page.body.includes("server-tool-breadcrumbs") ||
+      !page.body.includes("tool-seo-module") ||
+      !page.body.includes("Related Tools") ||
+      !page.body.includes("Frequently asked questions") ||
+      !page.body.includes("tools-seo-schema") ||
+      !page.body.includes('"@type":"SoftwareApplication"') ||
+      !page.body.includes('"@type":"FAQPage"') ||
+      !page.body.includes('"@type":"BreadcrumbList"') ||
+      tool.relatedTools.some((slug) => !page.body.includes(`/tools/${slug}`)) ||
+      page.body.includes("{{SITE_ORIGIN}}") ||
+      page.body.includes("{{SITE_NAME}}")
+    ) {
+      throw new Error(`工具页 SEO 模板检查失败：${tool.route}`);
     }
   });
 

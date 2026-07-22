@@ -16,6 +16,18 @@ const expectedCategories = {
   productivity: ["qr-generator", "password-generator", "mbti-test", "running-pace-calculator"]
 };
 
+const requiredRelatedTools = {
+  "ip-lookup": ["domain-lookup", "dns-lookup", "url-parser"],
+  "domain-lookup": ["ip-lookup", "dns-lookup", "url-parser"],
+  "dns-lookup": ["domain-lookup", "ip-lookup"],
+  "json-format": ["json-to-csv", "jwt-parser", "base64"],
+  base64: ["json-format", "url-encode", "jwt-parser"],
+  "jwt-parser": ["json-format", "base64", "hash-generator"],
+  "regex-tester": ["text-stats", "batch-replace"],
+  "utm-builder": ["utm-analyzer", "url-parser", "keyword-grouper"],
+  "text-stats": ["character-limit", "text-dedupe-sort", "case-converter"]
+};
+
 assert(toolsSeo.length === 30, `Expected 30 tools, found ${toolsSeo.length}.`);
 assert(toolCategories.length === 6, `Expected 6 categories, found ${toolCategories.length}.`);
 assert(getToolCatalogForClient().length === 6, "Client catalog should expose 6 categories.");
@@ -33,6 +45,11 @@ for (const tool of toolsSeo) {
   assert(tool.seo.title && tool.seo.description && tool.seo.h1, `Missing SEO fields for ${tool.slug}.`);
   assert(tool.faq.length >= 5, `Expected at least 5 FAQs for ${tool.slug}.`);
   assert(tool.relatedTools.length >= 3 && tool.relatedTools.length <= 5, `Expected 3-5 related tools for ${tool.slug}.`);
+  if (requiredRelatedTools[tool.slug]) {
+    for (const relatedSlug of requiredRelatedTools[tool.slug]) {
+      assert(tool.relatedTools.includes(relatedSlug), `Missing required related tool ${relatedSlug} for ${tool.slug}.`);
+    }
+  }
 }
 
 console.log("Tools SEO structure check passed.");
