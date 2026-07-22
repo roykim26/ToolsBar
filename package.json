@@ -14,6 +14,7 @@
     "sitemap": "npm run articles && node scripts/generate-sitemap.js",
     "check": "node scripts/smoke-test.js",
     "seo:structure": "node scripts/check-tools-seo.js",
+    "seo:final": "node scripts/final-seo-audit.js",
     "sitemap:audit": "node scripts/check-sitemap-urls.js",
     "preflight": "node scripts/preflight.js"
   },

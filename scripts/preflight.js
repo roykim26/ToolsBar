@@ -14,6 +14,7 @@ const requiredFiles = [
   "scripts/generate-articles.js",
   "scripts/check-sitemap-urls.js",
   "scripts/check-tools-seo.js",
+  "scripts/final-seo-audit.js",
   "public/index.html",
   "public/articles.html",
   "public/tools-directory.html",

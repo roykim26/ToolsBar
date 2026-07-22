@@ -1,0 +1,117 @@
+const http = require("node:http");
+
+const port = 3995;
+process.env.PORT = String(port);
+process.env.SITE_ORIGIN = `http://localhost:${port}`;
+process.env.ADS_ENABLED = "false";
+process.env.APP_VERSION = "final-seo-audit";
+
+const { createServer } = require("../server");
+const { articles } = require("../src/content/articles");
+const { publicRoutes } = require("../src/config/publicRoutes");
+const {
+  toolsSeo,
+  toolDirectoryPages,
+  getToolsByCategory
+} = require("../src/config/toolsSeo");
+
+const server = createServer();
+
+run()
+  .catch((error) => {
+    console.error(error.message);
+    process.exitCode = 1;
+  })
+  .finally(() => {
+    server.close();
+  });
+
+async function run() {
+  await new Promise((resolve) => server.listen(port, resolve));
+
+  const toolPages = await Promise.all(toolsSeo.map(async (tool) => ({
+    tool,
+    page: await request(tool.route)
+  })));
+  const directoryPages = await Promise.all(toolDirectoryPages.map(async (directoryPage) => ({
+    directoryPage,
+    page: await request(directoryPage.route)
+  })));
+  const articlePages = await Promise.all(articles.map(async (article) => ({
+    article,
+    page: await request(`/articles/${article.slug}`)
+  })));
+  const sitemap = await request("/sitemap.xml");
+  const allPublicPages = await Promise.all(Array.from(publicRoutes.keys()).map(async (route) => ({
+    route,
+    page: await request(route)
+  })));
+
+  for (const { tool, page } of toolPages) {
+    assert(page.status === 200, `${tool.route} returned HTTP ${page.status}.`);
+    assert(hasNonEmptyTag(page.body, "title"), `${tool.route} is missing SEO title.`);
+    assert(page.body.includes(`<meta name="description"`) && page.body.includes(tool.seo.description), `${tool.route} is missing SEO description.`);
+    assert(page.body.includes(`<h1`) && page.body.includes(tool.seo.h1), `${tool.route} is missing H1.`);
+    assert(page.body.includes(`rel="canonical" href="http://localhost:${port}${tool.route}"`), `${tool.route} is missing canonical URL.`);
+    assert(countOccurrences(page.body, "<summary>") >= tool.faq.length, `${tool.route} is missing visible FAQ entries.`);
+    assert(page.body.includes("tool-related-tools-grid"), `${tool.route} is missing Related Tools block.`);
+    assert(tool.relatedTools.every((slug) => page.body.includes(`/tools/${slug}`)), `${tool.route} is missing one or more related tool links.`);
+    assert(page.body.includes('"@type":"SoftwareApplication"'), `${tool.route} is missing SoftwareApplication schema.`);
+    assert(page.body.includes('"@type":"FAQPage"'), `${tool.route} is missing FAQ schema.`);
+    assert(page.body.includes('"@type":"BreadcrumbList"'), `${tool.route} is missing Breadcrumb schema.`);
+    assert(!page.body.includes("{{SITE_ORIGIN}}") && !page.body.includes("{{SITE_NAME}}"), `${tool.route} has unresolved template placeholders.`);
+  }
+
+  for (const { directoryPage, page } of directoryPages) {
+    const categoryTools = directoryPage.route === "/tools" ? toolsSeo : getToolsByCategory(directoryPage.slug);
+    assert(page.status === 200, `${directoryPage.route} returned HTTP ${page.status}.`);
+    assert(page.body.includes(directoryPage.h1), `${directoryPage.route} is missing H1.`);
+    assert(page.body.includes('"@type":"CollectionPage"') && page.body.includes('"@type":"ItemList"'), `${directoryPage.route} is missing collection schema.`);
+    assert(categoryTools.every((tool) => page.body.includes(tool.route)), `${directoryPage.route} is missing one or more expected tool links.`);
+    assert(!page.body.includes("{{SITE_ORIGIN}}") && !page.body.includes("{{SITE_NAME}}"), `${directoryPage.route} has unresolved template placeholders.`);
+  }
+
+  for (const { article, page } of articlePages) {
+    assert(page.status === 200, `/articles/${article.slug} returned HTTP ${page.status}.`);
+    assert(article.relatedTools.every((toolPath) => page.body.includes(toolPath)), `/articles/${article.slug} is missing one or more related tool links.`);
+    assert(page.body.includes('"@type":"Article"') && page.body.includes('"@type":"SoftwareApplication"'), `/articles/${article.slug} is missing article-tool schema binding.`);
+  }
+
+  assert(sitemap.status === 200, `/sitemap.xml returned HTTP ${sitemap.status}.`);
+  assert(countOccurrences(sitemap.body, "<loc>") === publicRoutes.size, `Sitemap expected ${publicRoutes.size} URLs.`);
+  assert(!sitemap.body.includes("/api/") && !sitemap.body.includes("/404"), "Sitemap includes non-indexable routes.");
+  assert(!sitemap.body.includes("{{SITE_ORIGIN}}"), "Rendered sitemap still contains SITE_ORIGIN placeholder.");
+
+  const broken = allPublicPages.filter(({ page }) => page.status !== 200);
+  assert(broken.length === 0, `Public route availability check failed: ${broken.map((item) => `${item.route}=${item.page.status}`).join(", ")}`);
+
+  console.log(`Final SEO audit passed: ${toolsSeo.length} tools, ${toolDirectoryPages.length} directory pages, ${articles.length} articles, ${publicRoutes.size} public routes.`);
+}
+
+function request(route) {
+  return new Promise((resolve, reject) => {
+    http.get(`http://localhost:${port}${route}`, (res) => {
+      let body = "";
+      res.setEncoding("utf8");
+      res.on("data", (chunk) => {
+        body += chunk;
+      });
+      res.on("end", () => resolve({ status: res.statusCode, body }));
+    }).on("error", reject);
+  });
+}
+
+function countOccurrences(value, pattern) {
+  return value.split(pattern).length - 1;
+}
+
+function hasNonEmptyTag(html, tagName) {
+  const match = html.match(new RegExp(`<${tagName}[^>]*>(.*?)</${tagName}>`, "is"));
+  return Boolean(match && match[1].trim());
+}
+
+function assert(condition, message) {
+  if (!condition) {
+    throw new Error(message);
+  }
+}
