@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
@@ -11,19 +11,21 @@
     <!-- TOOLS_DIRECTORY_SCHEMA -->
     {{ANALYTICS_SNIPPET}}
   </head>
-  <body>
+  <body class="tools-directory-page">
     <header class="site-header">
-      <a class="brand" href="/">
-        <img src="/assets/logo.svg" alt="{{SITE_NAME}}" />
-        <span>{{SITE_NAME}}</span>
-      </a>
-      <nav class="primary-nav" aria-label="工具分类导航"></nav>
-      <div class="header-actions">
-        <details class="nav-menu">
-          <summary>全部工具</summary>
-          <div class="menu-panel"></div>
-        </details>
-        <a class="about-link" href="/about">关于本站</a>
+      <div class="header-inner">
+        <a class="brand" href="/" aria-label="{{SITE_NAME}} 棣栭〉">
+          <span class="brand-mark">{{SITE_BRAND_MARK}}</span>
+          <span class="brand-name">{{SITE_NAME}}</span>
+        </a>
+        <nav class="primary-nav" aria-label="宸ュ叿鍒嗙被瀵艰埅"></nav>
+        <div class="header-actions">
+          <details class="nav-menu">
+            <summary>鍏ㄩ儴宸ュ叿</summary>
+            <div class="menu-panel"></div>
+          </details>
+          <a class="about-link" href="/about">鍏充簬鏈珯</a>
+        </div>
       </div>
     </header>
 
@@ -35,3 +37,5 @@
     <script src="/assets/app.js?v={{APP_VERSION}}"></script>
   </body>
 </html>
+
+

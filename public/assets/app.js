@@ -7,7 +7,8 @@ const TOOL_GROUPS = window.TOOL_GROUPS || [
     items: [
       { label: "IP归属地查询", href: "/tools/ip-lookup", match: ["/tools/ip-lookup", "/ip/"] },
       { label: "域名查询", href: "/tools/domain-lookup" },
-      { label: "DNS查询", href: "/tools/dns-lookup" }
+      { label: "DNS查询", href: "/tools/dns-lookup" },
+      { label: "邮政编码查询", href: "/tools/postcode-lookup" }
     ]
   },
   {
@@ -18,8 +19,9 @@ const TOOL_GROUPS = window.TOOL_GROUPS || [
       { label: "URL编码", href: "/tools/url-encode" },
       { label: "Base64转换", href: "/tools/base64" },
       { label: "时间戳转换", href: "/tools/timestamp" },
+      { label: "UUID生成器", href: "/tools/uuid-generator" },
+      { label: "哈希生成", href: "/tools/hash-generator" },
       { label: "正则测试器", href: "/tools/regex-tester" },
-      { label: "颜色转换", href: "/tools/color-converter" },
       { label: "JWT解析器", href: "/tools/jwt-parser" },
       { label: "Cron解析器", href: "/tools/cron-parser" },
       { label: "URL解析器", href: "/tools/url-parser" },
@@ -38,18 +40,8 @@ const TOOL_GROUPS = window.TOOL_GROUPS || [
     ]
   },
   {
-    id: "generator",
-    title: "生成工具",
-    items: [
-      { label: "UUID生成器", href: "/tools/uuid-generator" },
-      { label: "哈希生成", href: "/tools/hash-generator" },
-      { label: "二维码生成器", href: "/tools/qr-generator" },
-      { label: "随机密码生成器", href: "/tools/password-generator" }
-    ]
-  },
-  {
-    id: "operation",
-    title: "运营效率",
+    id: "marketing",
+    title: "营销工具",
     items: [
       { label: "UTM链接生成器", href: "/tools/utm-builder" },
       { label: "UTM参数提取", href: "/tools/utm-analyzer" },
@@ -57,12 +49,21 @@ const TOOL_GROUPS = window.TOOL_GROUPS || [
     ]
   },
   {
-    id: "life",
-    title: "生活实用",
+    id: "converter",
+    title: "转换工具",
     items: [
-      { label: "时区换算器", href: "/tools/timezone-converter" },
       { label: "货币换算", href: "/tools/currency-converter" },
-      { label: "邮政编码查询", href: "/tools/postcode-lookup" },
+      { label: "时区换算器", href: "/tools/timezone-converter" },
+      { label: "颜色转换", href: "/tools/color-converter" },
+      { label: "URL编码", href: "/tools/url-encode" }
+    ]
+  },
+  {
+    id: "productivity",
+    title: "效率工具",
+    items: [
+      { label: "二维码生成器", href: "/tools/qr-generator" },
+      { label: "随机密码生成器", href: "/tools/password-generator" },
       { label: "跑步配速计算器", href: "/tools/running-pace-calculator" },
       { label: "MBTI性格类型测试", href: "/tools/mbti-test" }
     ]
@@ -162,7 +163,8 @@ function initSiteNavigation() {
       headerSearch.textContent = "搜索工具";
       header.querySelector(".header-actions")?.insertBefore(headerSearch, navMenu);
 
-      headerSearch.addEventListener("click", () => {
+      headerSearch.addEventListener("click", (event) => {
+        event.stopPropagation();
         navMenu.open = true;
         window.requestAnimationFrame(() => searchInput.focus());
       });
@@ -230,9 +232,15 @@ function initBreadcrumbs() {
     "/disclaimer": "免责声明"
   };
   const tool = getCurrentTool(currentPath);
+  const categoryPage = TOOL_GROUPS.find((group) => normalizePath(group.href || getCategoryHref(group.id)) === currentPath);
   const crumbs = [{ label: "首页", href: "/" }];
 
-  if (tool) {
+  if (currentPath === "/tools") {
+    crumbs.push({ label: "全部工具" });
+  } else if (categoryPage) {
+    crumbs.push({ label: "全部工具", href: "/tools" });
+    crumbs.push({ label: categoryPage.title });
+  } else if (tool) {
     crumbs.push({ label: tool.categoryLabel, href: getCategoryHref(tool.category) });
     crumbs.push({ label: tool.label });
   } else {

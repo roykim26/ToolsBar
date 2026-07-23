@@ -1,56 +1,56 @@
 const TOOL_CATEGORIES = [
   {
     slug: "network",
-    label: "Network Tools",
-    title: "Network Tools - Free IP, Domain and DNS Utilities | {{SITE_NAME}}",
-    description: "Free network utilities for IP lookup, domain lookup, DNS records, and postcode lookup.",
-    h1: "Network Tools",
-    summary: "Check public network, domain, DNS, and postcode information from one lightweight directory.",
+    label: "网络查询",
+    title: "网络查询工具 - IP、域名、DNS 与邮编查询 | {{SITE_NAME}}",
+    description: "免费网络查询工具集合，支持 IP 归属地、域名解析、DNS 记录和邮政编码查询。",
+    h1: "网络查询工具",
+    summary: "集中查询公网 IP、域名、DNS 和邮编信息，适合排查网络与站点配置。",
     icon: "NET"
   },
   {
     slug: "developer",
-    label: "Developer Tools",
-    title: "Developer Tools - Free JSON, URL, JWT and Debug Utilities | {{SITE_NAME}}",
-    description: "Free developer utilities for JSON formatting, URL parsing, Base64, timestamps, UUID, hashes, regex, JWT, and Cron.",
-    h1: "Developer Tools",
-    summary: "Format, parse, encode, decode, and debug common development data without opening a full IDE.",
+    label: "开发调试",
+    title: "开发调试工具 - JSON、URL、JWT 与常用编码解析 | {{SITE_NAME}}",
+    description: "免费开发调试工具集合，覆盖 JSON 格式化、URL 解析、Base64、时间戳、UUID、哈希、正则、JWT 和 Cron。",
+    h1: "开发调试工具",
+    summary: "快速格式化、解析、编码、解码和调试常见开发数据。",
     icon: "DEV"
   },
   {
     slug: "marketing",
-    label: "Marketing Tools",
-    title: "Marketing Tools - Free UTM and Keyword Utilities | {{SITE_NAME}}",
-    description: "Free marketing utilities for UTM building, UTM analysis, and keyword grouping.",
-    h1: "Marketing Tools",
-    summary: "Prepare campaign links and organize keyword lists before publishing or reporting.",
+    label: "营销工具",
+    title: "营销工具 - UTM 链接、参数提取与关键词分组 | {{SITE_NAME}}",
+    description: "免费营销效率工具集合，支持 UTM 链接生成、UTM 参数提取和关键词分组。",
+    h1: "营销工具",
+    summary: "发布或复盘前整理推广链接、跟踪参数和关键词词库。",
     icon: "MKT"
   },
   {
     slug: "text",
-    label: "Text Tools",
-    title: "Text Tools - Free Text Statistics and Cleanup Utilities | {{SITE_NAME}}",
-    description: "Free text utilities for statistics, deduplication, sorting, character limits, batch replacement, and case conversion.",
-    h1: "Text Tools",
-    summary: "Clean, count, transform, and standardize text for content, data, and daily editing work.",
+    label: "文本处理",
+    title: "文本处理工具 - 字符统计、去重排序与批量替换 | {{SITE_NAME}}",
+    description: "免费文本处理工具集合，支持字符统计、文本去重排序、字符限制检查、批量替换和大小写转换。",
+    h1: "文本处理工具",
+    summary: "清理、统计、转换和标准化文本，适合内容整理与数据准备。",
     icon: "TXT"
   },
   {
     slug: "converter",
-    label: "Converter Tools",
-    title: "Converter Tools - Free Currency, Timezone, Color and URL Converters | {{SITE_NAME}}",
-    description: "Free converter utilities for currency, time zones, colors, and URL encoding or decoding.",
-    h1: "Converter Tools",
-    summary: "Convert common values and formats quickly, with clear inputs and copyable results.",
+    label: "转换工具",
+    title: "转换工具 - 货币、时区、颜色与 URL 编码转换 | {{SITE_NAME}}",
+    description: "免费转换工具集合，支持货币、时区、颜色和 URL 编码解码等常用格式换算。",
+    h1: "转换工具",
+    summary: "快速换算常见数值和格式，结果清晰并可直接复制。",
     icon: "CVT"
   },
   {
     slug: "productivity",
-    label: "Productivity Tools",
-    title: "Productivity Tools - Free QR, Password, MBTI and Pace Utilities | {{SITE_NAME}}",
-    description: "Free productivity utilities for QR codes, passwords, MBTI testing, and running pace calculations.",
-    h1: "Productivity Tools",
-    summary: "Generate practical outputs and finish small everyday calculations from focused tool pages.",
+    label: "效率工具",
+    title: "效率工具 - 二维码、密码、MBTI 与跑步配速 | {{SITE_NAME}}",
+    description: "免费效率工具集合，支持二维码生成、随机密码生成、MBTI 测试和跑步配速计算。",
+    h1: "效率工具",
+    summary: "生成实用结果，完成日常查询、小计算和轻量任务。",
     icon: "PRO"
   }
 ];
@@ -58,11 +58,11 @@ const TOOL_CATEGORIES = [
 const TOOLS_INDEX_SEO = {
   slug: "",
   route: "/tools",
-  label: "Online Tools",
-  title: "Online Tools - Free Web Utilities Collection",
-  description: "Browse a free collection of web utilities for network lookup, development, marketing, text processing, conversion, and productivity tasks.",
-  h1: "Free Online Tools",
-  summary: "A curated directory of 30 free browser-based and server-assisted utilities grouped by task."
+  label: "全部工具",
+  title: "全部在线工具 - 免费网页工具集合 | {{SITE_NAME}}",
+  description: "浏览免费的在线工具集合，覆盖网络查询、开发调试、营销效率、文本处理、格式转换和日常实用任务。",
+  h1: "全部在线工具",
+  summary: "按任务分类整理 30 个免费在线工具，支持浏览器本地处理和必要的服务器查询。"
 };
 
 const ARTICLE_BY_TOPIC = {
@@ -78,18 +78,231 @@ const ARTICLE_BY_TOPIC = {
 
 const COMMON_FAQS = [
   {
-    question: (name) => `${name} is free to use?`,
-    answer: (name) => `Yes. ${name} is currently available as a free online utility.`
+    question: (name) => `${name}是否免费？`,
+    answer: (name) => `是的，${name}目前可以免费使用。`
   },
   {
-    question: (name) => `Do I need an account to use ${name}?`,
-    answer: () => "No account or registration is required for normal use."
+    question: (name) => `使用${name}需要注册账号吗？`,
+    answer: () => "不需要。正常使用无需注册或登录账号。"
   },
   {
-    question: (name) => `Can I use ${name} on mobile?`,
-    answer: (name) => `Yes. ${name} works in modern mobile browsers, while large inputs are usually easier to handle on desktop.`
+    question: (name) => `手机上可以使用${name}吗？`,
+    answer: (name) => `可以。${name}支持现代移动浏览器，大段内容通常在电脑上处理更方便。`
   }
 ];
+
+const LOCALIZED_TOOL_COPY = {
+  "ip-lookup": {
+    name: "IP 归属地查询",
+    h1: "IP 归属地查询",
+    description: "查询公网 IP 的地区、城市、运营商和参考位置，适合网络排查与访问来源判断。",
+    keywords: ["IP 查询", "IP 归属地", "公网 IP", "运营商查询"],
+    howTo: ["输入 IPv4 或 IPv6 地址。", "点击查询并查看返回的地区、城市和运营商。", "复制结果用于排查网络或记录参考信息。"]
+  },
+  "domain-lookup": {
+    name: "域名查询",
+    h1: "域名查询工具",
+    description: "解析域名的 IPv4、IPv6、CNAME 和相关 IP 信息，帮助检查解析与站点配置。",
+    keywords: ["域名查询", "域名解析", "CNAME 查询", "IP 解析"],
+    howTo: ["输入需要查询的域名。", "查看解析得到的 IPv4、IPv6 和 CNAME 记录。", "对照结果检查 DNS、主机和访问配置。"]
+  },
+  "dns-lookup": {
+    name: "DNS 查询",
+    h1: "DNS 查询工具",
+    description: "查询 A、AAAA、CNAME、MX、TXT、NS 和 SOA 等常见 DNS 记录。",
+    keywords: ["DNS 查询", "DNS 记录", "MX 查询", "TXT 查询"],
+    howTo: ["输入域名。", "选择需要查询的 DNS 记录类型。", "查看返回记录，并在解析未生效时稍后重试。"]
+  },
+  "postcode-lookup": {
+    name: "邮政编码查询",
+    h1: "邮政编码查询工具",
+    description: "按邮编或地区关键词查询常见邮政编码和地区参考信息。",
+    keywords: ["邮政编码查询", "邮编查询", "地区邮编", "邮编参考"],
+    howTo: ["输入邮政编码或地区关键词。", "查看匹配的地区和邮编信息。", "将结果作为填写地址、表单或配送资料的参考。"]
+  },
+  "json-format": {
+    name: "JSON 格式化",
+    h1: "JSON 格式化工具",
+    description: "格式化、压缩并校验 JSON 文本，适合接口调试和数据清理。",
+    keywords: ["JSON 格式化", "JSON 校验", "JSON 压缩", "接口调试"],
+    howTo: ["粘贴 JSON 文本。", "选择格式化、压缩或校验。", "复制处理后的结果，或根据错误提示定位问题。"]
+  },
+  "json-to-csv": {
+    name: "JSON 转 CSV",
+    h1: "JSON 转 CSV 工具",
+    description: "把 JSON 对象数组转换成 CSV 表格文本，方便粘贴到表格或报表中。",
+    keywords: ["JSON 转 CSV", "CSV 转换", "表格转换", "数据整理"],
+    howTo: ["粘贴 JSON 对象数组。", "点击转换生成 CSV。", "复制表格文本到电子表格或文件中。"]
+  },
+  "url-parser": {
+    name: "URL 解析器",
+    h1: "URL 解析器",
+    description: "拆解 URL 的协议、域名、路径、查询参数和锚点片段。",
+    keywords: ["URL 解析", "链接解析", "查询参数", "网址结构"],
+    howTo: ["粘贴完整 URL。", "点击解析并查看各组成部分。", "复制需要的查询参数或链接结构信息。"]
+  },
+  "base64": {
+    name: "Base64 编码解码",
+    h1: "Base64 编码解码工具",
+    description: "编码和解码 Base64 文本，支持 UTF-8 内容和常见 Base64URL 数据。",
+    keywords: ["Base64 编码", "Base64 解码", "文本编码", "Base64 转换"],
+    howTo: ["粘贴文本或 Base64 数据。", "选择编码或解码。", "复制转换后的结果。"]
+  },
+  "timestamp": {
+    name: "时间戳转换",
+    h1: "时间戳转换工具",
+    description: "在 Unix 时间戳、可读日期、本地时间和 UTC 时间之间快速互转。",
+    keywords: ["时间戳转换", "Unix 时间", "UTC 转换", "日期转换"],
+    howTo: ["输入时间戳或日期。", "在秒、毫秒、本地时间和 UTC 之间转换。", "复制日志、接口或排期需要的标准化时间。"]
+  },
+  "uuid-generator": {
+    name: "UUID 生成器",
+    h1: "UUID 生成器",
+    description: "批量生成 UUID，并可按需要切换大小写和连字符格式。",
+    keywords: ["UUID 生成", "GUID 生成", "唯一标识符", "批量 UUID"],
+    howTo: ["选择需要生成的数量。", "设置大小写和连字符选项。", "复制生成的 UUID 用于测试数据或配置。"]
+  },
+  "hash-generator": {
+    name: "哈希生成",
+    h1: "哈希生成工具",
+    description: "为文本生成 MD5、SHA 等常见哈希摘要，便于快速对比和记录。",
+    keywords: ["哈希生成", "MD5", "SHA256", "摘要计算"],
+    howTo: ["粘贴源文本。", "选择或查看需要的哈希算法结果。", "复制摘要用于对比、校验或文档记录。"]
+  },
+  "regex-tester": {
+    name: "正则测试器",
+    h1: "正则表达式测试器",
+    description: "用样本文本测试正则表达式，查看匹配结果、位置和捕获组。",
+    keywords: ["正则测试", "正则表达式", "匹配测试", "捕获组"],
+    howTo: ["输入正则表达式。", "粘贴样本文本。", "运行匹配并查看命中内容和捕获组。"]
+  },
+  "jwt-parser": {
+    name: "JWT 解析器",
+    h1: "JWT 解析器",
+    description: "本地解码 JWT Header 和 Payload，辅助认证调试和声明检查。",
+    keywords: ["JWT 解析", "Token 解码", "认证调试", "Payload 查看"],
+    howTo: ["粘贴 JWT Token。", "解码 Header 和 Payload。", "检查声明、过期时间和调试所需字段。"]
+  },
+  "cron-parser": {
+    name: "Cron 解析器",
+    h1: "Cron 表达式解析器",
+    description: "解析 Cron 表达式并预览接下来的执行时间。",
+    keywords: ["Cron 解析", "定时任务", "Crontab", "执行时间"],
+    howTo: ["输入 Cron 表达式。", "解析各字段含义。", "查看后续执行时间，用于核对排期。"]
+  },
+  "utm-builder": {
+    name: "UTM 链接生成器",
+    h1: "UTM 链接生成器",
+    description: "生成包含来源、媒介、活动、内容和关键词参数的推广链接。",
+    keywords: ["UTM 生成", "推广链接", "Campaign URL", "广告追踪"],
+    howTo: ["输入落地页 URL。", "填写 UTM 来源、媒介和活动等字段。", "生成并复制推广链接。"]
+  },
+  "utm-analyzer": {
+    name: "UTM 参数提取",
+    h1: "UTM 参数提取器",
+    description: "从一个或多个推广链接中提取并对比 UTM 参数。",
+    keywords: ["UTM 参数", "UTM 提取", "推广链接检查", "广告链接分析"],
+    howTo: ["粘贴推广链接列表。", "提取各链接的 UTM 字段。", "检查缺失或命名不一致的参数。"]
+  },
+  "keyword-grouper": {
+    name: "关键词分组",
+    h1: "关键词分组工具",
+    description: "按规则整理关键词列表，适合 SEO、广告和内容规划。",
+    keywords: ["关键词分组", "词库整理", "SEO 关键词", "广告词"],
+    howTo: ["粘贴关键词列表。", "设置分组规则或分隔方式。", "复制整理后的关键词分组结果。"]
+  },
+  "text-stats": {
+    name: "文本字符统计",
+    h1: "文本字符统计工具",
+    description: "统计字符数、字数、行数等文本长度指标。",
+    keywords: ["字符统计", "字数统计", "文本统计", "行数统计"],
+    howTo: ["粘贴文本。", "查看字符数、字数和行数。", "将统计结果用于编辑、发布或篇幅检查。"]
+  },
+  "text-dedupe-sort": {
+    name: "文本去重排序",
+    h1: "文本去重排序工具",
+    description: "按行去重、清理空行并排序文本列表。",
+    keywords: ["文本去重", "去重排序", "删除重复行", "文本清理"],
+    howTo: ["粘贴按行排列的文本。", "选择去重、清理和排序选项。", "复制处理后的文本结果。"]
+  },
+  "character-limit": {
+    name: "字符限制检查",
+    h1: "字符限制检查器",
+    description: "检查标题、描述和正文是否符合常见字符长度限制。",
+    keywords: ["字符限制", "标题字数", "描述字数", "篇幅检查"],
+    howTo: ["输入标题、描述或正文。", "运行字符限制检查。", "根据剩余或超限提示调整文案。"]
+  },
+  "batch-replace": {
+    name: "文本批量替换",
+    h1: "文本批量替换工具",
+    description: "用多条查找替换规则批量清理文案、链接和结构化文本。",
+    keywords: ["批量替换", "查找替换", "文本清理", "文案替换"],
+    howTo: ["粘贴原始文本。", "添加多条替换规则。", "执行替换并复制清理后的结果。"]
+  },
+  "case-converter": {
+    name: "大小写转换",
+    h1: "大小写转换工具",
+    description: "在 camelCase、PascalCase、snake_case、kebab-case、大小写等格式之间转换。",
+    keywords: ["大小写转换", "驼峰命名", "下划线命名", "短横线命名"],
+    howTo: ["粘贴单词或标识符。", "选择目标命名格式。", "复制转换后的结果。"]
+  },
+  "currency-converter": {
+    name: "货币换算",
+    h1: "货币换算工具",
+    description: "在常见币种之间快速换算，提供清晰的金额换算参考。",
+    keywords: ["货币换算", "汇率换算", "币种转换", "金额换算"],
+    howTo: ["输入金额。", "选择来源币种和目标币种。", "计算并查看换算结果。"]
+  },
+  "timezone-converter": {
+    name: "时区换算器",
+    h1: "时区换算器",
+    description: "在常见时区之间转换日期和时间，适合排期、会议和日志核对。",
+    keywords: ["时区换算", "世界时间", "UTC 转换", "时差计算"],
+    howTo: ["输入日期和时间。", "选择来源时区和目标时区。", "复制换算后的时间用于排期或沟通。"]
+  },
+  "color-converter": {
+    name: "颜色转换",
+    h1: "颜色转换工具",
+    description: "在 HEX、RGB 和 HSL 等常见颜色格式之间转换。",
+    keywords: ["颜色转换", "HEX 转 RGB", "HSL 转换", "CSS 颜色"],
+    howTo: ["输入 HEX、RGB 或 HSL 颜色值。", "转换为其他常见格式。", "复制 CSS 或设计标注需要的颜色值。"]
+  },
+  "url-encode": {
+    name: "URL 编码解码",
+    h1: "URL 编码解码工具",
+    description: "编码和解码 URL 组件、查询字符串和链接片段。",
+    keywords: ["URL 编码", "URL 解码", "百分号编码", "链接编码"],
+    howTo: ["粘贴文本或 URL 片段。", "选择编码或解码。", "复制转换后的结果。"]
+  },
+  "qr-generator": {
+    name: "二维码生成器",
+    h1: "二维码生成器",
+    description: "把文本或 URL 生成二维码，方便分享和快速访问。",
+    keywords: ["二维码生成", "QR Code", "链接二维码", "文本二维码"],
+    howTo: ["输入 URL 或文本。", "生成二维码。", "下载或复制结果用于分享。"]
+  },
+  "password-generator": {
+    name: "随机密码生成器",
+    h1: "随机密码生成器",
+    description: "按长度和字符选项生成随机密码，适合临时凭据和账号安全。",
+    keywords: ["密码生成", "随机密码", "强密码", "临时密码"],
+    howTo: ["选择长度和字符类型。", "生成随机密码。", "复制合适的密码用于临时或账号场景。"]
+  },
+  "mbti-test": {
+    name: "MBTI 性格类型测试",
+    h1: "MBTI 性格类型测试",
+    description: "通过 44 道题了解四个性格偏好维度和对应类型结果。",
+    keywords: ["MBTI 测试", "性格测试", "16 型人格", "人格类型"],
+    howTo: ["完成全部题目。", "提交测试。", "查看类型摘要和维度得分。"]
+  },
+  "running-pace-calculator": {
+    name: "跑步配速计算器",
+    h1: "跑步配速计算器",
+    description: "计算配速、速度、用时和距离，适合常见跑步训练与比赛场景。",
+    keywords: ["跑步配速", "配速计算", "马拉松配速", "速度换算"],
+    howTo: ["输入距离、用时、配速或速度。", "选择计算模式。", "复制估算的配速、速度和分段时间。"]
+  }
+};
 
 const EXPECTED_TOOL_SLUGS = [
   "ip-lookup",
@@ -178,33 +391,39 @@ const toolDirectoryPages = [
 validateSeoCatalog();
 
 function tool(slug, name, h1, category, description, keywords, howTo, relatedTools, relatedArticles = []) {
-  const title = `${name} - Free Online Tool | {{SITE_NAME}}`;
+  const localized = LOCALIZED_TOOL_COPY[slug] || {};
+  const displayName = localized.name || name;
+  const seoH1 = localized.h1 || h1;
+  const intro = localized.description || description;
+  const toolKeywords = localized.keywords || keywords;
+  const steps = localized.howTo || howTo;
+  const title = `${displayName} - 免费在线工具 | {{SITE_NAME}}`;
   return {
     slug,
-    name,
+    name: displayName,
     category,
     route: `/tools/${slug}`,
     seo: {
       title,
-      description,
-      h1
+      description: intro,
+      h1: seoH1
     },
-    keywords,
-    intro: description,
-    howTo,
-    features: ["Free to use", "No account required", "Works in modern browsers", "Fast focused workflow"],
+    keywords: toolKeywords,
+    intro,
+    howTo: steps,
+    features: ["免费使用", "无需注册", "支持现代浏览器", "流程清晰，结果可复制"],
     faq: [
       {
-        question: `What is ${name} used for?`,
-        answer: description
+        question: `${displayName}可以用来做什么？`,
+        answer: intro
       },
       {
-        question: `When should I use ${name}?`,
-        answer: `Use ${name} when you need a quick, focused way to ${description.charAt(0).toLowerCase()}${description.slice(1)}`
+        question: `什么时候适合使用${displayName}？`,
+        answer: `当你需要快速完成相关查询、转换或整理任务时，可以直接使用${displayName}。`
       },
       ...COMMON_FAQS.map((faq) => ({
-        question: faq.question(name),
-        answer: faq.answer(name)
+        question: faq.question(displayName),
+        answer: faq.answer(displayName)
       }))
     ],
     relatedTools,

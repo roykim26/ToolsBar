@@ -27,12 +27,12 @@ function renderToolsDirectoryPage(html, route) {
 function renderIndexPage(page) {
   const categoryCards = toolCategories.map((category) => {
     const tools = getToolsByCategory(category.slug);
-    return `<a class="tools-category-card" href="${escapeHtml(category.route)}"><span>${escapeHtml(category.icon)}</span><strong>${escapeHtml(category.label)}</strong><small>${escapeHtml(category.summary)}</small><b>${tools.length} tools</b></a>`;
+    return `<a class="tools-category-card" href="${escapeHtml(category.route)}"><span>${escapeHtml(category.icon)}</span><strong>${escapeHtml(category.label)}</strong><small>${escapeHtml(category.summary)}</small><b>${tools.length} 个工具</b></a>`;
   }).join("");
 
   const groupedTools = toolCategories.map((category) => {
     const tools = getToolsByCategory(category.slug);
-    return `<section class="tools-directory-group" id="${escapeHtml(category.slug)}"><div class="tools-directory-group-head"><div><p class="eyebrow">${escapeHtml(category.icon)}</p><h2>${escapeHtml(category.label)}</h2></div><a href="${escapeHtml(category.route)}">View category</a></div><div class="tools-directory-grid">${tools.map(renderToolCard).join("")}</div></section>`;
+    return `<section class="tools-directory-group" id="${escapeHtml(category.slug)}"><div class="tools-directory-group-head"><div><p class="eyebrow">${escapeHtml(category.icon)}</p><h2>${escapeHtml(category.label)}</h2></div><a href="${escapeHtml(category.route)}">查看分类</a></div><div class="tools-directory-grid">${tools.map(renderToolCard).join("")}</div></section>`;
   }).join("");
 
   return `${renderHero(page, toolsSeo.length)}<section class="tools-directory-section"><div class="section"><div class="tools-category-grid">${categoryCards}</div></div></section>${groupedTools}`;
@@ -44,17 +44,17 @@ function renderCategoryPage(page, category, tools) {
     return `<a href="${escapeHtml(item.route)}"${active}>${escapeHtml(item.label)}</a>`;
   }).join("");
 
-  return `${renderHero(page, tools.length, category)}<section class="tools-directory-section"><div class="section tools-directory-layout"><aside class="tools-directory-aside" aria-label="Tool categories"><a href="/tools">All Tools</a>${siblingLinks}</aside><div class="tools-directory-grid">${tools.map(renderToolCard).join("")}</div></div></section>`;
+  return `${renderHero(page, tools.length, category)}<section class="tools-directory-section"><div class="section tools-directory-layout"><aside class="tools-directory-aside" aria-label="工具分类"><a href="/tools">全部工具</a>${siblingLinks}</aside><div class="tools-directory-grid">${tools.map(renderToolCard).join("")}</div></div></section>`;
 }
 
 function renderHero(page, count, category = null) {
   const crumbs = [
-    '<a href="/">Home</a>',
-    category ? '<a href="/tools">Online Tools</a>' : '<span aria-current="page">Online Tools</span>'
+    '<a href="/">首页</a>',
+    category ? '<a href="/tools">全部工具</a>' : '<span aria-current="page">全部工具</span>'
   ];
   if (category) crumbs.push(`<span aria-current="page">${escapeHtml(category.label)}</span>`);
 
-  return `<section class="tools-directory-hero"><div class="section"><nav class="tools-directory-breadcrumb" aria-label="Breadcrumb">${crumbs.join("<b>/</b>")}</nav><p class="eyebrow">Tools Directory</p><h1>${escapeHtml(page.h1)}</h1><p>${escapeHtml(page.summary)}</p><div class="tools-directory-stats"><span>${count} tools</span><span>No sign-up required</span><span>Free web utilities</span></div></div></section>`;
+  return `<section class="tools-directory-hero"><div class="section"><nav class="tools-directory-breadcrumb" aria-label="面包屑">${crumbs.join("<b>/</b>")}</nav><p class="eyebrow">工具目录</p><h1>${escapeHtml(page.h1)}</h1><p>${escapeHtml(page.summary)}</p><div class="tools-directory-stats"><span>${count} 个工具</span><span>无需注册</span><span>免费网页工具</span></div></div></section>`;
 }
 
 function renderToolCard(tool) {

@@ -22,7 +22,7 @@
           <a class="active" href="/">首页</a>
           <a href="#network-tools">网络查询</a>
           <a href="#developer-tools">开发工具</a>
-          <a href="#operation-tools">运营工具</a>
+          <a href="#marketing-tools">运营工具</a>
           <a href="/articles">文章指南</a>
         </nav>
         <div class="header-actions">
@@ -104,7 +104,7 @@
               <a href="#all-tools" data-filter-target="network"><span class="scene-mark scene-network">NET</span><span><strong>排查网络</strong><small>IP、域名与 DNS</small></span><b>→</b></a>
               <a href="#all-tools" data-filter-target="developer"><span class="scene-mark scene-developer">DEV</span><span><strong>开发调试</strong><small>格式、编码与解析</small></span><b>→</b></a>
               <a href="#all-tools" data-filter-target="text"><span class="scene-mark scene-text">TXT</span><span><strong>处理文本</strong><small>转换、去重与校验</small></span><b>→</b></a>
-              <a href="#all-tools" data-filter-target="operation"><span class="scene-mark scene-operation">OPS</span><span><strong>运营提效</strong><small>链接、换算与词库</small></span><b>→</b></a>
+              <a href="#all-tools" data-filter-target="marketing"><span class="scene-mark scene-operation">OPS</span><span><strong>运营提效</strong><small>链接、换算与词库</small></span><b>→</b></a>
             </div>
           </div>
         </div>
@@ -356,33 +356,33 @@
         "/tools/ip-lookup": ["IP归属地查询", "地区、城市与运营商信息", "network", "IP"],
         "/tools/domain-lookup": ["域名查询", "查看 IPv4、IPv6 与 CNAME", "network", "WWW"],
         "/tools/dns-lookup": ["DNS查询", "查询常见 DNS 解析记录", "network", "DNS"],
-        "/tools/postcode-lookup": ["邮政编码查询", "按邮编或地区关键词查询", "life", "ZIP"],
+        "/tools/postcode-lookup": ["邮政编码查询", "按邮编或地区关键词查询", "network", "ZIP"],
         "/tools/json-format": ["JSON格式化", "格式化、压缩与校验 JSON", "developer", "{ }"],
-        "/tools/url-encode": ["URL编码", "编码或解码 URL 参数", "developer", "URL"],
+        "/tools/url-encode": ["URL编码", "编码或解码 URL 参数", "converter", "URL"],
         "/tools/base64": ["Base64转换", "文本编码与解码", "developer", "64"],
         "/tools/timestamp": ["时间戳转换", "本地时间、UTC 与时间戳互转", "developer", "TS"],
-        "/tools/uuid-generator": ["UUID生成器", "批量生成通用唯一标识符", "generator", "ID"],
-        "/tools/hash-generator": ["哈希生成", "生成 MD5 与 SHA 摘要", "generator", "#"],
-        "/tools/qr-generator": ["二维码生成器", "将链接或文本生成二维码", "generator", "QR"],
+        "/tools/uuid-generator": ["UUID生成器", "批量生成通用唯一标识符", "developer", "ID"],
+        "/tools/hash-generator": ["哈希生成", "生成 MD5 与 SHA 摘要", "developer", "#"],
+        "/tools/qr-generator": ["二维码生成器", "将链接或文本生成二维码", "productivity", "QR"],
         "/tools/regex-tester": ["正则测试器", "测试匹配、位置和捕获组", "developer", ".*"],
         "/tools/text-dedupe-sort": ["文本去重排序", "按行去重、清理和排序", "text", "TXT"],
-        "/tools/password-generator": ["随机密码生成器", "生成强密码和临时凭据", "generator", "KEY"],
-        "/tools/color-converter": ["颜色转换", "HEX、RGB、HSL 互转", "developer", "RGB"],
+        "/tools/password-generator": ["随机密码生成器", "生成强密码和临时凭据", "productivity", "KEY"],
+        "/tools/color-converter": ["颜色转换", "HEX、RGB、HSL 互转", "converter", "RGB"],
         "/tools/case-converter": ["大小写转换", "驼峰、下划线和短横线格式", "text", "Aa"],
         "/tools/jwt-parser": ["JWT解析器", "本地解码 Header 与 Payload", "developer", "JWT"],
         "/tools/cron-parser": ["Cron解析器", "查看未来执行时间", "developer", "CRON"],
         "/tools/url-parser": ["URL解析器", "拆解网址结构与查询参数", "developer", "URL"],
         "/tools/json-to-csv": ["JSON转CSV", "将对象数组转换为表格文本", "developer", "CSV"],
         "/tools/text-stats": ["文本字符统计", "统计字数、行数和单词数", "text", "123"],
-        "/tools/timezone-converter": ["时区换算器", "换算全球日期与时间", "life", "UTC"],
-        "/tools/utm-analyzer": ["UTM参数提取", "批量检查推广链接参数", "operation", "UTM"],
-        "/tools/keyword-grouper": ["关键词分组", "整理 SEO 与广告词库", "operation", "SEO"],
+        "/tools/timezone-converter": ["时区换算器", "换算全球日期与时间", "converter", "UTC"],
+        "/tools/utm-analyzer": ["UTM参数提取", "批量检查推广链接参数", "marketing", "UTM"],
+        "/tools/keyword-grouper": ["关键词分组", "整理 SEO 与广告词库", "marketing", "SEO"],
         "/tools/batch-replace": ["文本批量替换", "使用多条规则统一替换", "text", "REP"],
         "/tools/character-limit": ["字符限制检查", "检查标题与描述篇幅", "text", "LEN"],
-        "/tools/running-pace-calculator": ["跑步配速计算器", "换算配速、速度与完赛时间", "life", "PACE"],
-        "/tools/mbti-test": ["MBTI性格类型测试", "44 道题了解四个性格偏好维度", "life", "MBTI"],
-        "/tools/utm-builder": ["UTM链接生成器", "生成结构清晰的推广链接", "operation", "UTM"],
-        "/tools/currency-converter": ["货币换算", "常用币种快速换算", "life", "¥$" ]
+        "/tools/running-pace-calculator": ["跑步配速计算器", "换算配速、速度与完赛时间", "productivity", "PACE"],
+        "/tools/mbti-test": ["MBTI性格类型测试", "44 道题了解四个性格偏好维度", "productivity", "MBTI"],
+        "/tools/utm-builder": ["UTM链接生成器", "生成结构清晰的推广链接", "marketing", "UTM"],
+        "/tools/currency-converter": ["货币换算", "常用币种快速换算", "converter", "¥$" ]
       };
       const sharedToolCategories = new Map((window.TOOL_GROUPS || []).flatMap((group) => group.items.map((item) => [item.href, group.id])));
       const toolCatalog = toolRoutes.map((tool) => {

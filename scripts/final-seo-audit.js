@@ -54,8 +54,14 @@ async function run() {
     assert(page.body.includes(`<h1`) && page.body.includes(tool.seo.h1), `${tool.route} is missing H1.`);
     assert(page.body.includes(`rel="canonical" href="http://localhost:${port}${tool.route}"`), `${tool.route} is missing canonical URL.`);
     assert(countOccurrences(page.body, "<summary>") >= tool.faq.length, `${tool.route} is missing visible FAQ entries.`);
-    assert(page.body.includes("tool-related-tools-grid"), `${tool.route} is missing Related Tools block.`);
-    assert(tool.relatedTools.every((slug) => page.body.includes(`/tools/${slug}`)), `${tool.route} is missing one or more related tool links.`);
+    const hasNativeRelatedTools = hasNativeRelatedToolsBlockSafe(page.body);
+    const hasSeoRelatedTools = page.body.includes("tool-related-tools-grid");
+    assert(hasNativeRelatedTools || hasSeoRelatedTools, `${tool.route} is missing Related Tools block.`);
+    assert(!(hasNativeRelatedTools && hasSeoRelatedTools), `${tool.route} has duplicate Related Tools blocks.`);
+    assert(!hasDuplicateNativeRelatedTools(page.body), `${tool.route} has duplicate native Related Tools blocks.`);
+    if (hasSeoRelatedTools) {
+      assert(tool.relatedTools.every((slug) => page.body.includes(`/tools/${slug}`)), `${tool.route} is missing one or more related tool links.`);
+    }
     assert(page.body.includes('"@type":"SoftwareApplication"'), `${tool.route} is missing SoftwareApplication schema.`);
     assert(page.body.includes('"@type":"FAQPage"'), `${tool.route} is missing FAQ schema.`);
     assert(page.body.includes('"@type":"BreadcrumbList"'), `${tool.route} is missing Breadcrumb schema.`);
@@ -108,6 +114,35 @@ function countOccurrences(value, pattern) {
 function hasNonEmptyTag(html, tagName) {
   const match = html.match(new RegExp(`<${tagName}[^>]*>(.*?)</${tagName}>`, "is"));
   return Boolean(match && match[1].trim());
+}
+
+function hasNativeRelatedToolsBlock(html) {
+  const candidatePattern = /<(aside|section)\b[^>]*(?:class=["'][^"']*\b(side-panel|utm-related)\b[^"']*["']|aria-label=["'][^"']*相关工具[^"']*["'])[^>]*>/gi;
+  for (const match of html.matchAll(candidatePattern)) {
+    const tagName = match[1].toLowerCase();
+    const rest = html.slice(match.index);
+    const closeIndex = rest.indexOf(`</${tagName}>`);
+    const block = closeIndex >= 0 ? rest.slice(0, closeIndex) : rest.slice(0, 1600);
+    if (/<h2[^>]*>[^<]*相关工具[^<]*<\/h2>/i.test(block)) return true;
+  }
+  return false;
+}
+
+function hasNativeRelatedToolsBlockSafe(html) {
+  const candidatePattern = /<(aside|section)\b[^>]*(?:class=["'][^"']*\b(side-panel|utm-related)\b[^"']*["']|aria-label=["'][^"']*\u76f8\u5173\u5de5\u5177[^"']*["'])[^>]*>/gi;
+  for (const match of html.matchAll(candidatePattern)) {
+    const tagName = match[1].toLowerCase();
+    const rest = html.slice(match.index);
+    const closeIndex = rest.indexOf(`</${tagName}>`);
+    const block = closeIndex >= 0 ? rest.slice(0, closeIndex) : rest.slice(0, 1600);
+    if (/<h2[^>]*>[^<]*\u76f8\u5173\u5de5\u5177[^<]*<\/h2>/i.test(block)) return true;
+  }
+  return false;
+}
+
+function hasDuplicateNativeRelatedTools(html) {
+  const articleIndex = html.indexOf('class="article-band"');
+  return html.includes("utm-related") && articleIndex >= 0 && html.slice(articleIndex).includes("side-panel");
 }
 
 function assert(condition, message) {

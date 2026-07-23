@@ -5,7 +5,8 @@ function enhanceToolSeoHtml(html, route) {
   const tool = getToolByRoute(route);
   if (!tool) return html;
 
-  let enhanced = insertToolBreadcrumb(html, tool);
+  let enhanced = removeDuplicateNativeRelatedTools(html);
+  enhanced = insertToolBreadcrumb(enhanced, tool);
   enhanced = insertToolSeoContent(enhanced, tool);
   enhanced = insertToolSchemas(enhanced, tool);
   return enhanced;
@@ -23,14 +24,14 @@ function renderRelatedArticlesBlock(route, options = {}) {
   }).join("");
 
   const className = options.compact ? "tool-related-guides compact" : "tool-related-guides";
-  return `<section class="${className}" aria-labelledby="toolRelatedGuidesTitle"><div class="section"><div class="tool-related-guides-head"><div><p class="eyebrow">Related Articles</p><h2 id="toolRelatedGuidesTitle">Read a guide before using the tool</h2></div><a href="/articles">View all articles →</a></div><div class="tool-related-guides-grid">${cards}</div></div></section>`;
+  return `<section class="${className}" aria-labelledby="toolRelatedGuidesTitle"><div class="section"><div class="tool-related-guides-head"><div><p class="eyebrow">相关文章</p><h2 id="toolRelatedGuidesTitle">使用工具前可以先看这些指南</h2></div><a href="/articles">查看全部文章 →</a></div><div class="tool-related-guides-grid">${cards}</div></div></section>`;
 }
 
 function insertToolBreadcrumb(html, tool) {
   if (html.includes("server-tool-breadcrumbs")) return html;
 
   const category = getCategoryBySlug(tool.category);
-  const breadcrumb = `<nav class="site-breadcrumbs server-tool-breadcrumbs" aria-label="Breadcrumb"><ol class="section"><li><a href="/">Home</a></li><li class="has-separator"><a href="${escapeHtml(category.route)}">${escapeHtml(category.label)}</a></li><li class="has-separator"><span aria-current="page">${escapeHtml(tool.name)}</span></li></ol></nav>`;
+  const breadcrumb = `<nav class="site-breadcrumbs server-tool-breadcrumbs" aria-label="面包屑"><ol class="section"><li><a href="/">首页</a></li><li class="has-separator"><a href="${escapeHtml(category.route)}">${escapeHtml(category.label)}</a></li><li class="has-separator"><span aria-current="page">${escapeHtml(tool.name)}</span></li></ol></nav>`;
   const headerEndIndex = html.indexOf("</header>");
   if (headerEndIndex < 0) return html;
   return `${html.slice(0, headerEndIndex + "</header>".length)}${breadcrumb}${html.slice(headerEndIndex + "</header>".length)}`;
@@ -46,14 +47,51 @@ function insertToolSeoContent(html, tool) {
   }).join("");
   const relatedArticles = renderRelatedArticlesBlock(tool.route, { compact: true });
   const keywords = tool.keywords.slice(0, 6).map((keyword) => `<span>${escapeHtml(keyword)}</span>`).join("");
+  const hasNativeRelatedTools = hasNativeRelatedToolsBlock(html);
+  const layoutClass = hasNativeRelatedTools ? "section tool-seo-layout tool-seo-layout-single" : "section tool-seo-layout";
+  const relatedToolsAside = hasNativeRelatedTools
+    ? ""
+    : `<aside class="tool-seo-side"><section aria-labelledby="toolRelatedToolsTitle"><h2 id="toolRelatedToolsTitle">相关工具</h2><div class="tool-related-tools-grid">${relatedTools}</div></section></aside>`;
 
-  const block = `<section class="tool-seo-module" aria-labelledby="toolSeoTitle"><div class="section tool-seo-layout"><article class="tool-seo-main"><p class="eyebrow">Tool Guide</p><h2 id="toolSeoTitle">What is ${escapeHtml(tool.name)}?</h2><p>${escapeHtml(tool.intro)}</p><div class="tool-seo-keywords" aria-label="Keywords">${keywords}</div><h3>How to use ${escapeHtml(tool.name)}</h3><ol class="tool-howto-list">${tool.howTo.map((step) => `<li>${escapeHtml(step)}</li>`).join("")}</ol><h3>Features</h3><ul class="tool-feature-list">${tool.features.map((feature) => `<li>${escapeHtml(feature)}</li>`).join("")}</ul></article><aside class="tool-seo-side"><section aria-labelledby="toolRelatedToolsTitle"><h2 id="toolRelatedToolsTitle">Related Tools</h2><div class="tool-related-tools-grid">${relatedTools}</div></section></aside></div><div class="section tool-seo-faq" id="seo-faq"><div class="section-title"><p class="eyebrow">FAQ</p><h2>Frequently asked questions</h2></div><div class="faq-list">${faqItems}</div></div></section>${relatedArticles}`;
-  const faqIndex = html.indexOf('<section id="faq"');
+  const block = `<section class="tool-seo-module" aria-labelledby="toolSeoTitle"><div class="${layoutClass}"><article class="tool-seo-main"><p class="eyebrow">工具指南</p><h2 id="toolSeoTitle">${escapeHtml(tool.name)}是什么？</h2><p>${escapeHtml(tool.intro)}</p><div class="tool-seo-keywords" aria-label="关键词">${keywords}</div><h3>如何使用${escapeHtml(tool.name)}</h3><ol class="tool-howto-list">${tool.howTo.map((step) => `<li>${escapeHtml(step)}</li>`).join("")}</ol><h3>功能特点</h3><ul class="tool-feature-list">${tool.features.map((feature) => `<li>${escapeHtml(feature)}</li>`).join("")}</ul></article>${relatedToolsAside}</div><div class="section tool-seo-faq" id="seo-faq"><div class="section-title"><p class="eyebrow">常见问题</p><h2>关于${escapeHtml(tool.name)}</h2></div><div class="faq-list">${faqItems}</div></div></section>${relatedArticles}`;
+  const faqIndex = findNativeFaqIndex(html);
   const mainEndIndex = html.indexOf("</main>");
   const insertionIndex = faqIndex >= 0 ? faqIndex : mainEndIndex;
 
   if (insertionIndex < 0) return html;
   return `${html.slice(0, insertionIndex)}${block}${html.slice(insertionIndex)}`;
+}
+
+function findNativeFaqIndex(html) {
+  const idIndex = html.indexOf('<section id="faq"');
+  if (idIndex >= 0) return idIndex;
+  return html.search(/<section\b[^>]*class=["'][^"']*\bfaq-section\b/);
+}
+
+function removeDuplicateNativeRelatedTools(html) {
+  if (!hasArticleSidePanel(html) || !html.includes("utm-related")) {
+    return html;
+  }
+
+  return html.replace(/<section\b[^>]*class=["'][^"']*\butm-related\b[^"']*["'][^>]*>[\s\S]*?<\/section>/gi, "");
+}
+
+function hasArticleSidePanel(html) {
+  const articleIndex = html.indexOf('class="article-band"');
+  if (articleIndex < 0) return false;
+  return html.slice(articleIndex).includes("side-panel");
+}
+
+function hasNativeRelatedToolsBlock(html) {
+  const candidatePattern = /<(aside|section)\b[^>]*(?:class=["'][^"']*\b(side-panel|utm-related)\b[^"']*["']|aria-label=["'][^"']*相关工具[^"']*["'])[^>]*>/gi;
+  for (const match of html.matchAll(candidatePattern)) {
+    const tagName = match[1].toLowerCase();
+    const rest = html.slice(match.index);
+    const closeIndex = rest.indexOf(`</${tagName}>`);
+    const block = closeIndex >= 0 ? rest.slice(0, closeIndex) : rest.slice(0, 1600);
+    if (/<h2[^>]*>[^<]*相关工具[^<]*<\/h2>/i.test(block)) return true;
+  }
+  return false;
 }
 
 function insertToolSchemas(html, tool) {
@@ -91,7 +129,7 @@ function insertToolSchemas(html, tool) {
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
       itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Home", item: "{{SITE_ORIGIN}}/" },
+        { "@type": "ListItem", position: 1, name: "首页", item: "{{SITE_ORIGIN}}/" },
         { "@type": "ListItem", position: 2, name: category.label, item: `{{SITE_ORIGIN}}${category.route}` },
         { "@type": "ListItem", position: 3, name: tool.name, item: `{{SITE_ORIGIN}}${tool.route}` }
       ]

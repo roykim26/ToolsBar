@@ -494,7 +494,7 @@ function securityHeaders() {
     "Referrer-Policy": "strict-origin-when-cross-origin",
     "X-Frame-Options": "SAMEORIGIN",
     "Permissions-Policy": "geolocation=(), microphone=(), camera=()",
-    "Content-Security-Policy": `default-src 'self'; script-src 'self' 'unsafe-inline'${analyticsScriptSource}${toutiaoScriptSource}; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://hm.baidu.com; connect-src 'self' https://hm.baidu.com; base-uri 'self'; frame-ancestors 'self'`
+    "Content-Security-Policy": `default-src 'self'; script-src 'self' 'unsafe-inline'${analyticsScriptSource}${toutiaoScriptSource}; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://hm.baidu.com https://zhanzhang.toutiao.com; connect-src 'self' https://hm.baidu.com; base-uri 'self'; frame-ancestors 'self'`
   };
 }
 

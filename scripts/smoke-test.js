@@ -117,12 +117,12 @@ async function run() {
 
   if (
     !home.body.includes("home-seo-topical-hub") ||
-    !home.body.includes("Popular Tools") ||
-    !home.body.includes("Network Tools") ||
-    !home.body.includes("Developer Tools") ||
-    !home.body.includes("Marketing Tools") ||
-    !home.body.includes("Text Tools") ||
-    !home.body.includes("All Tools") ||
+    !home.body.includes("热门工具") ||
+    !home.body.includes("网络查询") ||
+    !home.body.includes("开发调试") ||
+    !home.body.includes("营销工具") ||
+    !home.body.includes("文本处理") ||
+    !home.body.includes("全部工具") ||
     !home.body.includes("/tools/network") ||
     !home.body.includes("/tools/developer") ||
     !home.body.includes("/tools/marketing") ||
@@ -130,6 +130,15 @@ async function run() {
     !home.body.includes("/tools")
   ) {
     throw new Error("首页 SEO 分类结构检查失败");
+  }
+
+  if (
+    home.body.includes("SEO Tool Categories") ||
+    home.body.includes("Find tools by search intent") ||
+    home.body.includes("Popular Tools") ||
+    home.body.includes("Network Tools")
+  ) {
+    throw new Error("首页 SEO 分类中文化检查失败");
   }
 
   if (home.body.includes("{{SITE_NAME}}") || home.body.includes("{{ANALYTICS_SNIPPET}}")) {
@@ -546,6 +555,21 @@ async function run() {
     ) {
       throw new Error(`文章工具绑定检查失败：${article.slug}`);
     }
+    if (
+      page.body.includes("Base64 Encoder Decoder") ||
+      page.body.includes("URL Encoder Decoder") ||
+      page.body.includes("JWT Parser") ||
+      page.body.includes("JSON Formatter") ||
+      page.body.includes("DNS Lookup") ||
+      page.body.includes("UTM Builder") ||
+      page.body.includes("Timestamp Converter") ||
+      page.body.includes("Text Statistics") ||
+      page.body.includes("Encode and decode") ||
+      page.body.includes("Decode JWT headers") ||
+      page.body.includes("Count characters")
+    ) {
+      throw new Error(`文章相关工具中文化检查失败：${article.slug}`);
+    }
   });
 
   toolDirectoryResponses.forEach((page, index) => {
@@ -564,21 +588,38 @@ async function run() {
 
   seoToolPages.forEach((page, index) => {
     const tool = toolsSeo[index];
+    const hasNativeRelatedTools = hasNativeRelatedToolsBlockSafe(page.body);
+    const hasSeoRelatedTools = page.body.includes("tool-related-tools-grid");
     if (
       page.status !== 200 ||
       !page.body.includes("server-tool-breadcrumbs") ||
       !page.body.includes("tool-seo-module") ||
-      !page.body.includes("Related Tools") ||
-      !page.body.includes("Frequently asked questions") ||
+      !page.body.includes("相关工具") ||
+      !page.body.includes("常见问题") ||
       !page.body.includes("tools-seo-schema") ||
       !page.body.includes('"@type":"SoftwareApplication"') ||
       !page.body.includes('"@type":"FAQPage"') ||
       !page.body.includes('"@type":"BreadcrumbList"') ||
-      tool.relatedTools.some((slug) => !page.body.includes(`/tools/${slug}`)) ||
+      (!hasNativeRelatedTools && !hasSeoRelatedTools) ||
+      (hasSeoRelatedTools && tool.relatedTools.some((slug) => !page.body.includes(`/tools/${slug}`))) ||
+      (hasNativeRelatedTools && hasSeoRelatedTools) ||
+      hasDuplicateNativeRelatedTools(page.body) ||
       page.body.includes("{{SITE_ORIGIN}}") ||
       page.body.includes("{{SITE_NAME}}")
     ) {
       throw new Error(`工具页 SEO 模板检查失败：${tool.route}`);
+    }
+
+    if (
+      page.body.includes("Tool Guide") ||
+      page.body.includes("What is ") ||
+      page.body.includes("How to use ") ||
+      page.body.includes("Features") ||
+      page.body.includes("Related Tools") ||
+      page.body.includes("Frequently asked questions") ||
+      page.body.includes("Free to use")
+    ) {
+      throw new Error(`工具页 SEO 中文化检查失败：${tool.route}`);
     }
   });
 
@@ -607,6 +648,35 @@ async function run() {
   }
 
   console.log("Smoke test passed.");
+}
+
+function hasNativeRelatedToolsBlock(html) {
+  const candidatePattern = /<(aside|section)\b[^>]*(?:class=["'][^"']*\b(side-panel|utm-related)\b[^"']*["']|aria-label=["'][^"']*相关工具[^"']*["'])[^>]*>/gi;
+  for (const match of html.matchAll(candidatePattern)) {
+    const tagName = match[1].toLowerCase();
+    const rest = html.slice(match.index);
+    const closeIndex = rest.indexOf(`</${tagName}>`);
+    const block = closeIndex >= 0 ? rest.slice(0, closeIndex) : rest.slice(0, 1600);
+    if (/<h2[^>]*>[^<]*相关工具[^<]*<\/h2>/i.test(block)) return true;
+  }
+  return false;
+}
+
+function hasNativeRelatedToolsBlockSafe(html) {
+  const candidatePattern = /<(aside|section)\b[^>]*(?:class=["'][^"']*\b(side-panel|utm-related)\b[^"']*["']|aria-label=["'][^"']*\u76f8\u5173\u5de5\u5177[^"']*["'])[^>]*>/gi;
+  for (const match of html.matchAll(candidatePattern)) {
+    const tagName = match[1].toLowerCase();
+    const rest = html.slice(match.index);
+    const closeIndex = rest.indexOf(`</${tagName}>`);
+    const block = closeIndex >= 0 ? rest.slice(0, closeIndex) : rest.slice(0, 1600);
+    if (/<h2[^>]*>[^<]*\u76f8\u5173\u5de5\u5177[^<]*<\/h2>/i.test(block)) return true;
+  }
+  return false;
+}
+
+function hasDuplicateNativeRelatedTools(html) {
+  const articleIndex = html.indexOf('class="article-band"');
+  return html.includes("utm-related") && articleIndex >= 0 && html.slice(articleIndex).includes("side-panel");
 }
 
 run()
