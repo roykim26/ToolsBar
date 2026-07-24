@@ -1646,8 +1646,8 @@ details p { font-size: 0.9375rem; }
 .ad-slot { position: relative; display: grid; min-height: 112px; place-items: center; overflow: hidden; background: #f8fafc; border: 1px solid #dde4ed; border-radius: 13px; }
 .ad-slot-label { position: absolute; top: 8px; left: 10px; color: #929dac; font-size: .65rem; letter-spacing: .08em; }
 .ad-slot-mount { width: 100%; min-height: inherit; }
-.ad-slot-wrapper.ad-slot-collapsed { display: none; padding: 0; }
-.ad-slot.ad-slot-collapsed { display: none; min-height: 0; margin: 0; border: 0; }
+.ad-slot-wrapper.ad-slot-collapsed { display: none !important; padding: 0 !important; }
+.ad-slot.ad-slot-collapsed { display: none !important; min-height: 0 !important; margin: 0 !important; border: 0 !important; }
 .article-body > .ad-slot { min-height: 250px; margin: 34px 0; }
 .ad-slot-article-end-01 { margin-bottom: 0; }
 .tool-related-guides { padding: 42px 0; background: #f4f7fb; border-block: 1px solid var(--line); }

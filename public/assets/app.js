@@ -86,9 +86,18 @@ function initAdSlots() {
   const slots = Array.from(document.querySelectorAll(".ad-slot"));
   if (!slots.length) return;
 
-  const visibleTags = new Set(["IFRAME", "IMG", "INS", "OBJECT", "EMBED", "VIDEO", "CANVAS"]);
+  const mediaTags = new Set(["IFRAME", "OBJECT", "EMBED", "VIDEO", "CANVAS"]);
   const ignoredTags = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "TEMPLATE"]);
-  const checkDelays = [1200, 3000, 8000];
+  const checkDelays = [1200, 3000, 8000, 12000];
+
+  const isVisibleBox = (node) => {
+    const style = window.getComputedStyle(node);
+    if (style.display === "none" || style.visibility === "hidden" || Number(style.opacity) === 0) {
+      return false;
+    }
+    const rect = node.getBoundingClientRect();
+    return rect.width > 20 && rect.height > 20;
+  };
 
   const hasAdContent = (slot) => {
     const nodes = Array.from(slot.querySelectorAll("*")).filter((node) => {
@@ -96,9 +105,13 @@ function initAdSlots() {
     });
 
     return nodes.some((node) => {
-      if (visibleTags.has(node.tagName)) return true;
-      const rect = node.getBoundingClientRect();
-      return rect.width > 1 && rect.height > 1 && node.textContent.trim().length > 0;
+      if (node.tagName === "IMG") {
+        return node.complete && node.naturalWidth > 0 && isVisibleBox(node);
+      }
+      if (mediaTags.has(node.tagName)) {
+        return isVisibleBox(node);
+      }
+      return isVisibleBox(node) && node.textContent.trim().length > 0;
     });
   };
 

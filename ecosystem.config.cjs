@@ -8,7 +8,7 @@ module.exports = {
       exec_mode: "fork",
       env: {
         NODE_ENV: "production",
-        APP_VERSION: process.env.APP_VERSION || "development",
+        APP_VERSION: process.env.APP_VERSION || "20260724adhide2",
         PORT: process.env.PORT || 3000,
         SITE_ORIGIN: process.env.SITE_ORIGIN || "https://toolsbar.cn",
         SITE_NAME: process.env.SITE_NAME || "实用工具吧",
