@@ -49,7 +49,7 @@ SITE_COPYRIGHT_YEAR=2026
 SITE_ICP_BEIAN=黔ICP备2026012117号-1
 SITE_PUBLIC_SECURITY_BEIAN=贵公网安备52011502010128号
 BAIDU_TONGJI_ID=fa321c88e91e8898aa92a339b2d9d854
-ADS_ENABLED=false
+ADS_ENABLED=true
 RATE_LIMIT_MAX=120
 RATE_LIMIT_WINDOW_MS=60000
 ```
@@ -64,7 +64,7 @@ RATE_LIMIT_WINDOW_MS=60000
 - `SITE_ICP_BEIAN`：ICP备案号，例如 `黔ICP备xxxxxxxx号-1`。
 - `SITE_PUBLIC_SECURITY_BEIAN`：公安备案号，例如 `贵公网安备52011502010128号`。
 - `BAIDU_TONGJI_ID`：百度统计 ID；当前默认使用站点已配置的统计 ID，如需停用可在环境变量中留空并同步调整默认配置。
-- `ADS_ENABLED`：广告位总开关，默认关闭；关闭时不渲染广告容器，也不占用页面空间。
+- `ADS_ENABLED`：广告位总开关，默认开启；设置为 `false` 时不渲染广告容器，也不占用页面空间。
 - `RATE_LIMIT_MAX`：同一个访问 IP 在限流窗口内最多请求 API 的次数。
 - `RATE_LIMIT_WINDOW_MS`：限流窗口，默认 60000 毫秒。
 

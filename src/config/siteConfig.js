@@ -5,6 +5,7 @@ loadDotEnv();
 
 const PORT = Number(process.env.PORT || 3000);
 const DEFAULT_BAIDU_TONGJI_ID = "fa321c88e91e8898aa92a339b2d9d854";
+const GOOGLE_ADSENSE_ACCOUNT = "ca-pub-9280880914358196";
 const RELEASE_VERSION = normalizeAssetVersion(process.env.APP_VERSION);
 
 const siteConfig = {
@@ -12,8 +13,8 @@ const siteConfig = {
   origin: process.env.SITE_ORIGIN || `http://localhost:${PORT}`,
   name: process.env.SITE_NAME || "实用工具吧",
   brandMark: process.env.SITE_BRAND_MARK || '<img src="/assets/logo.png" alt="Toolsbar 在线工具平台" decoding="async" />',
-  stylesVersion: RELEASE_VERSION || process.env.SITE_STYLES_VERSION || "20260723relatedfix1",
-  scriptsVersion: RELEASE_VERSION || process.env.SITE_SCRIPTS_VERSION || "20260723searchfix1",
+  stylesVersion: RELEASE_VERSION || process.env.SITE_STYLES_VERSION || "20260724adhide1",
+  scriptsVersion: RELEASE_VERSION || process.env.SITE_SCRIPTS_VERSION || "20260724adhide1",
   copyrightYear: process.env.SITE_COPYRIGHT_YEAR || "2026",
   icpBeian: process.env.SITE_ICP_BEIAN || "黔ICP备2026012117号-1",
   publicSecurityBeian: process.env.SITE_PUBLIC_SECURITY_BEIAN || "贵公网安备52011502010128号",
@@ -50,6 +51,10 @@ s.parentNode.insertBefore(el, s);
 </script>`;
 }
 
+function getGoogleAdsenseMeta() {
+  return `<meta name="google-adsense-account" content="${GOOGLE_ADSENSE_ACCOUNT}">`;
+}
+
 function getTemplateVariables(extra = {}) {
   return {
     SITE_ORIGIN: siteConfig.origin,
@@ -75,7 +80,11 @@ function renderTemplate(content, extra = {}) {
     return html.replaceAll(`{{${key}}}`, String(value ?? ""));
   }, content);
 
-  const headSnippets = [getAnalyticsSnippet(), getToutiaoPushSnippet()].filter(Boolean);
+  const headSnippets = [
+    rendered.includes("google-adsense-account") ? "" : getGoogleAdsenseMeta(),
+    getAnalyticsSnippet(),
+    getToutiaoPushSnippet()
+  ].filter(Boolean);
   if (headSnippets.length > 0 && rendered.includes("</head>")) {
     rendered = rendered.replace("</head>", `${headSnippets.join("\n")}\n</head>`);
   }

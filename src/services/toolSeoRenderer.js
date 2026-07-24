@@ -47,6 +47,7 @@ function insertToolSeoContent(html, tool) {
   }).join("");
   const relatedArticles = renderRelatedArticlesBlock(tool.route, { compact: true });
   const keywords = tool.keywords.slice(0, 6).map((keyword) => `<span>${escapeHtml(keyword)}</span>`).join("");
+  const hasNativeFaq = findNativeFaqIndex(html) >= 0;
   const hasNativeRelatedTools = hasNativeRelatedToolsBlock(html);
   const layoutClass = hasNativeRelatedTools ? "section tool-seo-layout tool-seo-layout-single" : "section tool-seo-layout";
   const relatedToolsAside = hasNativeRelatedTools
@@ -54,12 +55,16 @@ function insertToolSeoContent(html, tool) {
     : `<aside class="tool-seo-side"><section aria-labelledby="toolRelatedToolsTitle"><h2 id="toolRelatedToolsTitle">相关工具</h2><div class="tool-related-tools-grid">${relatedTools}</div></section></aside>`;
 
   const block = `<section class="tool-seo-module" aria-labelledby="toolSeoTitle"><div class="${layoutClass}"><article class="tool-seo-main"><p class="eyebrow">工具指南</p><h2 id="toolSeoTitle">${escapeHtml(tool.name)}是什么？</h2><p>${escapeHtml(tool.intro)}</p><div class="tool-seo-keywords" aria-label="关键词">${keywords}</div><h3>如何使用${escapeHtml(tool.name)}</h3><ol class="tool-howto-list">${tool.howTo.map((step) => `<li>${escapeHtml(step)}</li>`).join("")}</ol><h3>功能特点</h3><ul class="tool-feature-list">${tool.features.map((feature) => `<li>${escapeHtml(feature)}</li>`).join("")}</ul></article>${relatedToolsAside}</div><div class="section tool-seo-faq" id="seo-faq"><div class="section-title"><p class="eyebrow">常见问题</p><h2>关于${escapeHtml(tool.name)}</h2></div><div class="faq-list">${faqItems}</div></div></section>${relatedArticles}`;
+  const faqBlockIndex = block.indexOf('<div class="section tool-seo-faq" id="seo-faq">');
+  const renderedBlock = hasNativeFaq && faqBlockIndex >= 0
+    ? `${block.slice(0, faqBlockIndex)}</section>${relatedArticles}`
+    : block;
   const faqIndex = findNativeFaqIndex(html);
   const mainEndIndex = html.indexOf("</main>");
   const insertionIndex = faqIndex >= 0 ? faqIndex : mainEndIndex;
 
   if (insertionIndex < 0) return html;
-  return `${html.slice(0, insertionIndex)}${block}${html.slice(insertionIndex)}`;
+  return `${html.slice(0, insertionIndex)}${renderedBlock}${html.slice(insertionIndex)}`;
 }
 
 function findNativeFaqIndex(html) {

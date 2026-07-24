@@ -590,6 +590,8 @@ async function run() {
     const tool = toolsSeo[index];
     const hasNativeRelatedTools = hasNativeRelatedToolsBlockSafe(page.body);
     const hasSeoRelatedTools = page.body.includes("tool-related-tools-grid");
+    const hasNativeFaq = hasNativeFaqBlock(page.body);
+    const hasSeoFaq = hasSeoFaqBlock(page.body);
     if (
       page.status !== 200 ||
       !page.body.includes("server-tool-breadcrumbs") ||
@@ -604,6 +606,8 @@ async function run() {
       (hasSeoRelatedTools && tool.relatedTools.some((slug) => !page.body.includes(`/tools/${slug}`))) ||
       (hasNativeRelatedTools && hasSeoRelatedTools) ||
       hasDuplicateNativeRelatedTools(page.body) ||
+      !hasNativeFaq && !hasSeoFaq ||
+      hasNativeFaq && hasSeoFaq ||
       page.body.includes("{{SITE_ORIGIN}}") ||
       page.body.includes("{{SITE_NAME}}")
     ) {
@@ -677,6 +681,14 @@ function hasNativeRelatedToolsBlockSafe(html) {
 function hasDuplicateNativeRelatedTools(html) {
   const articleIndex = html.indexOf('class="article-band"');
   return html.includes("utm-related") && articleIndex >= 0 && html.slice(articleIndex).includes("side-panel");
+}
+
+function hasNativeFaqBlock(html) {
+  return html.includes('<section id="faq"') || /<section\b[^>]*class=["'][^"']*\bfaq-section\b/i.test(html);
+}
+
+function hasSeoFaqBlock(html) {
+  return html.includes('class="section tool-seo-faq"') || html.includes('id="seo-faq"');
 }
 
 run()

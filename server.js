@@ -10,7 +10,32 @@ const { publicRoutes } = require("./src/config/publicRoutes");
 
 const PORT = siteConfig.port;
 const SITE_ORIGIN = siteConfig.origin;
-const APP_VERSION = String(process.env.APP_VERSION || "development").trim() || "development";
+const COMMIT_SHA_PATTERN = /^[0-9a-f]{40}$/i;
+
+function resolveAppVersion() {
+  const explicitVersion = String(process.env.APP_VERSION || "").trim();
+  if (explicitVersion) return explicitVersion;
+
+  const releaseDirName = path.basename(fs.realpathSync.native(__dirname));
+  if (COMMIT_SHA_PATTERN.test(releaseDirName)) return releaseDirName;
+
+  try {
+    const gitHeadPath = path.join(__dirname, ".git", "HEAD");
+    const head = fs.readFileSync(gitHeadPath, "utf8").trim();
+    if (head.startsWith("ref:")) {
+      const refPath = head.slice(5).trim();
+      const ref = fs.readFileSync(path.join(__dirname, ".git", refPath), "utf8").trim();
+      if (COMMIT_SHA_PATTERN.test(ref)) return ref;
+    }
+    if (COMMIT_SHA_PATTERN.test(head)) return head;
+  } catch (error) {
+    // Production archives do not include .git, so falling back is expected there.
+  }
+
+  return "development";
+}
+
+const APP_VERSION = resolveAppVersion();
 const PUBLIC_DIR = path.join(__dirname, "public");
 const LOG_DIR = path.join(__dirname, "logs");
 const ERROR_LOG_PATH = path.join(LOG_DIR, "error.log");

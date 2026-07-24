@@ -53,7 +53,13 @@ async function run() {
     assert(page.body.includes(`<meta name="description"`) && page.body.includes(tool.seo.description), `${tool.route} is missing SEO description.`);
     assert(page.body.includes(`<h1`) && page.body.includes(tool.seo.h1), `${tool.route} is missing H1.`);
     assert(page.body.includes(`rel="canonical" href="http://localhost:${port}${tool.route}"`), `${tool.route} is missing canonical URL.`);
-    assert(countOccurrences(page.body, "<summary>") >= tool.faq.length, `${tool.route} is missing visible FAQ entries.`);
+    const hasNativeFaq = hasNativeFaqBlock(page.body);
+    const hasSeoFaq = hasSeoFaqBlock(page.body);
+    assert(hasNativeFaq || hasSeoFaq, `${tool.route} is missing visible FAQ entries.`);
+    assert(!(hasNativeFaq && hasSeoFaq), `${tool.route} has duplicate FAQ blocks.`);
+    if (hasSeoFaq) {
+      assert(countOccurrences(page.body, "<summary>") >= tool.faq.length, `${tool.route} is missing visible SEO FAQ entries.`);
+    }
     const hasNativeRelatedTools = hasNativeRelatedToolsBlockSafe(page.body);
     const hasSeoRelatedTools = page.body.includes("tool-related-tools-grid");
     assert(hasNativeRelatedTools || hasSeoRelatedTools, `${tool.route} is missing Related Tools block.`);
@@ -143,6 +149,14 @@ function hasNativeRelatedToolsBlockSafe(html) {
 function hasDuplicateNativeRelatedTools(html) {
   const articleIndex = html.indexOf('class="article-band"');
   return html.includes("utm-related") && articleIndex >= 0 && html.slice(articleIndex).includes("side-panel");
+}
+
+function hasNativeFaqBlock(html) {
+  return html.includes('<section id="faq"') || /<section\b[^>]*class=["'][^"']*\bfaq-section\b/i.test(html);
+}
+
+function hasSeoFaqBlock(html) {
+  return html.includes('class="section tool-seo-faq"') || html.includes('id="seo-faq"');
 }
 
 function assert(condition, message) {

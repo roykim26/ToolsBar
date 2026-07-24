@@ -1,5 +1,7 @@
 ﻿initIpTool();
 
+initAdSlots();
+
 const TOOL_GROUPS = window.TOOL_GROUPS || [
   {
     id: "network",
@@ -79,6 +81,41 @@ const PRIMARY_NAV_ITEMS = [
   { label: "文章指南", href: "/articles", match: ["/articles", "/articles/"] }
 ];
 window.TOOL_GROUPS = TOOL_GROUPS;
+
+function initAdSlots() {
+  const slots = Array.from(document.querySelectorAll(".ad-slot"));
+  if (!slots.length) return;
+
+  const visibleTags = new Set(["IFRAME", "IMG", "INS", "OBJECT", "EMBED", "VIDEO", "CANVAS"]);
+  const ignoredTags = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "TEMPLATE"]);
+  const checkDelays = [1200, 3000, 8000];
+
+  const hasAdContent = (slot) => {
+    const nodes = Array.from(slot.querySelectorAll("*")).filter((node) => {
+      return !node.classList.contains("ad-slot-label") && !ignoredTags.has(node.tagName);
+    });
+
+    return nodes.some((node) => {
+      if (visibleTags.has(node.tagName)) return true;
+      const rect = node.getBoundingClientRect();
+      return rect.width > 1 && rect.height > 1 && node.textContent.trim().length > 0;
+    });
+  };
+
+  const setSlotState = (slot) => {
+    const wrapper = slot.closest(".ad-slot-wrapper");
+    const collapsed = !hasAdContent(slot);
+    slot.classList.toggle("ad-slot-collapsed", collapsed);
+    wrapper?.classList.toggle("ad-slot-collapsed", collapsed);
+  };
+
+  slots.forEach((slot) => {
+    const observer = new MutationObserver(() => setSlotState(slot));
+    observer.observe(slot, { childList: true, subtree: true, characterData: true, attributes: true });
+    window.addEventListener("load", () => setSlotState(slot), { once: true });
+    checkDelays.forEach((delay) => window.setTimeout(() => setSlotState(slot), delay));
+  });
+}
 
 initSiteNavigation();
 initBreadcrumbs();
