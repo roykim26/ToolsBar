@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="google-adsense-account" content="ca-pub-9280880914358196" />
+    <title>常用正则表达式示例：手机号、邮箱、URL 与数字校验 - {{SITE_NAME}}</title>
+    <meta name="description" content="整理常见正则示例，并说明边界、转义、贪婪匹配和表单校验中的实用注意事项。" />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="{{SITE_ORIGIN}}/articles/common-regex-examples-guide" />
+    <link rel="stylesheet" href="/assets/styles.css?v=20260720articles1" />
+    <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Article","headline":"常用正则表达式示例：手机号、邮箱、URL 与数字校验","description":"整理常见正则示例，并说明边界、转义、贪婪匹配和表单校验中的实用注意事项。","datePublished":"2026-07-26","dateModified":"2026-07-26","inLanguage":"zh-CN","mainEntityOfPage":"{{SITE_ORIGIN}}/articles/common-regex-examples-guide","author":{"@type":"Organization","name":"{{SITE_NAME}}"},"publisher":{"@type":"Organization","name":"{{SITE_NAME}}"},"about":[{"@type":"SoftwareApplication","name":"正则测试器","url":"{{SITE_ORIGIN}}/tools/regex-tester"},{"@type":"SoftwareApplication","name":"文本字符统计","url":"{{SITE_ORIGIN}}/tools/text-stats"},{"@type":"SoftwareApplication","name":"文本批量替换","url":"{{SITE_ORIGIN}}/tools/batch-replace"}]},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"{{SITE_ORIGIN}}/"},{"@type":"ListItem","position":2,"name":"文章指南","item":"{{SITE_ORIGIN}}/articles"},{"@type":"ListItem","position":3,"name":"常用正则表达式示例：手机号、邮箱、URL 与数字校验","item":"{{SITE_ORIGIN}}/articles/common-regex-examples-guide"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"能不能用一个正则完整校验 URL？","acceptedAnswer":{"@type":"Answer","text":"可以写得很复杂，但维护成本高。多数场景建议用 URL 解析器或语言内置 URL API 做严格解析。"}},{"@type":"Question","name":"为什么复制到代码里后正则失效了？","acceptedAnswer":{"@type":"Answer","text":"常见原因是字符串转义层级不同，例如 \\d 在某些语言字符串中需要写成 \\\\d。"}}]}]</script>
+  </head>
+  <body class="article-detail-page">
+    <header class="site-header"><div class="header-inner"><a class="brand" href="/" aria-label="{{SITE_NAME}} 首页"><span class="brand-mark">{{SITE_BRAND_MARK}}</span><span class="brand-name">{{SITE_NAME}}</span></a><nav class="primary-nav" aria-label="主导航"><a href="/">首页</a><a class="active" href="/articles">文章指南</a></nav><div class="header-actions"><details class="nav-menu"><summary>全部工具</summary><div class="menu-panel" aria-label="工具分类菜单"></div></details><a class="about-link" href="/about">关于本站</a></div></div></header>
+    
+      <nav class="site-breadcrumbs" aria-label="面包屑"><ol class="section"><li><a href="/">首页</a></li><li class="has-separator"><a href="/articles">文章指南</a></li><li class="has-separator"><span aria-current="page">常用正则表达式示例：手机号、邮箱、URL 与数字校验</span></li></ol></nav>
+      <main>
+        <article class="article-detail">
+          <header class="article-detail-header">
+            <div class="section article-detail-header-inner">
+              <a class="article-category-label" href="/articles?category=development">开发与数据</a>
+              <h1>常用正则表达式示例：手机号、邮箱、URL 与数字校验</h1>
+              <p class="article-lead">正则适合快速筛选和轻量校验，但不要把一个表达式写成无法维护的规则大全。实际使用时应配合样本文本测试边界、空值和异常输入。</p>
+              <div class="article-meta"><span>发布于 <time datetime="2026-07-26">2026 年 7 月 26 日</time></span><span>更新于 <time datetime="2026-07-26">2026 年 7 月 26 日</time></span><span>约 7 分钟阅读</span></div>
+            </div>
+          </header>
+          <div class="section article-layout-v2">
+            <aside class="article-toc" aria-label="文章目录"><strong>本文目录</strong><ol><li><a href="#examples">几个常见示例</a></li><li><a href="#boundaries">锚点和边界决定匹配范围</a></li><li><a href="#escaping">转义和贪婪匹配最容易出错</a></li><li><a href="#testing">上线前用样本验证</a></li></ol></aside>
+            <div class="article-body">
+              <p class="article-answer">正则适合快速筛选和轻量校验，但不要把一个表达式写成无法维护的规则大全。实际使用时应配合样本文本测试边界、空值和异常输入。</p>
+              
+<section id="examples" class="article-section">
+      <h2>几个常见示例</h2>
+      <p>中国大陆手机号可用 ^1[3-9]\d{9}$ 做基础格式检查；邮箱可用 ^[^\s@]+@[^\s@]+\.[^\s@]+$ 做轻量判断；纯数字可用 ^\d+$；两位小数金额可用 ^\d+(?:\.\d{1,2})?$。</p>
+<p>这些示例偏向实用而不是覆盖所有标准。邮箱、URL、身份证等复杂格式应根据业务规则再收紧，并准备足够的正反样本。</p>
+      
+    </section>
+
+<!-- AD_SLOT:article-inline-01 -->
+<section id="boundaries" class="article-section">
+      <h2>锚点和边界决定匹配范围</h2>
+      <p>^ 和 $ 用来限制整段文本的开头和结尾。没有锚点时，表达式可能只匹配到字符串中的一小段，导致本该失败的输入通过校验。</p>
+<p>在多行模式下，锚点含义可能随实现变化。处理日志或批量文本时，要确认工具或语言的正则选项是否开启了 multiline、global 或 ignore case。</p>
+      
+    </section>
+
+<!-- AD_SLOT:article-inline-02 -->
+<section id="escaping" class="article-section">
+      <h2>转义和贪婪匹配最容易出错</h2>
+      <p>点号、括号、问号、星号等字符在正则里有特殊含义。想匹配字面量点号时要写成 \.，在字符串代码里还可能需要再次转义。</p>
+<p>.* 默认会尽可能多地匹配内容。解析 HTML、日志或括号内容时，优先使用更明确的字符范围，或用非贪婪写法减少误伤。</p>
+      
+    </section>
+
+<section id="testing" class="article-section">
+      <h2>上线前用样本验证</h2>
+      <p>至少准备正常样本、空字符串、前后空格、中文字符、超长输入和特殊符号。每改一次表达式，都用同一组样本重新测试。</p>
+<p>正则适合第一道格式门槛。真正重要的数据还要在后端做二次校验，避免只依赖前端提示。</p>
+      
+    </section>
+              <section class="article-tool-cta" aria-labelledby="articleToolsTitle"><p class="eyebrow">立即处理</p><h2 id="articleToolsTitle">使用相关工具</h2><div><a href="/tools/regex-tester"><strong>正则测试器</strong><span>用样本文本测试正则表达式，查看匹配结果、位置和捕获组。</span></a><a href="/tools/text-stats"><strong>文本字符统计</strong><span>统计字符数、字数、行数等文本长度指标。</span></a><a href="/tools/batch-replace"><strong>文本批量替换</strong><span>用多条查找替换规则批量清理文案、链接和结构化文本。</span></a></div></section>
+              <section class="article-faq" aria-labelledby="articleFaqTitle"><p class="eyebrow">常见问题</p><h2 id="articleFaqTitle">关于这个问题</h2><div><details open><summary>能不能用一个正则完整校验 URL？</summary><p>可以写得很复杂，但维护成本高。多数场景建议用 URL 解析器或语言内置 URL API 做严格解析。</p></details><details><summary>为什么复制到代码里后正则失效了？</summary><p>常见原因是字符串转义层级不同，例如 \d 在某些语言字符串中需要写成 \\d。</p></details></div></section>
+              <!-- AD_SLOT:article-end-01 -->
+            </div>
+          </div>
+        </article>
+        <section class="article-related-band" aria-labelledby="relatedArticlesTitle"><div class="section"><div class="article-related-head"><p class="eyebrow">继续阅读</p><h2 id="relatedArticlesTitle">相关文章</h2></div><div class="article-related-grid"><a class="article-related-card" href="/articles/json-format-error-guide"><span>开发与数据</span><strong>JSON 格式化报错怎么办？常见原因与排查方法</strong><small>整理 JSON 格式化失败时最常见的引号、逗号、转义和数据类型问题，并给出逐步排查方法。</small></a><a class="article-related-card" href="/articles/base64-chinese-garbled-text"><span>开发与数据</span><strong>Base64 解码出现中文乱码怎么办？</strong><small>说明 Base64 中文乱码与字符编码的关系，并提供 UTF-8、字节流和浏览器处理的排查思路。</small></a><a class="article-related-card" href="/articles/jwt-three-parts-explained"><span>开发与数据</span><strong>JWT 为什么由三段组成？Header、Payload、Signature 详解</strong><small>介绍 JWT 三段结构、常见声明、解码与验签区别，以及调试 Token 时的安全注意事项。</small></a></div></div></section>
+      </main>
+    
+    <footer class="site-footer"><span>© {{COPYRIGHT_YEAR}} {{SITE_NAME}}</span><a href="/privacy">隐私政策</a><a href="/disclaimer">免责声明</a><a href="/about">关于本站</a>{{ICP_BEIAN_HTML}}{{PUBLIC_SECURITY_BEIAN_HTML}}</footer>
+    <script src="/assets/app.js?v=20260716nav3"></script>
+    
+  </body>
+</html>

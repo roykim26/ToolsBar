@@ -22,7 +22,13 @@ const requiredArticleToolBindings = {
   "json-format-error-guide": ["/tools/json-format", "/tools/json-to-csv"],
   "dns-record-types-guide": ["/tools/dns-lookup", "/tools/domain-lookup"],
   "jwt-three-parts-explained": ["/tools/jwt-parser", "/tools/base64"],
-  "utm-parameters-guide": ["/tools/utm-builder", "/tools/utm-analyzer"]
+  "utm-parameters-guide": ["/tools/utm-builder", "/tools/utm-analyzer"],
+  "public-ip-vs-private-ip": ["/tools/ip-lookup"],
+  "domain-resolves-but-site-unreachable": ["/tools/domain-lookup", "/tools/dns-lookup"],
+  "common-regex-examples-guide": ["/tools/regex-tester"],
+  "uuid-vs-hash-identifiers": ["/tools/uuid-generator", "/tools/hash-generator"],
+  "password-length-and-strength": ["/tools/password-generator"],
+  "qr-code-not-scanning": ["/tools/qr-generator"]
 };
 
 const root = path.join(__dirname, "..");

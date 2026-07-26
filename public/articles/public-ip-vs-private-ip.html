@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="google-adsense-account" content="ca-pub-9280880914358196" />
+    <title>公网 IP 和内网 IP 有什么区别？如何判断与查询 - {{SITE_NAME}}</title>
+    <meta name="description" content="解释公网 IP、内网 IP、IPv4 私有地址段和 IPv6 常见地址类型，并给出查询与排查思路。" />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="{{SITE_ORIGIN}}/articles/public-ip-vs-private-ip" />
+    <link rel="stylesheet" href="/assets/styles.css?v=20260720articles1" />
+    <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Article","headline":"公网 IP 和内网 IP 有什么区别？如何判断与查询","description":"解释公网 IP、内网 IP、IPv4 私有地址段和 IPv6 常见地址类型，并给出查询与排查思路。","datePublished":"2026-07-26","dateModified":"2026-07-26","inLanguage":"zh-CN","mainEntityOfPage":"{{SITE_ORIGIN}}/articles/public-ip-vs-private-ip","author":{"@type":"Organization","name":"{{SITE_NAME}}"},"publisher":{"@type":"Organization","name":"{{SITE_NAME}}"},"about":[{"@type":"SoftwareApplication","name":"IP 归属地查询","url":"{{SITE_ORIGIN}}/tools/ip-lookup"},{"@type":"SoftwareApplication","name":"域名查询","url":"{{SITE_ORIGIN}}/tools/domain-lookup"},{"@type":"SoftwareApplication","name":"DNS 查询","url":"{{SITE_ORIGIN}}/tools/dns-lookup"}]},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"{{SITE_ORIGIN}}/"},{"@type":"ListItem","position":2,"name":"文章指南","item":"{{SITE_ORIGIN}}/articles"},{"@type":"ListItem","position":3,"name":"公网 IP 和内网 IP 有什么区别？如何判断与查询","item":"{{SITE_ORIGIN}}/articles/public-ip-vs-private-ip"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"192.168 开头的地址能让别人访问吗？","acceptedAnswer":{"@type":"Answer","text":"通常不能。它是内网地址，外部用户需要访问公网 IP、域名，或通过端口映射、反向代理、内网穿透等方式进入。"}},{"@type":"Question","name":"IP 归属地查询为什么不一定精确到真实位置？","acceptedAnswer":{"@type":"Answer","text":"IP 库依赖运营商、云厂商和历史数据，结果常用于参考，不能等同于设备的 GPS 位置。"}}]}]</script>
+  </head>
+  <body class="article-detail-page">
+    <header class="site-header"><div class="header-inner"><a class="brand" href="/" aria-label="{{SITE_NAME}} 首页"><span class="brand-mark">{{SITE_BRAND_MARK}}</span><span class="brand-name">{{SITE_NAME}}</span></a><nav class="primary-nav" aria-label="主导航"><a href="/">首页</a><a class="active" href="/articles">文章指南</a></nav><div class="header-actions"><details class="nav-menu"><summary>全部工具</summary><div class="menu-panel" aria-label="工具分类菜单"></div></details><a class="about-link" href="/about">关于本站</a></div></div></header>
+    
+      <nav class="site-breadcrumbs" aria-label="面包屑"><ol class="section"><li><a href="/">首页</a></li><li class="has-separator"><a href="/articles">文章指南</a></li><li class="has-separator"><span aria-current="page">公网 IP 和内网 IP 有什么区别？如何判断与查询</span></li></ol></nav>
+      <main>
+        <article class="article-detail">
+          <header class="article-detail-header">
+            <div class="section article-detail-header-inner">
+              <a class="article-category-label" href="/articles?category=network">网络与域名</a>
+              <h1>公网 IP 和内网 IP 有什么区别？如何判断与查询</h1>
+              <p class="article-lead">公网 IP 可以在互联网中被路由访问，内网 IP 只在局域网或专用网络内有效。排查联网问题时，先分清本机地址、出口公网地址和域名解析到的地址。</p>
+              <div class="article-meta"><span>发布于 <time datetime="2026-07-26">2026 年 7 月 26 日</time></span><span>更新于 <time datetime="2026-07-26">2026 年 7 月 26 日</time></span><span>约 6 分钟阅读</span></div>
+            </div>
+          </header>
+          <div class="section article-layout-v2">
+            <aside class="article-toc" aria-label="文章目录"><strong>本文目录</strong><ol><li><a href="#difference">公网 IP 与内网 IP 的核心区别</a></li><li><a href="#how-to-check">如何判断当前看到的是哪类 IP</a></li><li><a href="#ipv6">IPv6 也需要区分作用范围</a></li><li><a href="#troubleshooting">排查时先对齐三个结果</a></li></ol></aside>
+            <div class="article-body">
+              <p class="article-answer">公网 IP 可以在互联网中被路由访问，内网 IP 只在局域网或专用网络内有效。排查联网问题时，先分清本机地址、出口公网地址和域名解析到的地址。</p>
+              
+<section id="difference" class="article-section">
+      <h2>公网 IP 与内网 IP 的核心区别</h2>
+      <p>公网 IP 是运营商或云服务商分配、可以在公网路由的地址。内网 IP 用于家庭路由器、公司网络、容器网络或云 VPC 内部，不能直接从互联网访问。</p>
+<p>常见 IPv4 私有地址段包括 10.0.0.0/8、172.16.0.0/12 和 192.168.0.0/16。看到这些地址时，通常说明它位于内网、代理或 NAT 之后。</p>
+      
+    </section>
+
+<!-- AD_SLOT:article-inline-01 -->
+<section id="how-to-check" class="article-section">
+      <h2>如何判断当前看到的是哪类 IP</h2>
+      <p>设备网络设置里看到的地址多半是本机局域网 IP；浏览器或查询工具返回的地址通常是出口公网 IP；域名查询得到的地址则是服务器或 CDN 节点地址。</p>
+<p>如果同一设备在不同网络下查询结果不同，通常是出口线路、代理、VPN 或运营商 NAT 造成的。先关闭代理再复测，可以更快定位差异来源。</p>
+      
+    </section>
+
+<!-- AD_SLOT:article-inline-02 -->
+<section id="ipv6" class="article-section">
+      <h2>IPv6 也需要区分作用范围</h2>
+      <p>IPv6 中 ::1 是本机回环地址，fe80::/10 常用于链路本地通信，fc00::/7 属于唯一本地地址范围。它们和 IPv4 私有地址类似，都不适合当作公网访问地址直接发布。</p>
+<p>真正可公网访问的 IPv6 地址还要看网络防火墙、安全组和服务监听状态。能解析到 IPv6，不等于应用一定可以被外部访问。</p>
+      
+    </section>
+
+<section id="troubleshooting" class="article-section">
+      <h2>排查时先对齐三个结果</h2>
+      <p>建议同时记录本机 IP、出口公网 IP 和域名解析 IP。如果用户访问异常，但服务器监控正常，常见原因包括 CDN 节点差异、DNS 缓存、代理出口变化或服务只监听内网地址。</p>
+<p>线上排查时不要只截一张查询结果图。最好附上查询时间、网络环境、是否启用 VPN、域名解析结果和失败提示，这些信息能显著缩短定位时间。</p>
+      
+    </section>
+              <section class="article-tool-cta" aria-labelledby="articleToolsTitle"><p class="eyebrow">立即处理</p><h2 id="articleToolsTitle">使用相关工具</h2><div><a href="/tools/ip-lookup"><strong>IP 归属地查询</strong><span>查询公网 IP 的地区、城市、运营商和参考位置，适合网络排查与访问来源判断。</span></a><a href="/tools/domain-lookup"><strong>域名查询</strong><span>解析域名的 IPv4、IPv6、CNAME 和相关 IP 信息，帮助检查解析与站点配置。</span></a><a href="/tools/dns-lookup"><strong>DNS 查询</strong><span>查询 A、AAAA、CNAME、MX、TXT、NS 和 SOA 等常见 DNS 记录。</span></a></div></section>
+              <section class="article-faq" aria-labelledby="articleFaqTitle"><p class="eyebrow">常见问题</p><h2 id="articleFaqTitle">关于这个问题</h2><div><details open><summary>192.168 开头的地址能让别人访问吗？</summary><p>通常不能。它是内网地址，外部用户需要访问公网 IP、域名，或通过端口映射、反向代理、内网穿透等方式进入。</p></details><details><summary>IP 归属地查询为什么不一定精确到真实位置？</summary><p>IP 库依赖运营商、云厂商和历史数据，结果常用于参考，不能等同于设备的 GPS 位置。</p></details></div></section>
+              <!-- AD_SLOT:article-end-01 -->
+            </div>
+          </div>
+        </article>
+        <section class="article-related-band" aria-labelledby="relatedArticlesTitle"><div class="section"><div class="article-related-head"><p class="eyebrow">继续阅读</p><h2 id="relatedArticlesTitle">相关文章</h2></div><div class="article-related-grid"><a class="article-related-card" href="/articles/dns-record-types-guide"><span>网络与域名</span><strong>DNS 中 A、AAAA、CNAME、MX、TXT 记录有什么区别？</strong><small>梳理常见 DNS 记录的用途、查询方法和配置排查重点，帮助理解域名解析结果。</small></a><a class="article-related-card" href="/articles/domain-resolves-but-site-unreachable"><span>网络与域名</span><strong>域名解析正常但网站打不开？逐层排查 DNS、端口与 HTTPS</strong><small>从 DNS 解析、端口连通、TLS 证书、反向代理和应用状态逐层排查域名可解析但无法访问的问题。</small></a></div></div></section>
+      </main>
+    
+    <footer class="site-footer"><span>© {{COPYRIGHT_YEAR}} {{SITE_NAME}}</span><a href="/privacy">隐私政策</a><a href="/disclaimer">免责声明</a><a href="/about">关于本站</a>{{ICP_BEIAN_HTML}}{{PUBLIC_SECURITY_BEIAN_HTML}}</footer>
+    <script src="/assets/app.js?v=20260716nav3"></script>
+    
+  </body>
+</html>

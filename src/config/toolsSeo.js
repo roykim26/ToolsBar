@@ -12,7 +12,7 @@ const TOOL_CATEGORIES = [
     slug: "developer",
     label: "开发调试",
     title: "开发调试工具 - JSON、URL、JWT 与常用编码解析 | {{SITE_NAME}}",
-    description: "免费开发调试工具集合，覆盖 JSON 格式化、URL 解析、Base64、时间戳、UUID、哈希、正则、JWT 和 Cron。",
+    description: "免费开发调试工具集合，覆盖代码格式化、JSON、URL、Base64、时间戳、UUID、哈希、正则、JWT 和 Cron。",
     h1: "开发调试工具",
     summary: "快速格式化、解析、编码、解码和调试常见开发数据。",
     icon: "DEV"
@@ -62,7 +62,7 @@ const TOOLS_INDEX_SEO = {
   title: "全部在线工具 - 免费网页工具集合 | {{SITE_NAME}}",
   description: "浏览免费的在线工具集合，覆盖网络查询、开发调试、营销效率、文本处理、格式转换和日常实用任务。",
   h1: "全部在线工具",
-  summary: "按任务分类整理 30 个免费在线工具，支持浏览器本地处理和必要的服务器查询。"
+  summary: "按任务分类整理完整的免费在线工具，支持浏览器本地处理和必要的服务器查询。"
 };
 
 const ARTICLE_BY_TOPIC = {
@@ -71,9 +71,57 @@ const ARTICLE_BY_TOPIC = {
   base64: ["base64-chinese-garbled-text"],
   jwt: ["jwt-three-parts-explained"],
   dns: ["dns-record-types-guide"],
+  ip: ["public-ip-vs-private-ip", "dns-record-types-guide"],
+  domain: ["domain-resolves-but-site-unreachable", "dns-record-types-guide"],
   utm: ["utm-parameters-guide"],
   cron: ["cron-expression-examples"],
-  text: ["text-deduplicate-sort-guide"]
+  text: ["text-deduplicate-sort-guide"],
+  regex: ["common-regex-examples-guide"],
+  identifier: ["uuid-vs-hash-identifiers"],
+  password: ["password-length-and-strength"],
+  qr: ["qr-code-not-scanning"]
+};
+
+const TOOL_OVERRIDES = {
+  "ip-lookup": {
+    page: "ip.html"
+  },
+  "javascript-formatter": {
+    page: "code-formatter.html",
+    formatter: {
+      language: "javascript",
+      label: "JavaScript",
+      fileExtension: "js",
+      sample: "const greet=(name)=>{console.log(`Hello, ${name}!`);return {name,active:true};};greet('ToolsBar');"
+    }
+  },
+  "css-formatter": {
+    page: "code-formatter.html",
+    formatter: {
+      language: "css",
+      label: "CSS",
+      fileExtension: "css",
+      sample: ".tool-card{display:grid;grid-template-columns:1fr auto;padding:16px;color:#1f2937;background:#fff}.tool-card:hover{transform:translateY(-2px)}"
+    }
+  },
+  "html-formatter": {
+    page: "code-formatter.html",
+    formatter: {
+      language: "html",
+      label: "HTML",
+      fileExtension: "html",
+      sample: "<main><section class=\"tool-card\"><h1>ToolsBar</h1><p>浏览器本地代码格式化</p><button type=\"button\">开始</button></section></main>"
+    }
+  },
+  "sql-formatter": {
+    page: "code-formatter.html",
+    formatter: {
+      language: "sql",
+      label: "SQL",
+      fileExtension: "sql",
+      sample: "select u.id,u.name,count(o.id) as order_count from users u left join orders o on o.user_id=u.id where u.active=1 group by u.id,u.name order by order_count desc;"
+    }
+  }
 };
 
 const COMMON_FAQS = [
@@ -304,42 +352,9 @@ const LOCALIZED_TOOL_COPY = {
   }
 };
 
-const EXPECTED_TOOL_SLUGS = [
-  "ip-lookup",
-  "domain-lookup",
-  "dns-lookup",
-  "postcode-lookup",
-  "json-format",
-  "json-to-csv",
-  "url-parser",
-  "base64",
-  "timestamp",
-  "uuid-generator",
-  "hash-generator",
-  "regex-tester",
-  "jwt-parser",
-  "cron-parser",
-  "utm-builder",
-  "utm-analyzer",
-  "keyword-grouper",
-  "text-stats",
-  "text-dedupe-sort",
-  "character-limit",
-  "batch-replace",
-  "case-converter",
-  "currency-converter",
-  "timezone-converter",
-  "color-converter",
-  "url-encode",
-  "qr-generator",
-  "password-generator",
-  "mbti-test",
-  "running-pace-calculator"
-];
-
-const TOOL_DEFINITIONS = [
-  tool("ip-lookup", "IP Lookup", "IP 归属地查询", "network", "Find the region, city, ISP, and reference location for a public IP address.", ["ip lookup", "ip address lookup", "ip location", "IP 查询"], ["Enter an IPv4 or IPv6 address.", "Run the lookup and review the returned region and ISP.", "Copy or compare the result for troubleshooting."], ["domain-lookup", "dns-lookup", "url-parser"], ARTICLE_BY_TOPIC.dns),
-  tool("domain-lookup", "Domain Lookup", "域名查询", "network", "Resolve a domain name to IPv4, IPv6, CNAME, and related IP location details.", ["domain lookup", "domain resolver", "CNAME lookup", "域名查询"], ["Enter a domain name.", "Check resolved IPv4, IPv6, and CNAME records.", "Use the result to compare DNS and hosting behavior."], ["ip-lookup", "dns-lookup", "url-parser"], ARTICLE_BY_TOPIC.dns),
+const ALL_TOOL_DEFINITIONS = [
+  tool("ip-lookup", "IP Lookup", "IP 归属地查询", "network", "Find the region, city, ISP, and reference location for a public IP address.", ["ip lookup", "ip address lookup", "ip location", "IP 查询"], ["Enter an IPv4 or IPv6 address.", "Run the lookup and review the returned region and ISP.", "Copy or compare the result for troubleshooting."], ["domain-lookup", "dns-lookup", "url-parser"], ARTICLE_BY_TOPIC.ip),
+  tool("domain-lookup", "Domain Lookup", "域名查询", "network", "Resolve a domain name to IPv4, IPv6, CNAME, and related IP location details.", ["domain lookup", "domain resolver", "CNAME lookup", "域名查询"], ["Enter a domain name.", "Check resolved IPv4, IPv6, and CNAME records.", "Use the result to compare DNS and hosting behavior."], ["ip-lookup", "dns-lookup", "url-parser"], ARTICLE_BY_TOPIC.domain),
   tool("dns-lookup", "DNS Lookup", "DNS 查询", "network", "Query common DNS record types including A, AAAA, CNAME, MX, TXT, NS, and SOA.", ["dns lookup", "DNS records", "MX lookup", "TXT lookup"], ["Enter a domain name.", "Choose the DNS record type.", "Review returned records and retry after DNS propagation if needed."], ["domain-lookup", "ip-lookup", "url-parser"], ARTICLE_BY_TOPIC.dns),
   tool("postcode-lookup", "Postcode Lookup", "邮政编码查询", "network", "Search common postcode and area references by code or location keyword.", ["postcode lookup", "zip lookup", "postal code", "邮编查询"], ["Enter a postcode or area keyword.", "Review matching locations.", "Use the result as a quick reference before shipping or forms."], ["timezone-converter", "currency-converter", "running-pace-calculator"]),
   tool("json-format", "JSON Formatter", "JSON 格式化工具", "developer", "Format, minify, and validate JSON text for API debugging and data cleanup.", ["json formatter", "json beautifier", "json validator", "JSON 格式化"], ["Paste JSON text.", "Format, compress, or validate it.", "Copy the cleaned output or inspect the error position."], ["json-to-csv", "jwt-parser", "base64"], ARTICLE_BY_TOPIC.json),
@@ -347,11 +362,15 @@ const TOOL_DEFINITIONS = [
   tool("url-parser", "URL Parser", "URL 解析器", "developer", "Break a URL into protocol, host, path, query parameters, and hash fragments.", ["url parser", "query parser", "link analyzer", "URL 解析"], ["Paste a full URL.", "Parse each URL component.", "Copy query parameters or inspect tracking fields."], ["url-encode", "utm-analyzer", "dns-lookup"], ARTICLE_BY_TOPIC.utm),
   tool("base64", "Base64 Encoder Decoder", "Base64 编码解码工具", "developer", "Encode and decode Base64 text, including UTF-8 content and Base64URL-style data.", ["base64 encode", "base64 decode", "Base64 转换"], ["Paste text or Base64 data.", "Choose encode or decode.", "Copy the converted result."], ["json-format", "url-encode", "jwt-parser"], ARTICLE_BY_TOPIC.base64),
   tool("timestamp", "Timestamp Converter", "时间戳转换工具", "developer", "Convert Unix timestamps and readable dates across local time and UTC views.", ["timestamp converter", "unix time", "时间戳转换"], ["Enter a timestamp or date.", "Convert between seconds, milliseconds, local time, and UTC.", "Copy the normalized value for logs or APIs."], ["timezone-converter", "cron-parser", "uuid-generator"], ARTICLE_BY_TOPIC.timestamp),
-  tool("uuid-generator", "UUID Generator", "UUID 生成器", "developer", "Generate batches of UUID values with optional case and hyphen formatting.", ["uuid generator", "guid generator", "UUID 生成"], ["Choose the number of UUIDs.", "Generate the list.", "Copy the identifiers into test data or configs."], ["hash-generator", "password-generator", "json-format"]),
-  tool("hash-generator", "Hash Generator", "哈希生成工具", "developer", "Generate MD5 and SHA-family hashes for text snippets and quick comparisons.", ["hash generator", "md5", "sha256", "哈希生成"], ["Paste the source text.", "Generate the selected hash values.", "Copy the digest for comparison or documentation."], ["jwt-parser", "base64", "password-generator"]),
-  tool("regex-tester", "Regex Tester", "正则表达式测试器", "developer", "Test regular expressions against sample text and inspect matches, groups, and positions.", ["regex tester", "regular expression", "正则测试"], ["Enter a regular expression.", "Paste sample text.", "Run matching and review captured groups."], ["text-stats", "batch-replace", "json-format"]),
+  tool("uuid-generator", "UUID Generator", "UUID 生成器", "developer", "Generate batches of UUID values with optional case and hyphen formatting.", ["uuid generator", "guid generator", "UUID 生成"], ["Choose the number of UUIDs.", "Generate the list.", "Copy the identifiers into test data or configs."], ["hash-generator", "password-generator", "json-format"], ARTICLE_BY_TOPIC.identifier),
+  tool("hash-generator", "Hash Generator", "哈希生成工具", "developer", "Generate MD5 and SHA-family hashes for text snippets and quick comparisons.", ["hash generator", "md5", "sha256", "哈希生成"], ["Paste the source text.", "Generate the selected hash values.", "Copy the digest for comparison or documentation."], ["jwt-parser", "base64", "password-generator"], ARTICLE_BY_TOPIC.identifier),
+  tool("regex-tester", "Regex Tester", "正则表达式测试器", "developer", "Test regular expressions against sample text and inspect matches, groups, and positions.", ["regex tester", "regular expression", "正则测试"], ["Enter a regular expression.", "Paste sample text.", "Run matching and review captured groups."], ["text-stats", "batch-replace", "json-format"], ARTICLE_BY_TOPIC.regex),
   tool("jwt-parser", "JWT Parser", "JWT 解析器", "developer", "Decode JWT headers and payloads for inspection during authentication debugging.", ["jwt parser", "jwt decoder", "token parser", "JWT 解析"], ["Paste a JWT token.", "Decode the header and payload.", "Inspect claims and expiration fields."], ["json-format", "base64", "hash-generator"], ARTICLE_BY_TOPIC.jwt),
   tool("cron-parser", "Cron Parser", "Cron 表达式解析器", "developer", "Parse Cron expressions and preview upcoming execution times.", ["cron parser", "cron expression", "crontab", "Cron 解析"], ["Enter a Cron expression.", "Parse the fields.", "Review upcoming run times for schedule checks."], ["timestamp", "timezone-converter", "regex-tester"], ARTICLE_BY_TOPIC.cron),
+  tool("javascript-formatter", "JavaScript 格式化", "JavaScript 格式化工具", "developer", "在浏览器本地格式化 JavaScript 代码，统一缩进、换行、引号和分号风格。", ["JavaScript 格式化", "JS 美化", "JS formatter", "代码格式化"], ["粘贴或导入 JavaScript 代码。", "调整缩进、行宽、引号和分号选项。", "执行格式化后复制或下载结果。"], ["html-formatter", "css-formatter", "json-format", "regex-tester"]),
+  tool("css-formatter", "CSS 格式化", "CSS 格式化工具", "developer", "在浏览器本地格式化 CSS 样式代码，整理选择器、属性缩进和换行。", ["CSS 格式化", "CSS 美化", "CSS formatter", "样式格式化"], ["粘贴或导入 CSS 代码。", "选择缩进方式和每行最大宽度。", "执行格式化后复制或下载结果。"], ["html-formatter", "javascript-formatter", "color-converter"]),
+  tool("html-formatter", "HTML 格式化", "HTML 格式化工具", "developer", "在浏览器本地格式化 HTML 标记，整理标签嵌套、属性和内嵌代码。", ["HTML 格式化", "HTML 美化", "HTML formatter", "网页代码格式化"], ["粘贴或导入 HTML 代码。", "调整缩进和每行最大宽度。", "执行格式化后复制或下载结果。"], ["css-formatter", "javascript-formatter", "json-format"]),
+  tool("sql-formatter", "SQL 格式化", "SQL 格式化工具", "developer", "在浏览器本地格式化 SQL 查询，支持常用数据库方言和关键字大小写设置。", ["SQL 格式化", "SQL 美化", "SQL formatter", "MySQL 格式化"], ["粘贴或导入 SQL 查询。", "选择数据库方言、缩进和关键字大小写。", "执行格式化后复制或下载结果。"], ["json-format", "json-to-csv", "regex-tester"]),
   tool("utm-builder", "UTM Builder", "UTM 链接生成器", "marketing", "Build campaign URLs with consistent UTM source, medium, campaign, content, and term parameters.", ["utm builder", "campaign url", "tracking link", "UTM 生成"], ["Enter the landing page URL.", "Fill in UTM campaign fields.", "Generate and copy the campaign link."], ["utm-analyzer", "url-parser", "keyword-grouper", "url-encode"], ARTICLE_BY_TOPIC.utm),
   tool("utm-analyzer", "UTM Analyzer", "UTM 参数提取器", "marketing", "Extract and compare UTM parameters from one or more campaign URLs.", ["utm analyzer", "utm checker", "campaign tracking", "UTM 参数"], ["Paste campaign links.", "Extract UTM fields.", "Review missing or inconsistent parameters."], ["utm-builder", "url-parser", "keyword-grouper"], ARTICLE_BY_TOPIC.utm),
   tool("keyword-grouper", "Keyword Grouper", "关键词分组工具", "marketing", "Group keyword lists by rules for SEO planning, ads, and content organization.", ["keyword grouper", "keyword clustering", "SEO keywords", "关键词分组"], ["Paste a keyword list.", "Set grouping rules or separators.", "Copy grouped keywords for planning."], ["utm-builder", "utm-analyzer", "text-dedupe-sort"], ARTICLE_BY_TOPIC.utm),
@@ -364,12 +383,13 @@ const TOOL_DEFINITIONS = [
   tool("timezone-converter", "Timezone Converter", "时区换算器", "converter", "Convert dates and times across common time zones for scheduling and logs.", ["timezone converter", "world time", "UTC converter", "时区换算"], ["Enter a date and time.", "Choose source and target time zones.", "Copy the converted time for scheduling."], ["timestamp", "cron-parser", "currency-converter"], ARTICLE_BY_TOPIC.timestamp),
   tool("color-converter", "Color Converter", "颜色转换工具", "converter", "Convert color values between HEX, RGB, and HSL for design and front-end work.", ["color converter", "hex to rgb", "hsl converter", "颜色转换"], ["Enter a HEX, RGB, or HSL color.", "Convert to the other formats.", "Copy the value needed for CSS or design notes."], ["json-format", "case-converter", "url-encode"]),
   tool("url-encode", "URL Encoder Decoder", "URL 编码解码工具", "converter", "Encode and decode URL components, query strings, and copied link fragments.", ["url encode", "url decode", "percent encoding", "URL 编码"], ["Paste text or a URL fragment.", "Choose encode or decode.", "Copy the converted result."], ["url-parser", "base64", "utm-builder"], ARTICLE_BY_TOPIC.utm),
-  tool("qr-generator", "QR Code Generator", "二维码生成器", "productivity", "Generate a QR code from text or a URL for sharing and quick access.", ["qr generator", "qr code", "二维码生成"], ["Enter a URL or text.", "Generate the QR code.", "Download or copy the result for sharing."], ["url-encode", "password-generator", "utm-builder"]),
-  tool("password-generator", "Password Generator", "随机密码生成器", "productivity", "Generate random passwords with configurable length and character options.", ["password generator", "random password", "secure password", "密码生成"], ["Choose length and character options.", "Generate passwords.", "Copy a suitable password for temporary or account use."], ["uuid-generator", "hash-generator", "qr-generator"]),
+  tool("qr-generator", "QR Code Generator", "二维码生成器", "productivity", "Generate a QR code from text or a URL for sharing and quick access.", ["qr generator", "qr code", "二维码生成"], ["Enter a URL or text.", "Generate the QR code.", "Download or copy the result for sharing."], ["url-encode", "password-generator", "utm-builder"], ARTICLE_BY_TOPIC.qr),
+  tool("password-generator", "Password Generator", "随机密码生成器", "productivity", "Generate random passwords with configurable length and character options.", ["password generator", "random password", "secure password", "密码生成"], ["Choose length and character options.", "Generate passwords.", "Copy a suitable password for temporary or account use."], ["uuid-generator", "hash-generator", "qr-generator"], ARTICLE_BY_TOPIC.password),
   tool("mbti-test", "MBTI Test", "MBTI 性格类型测试", "productivity", "Answer a 44-question MBTI-style test to review four personality preference dimensions.", ["mbti test", "personality test", "16 types", "MBTI 测试"], ["Answer all questions.", "Submit the test.", "Review the type summary and dimension scores."], ["running-pace-calculator", "qr-generator", "text-stats"]),
   tool("running-pace-calculator", "Running Pace Calculator", "跑步配速计算器", "productivity", "Calculate pace, speed, time, and distance for common running scenarios.", ["running pace calculator", "pace converter", "marathon pace", "配速计算"], ["Enter distance and time, pace, or speed.", "Choose the calculation mode.", "Copy the estimated pace, speed, and split times."], ["timezone-converter", "currency-converter", "mbti-test"])
 ];
 
+const TOOL_DEFINITIONS = ALL_TOOL_DEFINITIONS.filter((item) => item.enabled);
 const toolsBySlug = new Map(TOOL_DEFINITIONS.map((item) => [item.slug, item]));
 const categoriesBySlug = new Map(TOOL_CATEGORIES.map((category) => [category.slug, {
   ...category,
@@ -391,6 +411,7 @@ const toolDirectoryPages = [
 validateSeoCatalog();
 
 function tool(slug, name, h1, category, description, keywords, howTo, relatedTools, relatedArticles = []) {
+  const override = TOOL_OVERRIDES[slug] || {};
   const localized = LOCALIZED_TOOL_COPY[slug] || {};
   const displayName = localized.name || name;
   const seoH1 = localized.h1 || h1;
@@ -403,6 +424,9 @@ function tool(slug, name, h1, category, description, keywords, howTo, relatedToo
     name: displayName,
     category,
     route: `/tools/${slug}`,
+    page: override.page || `${slug}.html`,
+    enabled: true,
+    formatter: override.formatter || null,
     seo: {
       title,
       description: intro,
@@ -473,23 +497,26 @@ function getToolCatalogForClient() {
 }
 
 function validateSeoCatalog() {
-  const expected = new Set(EXPECTED_TOOL_SLUGS);
   const categorySlugs = new Set(TOOL_CATEGORIES.map((category) => category.slug));
-  const seen = new Set();
+  const activeSlugs = new Set(TOOL_DEFINITIONS.map((item) => item.slug));
+  const seenSlugs = new Set();
+  const seenRoutes = new Set();
   const errors = [];
 
-  if (TOOL_DEFINITIONS.length !== 30) {
-    errors.push(`Expected 30 tools, found ${TOOL_DEFINITIONS.length}.`);
+  if (TOOL_DEFINITIONS.length === 0) {
+    errors.push("At least one enabled tool is required.");
   }
 
-  for (const slug of EXPECTED_TOOL_SLUGS) {
-    if (!toolsBySlug.has(slug)) errors.push(`Missing tool slug: ${slug}.`);
-  }
-
-  for (const item of TOOL_DEFINITIONS) {
-    if (seen.has(item.slug)) errors.push(`Duplicate tool slug: ${item.slug}.`);
-    seen.add(item.slug);
-    if (!expected.has(item.slug)) errors.push(`Unexpected tool slug: ${item.slug}.`);
+  for (const item of ALL_TOOL_DEFINITIONS) {
+    if (seenSlugs.has(item.slug)) errors.push(`Duplicate tool slug: ${item.slug}.`);
+    if (seenRoutes.has(item.route)) errors.push(`Duplicate tool route: ${item.route}.`);
+    seenSlugs.add(item.slug);
+    seenRoutes.add(item.route);
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.slug)) errors.push(`Invalid tool slug: ${item.slug}.`);
+    if (categorySlugs.has(item.slug) || item.slug === "tools") errors.push(`Reserved tool slug: ${item.slug}.`);
+    if (item.route !== `/tools/${item.slug}`) errors.push(`Invalid route for ${item.slug}: ${item.route}.`);
+    if (!/^[a-z0-9-]+\.html$/.test(item.page)) errors.push(`Invalid page for ${item.slug}: ${item.page}.`);
+    if (typeof item.enabled !== "boolean") errors.push(`Invalid enabled flag for ${item.slug}.`);
     if (!categorySlugs.has(item.category)) errors.push(`Invalid category for ${item.slug}: ${item.category}.`);
     if (!item.seo.title || !item.seo.description || !item.seo.h1) errors.push(`Incomplete SEO fields for ${item.slug}.`);
     if (!Array.isArray(item.keywords) || item.keywords.length === 0) errors.push(`Missing keywords for ${item.slug}.`);
@@ -498,7 +525,7 @@ function validateSeoCatalog() {
     if (!Array.isArray(item.relatedTools) || item.relatedTools.length < 3 || item.relatedTools.length > 5) errors.push(`Invalid related tools count for ${item.slug}.`);
     for (const relatedSlug of item.relatedTools || []) {
       if (relatedSlug === item.slug) errors.push(`Self-related tool found for ${item.slug}.`);
-      if (!expected.has(relatedSlug)) errors.push(`Unknown related tool ${relatedSlug} for ${item.slug}.`);
+      if (item.enabled && !activeSlugs.has(relatedSlug)) errors.push(`Unknown or disabled related tool ${relatedSlug} for ${item.slug}.`);
     }
     if (!Array.isArray(item.relatedArticles)) errors.push(`Invalid related articles for ${item.slug}.`);
   }
@@ -518,8 +545,8 @@ module.exports = {
   toolCategories: Array.from(categoriesBySlug.values()),
   toolsIndexSeo: TOOLS_INDEX_SEO,
   toolsSeo: TOOL_DEFINITIONS,
+  allToolsSeo: ALL_TOOL_DEFINITIONS,
   toolDirectoryPages,
-  expectedToolSlugs: EXPECTED_TOOL_SLUGS,
   getToolBySlug,
   getToolByRoute,
   getCategoryBySlug,

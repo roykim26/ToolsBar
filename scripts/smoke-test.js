@@ -13,7 +13,13 @@ process.env.APP_VERSION = "smoke-test-version";
 const { createServer } = require("../server");
 const { articles } = require("../src/content/articles");
 const { toolsSeo, toolDirectoryPages } = require("../src/config/toolsSeo");
+const { publicRoutes } = require("../src/config/publicRoutes");
 const server = createServer();
+const latestHomeArticleSlugs = articles
+  .slice()
+  .sort((left, right) => right.updatedAt.localeCompare(left.updatedAt))
+  .slice(0, 4)
+  .map((article) => article.slug);
 
 function request(path, headers = {}) {
   return new Promise((resolve, reject) => {
@@ -109,7 +115,7 @@ async function run() {
 
   if (
     !home.body.includes("文章指南") ||
-    !home.body.includes("/articles/json-format-error-guide") ||
+    latestHomeArticleSlugs.some((slug) => !home.body.includes(`/articles/${slug}`)) ||
     home.body.includes('class="ad-slot') ||
     !home.body.includes("ad slot home-01 disabled")
   ) {
@@ -646,7 +652,7 @@ async function run() {
 
   if (
     sitemap.status !== 200 ||
-    sitemapUrlCount !== 50 ||
+    sitemapUrlCount !== publicRoutes.size ||
     !sitemap.body.includes(`<loc>http://localhost:${port}/</loc>`) ||
     !sitemap.body.includes(`<loc>http://localhost:${port}/tools</loc>`) ||
     toolDirectoryPages.some((page) => !sitemap.body.includes(`<loc>http://localhost:${port}${page.route}</loc>`)) ||
