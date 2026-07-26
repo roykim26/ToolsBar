@@ -7,6 +7,7 @@ const { lookupIp } = require("./src/services/ipLookup");
 const { enhancePageHtml } = require("./src/services/pageEnhancer");
 const { siteConfig, renderTemplate } = require("./src/config/siteConfig");
 const { publicRoutes } = require("./src/config/publicRoutes");
+const { vendorAssets } = require("./src/config/vendorAssets");
 
 const PORT = siteConfig.port;
 const SITE_ORIGIN = siteConfig.origin;
@@ -55,6 +56,7 @@ const mimeTypes = {
   ".html": "text/html; charset=utf-8",
   ".css": "text/css; charset=utf-8",
   ".js": "application/javascript; charset=utf-8",
+  ".mjs": "application/javascript; charset=utf-8",
   ".json": "application/json; charset=utf-8",
   ".png": "image/png",
   ".jpg": "image/jpeg",
@@ -601,6 +603,11 @@ function createServer() {
 
   if (url.pathname === "/favicon.ico") {
     sendFile(res, path.join(PUBLIC_DIR, "assets", "logo.png"), "public, max-age=86400");
+    return;
+  }
+
+  if (vendorAssets.has(url.pathname)) {
+    sendFile(res, vendorAssets.get(url.pathname), "public, max-age=31536000, immutable");
     return;
   }
 

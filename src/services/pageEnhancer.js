@@ -1,4 +1,4 @@
-const { getToolCatalogForClient, getToolDirectoryPageByRoute } = require("../config/toolsSeo");
+const { getToolByRoute, getToolCatalogForClient, getToolDirectoryPageByRoute } = require("../config/toolsSeo");
 const { enhanceHomeSeoHtml } = require("./homeSeoRenderer");
 const { enhanceToolSeoHtml } = require("./toolSeoRenderer");
 const { renderToolsDirectoryPage } = require("./toolsDirectoryRenderer");
@@ -7,6 +7,8 @@ function enhancePageHtml(html, route, options = {}) {
   const adsEnabled = options.adsEnabled === true;
   let enhanced = replaceAdMarkers(html, adsEnabled);
   enhanced = insertToolCatalogData(enhanced);
+  enhanced = insertToolRuntime(enhanced, route);
+  enhanced = renderToolPageConfig(enhanced, route);
   enhanced = enhanceHomeSeoHtml(enhanced, route);
 
   if (getToolDirectoryPageByRoute(route)) {
@@ -20,6 +22,39 @@ function enhancePageHtml(html, route, options = {}) {
   enhanced = insertToolAdSlot(enhanced, adsEnabled);
   enhanced = enhanceToolSeoHtml(enhanced, route);
   return enhanced;
+}
+
+function renderToolPageConfig(html, route) {
+  const tool = getToolByRoute(route);
+  if (!tool?.formatter) return html;
+
+  const config = {
+    slug: tool.slug,
+    name: tool.name,
+    description: tool.seo.description,
+    ...tool.formatter
+  };
+  const replacements = {
+    "{{FORMATTER_NAME}}": tool.name,
+    "{{FORMATTER_DESCRIPTION}}": tool.seo.description,
+    "{{FORMATTER_LABEL}}": tool.formatter.label,
+    "{{FORMATTER_LANGUAGE}}": tool.formatter.language
+  };
+  let enhanced = Object.entries(replacements).reduce(
+    (content, [token, value]) => content.replaceAll(token, escapeHtml(value)),
+    html
+  );
+  const configJson = JSON.stringify(config).replaceAll("<", "\\u003c");
+  enhanced = enhanced.replace("</head>", `    <script>window.TOOL_PAGE_CONFIG=${configJson};</script>\n  </head>`);
+  return enhanced;
+}
+
+function insertToolRuntime(html, route) {
+  if (!getToolByRoute(route) || !html.includes("</head>") || html.includes("/assets/tool-runtime.js")) {
+    return html;
+  }
+
+  return html.replace("</head>", '    <script src="/assets/tool-runtime.js" defer></script>\n  </head>');
 }
 
 function insertToolCatalogData(html) {

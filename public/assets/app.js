@@ -2,75 +2,7 @@
 
 initAdSlots();
 
-const TOOL_GROUPS = window.TOOL_GROUPS || [
-  {
-    id: "network",
-    title: "网络查询",
-    items: [
-      { label: "IP归属地查询", href: "/tools/ip-lookup", match: ["/tools/ip-lookup", "/ip/"] },
-      { label: "域名查询", href: "/tools/domain-lookup" },
-      { label: "DNS查询", href: "/tools/dns-lookup" },
-      { label: "邮政编码查询", href: "/tools/postcode-lookup" }
-    ]
-  },
-  {
-    id: "developer",
-    title: "开发调试",
-    items: [
-      { label: "JSON格式化", href: "/tools/json-format" },
-      { label: "URL编码", href: "/tools/url-encode" },
-      { label: "Base64转换", href: "/tools/base64" },
-      { label: "时间戳转换", href: "/tools/timestamp" },
-      { label: "UUID生成器", href: "/tools/uuid-generator" },
-      { label: "哈希生成", href: "/tools/hash-generator" },
-      { label: "正则测试器", href: "/tools/regex-tester" },
-      { label: "JWT解析器", href: "/tools/jwt-parser" },
-      { label: "Cron解析器", href: "/tools/cron-parser" },
-      { label: "URL解析器", href: "/tools/url-parser" },
-      { label: "JSON转CSV", href: "/tools/json-to-csv" }
-    ]
-  },
-  {
-    id: "text",
-    title: "文本处理",
-    items: [
-      { label: "文本去重排序", href: "/tools/text-dedupe-sort" },
-      { label: "大小写转换", href: "/tools/case-converter" },
-      { label: "文本字符统计", href: "/tools/text-stats" },
-      { label: "文本批量替换", href: "/tools/batch-replace" },
-      { label: "字符限制检查", href: "/tools/character-limit" }
-    ]
-  },
-  {
-    id: "marketing",
-    title: "营销工具",
-    items: [
-      { label: "UTM链接生成器", href: "/tools/utm-builder" },
-      { label: "UTM参数提取", href: "/tools/utm-analyzer" },
-      { label: "关键词分组", href: "/tools/keyword-grouper" }
-    ]
-  },
-  {
-    id: "converter",
-    title: "转换工具",
-    items: [
-      { label: "货币换算", href: "/tools/currency-converter" },
-      { label: "时区换算器", href: "/tools/timezone-converter" },
-      { label: "颜色转换", href: "/tools/color-converter" },
-      { label: "URL编码", href: "/tools/url-encode" }
-    ]
-  },
-  {
-    id: "productivity",
-    title: "效率工具",
-    items: [
-      { label: "二维码生成器", href: "/tools/qr-generator" },
-      { label: "随机密码生成器", href: "/tools/password-generator" },
-      { label: "跑步配速计算器", href: "/tools/running-pace-calculator" },
-      { label: "MBTI性格类型测试", href: "/tools/mbti-test" }
-    ]
-  }
-];
+const TOOL_GROUPS = window.TOOL_GROUPS || [];
 
 const PRIMARY_NAV_ITEMS = [
   ...TOOL_GROUPS.map((group) => ({

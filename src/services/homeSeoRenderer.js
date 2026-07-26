@@ -21,7 +21,14 @@ const HOME_SEO_GROUPS = [
     title: "开发调试",
     eyebrow: "开发调试",
     description: "处理格式化、编码转换、令牌解析和常见开发数据。",
-    tools: ["json-format", "json-to-csv", "url-parser", "base64", "timestamp", "jwt-parser"],
+    tools: [
+      "javascript-formatter",
+      "css-formatter",
+      "html-formatter",
+      "sql-formatter",
+      "json-format",
+      "regex-tester"
+    ],
     categoryHref: "/tools/developer"
   },
   {
@@ -44,7 +51,7 @@ const HOME_SEO_GROUPS = [
     id: "all",
     title: "全部工具",
     eyebrow: "全部工具",
-    description: "按分类浏览完整的 30 个免费在线工具。",
+    description: `按分类浏览完整的 ${toolsSeo.length} 个免费在线工具。`,
     tools: [],
     categoryHref: "/tools"
   }
@@ -75,12 +82,13 @@ function enhanceHomeSeoHtml(html, route) {
     return html;
   }
 
-  const insertionIndex = html.indexOf('<section id="all-tools"');
+  const normalizedHtml = html.replaceAll("30 个", `${toolsSeo.length} 个`);
+  const insertionIndex = normalizedHtml.indexOf('<section id="all-tools"');
   if (insertionIndex < 0) {
-    return html;
+    return normalizedHtml;
   }
 
-  return `${html.slice(0, insertionIndex)}${renderHomeSeoHub()}${html.slice(insertionIndex)}`;
+  return `${normalizedHtml.slice(0, insertionIndex)}${renderHomeSeoHub()}${normalizedHtml.slice(insertionIndex)}`;
 }
 
 function renderHomeSeoHub() {
@@ -95,7 +103,7 @@ function renderGroup(group) {
       const [name, description] = HOME_TOOL_COPY[slug] || [tool.seo.h1, tool.seo.description];
       return `<a href="${escapeHtml(tool.route)}"><strong>${escapeHtml(name)}</strong><span>${escapeHtml(description)}</span></a>`;
     }).join("")
-    : `<a href="/tools"><strong>浏览全部 30 个工具</strong><span>打开完整工具目录，按网络、开发、营销、文本、转换和效率分类查看。</span></a>`;
+    : `<a href="/tools"><strong>浏览全部 ${toolsSeo.length} 个工具</strong><span>打开完整工具目录，按网络、开发、营销、文本、转换和效率分类查看。</span></a>`;
   const categoryLink = group.categoryHref ? `<a class="home-seo-hub-more" href="${escapeHtml(group.categoryHref)}">查看${escapeHtml(group.title)} →</a>` : "";
 
   return `<article class="home-seo-hub-card" data-home-seo-group="${escapeHtml(group.id)}"><div class="home-seo-hub-card-head"><p class="eyebrow">${escapeHtml(group.eyebrow)}</p><h3>${escapeHtml(group.title)}</h3><p>${escapeHtml(group.description)}</p>${categoryLink}</div><div class="home-seo-hub-tools">${cards}</div></article>`;

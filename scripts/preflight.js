@@ -3,6 +3,8 @@ const path = require("node:path");
 const { siteConfig } = require("../src/config/siteConfig");
 const { publicRoutes } = require("../src/config/publicRoutes");
 const { articles } = require("../src/content/articles");
+const { toolsSeo } = require("../src/config/toolsSeo");
+const { vendorAssets } = require("../src/config/vendorAssets");
 
 const root = path.join(__dirname, "..");
 const requiredFiles = [
@@ -18,31 +20,26 @@ const requiredFiles = [
   "public/index.html",
   "public/articles.html",
   "public/tools-directory.html",
-  "public/json-format.html",
-  "public/url-encode.html",
-  "public/base64.html",
-  "public/timestamp.html",
-  "public/dns-lookup.html",
-  "public/domain-lookup.html",
-  "public/uuid-generator.html",
-  "public/hash-generator.html",
-  "public/utm-builder.html",
-  "public/postcode-lookup.html",
-  "public/mbti-test.html",
   "public/assets/mbti-test.js",
   "public/robots.txt",
   "public/sitemap.xml",
   "data/ip2region/ip2region_v4.xdb",
   "data/ip2region/ip2region_v6.xdb",
-  ...articles.map((article) => `public/articles/${article.slug}.html`)
+  ...articles.map((article) => `public/articles/${article.slug}.html`),
+  ...toolsSeo.map((tool) => `public/${tool.page}`)
 ];
 
 const missing = requiredFiles.filter((file) => !fs.existsSync(path.join(root, file)));
+const missingVendorAssets = Array.from(vendorAssets, ([route, file]) => ({ route, file }))
+  .filter((asset) => !fs.existsSync(asset.file));
 
-if (missing.length > 0) {
+if (missing.length > 0 || missingVendorAssets.length > 0) {
   console.error("Preflight failed. Missing files:");
   for (const file of missing) {
     console.error(`- ${file}`);
+  }
+  for (const asset of missingVendorAssets) {
+    console.error(`- ${asset.route} -> ${asset.file}`);
   }
   process.exit(1);
 }

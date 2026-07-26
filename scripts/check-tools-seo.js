@@ -10,7 +10,7 @@ const { publicRoutes } = require("../src/config/publicRoutes");
 
 const expectedCategories = {
   network: ["ip-lookup", "domain-lookup", "dns-lookup", "postcode-lookup"],
-  developer: ["json-format", "json-to-csv", "url-parser", "base64", "timestamp", "uuid-generator", "hash-generator", "regex-tester", "jwt-parser", "cron-parser"],
+  developer: ["json-format", "json-to-csv", "url-parser", "base64", "timestamp", "uuid-generator", "hash-generator", "regex-tester", "jwt-parser", "cron-parser", "javascript-formatter", "css-formatter", "html-formatter", "sql-formatter"],
   marketing: ["utm-builder", "utm-analyzer", "keyword-grouper"],
   text: ["text-stats", "text-dedupe-sort", "character-limit", "batch-replace", "case-converter"],
   converter: ["currency-converter", "timezone-converter", "color-converter", "url-encode"],
@@ -36,7 +36,7 @@ const requiredArticleToolBindings = {
   "utm-parameters-guide": ["/tools/utm-builder", "/tools/utm-analyzer"]
 };
 
-assert(toolsSeo.length === 30, `Expected 30 tools, found ${toolsSeo.length}.`);
+assert(toolsSeo.length > 0, "At least one enabled tool is required.");
 assert(toolCategories.length === 6, `Expected 6 categories, found ${toolCategories.length}.`);
 assert(getToolCatalogForClient().length === 6, "Client catalog should expose 6 categories.");
 assert(getToolDirectoryPageByRoute("/tools"), "Missing /tools directory page config.");
@@ -50,6 +50,8 @@ for (const [category, expectedSlugs] of Object.entries(expectedCategories)) {
 }
 
 for (const tool of toolsSeo) {
+  assert(tool.enabled === true, `Disabled tool leaked into the public catalog: ${tool.slug}.`);
+  assert(publicRoutes.get(tool.route) === tool.page, `Public route mismatch for ${tool.slug}.`);
   assert(tool.seo.title && tool.seo.description && tool.seo.h1, `Missing SEO fields for ${tool.slug}.`);
   assert(tool.faq.length >= 5, `Expected at least 5 FAQs for ${tool.slug}.`);
   assert(tool.relatedTools.length >= 3 && tool.relatedTools.length <= 5, `Expected 3-5 related tools for ${tool.slug}.`);

@@ -101,6 +101,21 @@ dd { margin: 2px 0 0; color: #111827; font-size: 17px; font-weight: 850; overflo
 .editor-head span:last-child { color: #9ca3af; font-weight: 700; }
 .json-editor { display: block; width: 100%; min-height: 420px; padding: 18px; resize: vertical; color: #e5edf8; background: #111827; border: 0; border-radius: 0; outline: none; font: 15px/1.65 Consolas, "SFMono-Regular", "Liberation Mono", Menlo, monospace; tab-size: 2; }
 .json-editor:focus { box-shadow: inset 0 0 0 2px rgba(15, 105, 112, 0.8); }
+.formatter-title { margin-bottom: 22px; }
+.formatter-workbench { display: grid; gap: 16px; }
+.formatter-options { display: grid; grid-template-columns: repeat(6, minmax(120px, 1fr)); gap: 12px; }
+.formatter-field { display: grid; gap: 7px; color: var(--muted); font-size: 13px; font-weight: 800; }
+.formatter-field[hidden] { display: none; }
+.formatter-field .select-field { min-height: 42px; padding: 0 10px; }
+.formatter-toolbar { display: flex; flex-wrap: wrap; gap: 10px; }
+.formatter-toolbar button, .formatter-file-button { min-height: 42px; padding: 0 15px; }
+.formatter-file-button { display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.formatter-editors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.formatter-editor { min-height: 460px; }
+.formatter-status { margin: 0; padding: 11px 13px; border-radius: 9px; font-weight: 750; }
+.formatter-status.success { color: #166534; background: #ecfdf3; border: 1px solid #bbf7d0; }
+.formatter-status.error { color: #991b1b; background: #fef2f2; border: 1px solid #fecaca; }
+.formatter-privacy { margin: 0; color: var(--muted); font-size: 14px; }
 .json-status { margin: 0; padding: 12px 14px; border-radius: 8px; font-weight: 750; }
 .json-status.success { color: var(--success); background: #eefaf5; border: 1px solid #ccebdd; }
 .json-status.error { color: var(--danger); background: #fff3f2; border: 1px solid #ffd2cf; }
@@ -375,6 +390,8 @@ details p { margin: 0; padding: 0 18px 18px; }
 .match-card code { padding: 1px 5px; background: #eef7f6; border-radius: 6px; overflow-wrap: anywhere; }
 .password-option-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 @media (max-width: 860px) {
+  .formatter-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .formatter-editors { grid-template-columns: 1fr; }
   .header-inner { grid-template-columns: 1fr auto; gap: 12px; padding: 12px 0; }
   .primary-nav { grid-column: 1 / -1; justify-content: flex-start; overflow-x: auto; padding-bottom: 2px; }
   .primary-nav a { background: #f4f7f8; }
@@ -395,6 +412,9 @@ details p { margin: 0; padding: 0 18px 18px; }
   .side-panel { position: static; }
 }
 @media (max-width: 620px) {
+  .formatter-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .formatter-editor { min-height: 300px; }
+  .formatter-toolbar > * { flex: 1 1 calc(50% - 10px); }
   .brand { gap: 10px; }
   .brand-mark { width: 46px; height: 46px; }
   .brand > span:last-child { font-size: 17px; }
