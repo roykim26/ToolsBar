@@ -80,6 +80,7 @@ async function run() {
   const postcodeTool = await request("/tools/postcode-lookup");
   const privacy = await request("/privacy");
   const robots = await request("/robots.txt");
+  const adsTxt = await request("/ads.txt");
   const sitemap = await request("/sitemap.xml");
   const articleIndex = await request("/articles");
   const articlePages = await Promise.all(
@@ -634,6 +635,13 @@ async function run() {
     robots.body.includes("{{SITE_ORIGIN}}")
   ) {
     throw new Error("robots.txt Sitemap 地址检查失败");
+  }
+
+  if (
+    adsTxt.status !== 200 ||
+    !adsTxt.body.includes("google.com, pub-9280880914358196, DIRECT, f08c47fec0942fa0")
+  ) {
+    throw new Error("ads.txt 授权文件检查失败");
   }
 
   if (
