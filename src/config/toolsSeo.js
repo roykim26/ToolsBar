@@ -2,10 +2,10 @@ const TOOL_CATEGORIES = [
   {
     slug: "network",
     label: "网络查询",
-    title: "网络查询工具 - IP、域名、DNS 与邮编查询 | {{SITE_NAME}}",
-    description: "免费网络查询工具集合，支持 IP 归属地、域名解析、DNS 记录和邮政编码查询。",
+    title: "网络查询工具 - IP、域名、DNS 与 HTTP 检测 | {{SITE_NAME}}",
+    description: "免费网络查询工具集合，支持 IP 归属地、域名解析、DNS 记录、HTTP Headers 和状态码查询。",
     h1: "网络查询工具",
-    summary: "集中查询公网 IP、域名、DNS 和邮编信息，适合排查网络与站点配置。",
+    summary: "集中查询公网 IP、域名、DNS、HTTP 响应和邮编信息，适合排查网络与站点配置。",
     icon: "NET"
   },
   {
@@ -66,6 +66,10 @@ const TOOLS_INDEX_SEO = {
 };
 
 const ARTICLE_BY_TOPIC = {
+  javascriptFormatter: ["javascript-formatting-guide"],
+  cssFormatter: ["css-formatting-guide"],
+  htmlFormatter: ["html-formatting-guide"],
+  sqlFormatter: ["sql-formatting-guide"],
   json: ["json-format-error-guide"],
   timestamp: ["unix-timestamp-10-vs-13"],
   base64: ["base64-chinese-garbled-text"],
@@ -88,6 +92,10 @@ const TOOL_OVERRIDES = {
   },
   "javascript-formatter": {
     page: "code-formatter.html",
+    faq: [
+      { question: "JavaScript 格式化会执行代码吗？", answer: "不会。工具只解析并重新排版代码，不会运行输入的 JavaScript。" },
+      { question: "JavaScript 语法错误如何定位？", answer: "页面会显示解析器返回的行号、列号和原因，并选中对应输入行，原始代码不会被覆盖。" }
+    ],
     formatter: {
       language: "javascript",
       label: "JavaScript",
@@ -97,6 +105,10 @@ const TOOL_OVERRIDES = {
   },
   "css-formatter": {
     page: "code-formatter.html",
+    faq: [
+      { question: "CSS 格式化会改变样式效果吗？", answer: "正常情况下只调整空格、缩进和换行，不会主动改变选择器或声明含义。" },
+      { question: "CSS 格式化支持媒体查询和嵌套规则吗？", answer: "支持常见 CSS 语法、媒体查询和现代规则；语法不完整时会显示错误位置和原因。" }
+    ],
     formatter: {
       language: "css",
       label: "CSS",
@@ -106,6 +118,10 @@ const TOOL_OVERRIDES = {
   },
   "html-formatter": {
     page: "code-formatter.html",
+    faq: [
+      { question: "HTML 格式化会删除标签吗？", answer: "不会主动删除有效标签，主要整理标签层级、属性和内嵌代码的缩进与换行。" },
+      { question: "HTML 中的 script 和 style 会一起格式化吗？", answer: "会。页面会加载相应解析插件，对常见内嵌 JavaScript 和 CSS 进行排版。" }
+    ],
     formatter: {
       language: "html",
       label: "HTML",
@@ -115,6 +131,10 @@ const TOOL_OVERRIDES = {
   },
   "sql-formatter": {
     page: "code-formatter.html",
+    faq: [
+      { question: "SQL 格式化支持哪些数据库方言？", answer: "页面支持标准 SQL、MySQL、PostgreSQL、SQLite、SQL Server 和 BigQuery 等常见方言。" },
+      { question: "SQL 格式化会连接数据库或执行查询吗？", answer: "不会。SQL 仅在浏览器本地重新排版，不连接数据库，也不会执行任何语句。" }
+    ],
     formatter: {
       language: "sql",
       label: "SQL",
@@ -354,23 +374,25 @@ const LOCALIZED_TOOL_COPY = {
 
 const ALL_TOOL_DEFINITIONS = [
   tool("ip-lookup", "IP Lookup", "IP 归属地查询", "network", "Find the region, city, ISP, and reference location for a public IP address.", ["ip lookup", "ip address lookup", "ip location", "IP 查询"], ["Enter an IPv4 or IPv6 address.", "Run the lookup and review the returned region and ISP.", "Copy or compare the result for troubleshooting."], ["domain-lookup", "dns-lookup", "url-parser"], ARTICLE_BY_TOPIC.ip),
-  tool("domain-lookup", "Domain Lookup", "域名查询", "network", "Resolve a domain name to IPv4, IPv6, CNAME, and related IP location details.", ["domain lookup", "domain resolver", "CNAME lookup", "域名查询"], ["Enter a domain name.", "Check resolved IPv4, IPv6, and CNAME records.", "Use the result to compare DNS and hosting behavior."], ["ip-lookup", "dns-lookup", "url-parser"], ARTICLE_BY_TOPIC.domain),
-  tool("dns-lookup", "DNS Lookup", "DNS 查询", "network", "Query common DNS record types including A, AAAA, CNAME, MX, TXT, NS, and SOA.", ["dns lookup", "DNS records", "MX lookup", "TXT lookup"], ["Enter a domain name.", "Choose the DNS record type.", "Review returned records and retry after DNS propagation if needed."], ["domain-lookup", "ip-lookup", "url-parser"], ARTICLE_BY_TOPIC.dns),
+  tool("domain-lookup", "Domain Lookup", "域名查询", "network", "Resolve a domain name to IPv4, IPv6, CNAME, and related IP location details.", ["domain lookup", "domain resolver", "CNAME lookup", "域名查询"], ["Enter a domain name.", "Check resolved IPv4, IPv6, and CNAME records.", "Use the result to compare DNS and hosting behavior."], ["ip-lookup", "dns-lookup", "http-headers", "url-parser"], ARTICLE_BY_TOPIC.domain),
+  tool("dns-lookup", "DNS Lookup", "DNS 查询", "network", "Query common DNS record types including A, AAAA, CNAME, MX, TXT, NS, and SOA.", ["dns lookup", "DNS records", "MX lookup", "TXT lookup"], ["Enter a domain name.", "Choose the DNS record type.", "Review returned records and retry after DNS propagation if needed."], ["domain-lookup", "ip-lookup", "http-headers", "url-parser"], ARTICLE_BY_TOPIC.dns),
   tool("postcode-lookup", "Postcode Lookup", "邮政编码查询", "network", "Search common postcode and area references by code or location keyword.", ["postcode lookup", "zip lookup", "postal code", "邮编查询"], ["Enter a postcode or area keyword.", "Review matching locations.", "Use the result as a quick reference before shipping or forms."], ["timezone-converter", "currency-converter", "running-pace-calculator"]),
-  tool("json-format", "JSON Formatter", "JSON 格式化工具", "developer", "Format, minify, and validate JSON text for API debugging and data cleanup.", ["json formatter", "json beautifier", "json validator", "JSON 格式化"], ["Paste JSON text.", "Format, compress, or validate it.", "Copy the cleaned output or inspect the error position."], ["json-to-csv", "jwt-parser", "base64"], ARTICLE_BY_TOPIC.json),
+  tool("http-headers", "HTTP Headers 查看器", "HTTP Headers 查看器", "network", "检测公开网页的状态码、最终 URL、重定向、响应时间和分类响应头，并检查常见安全响应头。", ["HTTP Headers", "响应头检测", "安全响应头", "网站状态检测"], ["输入完整的公开 HTTP 或 HTTPS URL。", "开始检测并查看状态、重定向、安全检查和分类响应头。", "按需复制 JSON 或纯文本结果用于排查。"], ["http-status-code", "dns-lookup", "domain-lookup", "ip-lookup", "url-parser"]),
+  tool("http-status-code", "HTTP 状态码查询", "HTTP 状态码查询", "network", "本地查询常见 HTTP 状态码的含义、常见原因和处理建议，覆盖重定向、客户端错误和服务器错误。", ["HTTP 状态码", "404 查询", "502 错误", "HTTP status code"], ["输入三位 HTTP 状态码或点击重点状态码。", "查看标准名称、含义和常见触发原因。", "按照处理建议排查客户端、网关或服务器问题。"], ["http-headers", "domain-lookup", "dns-lookup", "cron-parser"]),
+  tool("json-format", "JSON Formatter", "JSON 格式化工具", "developer", "Format, minify, and validate JSON text for API debugging and data cleanup.", ["json formatter", "json beautifier", "json validator", "JSON 格式化"], ["Paste JSON text.", "Format, compress, or validate it.", "Copy the cleaned output or inspect the error position."], ["javascript-formatter", "sql-formatter", "jwt-parser", "json-to-csv"], ARTICLE_BY_TOPIC.json),
   tool("json-to-csv", "JSON to CSV", "JSON 转 CSV 工具", "developer", "Convert an array of JSON objects into CSV text for spreadsheets and reports.", ["json to csv", "csv converter", "JSON 转 CSV"], ["Paste a JSON object array.", "Convert it to CSV.", "Copy the table text into a spreadsheet or file."], ["json-format", "text-stats", "batch-replace"], ARTICLE_BY_TOPIC.json),
   tool("url-parser", "URL Parser", "URL 解析器", "developer", "Break a URL into protocol, host, path, query parameters, and hash fragments.", ["url parser", "query parser", "link analyzer", "URL 解析"], ["Paste a full URL.", "Parse each URL component.", "Copy query parameters or inspect tracking fields."], ["url-encode", "utm-analyzer", "dns-lookup"], ARTICLE_BY_TOPIC.utm),
   tool("base64", "Base64 Encoder Decoder", "Base64 编码解码工具", "developer", "Encode and decode Base64 text, including UTF-8 content and Base64URL-style data.", ["base64 encode", "base64 decode", "Base64 转换"], ["Paste text or Base64 data.", "Choose encode or decode.", "Copy the converted result."], ["json-format", "url-encode", "jwt-parser"], ARTICLE_BY_TOPIC.base64),
   tool("timestamp", "Timestamp Converter", "时间戳转换工具", "developer", "Convert Unix timestamps and readable dates across local time and UTC views.", ["timestamp converter", "unix time", "时间戳转换"], ["Enter a timestamp or date.", "Convert between seconds, milliseconds, local time, and UTC.", "Copy the normalized value for logs or APIs."], ["timezone-converter", "cron-parser", "uuid-generator"], ARTICLE_BY_TOPIC.timestamp),
   tool("uuid-generator", "UUID Generator", "UUID 生成器", "developer", "Generate batches of UUID values with optional case and hyphen formatting.", ["uuid generator", "guid generator", "UUID 生成"], ["Choose the number of UUIDs.", "Generate the list.", "Copy the identifiers into test data or configs."], ["hash-generator", "password-generator", "json-format"], ARTICLE_BY_TOPIC.identifier),
   tool("hash-generator", "Hash Generator", "哈希生成工具", "developer", "Generate MD5 and SHA-family hashes for text snippets and quick comparisons.", ["hash generator", "md5", "sha256", "哈希生成"], ["Paste the source text.", "Generate the selected hash values.", "Copy the digest for comparison or documentation."], ["jwt-parser", "base64", "password-generator"], ARTICLE_BY_TOPIC.identifier),
-  tool("regex-tester", "Regex Tester", "正则表达式测试器", "developer", "Test regular expressions against sample text and inspect matches, groups, and positions.", ["regex tester", "regular expression", "正则测试"], ["Enter a regular expression.", "Paste sample text.", "Run matching and review captured groups."], ["text-stats", "batch-replace", "json-format"], ARTICLE_BY_TOPIC.regex),
-  tool("jwt-parser", "JWT Parser", "JWT 解析器", "developer", "Decode JWT headers and payloads for inspection during authentication debugging.", ["jwt parser", "jwt decoder", "token parser", "JWT 解析"], ["Paste a JWT token.", "Decode the header and payload.", "Inspect claims and expiration fields."], ["json-format", "base64", "hash-generator"], ARTICLE_BY_TOPIC.jwt),
-  tool("cron-parser", "Cron Parser", "Cron 表达式解析器", "developer", "Parse Cron expressions and preview upcoming execution times.", ["cron parser", "cron expression", "crontab", "Cron 解析"], ["Enter a Cron expression.", "Parse the fields.", "Review upcoming run times for schedule checks."], ["timestamp", "timezone-converter", "regex-tester"], ARTICLE_BY_TOPIC.cron),
-  tool("javascript-formatter", "JavaScript 格式化", "JavaScript 格式化工具", "developer", "在浏览器本地格式化 JavaScript 代码，统一缩进、换行、引号和分号风格。", ["JavaScript 格式化", "JS 美化", "JS formatter", "代码格式化"], ["粘贴或导入 JavaScript 代码。", "调整缩进、行宽、引号和分号选项。", "执行格式化后复制或下载结果。"], ["html-formatter", "css-formatter", "json-format", "regex-tester"]),
-  tool("css-formatter", "CSS 格式化", "CSS 格式化工具", "developer", "在浏览器本地格式化 CSS 样式代码，整理选择器、属性缩进和换行。", ["CSS 格式化", "CSS 美化", "CSS formatter", "样式格式化"], ["粘贴或导入 CSS 代码。", "选择缩进方式和每行最大宽度。", "执行格式化后复制或下载结果。"], ["html-formatter", "javascript-formatter", "color-converter"]),
-  tool("html-formatter", "HTML 格式化", "HTML 格式化工具", "developer", "在浏览器本地格式化 HTML 标记，整理标签嵌套、属性和内嵌代码。", ["HTML 格式化", "HTML 美化", "HTML formatter", "网页代码格式化"], ["粘贴或导入 HTML 代码。", "调整缩进和每行最大宽度。", "执行格式化后复制或下载结果。"], ["css-formatter", "javascript-formatter", "json-format"]),
-  tool("sql-formatter", "SQL 格式化", "SQL 格式化工具", "developer", "在浏览器本地格式化 SQL 查询，支持常用数据库方言和关键字大小写设置。", ["SQL 格式化", "SQL 美化", "SQL formatter", "MySQL 格式化"], ["粘贴或导入 SQL 查询。", "选择数据库方言、缩进和关键字大小写。", "执行格式化后复制或下载结果。"], ["json-format", "json-to-csv", "regex-tester"]),
+  tool("regex-tester", "Regex Tester", "正则表达式测试器", "developer", "Test regular expressions against sample text and inspect matches, groups, and positions.", ["regex tester", "regular expression", "正则测试"], ["Enter a regular expression.", "Paste sample text.", "Run matching and review captured groups."], ["javascript-formatter", "html-formatter", "json-format", "batch-replace"], ARTICLE_BY_TOPIC.regex),
+  tool("jwt-parser", "JWT Parser", "JWT 解析器", "developer", "Decode JWT headers and payloads for inspection during authentication debugging.", ["jwt parser", "jwt decoder", "token parser", "JWT 解析"], ["Paste a JWT token.", "Decode the header and payload.", "Inspect claims and expiration fields."], ["javascript-formatter", "json-format", "base64", "hash-generator"], ARTICLE_BY_TOPIC.jwt),
+  tool("cron-parser", "Cron Parser", "Cron 表达式解析器", "developer", "Parse Cron expressions and preview upcoming execution times.", ["cron parser", "cron expression", "crontab", "Cron 解析"], ["Enter a Cron expression.", "Parse the fields.", "Review upcoming run times for schedule checks."], ["sql-formatter", "javascript-formatter", "timestamp", "timezone-converter"], ARTICLE_BY_TOPIC.cron),
+  tool("javascript-formatter", "JavaScript 格式化", "JavaScript 格式化工具", "developer", "在浏览器本地格式化 JavaScript 代码，统一缩进、换行、引号和分号风格。", ["JavaScript 格式化", "JS 美化", "JS formatter", "代码格式化"], ["粘贴、拖入或导入 JavaScript 代码。", "调整缩进、行宽、引号、分号和编辑器布局。", "执行格式化后复制或下载结果；语法错误可按行号定位。"], ["html-formatter", "css-formatter", "json-format", "regex-tester", "jwt-parser"], ARTICLE_BY_TOPIC.javascriptFormatter),
+  tool("css-formatter", "CSS 格式化", "CSS 格式化工具", "developer", "在浏览器本地格式化 CSS 样式代码，整理选择器、属性缩进和换行。", ["CSS 格式化", "CSS 美化", "CSS formatter", "样式格式化"], ["粘贴、拖入或导入 CSS 代码。", "选择缩进、行宽和编辑器布局。", "执行格式化后复制或下载结果；错误时根据行号修正语法。"], ["html-formatter", "javascript-formatter", "regex-tester", "json-format"], ARTICLE_BY_TOPIC.cssFormatter),
+  tool("html-formatter", "HTML 格式化", "HTML 格式化工具", "developer", "在浏览器本地格式化 HTML 标记，整理标签嵌套、属性和内嵌代码。", ["HTML 格式化", "HTML 美化", "HTML formatter", "网页代码格式化"], ["粘贴、拖入或导入 HTML 代码。", "调整缩进、行宽和编辑器布局。", "执行格式化后复制或下载结果，并按提示定位无效标记。"], ["css-formatter", "javascript-formatter", "regex-tester", "json-format"], ARTICLE_BY_TOPIC.htmlFormatter),
+  tool("sql-formatter", "SQL 格式化", "SQL 格式化工具", "developer", "在浏览器本地格式化 SQL 查询，支持常用数据库方言和关键字大小写设置。", ["SQL 格式化", "SQL 美化", "SQL formatter", "MySQL 格式化"], ["粘贴、拖入或导入 SQL 查询。", "选择数据库方言、缩进、关键字大小写和编辑器布局。", "执行格式化后复制或下载结果。"], ["json-format", "cron-parser", "regex-tester", "javascript-formatter"], ARTICLE_BY_TOPIC.sqlFormatter),
   tool("utm-builder", "UTM Builder", "UTM 链接生成器", "marketing", "Build campaign URLs with consistent UTM source, medium, campaign, content, and term parameters.", ["utm builder", "campaign url", "tracking link", "UTM 生成"], ["Enter the landing page URL.", "Fill in UTM campaign fields.", "Generate and copy the campaign link."], ["utm-analyzer", "url-parser", "keyword-grouper", "url-encode"], ARTICLE_BY_TOPIC.utm),
   tool("utm-analyzer", "UTM Analyzer", "UTM 参数提取器", "marketing", "Extract and compare UTM parameters from one or more campaign URLs.", ["utm analyzer", "utm checker", "campaign tracking", "UTM 参数"], ["Paste campaign links.", "Extract UTM fields.", "Review missing or inconsistent parameters."], ["utm-builder", "url-parser", "keyword-grouper"], ARTICLE_BY_TOPIC.utm),
   tool("keyword-grouper", "Keyword Grouper", "关键词分组工具", "marketing", "Group keyword lists by rules for SEO planning, ads, and content organization.", ["keyword grouper", "keyword clustering", "SEO keywords", "关键词分组"], ["Paste a keyword list.", "Set grouping rules or separators.", "Copy grouped keywords for planning."], ["utm-builder", "utm-analyzer", "text-dedupe-sort"], ARTICLE_BY_TOPIC.utm),
@@ -419,6 +441,16 @@ function tool(slug, name, h1, category, description, keywords, howTo, relatedToo
   const toolKeywords = localized.keywords || keywords;
   const steps = localized.howTo || howTo;
   const title = `${displayName} - 免费在线工具 | {{SITE_NAME}}`;
+  const customFaq = override.faq || [
+    {
+      question: `${displayName}可以用来做什么？`,
+      answer: intro
+    },
+    {
+      question: `什么时候适合使用${displayName}？`,
+      answer: `当你需要快速完成相关查询、转换或整理任务时，可以直接使用${displayName}。`
+    }
+  ];
   return {
     slug,
     name: displayName,
@@ -437,14 +469,7 @@ function tool(slug, name, h1, category, description, keywords, howTo, relatedToo
     howTo: steps,
     features: ["免费使用", "无需注册", "支持现代浏览器", "流程清晰，结果可复制"],
     faq: [
-      {
-        question: `${displayName}可以用来做什么？`,
-        answer: intro
-      },
-      {
-        question: `什么时候适合使用${displayName}？`,
-        answer: `当你需要快速完成相关查询、转换或整理任务时，可以直接使用${displayName}。`
-      },
+      ...customFaq,
       ...COMMON_FAQS.map((faq) => ({
         question: faq.question(displayName),
         answer: faq.answer(displayName)

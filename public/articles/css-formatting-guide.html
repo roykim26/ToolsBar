@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="google-adsense-account" content="ca-pub-9280880914358196" />
+    <title>CSS 格式化指南：选择器、声明、媒体查询与嵌套规则 - {{SITE_NAME}}</title>
+    <meta name="description" content="说明 CSS 代码如何通过统一缩进和换行提升可读性，并介绍常见语法错误与格式化后的检查要点。" />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="{{SITE_ORIGIN}}/articles/css-formatting-guide" />
+    <link rel="stylesheet" href="/assets/styles.css?v=20260720articles1" />
+    <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Article","headline":"CSS 格式化指南：选择器、声明、媒体查询与嵌套规则","description":"说明 CSS 代码如何通过统一缩进和换行提升可读性，并介绍常见语法错误与格式化后的检查要点。","datePublished":"2026-07-27","dateModified":"2026-07-27","inLanguage":"zh-CN","mainEntityOfPage":"{{SITE_ORIGIN}}/articles/css-formatting-guide","author":{"@type":"Organization","name":"{{SITE_NAME}}"},"publisher":{"@type":"Organization","name":"{{SITE_NAME}}"},"about":[{"@type":"SoftwareApplication","name":"CSS 格式化","url":"{{SITE_ORIGIN}}/tools/css-formatter"},{"@type":"SoftwareApplication","name":"HTML 格式化","url":"{{SITE_ORIGIN}}/tools/html-formatter"},{"@type":"SoftwareApplication","name":"JavaScript 格式化","url":"{{SITE_ORIGIN}}/tools/javascript-formatter"},{"@type":"SoftwareApplication","name":"正则测试器","url":"{{SITE_ORIGIN}}/tools/regex-tester"}]},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"{{SITE_ORIGIN}}/"},{"@type":"ListItem","position":2,"name":"文章指南","item":"{{SITE_ORIGIN}}/articles"},{"@type":"ListItem","position":3,"name":"CSS 格式化指南：选择器、声明、媒体查询与嵌套规则","item":"{{SITE_ORIGIN}}/articles/css-formatting-guide"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"CSS 格式化会改变页面效果吗？","acceptedAnswer":{"@type":"Answer","text":"正常情况下只改变排版。格式化后仍建议检查关键页面，因为层叠和优先级问题不属于格式化器的判断范围。"}},{"@type":"Question","name":"可以格式化压缩后的 CSS 吗？","acceptedAnswer":{"@type":"Answer","text":"可以。格式化会展开声明和规则，便于阅读、排错和比较。"}}]}]</script>
+  </head>
+  <body class="article-detail-page">
+    <header class="site-header"><div class="header-inner"><a class="brand" href="/" aria-label="{{SITE_NAME}} 首页"><span class="brand-mark">{{SITE_BRAND_MARK}}</span><span class="brand-name">{{SITE_NAME}}</span></a><nav class="primary-nav" aria-label="主导航"><a href="/">首页</a><a class="active" href="/articles">文章指南</a></nav><div class="header-actions"><details class="nav-menu"><summary>全部工具</summary><div class="menu-panel" aria-label="工具分类菜单"></div></details><a class="about-link" href="/about">关于本站</a></div></div></header>
+
+      <nav class="site-breadcrumbs" aria-label="面包屑"><ol class="section"><li><a href="/">首页</a></li><li class="has-separator"><a href="/articles">文章指南</a></li><li class="has-separator"><span aria-current="page">CSS 格式化指南：选择器、声明、媒体查询与嵌套规则</span></li></ol></nav>
+      <main>
+        <article class="article-detail">
+          <header class="article-detail-header">
+            <div class="section article-detail-header-inner">
+              <a class="article-category-label" href="/articles?category=development">开发与数据</a>
+              <h1>CSS 格式化指南：选择器、声明、媒体查询与嵌套规则</h1>
+              <p class="article-lead">CSS 格式化重点整理选择器、声明块、媒体查询和现代嵌套结构，使样式更容易检查，同时保持原有语义。</p>
+              <div class="article-meta"><span>发布于 <time datetime="2026-07-27">2026 年 7 月 27 日</time></span><span>更新于 <time datetime="2026-07-27">2026 年 7 月 27 日</time></span><span>约 5 分钟阅读</span></div>
+            </div>
+          </header>
+          <div class="section article-layout-v2">
+            <aside class="article-toc" aria-label="文章目录"><strong>本文目录</strong><ol><li><a href="#structure">清晰分隔选择器和声明块</a></li><li><a href="#at-rules">媒体查询和嵌套规则要保持层级</a></li><li><a href="#verify">格式化后仍要做页面回归</a></li></ol></aside>
+            <div class="article-body">
+              <p class="article-answer">CSS 格式化重点整理选择器、声明块、媒体查询和现代嵌套结构，使样式更容易检查，同时保持原有语义。</p>
+
+<section id="structure" class="article-section">
+      <h2>清晰分隔选择器和声明块</h2>
+      <p>统一的缩进能让属性归属、伪类和组合选择器更直观。复杂选择器换行后，也更容易发现优先级过高或重复规则。</p>
+<p>格式化通常不会改变属性值，但仍应检查自定义属性、calc 表达式和浏览器前缀是否完整。</p>
+
+    </section>
+
+<!-- AD_SLOT:article-inline-01 -->
+<section id="at-rules" class="article-section">
+      <h2>媒体查询和嵌套规则要保持层级</h2>
+      <p>@media、@supports、@layer 和 @keyframes 等规则包含多层结构，括号缺失时错误位置可能出现在后续行。</p>
+<p>定位报错时先检查提示行，再向上寻找最近的选择器或 at-rule 开始位置，确认花括号成对。</p>
+
+    </section>
+
+<!-- AD_SLOT:article-inline-02 -->
+<section id="verify" class="article-section">
+      <h2>格式化后仍要做页面回归</h2>
+      <p>CSS 可以在语法合法的情况下产生意外覆盖。格式化后应在关键断点检查布局、状态样式和交互组件。</p>
+<p>正式项目可配合 Stylelint 和视觉回归测试，在线格式化更适合临时片段和独立样式文件。</p>
+
+    </section>
+              <section class="article-tool-cta" aria-labelledby="articleToolsTitle"><p class="eyebrow">立即处理</p><h2 id="articleToolsTitle">使用相关工具</h2><div><a href="/tools/css-formatter"><strong>CSS 格式化</strong><span>在浏览器本地格式化 CSS 样式代码，整理选择器、属性缩进和换行。</span></a><a href="/tools/html-formatter"><strong>HTML 格式化</strong><span>在浏览器本地格式化 HTML 标记，整理标签嵌套、属性和内嵌代码。</span></a><a href="/tools/javascript-formatter"><strong>JavaScript 格式化</strong><span>在浏览器本地格式化 JavaScript 代码，统一缩进、换行、引号和分号风格。</span></a><a href="/tools/regex-tester"><strong>正则测试器</strong><span>用样本文本测试正则表达式，查看匹配结果、位置和捕获组。</span></a></div></section>
+              <section class="article-faq" aria-labelledby="articleFaqTitle"><p class="eyebrow">常见问题</p><h2 id="articleFaqTitle">关于这个问题</h2><div><details open><summary>CSS 格式化会改变页面效果吗？</summary><p>正常情况下只改变排版。格式化后仍建议检查关键页面，因为层叠和优先级问题不属于格式化器的判断范围。</p></details><details><summary>可以格式化压缩后的 CSS 吗？</summary><p>可以。格式化会展开声明和规则，便于阅读、排错和比较。</p></details></div></section>
+              <!-- AD_SLOT:article-end-01 -->
+            </div>
+          </div>
+        </article>
+        <section class="article-related-band" aria-labelledby="relatedArticlesTitle"><div class="section"><div class="article-related-head"><p class="eyebrow">继续阅读</p><h2 id="relatedArticlesTitle">相关文章</h2></div><div class="article-related-grid"><a class="article-related-card" href="/articles/json-format-error-guide"><span>开发与数据</span><strong>JSON 格式化报错怎么办？常见原因与排查方法</strong><small>整理 JSON 格式化失败时最常见的引号、逗号、转义和数据类型问题，并给出逐步排查方法。</small></a><a class="article-related-card" href="/articles/base64-chinese-garbled-text"><span>开发与数据</span><strong>Base64 解码出现中文乱码怎么办？</strong><small>说明 Base64 中文乱码与字符编码的关系，并提供 UTF-8、字节流和浏览器处理的排查思路。</small></a><a class="article-related-card" href="/articles/jwt-three-parts-explained"><span>开发与数据</span><strong>JWT 为什么由三段组成？Header、Payload、Signature 详解</strong><small>介绍 JWT 三段结构、常见声明、解码与验签区别，以及调试 Token 时的安全注意事项。</small></a></div></div></section>
+      </main>
+
+    <footer class="site-footer"><span>© {{COPYRIGHT_YEAR}} {{SITE_NAME}}</span><a href="/privacy">隐私政策</a><a href="/disclaimer">免责声明</a><a href="/about">关于本站</a>{{ICP_BEIAN_HTML}}{{PUBLIC_SECURITY_BEIAN_HTML}}</footer>
+    <script src="/assets/app.js?v=20260716nav3"></script>
+
+  </body>
+</html>

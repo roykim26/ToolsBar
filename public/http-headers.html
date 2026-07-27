@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>HTTP Headers 查看器 - 响应头与安全检测 | {{SITE_NAME}}</title>
+    <meta name="description" content="输入公开 HTTP 或 HTTPS URL，查看状态码、最终地址、响应时间、重定向和分类响应头，并检查常见安全响应头。" />
+    <meta name="keywords" content="HTTP Headers查看器,响应头检测,安全响应头,HTTP状态码,重定向检测" />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="{{SITE_ORIGIN}}/tools/http-headers" />
+    <link rel="stylesheet" href="/assets/styles.css?v=20260727http1" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="/" aria-label="{{SITE_NAME}} 首页"><span class="brand-mark">{{SITE_BRAND_MARK}}</span><span class="brand-name">{{SITE_NAME}}</span></a>
+        <nav class="primary-nav" aria-label="主导航"></nav>
+        <div class="header-actions"><details class="nav-menu"><summary>全部工具</summary><div class="menu-panel"></div></details><a class="about-link" href="/about">关于本站</a></div>
+      </div>
+    </header>
+    <main>
+      <section class="tool-hero http-tool-hero">
+        <div class="section hero-shell">
+          <div class="hero-title">
+            <p class="eyebrow">网络查询 · 安全检测</p>
+            <h1>HTTP Headers 查看器</h1>
+            <p>检测公开网页的状态码、重定向、响应时间和响应头，并快速检查常见安全响应头。</p>
+          </div>
+          <section class="tool-panel http-headers-workbench" aria-label="HTTP Headers 查看器">
+            <form id="httpHeadersForm">
+              <div class="lookup-form">
+                <label for="httpHeadersUrl">公开网页 URL</label>
+                <div class="search-row">
+                  <input id="httpHeadersUrl" type="url" inputmode="url" autocomplete="url" placeholder="https://example.com/" required />
+                  <button type="submit">开始检测</button>
+                </div>
+              </div>
+              <div class="json-toolbar">
+                <button id="httpHeadersSample" class="secondary-button" type="button">示例地址</button>
+                <button id="httpHeadersCopyJson" class="secondary-button" type="button" disabled>复制 JSON</button>
+                <button id="httpHeadersCopyText" class="secondary-button" type="button" disabled>复制文本</button>
+                <button id="httpHeadersClear" class="secondary-button" type="button">清空</button>
+              </div>
+              <p class="form-tip">仅检测公开 HTTP/HTTPS 地址，不携带你的 Cookie；内网、环回和云元数据地址会被拒绝。</p>
+            </form>
+            <p id="httpHeadersStatus" class="json-status" role="status" aria-live="polite" hidden></p>
+            <section id="httpHeadersResult" class="http-headers-result" hidden>
+              <div class="http-summary-grid" aria-label="检测摘要">
+                <article><span>状态码</span><strong id="httpHeadersStatusCode">-</strong><small id="httpHeadersStatusText">-</small></article>
+                <article><span>响应时间</span><strong id="httpHeadersResponseTime">-</strong><small>包含重定向</small></article>
+                <article><span>重定向</span><strong id="httpHeadersRedirects">-</strong><small>最多允许 5 次</small></article>
+              </div>
+              <dl class="http-url-summary">
+                <div><dt>最终 URL</dt><dd id="httpHeadersFinalUrl">-</dd></div>
+              </dl>
+              <section class="http-security-section" aria-labelledby="httpSecurityTitle">
+                <div class="http-result-heading"><div><p class="eyebrow">安全检查</p><h2 id="httpSecurityTitle">常见安全响应头</h2></div><span id="httpSecurityScore"></span></div>
+                <div id="httpSecurityChecks" class="http-security-grid"></div>
+              </section>
+              <div id="httpHeaderGroups" class="http-header-groups"></div>
+            </section>
+          </section>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer"><span>© {{COPYRIGHT_YEAR}} {{SITE_NAME}}</span><a href="/privacy">隐私政策</a><a href="/disclaimer">免责声明</a><a href="/about">关于本站</a>{{ICP_BEIAN_HTML}}{{PUBLIC_SECURITY_BEIAN_HTML}}</footer>
+    <script src="/assets/http-headers.js" defer></script>
+    <script src="/assets/app.js" defer></script>
+    {{ANALYTICS_SNIPPET}}
+  </body>
+</html>

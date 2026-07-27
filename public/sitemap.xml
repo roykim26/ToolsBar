@@ -2,11 +2,11 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>{{SITE_ORIGIN}}/</loc>
-    <lastmod>2026-07-26</lastmod>
+    <lastmod>2026-07-27</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/articles</loc>
-    <lastmod>2026-07-26</lastmod>
+    <lastmod>2026-07-27</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/privacy</loc>
@@ -35,6 +35,14 @@
   <url>
     <loc>{{SITE_ORIGIN}}/tools/postcode-lookup</loc>
     <lastmod>2026-07-24</lastmod>
+  </url>
+  <url>
+    <loc>{{SITE_ORIGIN}}/tools/http-headers</loc>
+    <lastmod>2026-07-27</lastmod>
+  </url>
+  <url>
+    <loc>{{SITE_ORIGIN}}/tools/http-status-code</loc>
+    <lastmod>2026-07-27</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/tools/json-format</loc>
@@ -186,58 +194,74 @@
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/articles/json-format-error-guide</loc>
-    <lastmod>2026-07-26</lastmod>
+    <lastmod>2026-07-27</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/articles/unix-timestamp-10-vs-13</loc>
-    <lastmod>2026-07-26</lastmod>
+    <lastmod>2026-07-27</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/articles/base64-chinese-garbled-text</loc>
-    <lastmod>2026-07-26</lastmod>
+    <lastmod>2026-07-27</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/articles/jwt-three-parts-explained</loc>
-    <lastmod>2026-07-26</lastmod>
+    <lastmod>2026-07-27</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/articles/dns-record-types-guide</loc>
-    <lastmod>2026-07-26</lastmod>
+    <lastmod>2026-07-27</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/articles/utm-parameters-guide</loc>
-    <lastmod>2026-07-26</lastmod>
+    <lastmod>2026-07-27</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/articles/cron-expression-examples</loc>
-    <lastmod>2026-07-26</lastmod>
+    <lastmod>2026-07-27</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/articles/text-deduplicate-sort-guide</loc>
-    <lastmod>2026-07-26</lastmod>
+    <lastmod>2026-07-27</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/articles/public-ip-vs-private-ip</loc>
-    <lastmod>2026-07-26</lastmod>
+    <lastmod>2026-07-27</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/articles/domain-resolves-but-site-unreachable</loc>
-    <lastmod>2026-07-26</lastmod>
+    <lastmod>2026-07-27</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/articles/common-regex-examples-guide</loc>
-    <lastmod>2026-07-26</lastmod>
+    <lastmod>2026-07-27</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/articles/uuid-vs-hash-identifiers</loc>
-    <lastmod>2026-07-26</lastmod>
+    <lastmod>2026-07-27</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/articles/password-length-and-strength</loc>
-    <lastmod>2026-07-26</lastmod>
+    <lastmod>2026-07-27</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/articles/qr-code-not-scanning</loc>
-    <lastmod>2026-07-26</lastmod>
+    <lastmod>2026-07-27</lastmod>
+  </url>
+  <url>
+    <loc>{{SITE_ORIGIN}}/articles/javascript-formatting-guide</loc>
+    <lastmod>2026-07-27</lastmod>
+  </url>
+  <url>
+    <loc>{{SITE_ORIGIN}}/articles/css-formatting-guide</loc>
+    <lastmod>2026-07-27</lastmod>
+  </url>
+  <url>
+    <loc>{{SITE_ORIGIN}}/articles/html-formatting-guide</loc>
+    <lastmod>2026-07-27</lastmod>
+  </url>
+  <url>
+    <loc>{{SITE_ORIGIN}}/articles/sql-formatting-guide</loc>
+    <lastmod>2026-07-27</lastmod>
   </url>
 </urlset>

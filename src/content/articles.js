@@ -336,6 +336,134 @@ const articles = [
       { question: "二维码中间可以放 Logo 吗？", answer: "可以，但要控制大小、保持足够对比度，并提高容错率后实测。重要场景不要让 Logo 遮挡过多码点。" }
     ],
     relatedTools: ["/tools/qr-generator", "/tools/url-parser", "/tools/url-encode"]
+  },
+  {
+    slug: "javascript-formatting-guide",
+    title: "JavaScript 代码格式化指南：缩进、引号、分号与报错定位",
+    description: "介绍 JavaScript 格式化的常用选项、适用场景、语法错误定位方法，以及格式化前后应检查的内容。",
+    category: "development",
+    publishedAt: "2026-07-27",
+    updatedAt: "2026-07-27",
+    readingMinutes: 6,
+    summary: "JavaScript 格式化可以统一缩进、换行、引号和分号风格，降低阅读与评审成本，但不会替代语法检查、代码规范和自动化测试。",
+    sections: [
+      {
+        id: "options",
+        title: "先统一缩进、引号和分号规则",
+        paragraphs: ["团队代码应优先遵循项目已有配置。临时片段可以选择 2 或 4 个空格、单引号或双引号，并决定是否保留分号。", "格式化只解决排版一致性，不会判断变量命名、业务逻辑或异步流程是否正确。"]
+      },
+      {
+        id: "errors",
+        title: "遇到语法错误先看行号和列号",
+        paragraphs: ["缺少括号、字符串没有闭合、对象属性不完整等问题都会让解析器停止。根据提示定位对应行，再检查该行及上一行的成对符号。", "修复前应保留原始输入。格式化失败时不要用空结果覆盖代码，避免丢失仍需排查的上下文。"]
+      },
+      {
+        id: "workflow",
+        title: "把格式化放进稳定的开发流程",
+        paragraphs: ["在线工具适合处理临时代码、日志片段或无法启动项目环境时的快速整理。正式项目仍建议在编辑器、提交钩子或 CI 中固定格式化版本。", "格式化后应继续运行类型检查、Lint 和测试。排版成功只说明代码可以被解析，不代表功能一定正确。"]
+      }
+    ],
+    faqs: [
+      { question: "格式化会运行 JavaScript 吗？", answer: "不会。工具只解析和重新排版文本，不执行其中的函数、网络请求或其他代码。" },
+      { question: "单引号和双引号哪一种更好？", answer: "没有绝对优劣，优先遵循项目约定并保持一致。涉及转义时可选择更易读的形式。" }
+    ],
+    relatedTools: ["/tools/javascript-formatter", "/tools/json-format", "/tools/regex-tester", "/tools/jwt-parser"]
+  },
+  {
+    slug: "css-formatting-guide",
+    title: "CSS 格式化指南：选择器、声明、媒体查询与嵌套规则",
+    description: "说明 CSS 代码如何通过统一缩进和换行提升可读性，并介绍常见语法错误与格式化后的检查要点。",
+    category: "development",
+    publishedAt: "2026-07-27",
+    updatedAt: "2026-07-27",
+    readingMinutes: 5,
+    summary: "CSS 格式化重点整理选择器、声明块、媒体查询和现代嵌套结构，使样式更容易检查，同时保持原有语义。",
+    sections: [
+      {
+        id: "structure",
+        title: "清晰分隔选择器和声明块",
+        paragraphs: ["统一的缩进能让属性归属、伪类和组合选择器更直观。复杂选择器换行后，也更容易发现优先级过高或重复规则。", "格式化通常不会改变属性值，但仍应检查自定义属性、calc 表达式和浏览器前缀是否完整。"]
+      },
+      {
+        id: "at-rules",
+        title: "媒体查询和嵌套规则要保持层级",
+        paragraphs: ["@media、@supports、@layer 和 @keyframes 等规则包含多层结构，括号缺失时错误位置可能出现在后续行。", "定位报错时先检查提示行，再向上寻找最近的选择器或 at-rule 开始位置，确认花括号成对。"]
+      },
+      {
+        id: "verify",
+        title: "格式化后仍要做页面回归",
+        paragraphs: ["CSS 可以在语法合法的情况下产生意外覆盖。格式化后应在关键断点检查布局、状态样式和交互组件。", "正式项目可配合 Stylelint 和视觉回归测试，在线格式化更适合临时片段和独立样式文件。"]
+      }
+    ],
+    faqs: [
+      { question: "CSS 格式化会改变页面效果吗？", answer: "正常情况下只改变排版。格式化后仍建议检查关键页面，因为层叠和优先级问题不属于格式化器的判断范围。" },
+      { question: "可以格式化压缩后的 CSS 吗？", answer: "可以。格式化会展开声明和规则，便于阅读、排错和比较。" }
+    ],
+    relatedTools: ["/tools/css-formatter", "/tools/html-formatter", "/tools/javascript-formatter", "/tools/regex-tester"]
+  },
+  {
+    slug: "html-formatting-guide",
+    title: "HTML 格式化指南：标签层级、属性与内嵌代码",
+    description: "介绍 HTML 标签嵌套、属性换行、script 与 style 内嵌代码的格式化方式，以及常见无效标记排查方法。",
+    category: "development",
+    publishedAt: "2026-07-27",
+    updatedAt: "2026-07-27",
+    readingMinutes: 6,
+    summary: "HTML 格式化可以让文档结构、组件边界和内嵌资源更清晰，适合排查标签未闭合、层级混乱和长属性列表。",
+    sections: [
+      {
+        id: "nesting",
+        title: "用缩进识别标签层级",
+        paragraphs: ["良好的缩进能快速看出 section、article、列表和表单控件的包含关系。标签层级异常时，格式化结果往往能暴露意外闭合位置。", "浏览器会尝试修复部分无效 HTML，因此页面能显示不代表标记正确。重要模板仍应使用 HTML 校验和可访问性检查。"]
+      },
+      {
+        id: "attributes",
+        title: "长属性和模板表达式要便于阅读",
+        paragraphs: ["组件属性、ARIA 属性和 data 属性较多时，合理换行可以降低漏改风险。模板表达式内的引号必须与外层属性正确配对。", "格式化器可能根据行宽拆分属性，但不会判断 aria-label 是否准确，也不会检查事件处理逻辑。"]
+      },
+      {
+        id: "embedded",
+        title: "同时检查 script 和 style 内容",
+        paragraphs: ["HTML 中的内嵌 JavaScript 和 CSS 可以一起整理。出现错误时，应根据提示判断问题来自标签本身，还是 script、style 内的代码。", "正式站点建议把大型脚本和样式拆成独立文件，以便缓存、测试和内容安全策略管理。"]
+      }
+    ],
+    faqs: [
+      { question: "格式化会自动补全缺失标签吗？", answer: "工具主要重新排版可解析的标记，不应把它当作自动修复器。缺失或错误标签应根据提示人工确认。" },
+      { question: "模板语法是否都能支持？", answer: "标准 HTML 和常见内嵌代码支持较好，特定框架模板语法是否可解析取决于其与标准 HTML 的兼容程度。" }
+    ],
+    relatedTools: ["/tools/html-formatter", "/tools/css-formatter", "/tools/javascript-formatter", "/tools/json-format"]
+  },
+  {
+    slug: "sql-formatting-guide",
+    title: "SQL 格式化指南：数据库方言、关键字与复杂查询",
+    description: "介绍 SQL 格式化时如何选择数据库方言、关键字大小写和缩进，并说明复杂查询及错误排查要点。",
+    category: "development",
+    publishedAt: "2026-07-27",
+    updatedAt: "2026-07-27",
+    readingMinutes: 6,
+    summary: "SQL 格式化通过拆分 SELECT、JOIN、WHERE、GROUP BY 等结构提升查询可读性，选择正确方言可以减少关键字和语法识别偏差。",
+    sections: [
+      {
+        id: "dialect",
+        title: "先选择与数据库一致的方言",
+        paragraphs: ["MySQL、PostgreSQL、SQLite、SQL Server 和 BigQuery 在标识符、函数、分页和类型语法上存在差异。格式化前选择正确方言，能减少误判。", "格式化不会连接数据库，也不会验证表名、字段名或权限；这些仍需在目标环境中检查。"]
+      },
+      {
+        id: "layout",
+        title: "按查询结构阅读而不是按字符阅读",
+        paragraphs: ["将字段、连接条件、过滤条件和排序规则分行，可以更快发现遗漏条件、笛卡尔积和重复表达式。", "大型 CTE 和子查询应保持稳定缩进。关键字使用大写或小写都可以，重点是团队内部一致。"]
+      },
+      {
+        id: "safety",
+        title: "格式化不能替代执行前审查",
+        paragraphs: ["UPDATE、DELETE、DROP 等语句即使排版正确也可能造成数据损失。执行前必须确认环境、事务、过滤条件和备份策略。", "在线工具只适合整理文本。生产查询还应经过参数化、安全审查、执行计划和权限检查。"]
+      }
+    ],
+    faqs: [
+      { question: "SQL 格式化会执行查询吗？", answer: "不会。工具只在浏览器本地处理 SQL 文本，不连接任何数据库。" },
+      { question: "关键字必须大写吗？", answer: "不是。大写和小写主要是风格选择，优先遵循团队或项目规范。" }
+    ],
+    relatedTools: ["/tools/sql-formatter", "/tools/json-format", "/tools/cron-parser", "/tools/regex-tester"]
   }
 ];
 

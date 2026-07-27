@@ -88,7 +88,25 @@ function enhanceHomeSeoHtml(html, route) {
     return normalizedHtml;
   }
 
-  return `${normalizedHtml.slice(0, insertionIndex)}${renderHomeSeoHub()}${normalizedHtml.slice(insertionIndex)}`;
+  return `${normalizedHtml.slice(0, insertionIndex)}${renderCodeProcessingSpotlight()}${renderHomeSeoHub()}${normalizedHtml.slice(insertionIndex)}`;
+}
+
+function renderCodeProcessingSpotlight() {
+  const slugs = [
+    "javascript-formatter",
+    "css-formatter",
+    "html-formatter",
+    "sql-formatter",
+    "json-format",
+    "regex-tester",
+    "jwt-parser",
+    "cron-parser"
+  ];
+  const cards = slugs.map((slug) => {
+    const tool = toolsSeo.find((item) => item.slug === slug);
+    return `<a href="${escapeHtml(tool.route)}"><strong>${escapeHtml(tool.seo.h1)}</strong><span>${escapeHtml(tool.seo.description)}</span></a>`;
+  }).join("");
+  return `<section class="home-seo-section home-code-spotlight" aria-labelledby="homeCodeSpotlightTitle"><div class="section"><div class="home-content-head"><div><p class="eyebrow">代码处理专题</p><h2 id="homeCodeSpotlightTitle">格式化、解析与检查常用开发内容</h2></div><p>集中处理 JavaScript、CSS、HTML、SQL、JSON、正则、JWT 和 Cron；格式化工具支持浏览器本地处理、拖放导入与大文件异步执行。</p></div><div class="home-code-spotlight-grid">${cards}</div></div></section>`;
 }
 
 function renderHomeSeoHub() {

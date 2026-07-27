@@ -84,6 +84,9 @@ async function run() {
   const utmTool = await request("/tools/utm-builder");
   const currencyTool = await request("/tools/currency-converter");
   const postcodeTool = await request("/tools/postcode-lookup");
+  const httpHeadersTool = await request("/tools/http-headers");
+  const httpStatusTool = await request("/tools/http-status-code");
+  const blockedHeadersApi = await request("/api/http-headers?url=http%3A%2F%2F127.0.0.1%2F", { "x-forwarded-for": "203.0.113.3" });
   const privacy = await request("/privacy");
   const robots = await request("/robots.txt");
   const adsTxt = await request("/ads.txt");
@@ -111,6 +114,34 @@ async function run() {
 
   if (home.status !== 200 || !home.body.includes("常用工具")) {
     throw new Error("首页检查失败");
+  }
+
+  if (
+    httpHeadersTool.status !== 200 ||
+    !httpHeadersTool.body.includes("HTTP Headers 查看器") ||
+    !httpHeadersTool.body.includes("httpHeadersForm") ||
+    !httpHeadersTool.body.includes("/assets/http-headers.js") ||
+    httpHeadersTool.body.includes("{{SITE_NAME}}")
+  ) {
+    throw new Error("HTTP Headers 查看器页面检查失败");
+  }
+
+  if (
+    httpStatusTool.status !== 200 ||
+    !httpStatusTool.body.includes("HTTP 状态码查询") ||
+    !httpStatusTool.body.includes("httpStatusForm") ||
+    !httpStatusTool.body.includes("/assets/http-status-data.js") ||
+    httpStatusTool.body.includes("{{SITE_NAME}}")
+  ) {
+    throw new Error("HTTP 状态码查询页面检查失败");
+  }
+
+  if (
+    blockedHeadersApi.status !== 400 ||
+    !blockedHeadersApi.body.includes("PRIVATE_TARGET") ||
+    !blockedHeadersApi.body.includes("禁止访问")
+  ) {
+    throw new Error("HTTP Headers API SSRF 防护检查失败");
   }
 
   if (

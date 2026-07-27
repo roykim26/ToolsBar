@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>HTTP 状态码查询 - 含义、原因与处理建议 | {{SITE_NAME}}</title>
+    <meta name="description" content="本地查询常见 HTTP 状态码的含义、常见原因和处理建议，重点覆盖 301、302、304、400、401、403、404、429、500、502、503、504。" />
+    <meta name="keywords" content="HTTP状态码查询,404是什么意思,502错误,301重定向,HTTP status code" />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="{{SITE_ORIGIN}}/tools/http-status-code" />
+    <link rel="stylesheet" href="/assets/styles.css?v=20260727http1" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="/" aria-label="{{SITE_NAME}} 首页"><span class="brand-mark">{{SITE_BRAND_MARK}}</span><span class="brand-name">{{SITE_NAME}}</span></a>
+        <nav class="primary-nav" aria-label="主导航"></nav>
+        <div class="header-actions"><details class="nav-menu"><summary>全部工具</summary><div class="menu-panel"></div></details><a class="about-link" href="/about">关于本站</a></div>
+      </div>
+    </header>
+    <main>
+      <section class="tool-hero http-tool-hero">
+        <div class="section hero-shell">
+          <div class="hero-title">
+            <p class="eyebrow">开发调试 · 本地知识库</p>
+            <h1>HTTP 状态码查询</h1>
+            <p>输入三位状态码，查看标准含义、常见原因和排查建议；知识库保存在本地，不依赖外部 API。</p>
+          </div>
+          <section class="tool-panel http-status-workbench" aria-label="HTTP 状态码查询">
+            <form id="httpStatusForm">
+              <div class="lookup-form">
+                <label for="httpStatusInput">HTTP 状态码</label>
+                <div class="search-row">
+                  <input id="httpStatusInput" type="search" inputmode="numeric" pattern="[1-5][0-9]{2}" maxlength="3" placeholder="例如：404" autocomplete="off" />
+                  <button type="submit">查询状态码</button>
+                </div>
+              </div>
+            </form>
+            <div class="http-status-quick" aria-label="重点状态码">
+              <span>快速查询</span>
+              <div id="httpStatusQuickButtons"></div>
+            </div>
+            <p id="httpStatusMessage" class="json-status" role="status" aria-live="polite" hidden></p>
+            <article id="httpStatusResult" class="http-status-result" hidden>
+              <div class="http-status-heading">
+                <span id="httpStatusFamily">-</span>
+                <strong id="httpStatusCodeValue">404</strong>
+                <div><h2 id="httpStatusName">Not Found</h2><p id="httpStatusMeaning"></p></div>
+              </div>
+              <div class="http-status-detail-grid">
+                <section><h3>常见原因</h3><ul id="httpStatusCauses"></ul></section>
+                <section><h3>处理建议</h3><ul id="httpStatusAdvice"></ul></section>
+              </div>
+              <button id="httpStatusCopy" class="secondary-button" type="button">复制说明</button>
+            </article>
+          </section>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer"><span>© {{COPYRIGHT_YEAR}} {{SITE_NAME}}</span><a href="/privacy">隐私政策</a><a href="/disclaimer">免责声明</a><a href="/about">关于本站</a>{{ICP_BEIAN_HTML}}{{PUBLIC_SECURITY_BEIAN_HTML}}</footer>
+    <script src="/assets/http-status-data.js" defer></script>
+    <script src="/assets/http-status-code.js" defer></script>
+    <script src="/assets/app.js" defer></script>
+    {{ANALYTICS_SNIPPET}}
+  </body>
+</html>

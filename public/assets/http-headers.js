@@ -1,0 +1,179 @@
+(function initHttpHeadersTool() {
+  "use strict";
+
+  const form = document.getElementById("httpHeadersForm");
+  if (!form || !window.ToolsBar) return;
+
+  const runtime = window.ToolsBar.initTool({ slug: "http-headers" });
+  const input = document.getElementById("httpHeadersUrl");
+  const status = document.getElementById("httpHeadersStatus");
+  const result = document.getElementById("httpHeadersResult");
+  const submitButton = form.querySelector('button[type="submit"]');
+  const sampleButton = document.getElementById("httpHeadersSample");
+  const copyJsonButton = document.getElementById("httpHeadersCopyJson");
+  const copyTextButton = document.getElementById("httpHeadersCopyText");
+  const clearButton = document.getElementById("httpHeadersClear");
+  const securityChecks = document.getElementById("httpSecurityChecks");
+  const headerGroups = document.getElementById("httpHeaderGroups");
+  const storageKey = "toolsbar:http-headers:url";
+  let currentData = null;
+
+  const groupLabels = {
+    security: "安全响应头",
+    cache: "缓存响应头",
+    content: "内容响应头",
+    server: "服务器响应头",
+    other: "其他响应头"
+  };
+
+  try { input.value = localStorage.getItem(storageKey) || ""; } catch (error) {}
+  input.addEventListener("input", () => {
+    try { localStorage.setItem(storageKey, input.value); } catch (error) {}
+  });
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    setBusy(true);
+    showStatus("正在安全检测目标地址…", "success");
+    result.hidden = true;
+    currentData = null;
+    updateCopyButtons();
+
+    try {
+      const payload = await runtime.run("inspect_headers", async () => {
+        const response = await fetch(`/api/http-headers?url=${encodeURIComponent(input.value.trim())}`, {
+          headers: { Accept: "application/json" }
+        });
+        const body = await response.json();
+        if (!response.ok || !body.ok) throw new Error(body.message || "检测失败，请稍后重试。");
+        return body.data;
+      });
+      currentData = payload;
+      renderResult(payload);
+      showStatus("检测完成。", "success");
+      result.hidden = false;
+      updateCopyButtons();
+    } catch (error) {
+      showStatus(error.message || "检测失败，请稍后重试。", "error");
+    } finally {
+      setBusy(false);
+    }
+  });
+
+  sampleButton.addEventListener("click", () => {
+    input.value = "https://example.com/";
+    input.dispatchEvent(new Event("input"));
+    input.focus();
+  });
+
+  copyJsonButton.addEventListener("click", async () => {
+    if (!currentData) return;
+    await navigator.clipboard.writeText(JSON.stringify(currentData, null, 2));
+    runtime.trackCopy("headers_json");
+    showStatus("JSON 已复制。", "success");
+  });
+
+  copyTextButton.addEventListener("click", async () => {
+    if (!currentData) return;
+    await navigator.clipboard.writeText(toPlainText(currentData));
+    runtime.trackCopy("headers_text");
+    showStatus("文本结果已复制。", "success");
+  });
+
+  clearButton.addEventListener("click", () => {
+    input.value = "";
+    currentData = null;
+    result.hidden = true;
+    status.hidden = true;
+    updateCopyButtons();
+    try { localStorage.removeItem(storageKey); } catch (error) {}
+    input.focus();
+  });
+
+  function renderResult(data) {
+    setText("httpHeadersStatusCode", data.statusCode);
+    setText("httpHeadersStatusText", data.statusText);
+    setText("httpHeadersResponseTime", `${data.responseTimeMs} ms`);
+    setText("httpHeadersRedirects", `${data.redirectCount} 次`);
+    setText("httpHeadersFinalUrl", data.finalUrl);
+
+    securityChecks.replaceChildren();
+    const presentCount = data.securityChecks.filter((item) => item.present).length;
+    setText("httpSecurityScore", `${presentCount}/${data.securityChecks.length} 项已配置`);
+    for (const check of data.securityChecks) {
+      const card = document.createElement("article");
+      card.className = `http-security-check ${check.present ? "present" : "missing"}`;
+      const badge = document.createElement("span");
+      badge.textContent = check.present ? "已配置" : "未发现";
+      const title = document.createElement("strong");
+      title.textContent = check.label;
+      const description = document.createElement("p");
+      description.textContent = check.description;
+      card.append(badge, title, description);
+      securityChecks.appendChild(card);
+    }
+
+    headerGroups.replaceChildren();
+    for (const [group, label] of Object.entries(groupLabels)) {
+      const entries = Object.entries(data.headers[group] || {});
+      if (!entries.length) continue;
+      const section = document.createElement("section");
+      section.className = "http-header-group";
+      const heading = document.createElement("h2");
+      heading.textContent = `${label}（${entries.length}）`;
+      const tableWrap = document.createElement("div");
+      tableWrap.className = "http-header-table-wrap";
+      const table = document.createElement("table");
+      table.className = "http-header-table";
+      const body = document.createElement("tbody");
+      for (const [name, value] of entries) {
+        const row = document.createElement("tr");
+        const nameCell = document.createElement("th");
+        const valueCell = document.createElement("td");
+        nameCell.scope = "row";
+        nameCell.textContent = name;
+        valueCell.textContent = value;
+        row.append(nameCell, valueCell);
+        body.appendChild(row);
+      }
+      table.appendChild(body);
+      tableWrap.appendChild(table);
+      section.append(heading, tableWrap);
+      headerGroups.appendChild(section);
+    }
+  }
+
+  function toPlainText(data) {
+    const lines = [
+      `状态：${data.statusCode} ${data.statusText}`,
+      `最终 URL：${data.finalUrl}`,
+      `重定向：${data.redirectCount} 次`,
+      `响应时间：${data.responseTimeMs} ms`,
+      ""
+    ];
+    for (const [name, value] of Object.entries(data.headers.all || {})) {
+      lines.push(`${name}: ${value}`);
+    }
+    return lines.join("\n");
+  }
+
+  function setText(id, value) {
+    document.getElementById(id).textContent = String(value);
+  }
+
+  function setBusy(busy) {
+    submitButton.disabled = busy;
+    submitButton.textContent = busy ? "检测中…" : "开始检测";
+  }
+
+  function updateCopyButtons() {
+    copyJsonButton.disabled = !currentData;
+    copyTextButton.disabled = !currentData;
+  }
+
+  function showStatus(message, type) {
+    status.textContent = message;
+    status.className = `json-status ${type}`;
+    status.hidden = false;
+  }
+})();

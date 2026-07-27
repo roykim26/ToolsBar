@@ -3,7 +3,8 @@
 
   const config = window.TOOL_PAGE_CONFIG;
   const engine = window.ToolsBarCodeFormatter;
-  if (!config?.language || !engine || !window.ToolsBar) return;
+  const utils = window.ToolsBarCodeFormatterUtils;
+  if (!config?.language || !engine || !utils || !window.ToolsBar) return;
 
   const runtime = window.ToolsBar.initTool({ slug: config.slug });
   const input = document.getElementById("formatterInput");
@@ -17,6 +18,10 @@
   const sampleButton = document.getElementById("formatterSample");
   const clearButton = document.getElementById("formatterClear");
   const fileInput = document.getElementById("formatterFile");
+  const editors = document.getElementById("formatterEditors");
+  const dropZone = document.getElementById("formatterDropZone");
+  const sideLayoutButton = document.getElementById("formatterLayoutSide");
+  const stackLayoutButton = document.getElementById("formatterLayoutStack");
   const indent = document.getElementById("formatterIndent");
   const width = document.getElementById("formatterWidth");
   const quote = document.getElementById("formatterQuote");
@@ -24,18 +29,22 @@
   const dialect = document.getElementById("formatterDialect");
   const keywordCase = document.getElementById("formatterKeywordCase");
   const storageKey = `toolsbar:formatter:${config.slug}`;
+  const layoutStorageKey = "toolsbar:formatter:layout";
+  const mobileLayoutQuery = window.matchMedia("(max-width: 860px)");
+  let layoutPreference = readStorage(layoutStorageKey) || "side";
 
   document.querySelectorAll(".formatter-js-option").forEach((element) => { element.hidden = config.language !== "javascript"; });
   document.querySelectorAll(".formatter-sql-option").forEach((element) => { element.hidden = config.language !== "sql"; });
   fileInput.accept = `.${config.fileExtension},text/plain`;
 
-  try { input.value = localStorage.getItem(storageKey) || ""; } catch (error) {}
+  input.value = readStorage(storageKey) || "";
+  applyLayout();
   updateStats();
 
   input.addEventListener("input", () => {
     updateStats();
     try {
-      if (input.value.length <= 1_000_000) localStorage.setItem(storageKey, input.value);
+      if (input.value.length <= utils.MAX_INPUT_SIZE) localStorage.setItem(storageKey, input.value);
     } catch (error) {}
   });
 
@@ -45,10 +54,11 @@
     runtime.run("format", () => engine.formatCode(config.language, input.value, getOptions()))
       .then((formatted) => {
         output.value = formatted;
+        input.removeAttribute("aria-invalid");
         updateStats();
         showStatus("格式化完成。", "success");
       })
-      .catch((error) => showStatus(normalizeError(error), "error"))
+      .catch((error) => showFormatError(error))
       .finally(() => setBusy(false));
   });
 
@@ -63,10 +73,13 @@
     if (!output.value) return;
     const blob = new Blob([output.value], { type: "text/plain;charset=utf-8" });
     const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
+    const downloadUrl = URL.createObjectURL(blob);
+    link.href = downloadUrl;
     link.download = `formatted.${config.fileExtension}`;
+    document.body.appendChild(link);
     link.click();
-    URL.revokeObjectURL(link.href);
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
     runtime.trackDownload("formatted_code");
   });
 
@@ -74,6 +87,7 @@
     input.value = config.sample || "";
     input.dispatchEvent(new Event("input"));
     output.value = "";
+    input.removeAttribute("aria-invalid");
     updateStats();
     hideStatus();
   });
@@ -81,6 +95,7 @@
   clearButton.addEventListener("click", () => {
     input.value = "";
     output.value = "";
+    input.removeAttribute("aria-invalid");
     try { localStorage.removeItem(storageKey); } catch (error) {}
     updateStats();
     hideStatus();
@@ -88,20 +103,29 @@
   });
 
   fileInput.addEventListener("change", async () => {
-    const file = fileInput.files?.[0];
-    if (!file) return;
-    if (file.size > 1_000_000) {
-      showStatus("文件超过 1 MB，暂不支持导入。", "error");
-      fileInput.value = "";
-      return;
-    }
-    input.value = await file.text();
-    input.dispatchEvent(new Event("input"));
-    output.value = "";
-    updateStats();
-    hideStatus();
+    await importFile(fileInput.files?.[0]);
     fileInput.value = "";
   });
+
+  for (const eventName of ["dragenter", "dragover"]) {
+    dropZone.addEventListener(eventName, (event) => {
+      event.preventDefault();
+      if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
+      dropZone.classList.add("is-dragging");
+    });
+  }
+  for (const eventName of ["dragleave", "dragend"]) {
+    dropZone.addEventListener(eventName, () => dropZone.classList.remove("is-dragging"));
+  }
+  dropZone.addEventListener("drop", async (event) => {
+    event.preventDefault();
+    dropZone.classList.remove("is-dragging");
+    await importFile(event.dataTransfer?.files?.[0]);
+  });
+
+  sideLayoutButton.addEventListener("click", () => setLayoutPreference("side"));
+  stackLayoutButton.addEventListener("click", () => setLayoutPreference("stack"));
+  mobileLayoutQuery.addEventListener("change", applyLayout);
 
   function getOptions() {
     return {
@@ -121,30 +145,84 @@
   }
 
   function updateStats() {
-    inputStats.textContent = describeText(input.value);
-    outputStats.textContent = describeText(output.value);
+    inputStats.textContent = utils.describeText(input.value);
+    outputStats.textContent = utils.describeText(output.value);
     copyButton.disabled = !output.value;
     downloadButton.disabled = !output.value;
   }
 
-  function describeText(value) {
-    const lines = value ? value.split(/\r?\n/).length : 0;
-    return `${lines}行 / ${value.length}字符`;
+  async function importFile(file) {
+    const validation = utils.validateFile(file);
+    if (!validation.ok) {
+      showStatus(validation.message, "error");
+      return;
+    }
+    try {
+      input.value = await file.text();
+      input.dispatchEvent(new Event("input"));
+      output.value = "";
+      input.removeAttribute("aria-invalid");
+      updateStats();
+      showStatus(`已导入 ${file.name || "文本文件"}。`, "success");
+    } catch (error) {
+      showStatus("文件读取失败，请重试。", "error");
+    }
+  }
+
+  function setLayoutPreference(layout) {
+    layoutPreference = layout;
+    try { localStorage.setItem(layoutStorageKey, layout); } catch (error) {}
+    applyLayout();
+  }
+
+  function applyLayout() {
+    const effectiveLayout = utils.resolveLayout(layoutPreference, mobileLayoutQuery.matches);
+    editors.dataset.layout = effectiveLayout;
+    sideLayoutButton.classList.toggle("active", effectiveLayout === "side");
+    stackLayoutButton.classList.toggle("active", effectiveLayout === "stack");
+    sideLayoutButton.setAttribute("aria-pressed", String(effectiveLayout === "side"));
+    stackLayoutButton.setAttribute("aria-pressed", String(effectiveLayout === "stack"));
+    sideLayoutButton.disabled = mobileLayoutQuery.matches;
+    stackLayoutButton.disabled = mobileLayoutQuery.matches;
+  }
+
+  function showFormatError(error) {
+    const detail = utils.normalizeError(error);
+    input.setAttribute("aria-invalid", "true");
+    status.dataset.errorLine = detail.line || "";
+    status.dataset.errorColumn = detail.column || "";
+    showStatus(`语法错误：${detail.message}`, "error");
+    if (detail.line) selectErrorLine(detail.line, detail.column);
+  }
+
+  function selectErrorLine(line, column) {
+    const lines = input.value.split(/\r?\n/);
+    const safeLine = Math.min(Math.max(Number(line) || 1, 1), Math.max(lines.length, 1));
+    const lineStart = lines.slice(0, safeLine - 1).reduce((total, item) => total + item.length + 1, 0);
+    const lineLength = lines[safeLine - 1]?.length || 0;
+    const offset = Math.min(Math.max((Number(column) || 1) - 1, 0), lineLength);
+    input.focus();
+    input.setSelectionRange(lineStart + offset, lineStart + lineLength);
   }
 
   function showStatus(message, type) {
     status.textContent = message;
     status.className = `formatter-status ${type}`;
+    if (type !== "error") {
+      delete status.dataset.errorLine;
+      delete status.dataset.errorColumn;
+    }
     status.hidden = false;
   }
 
   function hideStatus() {
     status.hidden = true;
     status.textContent = "";
+    delete status.dataset.errorLine;
+    delete status.dataset.errorColumn;
   }
 
-  function normalizeError(error) {
-    const message = error?.message || "格式化失败，请检查代码语法。";
-    return message.length > 240 ? `${message.slice(0, 240)}…` : message;
+  function readStorage(key) {
+    try { return localStorage.getItem(key); } catch (error) { return null; }
   }
 })();

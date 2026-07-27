@@ -1,69 +1,36 @@
 (function bootstrapCodeFormatterEngine() {
   "use strict";
 
-  const moduleCache = new Map();
-  let sqlLoaderPromise;
+  let worker;
+  let requestId = 0;
+  const pending = new Map();
 
-  async function loadModule(path) {
-    if (!moduleCache.has(path)) moduleCache.set(path, import(path));
-    return moduleCache.get(path);
-  }
-
-  async function loadPrettier(language) {
-    const paths = ["/vendor/prettier/standalone.mjs"];
-    if (language === "javascript") paths.push("/vendor/prettier/plugins/babel.mjs", "/vendor/prettier/plugins/estree.mjs");
-    if (language === "css") paths.push("/vendor/prettier/plugins/postcss.mjs");
-    if (language === "html") paths.push(
-      "/vendor/prettier/plugins/html.mjs",
-      "/vendor/prettier/plugins/babel.mjs",
-      "/vendor/prettier/plugins/estree.mjs",
-      "/vendor/prettier/plugins/postcss.mjs"
-    );
-    const [prettier, ...plugins] = await Promise.all(paths.map(loadModule));
-    return { prettier, plugins };
-  }
-
-  function loadSqlFormatter() {
-    if (window.sqlFormatter) return Promise.resolve(window.sqlFormatter);
-    if (sqlLoaderPromise) return sqlLoaderPromise;
-    sqlLoaderPromise = new Promise((resolve, reject) => {
-      const script = document.createElement("script");
-      script.src = "/vendor/sql-formatter/sql-formatter.min.js";
-      script.onload = () => window.sqlFormatter ? resolve(window.sqlFormatter) : reject(new Error("SQL 格式化引擎加载失败。"));
-      script.onerror = () => reject(new Error("SQL 格式化引擎加载失败。"));
-      document.head.appendChild(script);
+  function getWorker() {
+    if (worker) return worker;
+    worker = new Worker("/assets/code-formatter-worker.js");
+    worker.addEventListener("message", (event) => {
+      const task = pending.get(event.data?.id);
+      if (!task) return;
+      pending.delete(event.data.id);
+      if (event.data.ok) task.resolve(event.data.formatted);
+      else task.reject(Object.assign(new Error(event.data.error?.message), event.data.error || {}));
     });
-    return sqlLoaderPromise;
+    worker.addEventListener("error", () => {
+      for (const task of pending.values()) task.reject(new Error("格式化引擎运行失败，请刷新后重试。"));
+      pending.clear();
+      worker.terminate();
+      worker = null;
+    });
+    return worker;
   }
 
-  async function formatCode(language, code, options = {}) {
+  function formatCode(language, code, options = {}) {
     if (typeof code !== "string" || !code.trim()) throw new Error("请先输入需要格式化的代码。");
     if (code.length > 1_000_000) throw new Error("单次最多处理 100 万个字符。");
-
-    const tabWidth = Number(options.tabWidth) === 4 ? 4 : 2;
-    const useTabs = options.useTabs === true;
-    if (language === "sql") {
-      const sqlFormatter = await loadSqlFormatter();
-      return sqlFormatter.format(code, {
-        language: options.dialect || "sql",
-        tabWidth,
-        useTabs,
-        keywordCase: options.keywordCase || "upper",
-        linesBetweenQueries: 1
-      });
-    }
-
-    const parser = { javascript: "babel", css: "css", html: "html" }[language];
-    if (!parser) throw new Error(`暂不支持 ${language} 格式化。`);
-    const { prettier, plugins } = await loadPrettier(language);
-    return prettier.format(code, {
-      parser,
-      plugins,
-      tabWidth,
-      useTabs,
-      printWidth: Number(options.printWidth) || 100,
-      singleQuote: options.singleQuote === true,
-      semi: options.semi !== false
+    const id = ++requestId;
+    return new Promise((resolve, reject) => {
+      pending.set(id, { resolve, reject });
+      getWorker().postMessage({ id, language, code, options });
     });
   }
 

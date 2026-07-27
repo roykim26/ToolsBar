@@ -9,11 +9,17 @@ const { buildToolFiles } = require("./create-tool");
 const root = path.join(__dirname, "..");
 const appSource = fs.readFileSync(path.join(root, "public", "assets", "app.js"), "utf8");
 const runtimePath = path.join(root, "public", "assets", "tool-runtime.js");
+const formatterControllerPath = path.join(root, "public", "assets", "code-formatter.js");
+const formatterWorkerPath = path.join(root, "public", "assets", "code-formatter-worker.js");
+const formatterUtilsPath = path.join(root, "public", "assets", "code-formatter-utils.js");
+const formatterPagePath = path.join(root, "public", "code-formatter.html");
 const catalog = getToolCatalogForClient();
 const catalogTools = catalog.flatMap((category) => category.items);
 const formatterTools = toolsSeo.filter((tool) => tool.formatter);
 
 assert(fs.existsSync(runtimePath), "Missing public/assets/tool-runtime.js.");
+assert(fs.existsSync(formatterWorkerPath), "Missing formatter Web Worker.");
+assert(fs.existsSync(formatterUtilsPath), "Missing formatter shared utilities.");
 assert(appSource.includes("const TOOL_GROUPS = window.TOOL_GROUPS || [];"), "Client tool catalog must come from the server-injected catalog.");
 assert(!appSource.includes('title: "开发调试"'), "Manual client tool catalog still exists in app.js.");
 assert(catalogTools.length === toolsSeo.length, "Client catalog and enabled tool count differ.");
@@ -29,6 +35,19 @@ for (const tool of formatterTools) {
   assert(tool.page === "code-formatter.html", `${tool.slug} must use the shared formatter page.`);
   assert(tool.formatter.language && tool.formatter.fileExtension && tool.formatter.sample, `Incomplete formatter config for ${tool.slug}.`);
 }
+
+const formatterController = fs.readFileSync(formatterControllerPath, "utf8");
+const formatterWorker = fs.readFileSync(formatterWorkerPath, "utf8");
+const formatterPage = fs.readFileSync(formatterPagePath, "utf8");
+assert(formatterController.includes("dropZone.addEventListener(\"drop\""), "Formatter drag-and-drop import is missing.");
+assert(formatterController.includes("localStorage.getItem"), "Formatter draft restoration is missing.");
+assert(formatterController.includes("selectErrorLine"), "Formatter error line selection is missing.");
+assert(formatterController.includes("resolveLayout"), "Formatter layout preference handling is missing.");
+assert(formatterController.includes("new Blob([output.value]"), "Formatter download must use the exact editor output.");
+assert(formatterController.includes("navigator.clipboard.writeText(output.value)"), "Formatter copy must use the exact editor output.");
+assert(formatterController.includes("window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000)"), "Formatter download URL must not be revoked before the browser receives it.");
+assert(formatterWorker.includes("self.addEventListener(\"message\""), "Large formatting work must run in a Web Worker.");
+assert(formatterPage.includes("formatterLayoutSide") && formatterPage.includes("formatterLayoutStack"), "Formatter layout controls are missing.");
 
 const sampleHtml = '<!doctype html><html><head></head><body></body></html>';
 const enhanced = enhancePageHtml(sampleHtml, toolsSeo[0].route);

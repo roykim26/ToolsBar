@@ -19,6 +19,10 @@ const seoToolCatalog = Object.fromEntries(toolsSeo.map((tool) => [
 ]));
 
 const requiredArticleToolBindings = {
+  "javascript-formatting-guide": ["/tools/javascript-formatter", "/tools/json-format", "/tools/regex-tester"],
+  "css-formatting-guide": ["/tools/css-formatter", "/tools/html-formatter"],
+  "html-formatting-guide": ["/tools/html-formatter", "/tools/css-formatter", "/tools/javascript-formatter"],
+  "sql-formatting-guide": ["/tools/sql-formatter", "/tools/cron-parser"],
   "json-format-error-guide": ["/tools/json-format", "/tools/json-to-csv"],
   "dns-record-types-guide": ["/tools/dns-lookup", "/tools/domain-lookup"],
   "jwt-three-parts-explained": ["/tools/jwt-parser", "/tools/base64"],

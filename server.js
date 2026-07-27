@@ -4,6 +4,7 @@ const path = require("node:path");
 const dns = require("node:dns").promises;
 const { URL, domainToASCII } = require("node:url");
 const { lookupIp } = require("./src/services/ipLookup");
+const { inspectHttpHeaders } = require("./src/services/httpHeadersInspector");
 const { enhancePageHtml } = require("./src/services/pageEnhancer");
 const { siteConfig, renderTemplate } = require("./src/config/siteConfig");
 const { publicRoutes } = require("./src/config/publicRoutes");
@@ -202,6 +203,34 @@ async function handleApi(req, res, url) {
 
     const result = await lookupDomain(domain);
     sendJson(res, result.ok ? 200 : 400, result);
+    return;
+  }
+
+  if (url.pathname === "/api/http-headers") {
+    try {
+      const result = await inspectHttpHeaders(url.searchParams.get("url") || "");
+      sendJson(res, 200, { ok: true, data: result });
+    } catch (error) {
+      const clientErrors = new Set([
+        "INVALID_URL",
+        "UNSUPPORTED_PROTOCOL",
+        "URL_CREDENTIALS_BLOCKED",
+        "PORT_BLOCKED",
+        "PRIVATE_TARGET",
+        "REDIRECT_LOOP",
+        "TOO_MANY_REDIRECTS"
+      ]);
+      const statusCode = error.publicCode === "REQUEST_TIMEOUT"
+        ? 504
+        : clientErrors.has(error.publicCode)
+          ? 400
+          : 502;
+      sendJson(res, statusCode, {
+        ok: false,
+        message: error.message || "HTTP Headers 检测失败，请稍后重试。",
+        code: error.publicCode || "REQUEST_FAILED"
+      });
+    }
     return;
   }
 
@@ -521,7 +550,7 @@ function securityHeaders() {
     "Referrer-Policy": "strict-origin-when-cross-origin",
     "X-Frame-Options": "SAMEORIGIN",
     "Permissions-Policy": "geolocation=(), microphone=(), camera=()",
-    "Content-Security-Policy": `default-src 'self'; script-src 'self' 'unsafe-inline'${analyticsScriptSource}${toutiaoScriptSource}; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://hm.baidu.com https://zhanzhang.toutiao.com; connect-src 'self' https://hm.baidu.com; base-uri 'self'; frame-ancestors 'self'`
+    "Content-Security-Policy": `default-src 'self'; script-src 'self' 'unsafe-inline'${analyticsScriptSource}${toutiaoScriptSource}; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://hm.baidu.com https://zhanzhang.toutiao.com; connect-src 'self' https://hm.baidu.com; base-uri 'self'; frame-ancestors 'self'`
   };
 }
 

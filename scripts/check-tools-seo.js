@@ -9,7 +9,7 @@ const { articles } = require("../src/content/articles");
 const { publicRoutes } = require("../src/config/publicRoutes");
 
 const expectedCategories = {
-  network: ["ip-lookup", "domain-lookup", "dns-lookup", "postcode-lookup"],
+  network: ["ip-lookup", "domain-lookup", "dns-lookup", "postcode-lookup", "http-headers", "http-status-code"],
   developer: ["json-format", "json-to-csv", "url-parser", "base64", "timestamp", "uuid-generator", "hash-generator", "regex-tester", "jwt-parser", "cron-parser", "javascript-formatter", "css-formatter", "html-formatter", "sql-formatter"],
   marketing: ["utm-builder", "utm-analyzer", "keyword-grouper"],
   text: ["text-stats", "text-dedupe-sort", "character-limit", "batch-replace", "case-converter"],
@@ -21,15 +21,26 @@ const requiredRelatedTools = {
   "ip-lookup": ["domain-lookup", "dns-lookup", "url-parser"],
   "domain-lookup": ["ip-lookup", "dns-lookup", "url-parser"],
   "dns-lookup": ["domain-lookup", "ip-lookup"],
-  "json-format": ["json-to-csv", "jwt-parser", "base64"],
+  "http-headers": ["http-status-code", "dns-lookup", "domain-lookup", "ip-lookup"],
+  "http-status-code": ["http-headers", "domain-lookup", "dns-lookup"],
+  "json-format": ["javascript-formatter", "sql-formatter", "jwt-parser"],
   base64: ["json-format", "url-encode", "jwt-parser"],
-  "jwt-parser": ["json-format", "base64", "hash-generator"],
-  "regex-tester": ["text-stats", "batch-replace"],
+  "jwt-parser": ["javascript-formatter", "json-format"],
+  "regex-tester": ["javascript-formatter", "html-formatter"],
+  "cron-parser": ["sql-formatter", "javascript-formatter"],
+  "javascript-formatter": ["json-format", "regex-tester", "jwt-parser"],
+  "css-formatter": ["regex-tester", "json-format"],
+  "html-formatter": ["regex-tester", "json-format"],
+  "sql-formatter": ["json-format", "cron-parser", "regex-tester"],
   "utm-builder": ["utm-analyzer", "url-parser", "keyword-grouper"],
   "text-stats": ["character-limit", "text-dedupe-sort", "case-converter"]
 };
 
 const requiredArticleToolBindings = {
+  "javascript-formatting-guide": ["/tools/javascript-formatter", "/tools/json-format", "/tools/regex-tester"],
+  "css-formatting-guide": ["/tools/css-formatter", "/tools/html-formatter"],
+  "html-formatting-guide": ["/tools/html-formatter", "/tools/css-formatter", "/tools/javascript-formatter"],
+  "sql-formatting-guide": ["/tools/sql-formatter", "/tools/cron-parser"],
   "json-format-error-guide": ["/tools/json-format", "/tools/json-to-csv"],
   "dns-record-types-guide": ["/tools/dns-lookup", "/tools/domain-lookup"],
   "jwt-three-parts-explained": ["/tools/jwt-parser", "/tools/base64"],
