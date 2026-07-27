@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SSL证书检测 - 有效期、颁发者与域名匹配 | {{SITE_NAME}}</title>
+    <meta name="description" content="检测公开网站SSL证书的颁发者、生效与过期时间、剩余天数、域名匹配、信任状态和证书链信息。" />
+    <meta name="keywords" content="SSL证书检测,HTTPS证书查询,证书过期检测,证书链,域名匹配" />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="{{SITE_ORIGIN}}/tools/ssl-certificate" />
+    <link rel="stylesheet" href="/assets/styles.css?v=20260727network2" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="/" aria-label="{{SITE_NAME}} 首页"><span class="brand-mark">{{SITE_BRAND_MARK}}</span><span class="brand-name">{{SITE_NAME}}</span></a>
+        <nav class="primary-nav" aria-label="主导航"></nav>
+        <div class="header-actions"><details class="nav-menu"><summary>全部工具</summary><div class="menu-panel"></div></details><a class="about-link" href="/about">关于本站</a></div>
+      </div>
+    </header>
+    <main>
+      <section class="tool-hero http-tool-hero">
+        <div class="section hero-shell">
+          <div class="hero-title">
+            <p class="eyebrow">网络查询 · HTTPS诊断</p>
+            <h1>SSL证书检测</h1>
+            <p>检查公开网站证书的有效期、颁发者、域名匹配与证书链，并在证书临近过期时给出警告。</p>
+          </div>
+          <section class="tool-panel ssl-workbench" aria-label="SSL证书检测">
+            <form id="sslForm">
+              <div class="lookup-form">
+                <label for="sslTarget">公开网站域名</label>
+                <div class="search-row">
+                  <input id="sslTarget" type="text" inputmode="url" autocomplete="url" placeholder="example.com" required />
+                  <button type="submit">检测证书</button>
+                </div>
+              </div>
+              <div class="json-toolbar">
+                <button id="sslSample" class="secondary-button" type="button">示例域名</button>
+                <button id="sslCopy" class="secondary-button" type="button" disabled>复制结果</button>
+                <button id="sslClear" class="secondary-button" type="button">清空</button>
+              </div>
+              <p class="form-tip">仅连接公开目标的标准 443 端口；内网、环回、保留地址和云元数据地址会被拒绝。</p>
+            </form>
+            <p id="sslStatus" class="json-status" role="status" aria-live="polite" hidden></p>
+            <section id="sslResult" class="ssl-result" hidden>
+              <div class="ssl-summary-grid">
+                <article><span>剩余有效期</span><strong id="sslRemainingDays">-</strong><small id="sslExpiryLabel">-</small></article>
+                <article><span>域名匹配</span><strong id="sslDomainMatch">-</strong><small id="sslDomainMatchDetail">-</small></article>
+                <article><span>证书信任</span><strong id="sslTrust">-</strong><small id="sslTrustDetail">-</small></article>
+                <article><span>检测耗时</span><strong id="sslResponseTime">-</strong><small id="sslProtocol">-</small></article>
+              </div>
+              <dl class="ssl-details">
+                <div><dt>检测域名</dt><dd id="sslHostname">-</dd></div>
+                <div><dt>证书主体</dt><dd id="sslSubject">-</dd></div>
+                <div><dt>证书颁发者</dt><dd id="sslIssuer">-</dd></div>
+                <div><dt>生效日期</dt><dd id="sslValidFrom">-</dd></div>
+                <div><dt>过期日期</dt><dd id="sslValidTo">-</dd></div>
+                <div><dt>序列号</dt><dd id="sslSerialNumber">-</dd></div>
+                <div><dt>SHA-256 指纹</dt><dd id="sslFingerprint">-</dd></div>
+                <div><dt>备用域名</dt><dd id="sslSubjectAltName">-</dd></div>
+              </dl>
+              <section class="ssl-chain-section" aria-labelledby="sslChainTitle">
+                <div class="http-result-heading"><div><p class="eyebrow">证书链</p><h2 id="sslChainTitle">证书链基本信息</h2></div><span id="sslChainCount"></span></div>
+                <div id="sslChain" class="ssl-chain"></div>
+              </section>
+            </section>
+          </section>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer"><span>© {{COPYRIGHT_YEAR}} {{SITE_NAME}}</span><a href="/privacy">隐私政策</a><a href="/disclaimer">免责声明</a><a href="/about">关于本站</a>{{ICP_BEIAN_HTML}}{{PUBLIC_SECURITY_BEIAN_HTML}}</footer>
+    <script src="/assets/ssl-certificate.js" defer></script>
+    <script src="/assets/app.js" defer></script>
+    {{ANALYTICS_SNIPPET}}
+  </body>
+</html>

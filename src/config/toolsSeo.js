@@ -2,10 +2,10 @@ const TOOL_CATEGORIES = [
   {
     slug: "network",
     label: "网络查询",
-    title: "网络查询工具 - IP、域名、DNS 与 HTTP 检测 | {{SITE_NAME}}",
-    description: "免费网络查询工具集合，支持 IP 归属地、域名解析、DNS 记录、HTTP Headers 和状态码查询。",
+    title: "网络查询工具 - IP、DNS、HTTP、SSL 与 CIDR | {{SITE_NAME}}",
+    description: "免费网络查询工具集合，支持 IP 归属地、域名解析、DNS 记录、HTTP Headers、SSL 证书和 CIDR 子网计算。",
     h1: "网络查询工具",
-    summary: "集中查询公网 IP、域名、DNS、HTTP 响应和邮编信息，适合排查网络与站点配置。",
+    summary: "集中查询公网 IP、域名、DNS、HTTP 响应、SSL 证书和 IPv4 子网信息，适合排查网络与站点配置。",
     icon: "NET"
   },
   {
@@ -373,12 +373,14 @@ const LOCALIZED_TOOL_COPY = {
 };
 
 const ALL_TOOL_DEFINITIONS = [
-  tool("ip-lookup", "IP Lookup", "IP 归属地查询", "network", "Find the region, city, ISP, and reference location for a public IP address.", ["ip lookup", "ip address lookup", "ip location", "IP 查询"], ["Enter an IPv4 or IPv6 address.", "Run the lookup and review the returned region and ISP.", "Copy or compare the result for troubleshooting."], ["domain-lookup", "dns-lookup", "url-parser"], ARTICLE_BY_TOPIC.ip),
-  tool("domain-lookup", "Domain Lookup", "域名查询", "network", "Resolve a domain name to IPv4, IPv6, CNAME, and related IP location details.", ["domain lookup", "domain resolver", "CNAME lookup", "域名查询"], ["Enter a domain name.", "Check resolved IPv4, IPv6, and CNAME records.", "Use the result to compare DNS and hosting behavior."], ["ip-lookup", "dns-lookup", "http-headers", "url-parser"], ARTICLE_BY_TOPIC.domain),
-  tool("dns-lookup", "DNS Lookup", "DNS 查询", "network", "Query common DNS record types including A, AAAA, CNAME, MX, TXT, NS, and SOA.", ["dns lookup", "DNS records", "MX lookup", "TXT lookup"], ["Enter a domain name.", "Choose the DNS record type.", "Review returned records and retry after DNS propagation if needed."], ["domain-lookup", "ip-lookup", "http-headers", "url-parser"], ARTICLE_BY_TOPIC.dns),
+  tool("ip-lookup", "IP Lookup", "IP 归属地查询", "network", "Find the region, city, ISP, and reference location for a public IP address.", ["ip lookup", "ip address lookup", "ip location", "IP 查询"], ["Enter an IPv4 or IPv6 address.", "Run the lookup and review the returned region and ISP.", "Copy or compare the result for troubleshooting."], ["domain-lookup", "dns-lookup", "cidr-calculator", "ssl-certificate"], ARTICLE_BY_TOPIC.ip),
+  tool("domain-lookup", "Domain Lookup", "域名查询", "network", "Resolve a domain name to IPv4, IPv6, CNAME, and related IP location details.", ["domain lookup", "domain resolver", "CNAME lookup", "域名查询"], ["Enter a domain name.", "Check resolved IPv4, IPv6, and CNAME records.", "Use the result to compare DNS and hosting behavior."], ["dns-lookup", "http-headers", "ssl-certificate", "ip-lookup"], ARTICLE_BY_TOPIC.domain),
+  tool("dns-lookup", "DNS Lookup", "DNS 查询", "network", "Query common DNS record types including A, AAAA, CNAME, MX, TXT, NS, and SOA.", ["dns lookup", "DNS records", "MX lookup", "TXT lookup"], ["Enter a domain name.", "Choose the DNS record type.", "Review returned records and retry after DNS propagation if needed."], ["domain-lookup", "http-headers", "ssl-certificate", "ip-lookup"], ARTICLE_BY_TOPIC.dns),
   tool("postcode-lookup", "Postcode Lookup", "邮政编码查询", "network", "Search common postcode and area references by code or location keyword.", ["postcode lookup", "zip lookup", "postal code", "邮编查询"], ["Enter a postcode or area keyword.", "Review matching locations.", "Use the result as a quick reference before shipping or forms."], ["timezone-converter", "currency-converter", "running-pace-calculator"]),
-  tool("http-headers", "HTTP Headers 查看器", "HTTP Headers 查看器", "network", "检测公开网页的状态码、最终 URL、重定向、响应时间和分类响应头，并检查常见安全响应头。", ["HTTP Headers", "响应头检测", "安全响应头", "网站状态检测"], ["输入完整的公开 HTTP 或 HTTPS URL。", "开始检测并查看状态、重定向、安全检查和分类响应头。", "按需复制 JSON 或纯文本结果用于排查。"], ["http-status-code", "dns-lookup", "domain-lookup", "ip-lookup", "url-parser"]),
+  tool("http-headers", "HTTP Headers 查看器", "HTTP Headers 查看器", "network", "检测公开网页的状态码、最终 URL、重定向、响应时间和分类响应头，并检查常见安全响应头。", ["HTTP Headers", "响应头检测", "安全响应头", "网站状态检测"], ["输入完整的公开 HTTP 或 HTTPS URL。", "开始检测并查看状态、重定向、安全检查和分类响应头。", "按需复制 JSON 或纯文本结果用于排查。"], ["ssl-certificate", "http-status-code", "dns-lookup", "domain-lookup", "ip-lookup"]),
   tool("http-status-code", "HTTP 状态码查询", "HTTP 状态码查询", "network", "本地查询常见 HTTP 状态码的含义、常见原因和处理建议，覆盖重定向、客户端错误和服务器错误。", ["HTTP 状态码", "404 查询", "502 错误", "HTTP status code"], ["输入三位 HTTP 状态码或点击重点状态码。", "查看标准名称、含义和常见触发原因。", "按照处理建议排查客户端、网关或服务器问题。"], ["http-headers", "domain-lookup", "dns-lookup", "cron-parser"]),
+  tool("ssl-certificate", "SSL Certificate Checker", "SSL证书检测", "network", "检测公开网站 SSL 证书的颁发者、有效期、剩余天数、域名匹配、信任状态和证书链信息。", ["SSL证书检测", "HTTPS证书查询", "证书过期", "证书链"], ["输入公开网站域名或 HTTPS 地址。", "检测证书并查看有效期、域名匹配和信任状态。", "检查证书链并在临近过期时安排续期。"], ["http-headers", "dns-lookup", "domain-lookup", "ip-lookup"]),
+  tool("cidr-calculator", "CIDR Calculator", "CIDR/子网计算器", "network", "在浏览器本地计算 IPv4 CIDR 的网络地址、广播地址、可用范围、地址数量、子网掩码和通配符掩码。", ["CIDR计算器", "子网计算器", "IPv4掩码", "广播地址"], ["输入 IPv4 地址与 CIDR 前缀。", "计算网络边界、可用范围和地址数量。", "查看二进制结果并复制用于网络配置。"], ["ip-lookup", "dns-lookup", "domain-lookup", "ssl-certificate"]),
   tool("json-format", "JSON Formatter", "JSON 格式化工具", "developer", "Format, minify, and validate JSON text for API debugging and data cleanup.", ["json formatter", "json beautifier", "json validator", "JSON 格式化"], ["Paste JSON text.", "Format, compress, or validate it.", "Copy the cleaned output or inspect the error position."], ["javascript-formatter", "sql-formatter", "jwt-parser", "json-to-csv"], ARTICLE_BY_TOPIC.json),
   tool("json-to-csv", "JSON to CSV", "JSON 转 CSV 工具", "developer", "Convert an array of JSON objects into CSV text for spreadsheets and reports.", ["json to csv", "csv converter", "JSON 转 CSV"], ["Paste a JSON object array.", "Convert it to CSV.", "Copy the table text into a spreadsheet or file."], ["json-format", "text-stats", "batch-replace"], ARTICLE_BY_TOPIC.json),
   tool("url-parser", "URL Parser", "URL 解析器", "developer", "Break a URL into protocol, host, path, query parameters, and hash fragments.", ["url parser", "query parser", "link analyzer", "URL 解析"], ["Paste a full URL.", "Parse each URL component.", "Copy query parameters or inspect tracking fields."], ["url-encode", "utm-analyzer", "dns-lookup"], ARTICLE_BY_TOPIC.utm),

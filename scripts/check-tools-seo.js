@@ -9,7 +9,7 @@ const { articles } = require("../src/content/articles");
 const { publicRoutes } = require("../src/config/publicRoutes");
 
 const expectedCategories = {
-  network: ["ip-lookup", "domain-lookup", "dns-lookup", "postcode-lookup", "http-headers", "http-status-code"],
+  network: ["ip-lookup", "domain-lookup", "dns-lookup", "postcode-lookup", "http-headers", "http-status-code", "ssl-certificate", "cidr-calculator"],
   developer: ["json-format", "json-to-csv", "url-parser", "base64", "timestamp", "uuid-generator", "hash-generator", "regex-tester", "jwt-parser", "cron-parser", "javascript-formatter", "css-formatter", "html-formatter", "sql-formatter"],
   marketing: ["utm-builder", "utm-analyzer", "keyword-grouper"],
   text: ["text-stats", "text-dedupe-sort", "character-limit", "batch-replace", "case-converter"],
@@ -21,8 +21,10 @@ const requiredRelatedTools = {
   "ip-lookup": ["domain-lookup", "dns-lookup", "url-parser"],
   "domain-lookup": ["ip-lookup", "dns-lookup", "url-parser"],
   "dns-lookup": ["domain-lookup", "ip-lookup"],
-  "http-headers": ["http-status-code", "dns-lookup", "domain-lookup", "ip-lookup"],
+  "http-headers": ["ssl-certificate", "http-status-code", "dns-lookup", "domain-lookup", "ip-lookup"],
   "http-status-code": ["http-headers", "domain-lookup", "dns-lookup"],
+  "ssl-certificate": ["http-headers", "dns-lookup", "domain-lookup", "ip-lookup"],
+  "cidr-calculator": ["ip-lookup", "dns-lookup", "domain-lookup"],
   "json-format": ["javascript-formatter", "sql-formatter", "jwt-parser"],
   base64: ["json-format", "url-encode", "jwt-parser"],
   "jwt-parser": ["javascript-formatter", "json-format"],

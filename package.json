@@ -1,6 +1,6 @@
 {
   "name": "toolsbar",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "实用工具吧是一个免费的在线工具箱，提供 IP 查询、JSON 格式化、URL 编码、Base64 转换、时间戳转换等常用工具。",
   "scripts": {
@@ -12,10 +12,11 @@
     "release": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/ship.ps1",
     "articles": "node scripts/generate-articles.js",
     "sitemap": "npm run articles && node scripts/generate-sitemap.js",
-    "check": "node scripts/check-tool-platform.js && node scripts/check-code-formatters.js && node scripts/check-formatter-performance.js && node scripts/check-http-tools.js && node scripts/smoke-test.js",
+    "check": "node scripts/check-tool-platform.js && node scripts/check-code-formatters.js && node scripts/check-formatter-performance.js && node scripts/check-http-tools.js && node scripts/check-network-tools.js && node scripts/smoke-test.js",
     "formatter:check": "node scripts/check-code-formatters.js",
     "formatter:performance": "node scripts/check-formatter-performance.js",
     "http:check": "node scripts/check-http-tools.js",
+    "network:check": "node scripts/check-network-tools.js",
     "tool:new": "node scripts/create-tool.js",
     "tool:check": "node scripts/check-tool-platform.js",
     "seo:structure": "node scripts/check-tools-seo.js",

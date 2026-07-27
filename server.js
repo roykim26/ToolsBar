@@ -5,6 +5,7 @@ const dns = require("node:dns").promises;
 const { URL, domainToASCII } = require("node:url");
 const { lookupIp } = require("./src/services/ipLookup");
 const { inspectHttpHeaders } = require("./src/services/httpHeadersInspector");
+const { inspectSslCertificate } = require("./src/services/sslCertificateInspector");
 const { enhancePageHtml } = require("./src/services/pageEnhancer");
 const { siteConfig, renderTemplate } = require("./src/config/siteConfig");
 const { publicRoutes } = require("./src/config/publicRoutes");
@@ -229,6 +230,33 @@ async function handleApi(req, res, url) {
         ok: false,
         message: error.message || "HTTP Headers 检测失败，请稍后重试。",
         code: error.publicCode || "REQUEST_FAILED"
+      });
+    }
+    return;
+  }
+
+  if (url.pathname === "/api/ssl-certificate") {
+    try {
+      const result = await inspectSslCertificate(url.searchParams.get("target") || "");
+      sendJson(res, 200, { ok: true, data: result });
+    } catch (error) {
+      const clientErrors = new Set([
+        "INVALID_TARGET",
+        "UNSUPPORTED_PROTOCOL",
+        "URL_CREDENTIALS_BLOCKED",
+        "PORT_BLOCKED",
+        "PRIVATE_TARGET"
+      ]);
+      const timeoutErrors = new Set(["REQUEST_TIMEOUT", "DNS_LOOKUP_TIMEOUT"]);
+      const statusCode = timeoutErrors.has(error.publicCode)
+        ? 504
+        : clientErrors.has(error.publicCode)
+          ? 400
+          : 502;
+      sendJson(res, statusCode, {
+        ok: false,
+        message: error.message || "SSL 证书检测失败，请稍后重试。",
+        code: error.publicCode || "CERTIFICATE_FAILED"
       });
     }
     return;
@@ -584,6 +612,13 @@ function logError(error, context = {}) {
   }
 }
 
+function logApiError(error, pathName) {
+  logError(
+    { message: "Unhandled API error", stack: "" },
+    { path: pathName, code: error?.publicCode || "UNHANDLED_API_ERROR" }
+  );
+}
+
 function createServer() {
   return http.createServer((req, res) => {
   const url = new URL(req.url, SITE_ORIGIN);
@@ -604,7 +639,8 @@ function createServer() {
 
   if (url.pathname.startsWith("/api/")) {
     handleApi(req, res, url).catch((error) => {
-      logError(error, { path: url.pathname, clientIp: getClientIp(req) });
+      // API logs intentionally exclude query strings, request headers, and request bodies.
+      logApiError(error, url.pathname);
       sendJson(res, 500, { ok: false, message: "服务暂时不可用，请稍后再试。" });
     });
     return;

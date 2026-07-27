@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CIDR子网计算器 - IPv4网络与掩码计算 | {{SITE_NAME}}</title>
+    <meta name="description" content="输入IPv4地址与CIDR前缀，计算网络地址、广播地址、可用范围、地址数量、子网掩码、通配符掩码和二进制表示。" />
+    <meta name="keywords" content="CIDR计算器,子网计算器,IPv4子网掩码,网络地址,广播地址,通配符掩码" />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="{{SITE_ORIGIN}}/tools/cidr-calculator" />
+    <link rel="stylesheet" href="/assets/styles.css?v=20260727network2" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="/" aria-label="{{SITE_NAME}} 首页"><span class="brand-mark">{{SITE_BRAND_MARK}}</span><span class="brand-name">{{SITE_NAME}}</span></a>
+        <nav class="primary-nav" aria-label="主导航"></nav>
+        <div class="header-actions"><details class="nav-menu"><summary>全部工具</summary><div class="menu-panel"></div></details><a class="about-link" href="/about">关于本站</a></div>
+      </div>
+    </header>
+    <main>
+      <section class="tool-hero cidr-tool-hero">
+        <div class="section hero-shell">
+          <div class="hero-title">
+            <p class="eyebrow">网络查询 · IPv4规划</p>
+            <h1>CIDR/子网计算器</h1>
+            <p>根据 IPv4/CIDR 快速计算网络边界、地址范围、掩码与二进制表示，所有计算均在浏览器本地完成。</p>
+          </div>
+          <section class="tool-panel cidr-workbench" aria-label="CIDR子网计算器">
+            <form id="cidrForm">
+              <div class="lookup-form">
+                <label for="cidrInput">IPv4 地址与 CIDR</label>
+                <div class="search-row">
+                  <input id="cidrInput" type="text" inputmode="decimal" autocomplete="off" placeholder="192.168.1.10/24" required />
+                  <button type="submit">计算子网</button>
+                </div>
+              </div>
+              <div class="json-toolbar">
+                <button id="cidrSample" class="secondary-button" type="button">载入示例</button>
+                <button id="cidrCopy" class="secondary-button" type="button" disabled>复制结果</button>
+                <button id="cidrClear" class="secondary-button" type="button">清空</button>
+              </div>
+              <p class="form-tip">支持 /0 至 /32；/31 按点对点网络处理，/32 表示单个主机地址。</p>
+            </form>
+            <p id="cidrStatus" class="json-status" role="status" aria-live="polite" hidden></p>
+            <section id="cidrResult" class="cidr-result" hidden>
+              <div class="cidr-summary-grid">
+                <article><span>网络地址</span><strong id="cidrNetwork">-</strong></article>
+                <article><span>广播地址</span><strong id="cidrBroadcast">-</strong></article>
+                <article><span>地址总数</span><strong id="cidrTotal">-</strong><small id="cidrUsableCount">-</small></article>
+              </div>
+              <dl class="cidr-details">
+                <div><dt>可用地址范围</dt><dd id="cidrUsableRange">-</dd></div>
+                <div><dt>子网掩码</dt><dd id="cidrMask">-</dd></div>
+                <div><dt>通配符掩码</dt><dd id="cidrWildcard">-</dd></div>
+              </dl>
+              <section class="cidr-binary-section" aria-labelledby="cidrBinaryTitle">
+                <div class="http-result-heading"><div><p class="eyebrow">二进制</p><h2 id="cidrBinaryTitle">32位地址表示</h2></div></div>
+                <div id="cidrBinaryRows" class="cidr-binary-rows"></div>
+              </section>
+            </section>
+          </section>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer"><span>© {{COPYRIGHT_YEAR}} {{SITE_NAME}}</span><a href="/privacy">隐私政策</a><a href="/disclaimer">免责声明</a><a href="/about">关于本站</a>{{ICP_BEIAN_HTML}}{{PUBLIC_SECURITY_BEIAN_HTML}}</footer>
+    <script src="/assets/cidr-calculator-engine.js" defer></script>
+    <script src="/assets/cidr-calculator.js" defer></script>
+    <script src="/assets/app.js" defer></script>
+    {{ANALYTICS_SNIPPET}}
+  </body>
+</html>

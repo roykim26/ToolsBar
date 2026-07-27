@@ -1,7 +1,13 @@
 const http = require("node:http");
 const https = require("node:https");
-const dns = require("node:dns").promises;
-const net = require("node:net");
+const {
+  isBlockedAddress,
+  publicError,
+  resolvePublicHost,
+  stripIpv6Brackets,
+  validatePublicHostname,
+  validateResolvedAddresses
+} = require("./networkTargetPolicy");
 
 const MAX_REDIRECTS = 5;
 const REQUEST_TIMEOUT_MS = 8_000;
@@ -159,98 +165,10 @@ function validateTargetUrl(input) {
     throw publicError("仅允许访问标准 HTTP/HTTPS 端口。", "PORT_BLOCKED");
   }
 
-  const hostname = stripIpv6Brackets(target.hostname).toLowerCase().replace(/\.$/, "");
-  if (
-    !hostname ||
-    hostname === "localhost" ||
-    hostname.endsWith(".localhost") ||
-    hostname.endsWith(".local") ||
-    hostname.endsWith(".internal") ||
-    hostname.endsWith(".home")
-  ) {
-    throw publicError("该地址属于本地或内部网络，禁止访问。", "PRIVATE_TARGET");
-  }
-  if (net.isIP(hostname) && isBlockedAddress(hostname)) {
-    throw publicError("该 IP 属于内网、环回、保留或云元数据地址，禁止访问。", "PRIVATE_TARGET");
-  }
+  validatePublicHostname(target.hostname);
 
   target.hash = "";
   return target;
-}
-
-async function resolvePublicHost(hostname) {
-  const normalized = stripIpv6Brackets(hostname);
-  if (net.isIP(normalized)) {
-    return [{ address: normalized, family: net.isIP(normalized) }];
-  }
-
-  let addresses;
-  try {
-    addresses = await dns.lookup(normalized, { all: true, verbatim: true });
-  } catch (error) {
-    throw publicError("域名解析失败，请检查地址后重试。", "DNS_LOOKUP_FAILED");
-  }
-  if (!addresses.length) throw publicError("域名没有可用的 IP 地址。", "DNS_LOOKUP_FAILED");
-  return addresses;
-}
-
-function validateResolvedAddresses(addresses) {
-  if (!Array.isArray(addresses) || addresses.length === 0) {
-    throw publicError("域名没有可用的 IP 地址。", "DNS_LOOKUP_FAILED");
-  }
-  if (addresses.some((entry) => !entry?.address || isBlockedAddress(entry.address))) {
-    throw publicError("目标解析到内网、环回、保留或云元数据地址，禁止访问。", "PRIVATE_TARGET");
-  }
-}
-
-function isBlockedAddress(address) {
-  const value = stripIpv6Brackets(String(address || "")).toLowerCase();
-  const family = net.isIP(value);
-  if (family === 4) return isBlockedIpv4(value);
-  if (family === 6) return isBlockedIpv6(value);
-  return true;
-}
-
-function isBlockedIpv4(address) {
-  const parts = address.split(".").map(Number);
-  if (parts.length !== 4 || parts.some((part) => !Number.isInteger(part) || part < 0 || part > 255)) return true;
-  const [a, b, c] = parts;
-  return (
-    a === 0 ||
-    a === 10 ||
-    a === 127 ||
-    (a === 100 && b >= 64 && b <= 127) ||
-    (a === 169 && b === 254) ||
-    (a === 172 && b >= 16 && b <= 31) ||
-    (a === 192 && b === 0 && c === 0) ||
-    (a === 192 && b === 0 && c === 2) ||
-    (a === 192 && b === 88 && c === 99) ||
-    (a === 192 && b === 168) ||
-    (a === 198 && (b === 18 || b === 19)) ||
-    (a === 198 && b === 51 && c === 100) ||
-    (a === 203 && b === 0 && c === 113) ||
-    a >= 224
-  );
-}
-
-function isBlockedIpv6(address) {
-  const normalized = address.toLowerCase();
-  if (normalized === "::" || normalized === "::1") return true;
-
-  const mapped = normalized.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/);
-  if (mapped) return isBlockedIpv4(mapped[1]);
-
-  const first = parseInt(normalized.split(":")[0] || "0", 16);
-  if (!Number.isFinite(first)) return true;
-  const isGlobalUnicast = first >= 0x2000 && first <= 0x3fff;
-  if (!isGlobalUnicast) return true;
-  return (
-    normalized.startsWith("2001:db8:") ||
-    normalized === "2001:db8::" ||
-    normalized.startsWith("2001:2:") ||
-    normalized.startsWith("2001:10:") ||
-    normalized.startsWith("2002:")
-  );
 }
 
 function requestHeaders(target, resolvedAddress, options) {
@@ -322,16 +240,6 @@ function classifyHeaders(allHeaders) {
 function getHeaderValue(headers, name) {
   const value = headers?.[name.toLowerCase()];
   return Array.isArray(value) ? value[0] : value ? String(value) : "";
-}
-
-function stripIpv6Brackets(value) {
-  return String(value || "").replace(/^\[|\]$/g, "");
-}
-
-function publicError(message, code) {
-  const error = new Error(message);
-  error.publicCode = code;
-  return error;
 }
 
 module.exports = {

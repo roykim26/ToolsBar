@@ -86,7 +86,16 @@ async function run() {
   const postcodeTool = await request("/tools/postcode-lookup");
   const httpHeadersTool = await request("/tools/http-headers");
   const httpStatusTool = await request("/tools/http-status-code");
+  const sslTool = await request("/tools/ssl-certificate");
+  const cidrTool = await request("/tools/cidr-calculator");
   const blockedHeadersApi = await request("/api/http-headers?url=http%3A%2F%2F127.0.0.1%2F", { "x-forwarded-for": "203.0.113.3" });
+  const blockedSslApi = await request("/api/ssl-certificate?target=127.0.0.1", { "x-forwarded-for": "203.0.113.4" });
+  const repeatedBlockedSsl = await Promise.all(
+    Array.from({ length: 12 }, (_, index) =>
+      request("/api/ssl-certificate?target=169.254.169.254", { "x-forwarded-for": `203.0.114.${index + 1}` })
+    )
+  );
+  const healthAfterNetworkFailures = await request("/healthz");
   const privacy = await request("/privacy");
   const robots = await request("/robots.txt");
   const adsTxt = await request("/ads.txt");
@@ -142,6 +151,35 @@ async function run() {
     !blockedHeadersApi.body.includes("禁止访问")
   ) {
     throw new Error("HTTP Headers API SSRF 防护检查失败");
+  }
+
+  if (
+    sslTool.status !== 200 ||
+    !sslTool.body.includes("SSL证书检测") ||
+    !sslTool.body.includes("sslForm") ||
+    !sslTool.body.includes("/assets/ssl-certificate.js") ||
+    sslTool.body.includes("{{SITE_NAME}}")
+  ) {
+    throw new Error("SSL证书检测页面检查失败");
+  }
+
+  if (
+    cidrTool.status !== 200 ||
+    !cidrTool.body.includes("CIDR/子网计算器") ||
+    !cidrTool.body.includes("cidrForm") ||
+    !cidrTool.body.includes("/assets/cidr-calculator-engine.js") ||
+    cidrTool.body.includes("{{SITE_NAME}}")
+  ) {
+    throw new Error("CIDR子网计算器页面检查失败");
+  }
+
+  if (
+    blockedSslApi.status !== 400 ||
+    !blockedSslApi.body.includes("PRIVATE_TARGET") ||
+    repeatedBlockedSsl.some((response) => response.status !== 400 || !response.body.includes("PRIVATE_TARGET")) ||
+    healthAfterNetworkFailures.status !== 200
+  ) {
+    throw new Error("SSL API SSRF 或连续异常稳定性检查失败");
   }
 
   if (

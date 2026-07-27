@@ -45,6 +45,14 @@
     <lastmod>2026-07-27</lastmod>
   </url>
   <url>
+    <loc>{{SITE_ORIGIN}}/tools/ssl-certificate</loc>
+    <lastmod>2026-07-27</lastmod>
+  </url>
+  <url>
+    <loc>{{SITE_ORIGIN}}/tools/cidr-calculator</loc>
+    <lastmod>2026-07-27</lastmod>
+  </url>
+  <url>
     <loc>{{SITE_ORIGIN}}/tools/json-format</loc>
     <lastmod>2026-07-24</lastmod>
   </url>
