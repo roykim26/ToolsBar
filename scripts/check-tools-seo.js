@@ -14,13 +14,13 @@ const expectedCategories = {
   marketing: ["utm-builder", "utm-analyzer", "keyword-grouper"],
   text: ["text-stats", "text-dedupe-sort", "character-limit", "batch-replace", "case-converter"],
   converter: ["currency-converter", "timezone-converter", "color-converter", "url-encode"],
-  productivity: ["qr-generator", "password-generator", "mbti-test", "running-pace-calculator"]
+  productivity: ["qr-generator", "password-generator", "mbti-test", "running-pace-calculator", "teleprompter"]
 };
 
 const requiredRelatedTools = {
-  "ip-lookup": ["domain-lookup", "dns-lookup", "url-parser"],
-  "domain-lookup": ["ip-lookup", "dns-lookup", "url-parser"],
-  "dns-lookup": ["domain-lookup", "ip-lookup"],
+  "ip-lookup": ["domain-lookup", "dns-lookup", "cidr-calculator", "ssl-certificate"],
+  "domain-lookup": ["ip-lookup", "dns-lookup", "http-headers", "ssl-certificate"],
+  "dns-lookup": ["domain-lookup", "ip-lookup", "http-headers", "ssl-certificate"],
   "http-headers": ["ssl-certificate", "http-status-code", "dns-lookup", "domain-lookup", "ip-lookup"],
   "http-status-code": ["http-headers", "domain-lookup", "dns-lookup"],
   "ssl-certificate": ["http-headers", "dns-lookup", "domain-lookup", "ip-lookup"],
@@ -35,7 +35,8 @@ const requiredRelatedTools = {
   "html-formatter": ["regex-tester", "json-format"],
   "sql-formatter": ["json-format", "cron-parser", "regex-tester"],
   "utm-builder": ["utm-analyzer", "url-parser", "keyword-grouper"],
-  "text-stats": ["character-limit", "text-dedupe-sort", "case-converter"]
+  "text-stats": ["character-limit", "text-dedupe-sort", "case-converter"],
+  teleprompter: ["text-stats", "character-limit", "running-pace-calculator", "qr-generator"]
 };
 
 const requiredArticleToolBindings = {

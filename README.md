@@ -1,6 +1,6 @@
 # ToolsBar
 
-ToolsBar 是一个中文在线查询与实用工具集。v0.4.0 当前提供 38 个工具，包括 IP、域名、DNS、邮编、HTTP Headers、HTTP 状态码、SSL 证书与 CIDR 子网查询，JavaScript、CSS、HTML、SQL 与 JSON 格式化，以及编码转换、正则、JWT、Cron、文本、营销和效率工具。代码格式化在浏览器 Web Worker 中完成，支持文件拖放、布局切换、错误行号定位、草稿恢复、复制和下载。
+ToolsBar 是一个中文在线查询与实用工具集。v0.4.0 当前提供 39 个工具，包括 IP、域名、DNS、邮编、HTTP Headers、HTTP 状态码、SSL 证书与 CIDR 子网查询，JavaScript、CSS、HTML、SQL 与 JSON 格式化，以及提词器、编码转换、正则、JWT、Cron、文本、营销和效率工具。代码格式化在浏览器 Web Worker 中完成，支持文件拖放、布局切换、错误行号定位、草稿恢复、复制和下载。
 
 ## 本地运行
 
@@ -26,7 +26,7 @@ npm run sitemap
 
 `check` 会检查首页、IP 查询接口、本机 IP 接口、限流和安全响应头。
 
-同时会检查 38 个工具页面、公共模板、首页入口、文章、导航和 Sitemap；四个代码格式化工具分别至少执行 10 个自动化用例，并检查接近 1 MB 输入的处理性能与主线程隔离；网络工具专项检查覆盖共享 SSRF 防护、SSL 错误分类、请求超时、连续异常稳定性、CIDR 计算和本地状态码知识库。
+同时会检查 39 个工具页面、公共模板、首页入口、文章、导航和 Sitemap；四个代码格式化工具分别至少执行 10 个自动化用例，并检查接近 1 MB 输入的处理性能与主线程隔离；网络工具专项检查覆盖共享 SSRF 防护、SSL 错误分类、请求超时、连续异常稳定性、CIDR 计算和本地状态码知识库；提词器专项检查覆盖滚动计算、快捷键、参数边界、安全渲染、导入、触摸、镜像和全屏控制。
 
 `preflight` 会检查上线必需文件是否存在，例如 IP 数据库文件、首页、sitemap 和 robots。
 
@@ -39,6 +39,7 @@ npm run formatter:check
 npm run formatter:performance
 npm run http:check
 npm run network:check
+npm run teleprompter:check
 ```
 
 ## 关键环境变量

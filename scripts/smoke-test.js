@@ -88,6 +88,7 @@ async function run() {
   const httpStatusTool = await request("/tools/http-status-code");
   const sslTool = await request("/tools/ssl-certificate");
   const cidrTool = await request("/tools/cidr-calculator");
+  const teleprompterTool = await request("/tools/teleprompter");
   const blockedHeadersApi = await request("/api/http-headers?url=http%3A%2F%2F127.0.0.1%2F", { "x-forwarded-for": "203.0.113.3" });
   const blockedSslApi = await request("/api/ssl-certificate?target=127.0.0.1", { "x-forwarded-for": "203.0.113.4" });
   const repeatedBlockedSsl = await Promise.all(
@@ -171,6 +172,17 @@ async function run() {
     cidrTool.body.includes("{{SITE_NAME}}")
   ) {
     throw new Error("CIDR子网计算器页面检查失败");
+  }
+
+  if (
+    teleprompterTool.status !== 200 ||
+    !teleprompterTool.body.includes("在线提词器") ||
+    !teleprompterTool.body.includes("teleprompterScript") ||
+    !teleprompterTool.body.includes("/assets/teleprompter-engine.js") ||
+    !teleprompterTool.body.includes("/assets/teleprompter.js") ||
+    teleprompterTool.body.includes("{{SITE_NAME}}")
+  ) {
+    throw new Error("在线提词器页面检查失败");
   }
 
   if (

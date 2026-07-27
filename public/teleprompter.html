@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>在线提词器 - 自动滚动、镜像与全屏 | {{SITE_NAME}}</title>
+    <meta name="description" content="免费在线提词器，支持文稿编辑、自动滚动、暂停继续、速度与字号调节、镜像、全屏、键盘和触摸控制、TXT导入及浏览器本地保存。" />
+    <meta name="keywords" content="在线提词器,提词器网页版,自动滚动提词器,镜像提词器,全屏提词器,口播提词" />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="{{SITE_ORIGIN}}/tools/teleprompter" />
+    <link rel="stylesheet" href="/assets/styles.css?v=20260727teleprompter2" />
+  </head>
+  <body class="teleprompter-page">
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="/" aria-label="{{SITE_NAME}} 首页"><span class="brand-mark">{{SITE_BRAND_MARK}}</span><span class="brand-name">{{SITE_NAME}}</span></a>
+        <nav class="primary-nav" aria-label="主导航"></nav>
+        <div class="header-actions"><details class="nav-menu"><summary>全部工具</summary><div class="menu-panel"></div></details><a class="about-link" href="/about">关于本站</a></div>
+      </div>
+    </header>
+    <main>
+      <section class="teleprompter-hero">
+        <div class="section">
+          <p class="eyebrow">效率工具 · 口播辅助</p>
+          <h1>在线提词器</h1>
+          <p>编辑或导入文稿，按自己的节奏自动滚动。支持全屏、镜像、键盘和触摸控制，文稿仅保存在当前浏览器。</p>
+        </div>
+      </section>
+      <section class="section teleprompter-workspace" aria-label="在线提词器工作台">
+        <aside class="teleprompter-editor-panel">
+          <div class="teleprompter-panel-head">
+            <div><p class="eyebrow">文稿</p><h2>编辑提词内容</h2></div>
+            <div class="teleprompter-editor-actions">
+              <label class="secondary-button teleprompter-import-label" for="teleprompterImport">导入 TXT</label>
+              <input id="teleprompterImport" type="file" accept=".txt,text/plain" hidden />
+              <button id="teleprompterClear" class="secondary-button" type="button">清空</button>
+            </div>
+          </div>
+          <textarea id="teleprompterScript" spellcheck="true" placeholder="在这里输入提词文稿……&#10;&#10;提示：使用短句和自然换行，口播时更容易跟读。"></textarea>
+          <p class="form-tip">文稿会自动保存在浏览器本地。TXT 文件最大 1MB，不会上传到服务器。</p>
+
+          <section class="teleprompter-settings" aria-labelledby="teleprompterSettingsTitle">
+            <div class="teleprompter-settings-head"><h2 id="teleprompterSettingsTitle">显示设置</h2><span>自动保存</span></div>
+            <label>
+              <span>滚动速度 <output id="teleprompterSpeedValue">55 px/s</output></span>
+              <input id="teleprompterSpeed" type="range" min="10" max="240" step="5" value="55" />
+            </label>
+            <label>
+              <span>字号 <output id="teleprompterFontSizeValue">48 px</output></span>
+              <input id="teleprompterFontSize" type="range" min="24" max="100" step="2" value="48" />
+            </label>
+            <label>
+              <span>行距 <output id="teleprompterLineHeightValue">1.6</output></span>
+              <input id="teleprompterLineHeight" type="range" min="1.1" max="2.6" step="0.1" value="1.6" />
+            </label>
+            <label>
+              <span>内容宽度 <output id="teleprompterWidthValue">78%</output></span>
+              <input id="teleprompterWidth" type="range" min="40" max="100" step="2" value="78" />
+            </label>
+            <div class="teleprompter-color-grid">
+              <label for="teleprompterTextColor"><span>字体颜色</span><input id="teleprompterTextColor" type="color" value="#f8fafc" /></label>
+              <label for="teleprompterBackgroundColor"><span>背景颜色</span><input id="teleprompterBackgroundColor" type="color" value="#071015" /></label>
+            </div>
+          </section>
+        </aside>
+
+        <section id="teleprompterStage" class="teleprompter-stage" aria-label="提词播放区域">
+          <div class="teleprompter-stage-toolbar">
+            <div class="teleprompter-playback-actions">
+              <button id="teleprompterPlay" type="button" aria-pressed="false">开始</button>
+              <button id="teleprompterRestart" class="secondary-button" type="button">重新开始</button>
+            </div>
+            <div class="teleprompter-view-actions">
+              <button id="teleprompterMirror" class="secondary-button" type="button" aria-pressed="false">镜像</button>
+              <button id="teleprompterFullscreen" class="secondary-button" type="button" aria-pressed="false">全屏</button>
+            </div>
+          </div>
+          <div id="teleprompterViewport" class="teleprompter-viewport" tabindex="0" aria-label="提词文稿，轻触开始或暂停，上下拖动手动滚动">
+            <div id="teleprompterContent" class="teleprompter-content"></div>
+          </div>
+          <div class="teleprompter-stage-footer">
+            <span>轻触播放区：开始/暂停</span>
+            <span>上下拖动：手动滚动</span>
+          </div>
+        </section>
+      </section>
+      <p id="teleprompterStatus" class="section json-status teleprompter-status" role="status" aria-live="polite" hidden></p>
+
+      <section class="section teleprompter-shortcuts" aria-labelledby="teleprompterShortcutsTitle">
+        <div><p class="eyebrow">快捷键</p><h2 id="teleprompterShortcutsTitle">不离开镜头也能控制</h2></div>
+        <dl>
+          <div><dt><kbd>空格</kbd></dt><dd>开始 / 暂停 / 继续</dd></div>
+          <div><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>提高 / 降低速度</dd></div>
+          <div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>手动前后滚动</dd></div>
+          <div><dt><kbd>R</kbd></dt><dd>重新开始</dd></div>
+          <div><dt><kbd>Esc</kbd></dt><dd>退出全屏</dd></div>
+        </dl>
+      </section>
+    </main>
+    <footer class="site-footer"><span>© {{COPYRIGHT_YEAR}} {{SITE_NAME}}</span><a href="/privacy">隐私政策</a><a href="/disclaimer">免责声明</a><a href="/about">关于本站</a>{{ICP_BEIAN_HTML}}{{PUBLIC_SECURITY_BEIAN_HTML}}</footer>
+    <script src="/assets/teleprompter-engine.js" defer></script>
+    <script src="/assets/teleprompter.js" defer></script>
+    <script src="/assets/app.js" defer></script>
+    {{ANALYTICS_SNIPPET}}
+  </body>
+</html>

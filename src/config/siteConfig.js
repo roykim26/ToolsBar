@@ -13,7 +13,7 @@ const siteConfig = {
   origin: process.env.SITE_ORIGIN || `http://localhost:${PORT}`,
   name: process.env.SITE_NAME || "实用工具吧",
   brandMark: process.env.SITE_BRAND_MARK || '<img src="/assets/logo.png" alt="Toolsbar 在线工具平台" decoding="async" />',
-  stylesVersion: RELEASE_VERSION || process.env.SITE_STYLES_VERSION || "20260724adhide2",
+  stylesVersion: RELEASE_VERSION || process.env.SITE_STYLES_VERSION || "20260727teleprompter2",
   scriptsVersion: RELEASE_VERSION || process.env.SITE_SCRIPTS_VERSION || "20260724adhide2",
   copyrightYear: process.env.SITE_COPYRIGHT_YEAR || "2026",
   icpBeian: process.env.SITE_ICP_BEIAN || "黔ICP备2026012117号-1",
