@@ -97,7 +97,11 @@ function renderTemplate(content, extra = {}) {
     .replace(
       /\/assets\/app\.js\?v=[^"'\s>]+/g,
       `/assets/app.js?v=${siteConfig.scriptsVersion}`
-    );
+    )
+    .replace(/(['"])\/assets\/([^'"?\s>]+\.(js|css))\1/g, (_, quote, assetPath, extension) => {
+      const version = extension === "css" ? siteConfig.stylesVersion : siteConfig.scriptsVersion;
+      return `${quote}/assets/${assetPath}?v=${version}${quote}`;
+    });
 }
 
 module.exports = { siteConfig, renderTemplate };
