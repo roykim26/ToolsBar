@@ -15,6 +15,26 @@ const {
   getToolsByCategory
 } = require("../src/config/toolsSeo");
 
+const bingShortDescriptionRoutes = [
+  "/tools/ip-lookup",
+  "/tools/postcode-lookup",
+  "/",
+  "/tools/domain-lookup",
+  "/tools/mbti-test",
+  "/tools/network",
+  "/articles/jwt-three-parts-explained",
+  "/articles/unix-timestamp-10-vs-13",
+  "/articles",
+  "/disclaimer",
+  "/privacy"
+];
+
+const bingShortTitleRoutes = [
+  "/articles",
+  "/disclaimer",
+  "/privacy"
+];
+
 const server = createServer();
 
 run()
@@ -97,6 +117,18 @@ async function run() {
   const broken = allPublicPages.filter(({ page }) => page.status !== 200);
   assert(broken.length === 0, `Public route availability check failed: ${broken.map((item) => `${item.route}=${item.page.status}`).join(", ")}`);
 
+  for (const route of bingShortDescriptionRoutes) {
+    const publicPage = allPublicPages.find((item) => item.route === route);
+    const description = getMetaDescription(publicPage?.page.body || "");
+    assert(description.length >= 80, `${route} has a short meta description (${description.length} characters).`);
+  }
+
+  for (const route of bingShortTitleRoutes) {
+    const publicPage = allPublicPages.find((item) => item.route === route);
+    const title = getTagContent(publicPage?.page.body || "", "title");
+    assert(title.length >= 24, `${route} has a short title (${title.length} characters).`);
+  }
+
   console.log(`Final SEO audit passed: ${toolsSeo.length} tools, ${toolDirectoryPages.length} directory pages, ${articles.length} articles, ${publicRoutes.size} public routes.`);
 }
 
@@ -118,8 +150,26 @@ function countOccurrences(value, pattern) {
 }
 
 function hasNonEmptyTag(html, tagName) {
+  return Boolean(getTagContent(html, tagName));
+}
+
+function getTagContent(html, tagName) {
   const match = html.match(new RegExp(`<${tagName}[^>]*>(.*?)</${tagName}>`, "is"));
-  return Boolean(match && match[1].trim());
+  return match ? decodeHtml(match[1]).trim() : "";
+}
+
+function getMetaDescription(html) {
+  const match = html.match(/<meta\s+name=["']description["']\s+content=["']([^"']*)["'][^>]*>/i);
+  return match ? decodeHtml(match[1]).trim() : "";
+}
+
+function decodeHtml(value) {
+  return value
+    .replaceAll("&quot;", '"')
+    .replaceAll("&#39;", "'")
+    .replaceAll("&lt;", "<")
+    .replaceAll("&gt;", ">")
+    .replaceAll("&amp;", "&");
 }
 
 function hasNativeRelatedToolsBlock(html) {

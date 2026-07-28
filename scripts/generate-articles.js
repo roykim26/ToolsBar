@@ -41,12 +41,12 @@ const articleDir = path.join(publicDir, "articles");
 
 validateContent();
 fs.mkdirSync(articleDir, { recursive: true });
-fs.writeFileSync(path.join(publicDir, "articles.html"), renderArticleIndex(), "utf8");
+fs.writeFileSync(path.join(publicDir, "articles.html"), cleanGeneratedHtml(renderArticleIndex()), "utf8");
 
 for (const article of articles) {
   fs.writeFileSync(
     path.join(articleDir, `${article.slug}.html`),
-    renderArticlePage(article),
+    cleanGeneratedHtml(renderArticlePage(article)),
     "utf8"
   );
 }
@@ -91,6 +91,10 @@ function validateContent() {
   }
 }
 
+function cleanGeneratedHtml(html) {
+  return String(html).replace(/[ \t]+$/gm, "");
+}
+
 function renderArticleIndex() {
   const cards = articles
     .slice()
@@ -108,8 +112,8 @@ function renderArticleIndex() {
   }));
 
   return renderShell({
-    title: `文章指南 - {{SITE_NAME}}`,
-    description: "实用工具吧文章指南，提供开发调试、网络排查、运营增长和文本处理的实用教程。",
+    title: `在线工具文章指南 - 开发调试、网络排查与运营教程 | {{SITE_NAME}}`,
+    description: "实用工具吧文章指南，围绕开发调试、网络排查、运营推广和文本处理整理可直接应用的教程。内容涵盖 JSON、时间戳、Base64、JWT、DNS、UTM、Cron、正则、密码与二维码等常见问题，并配有排查步骤、示例、注意事项和相关免费在线工具入口。",
     canonical: "{{SITE_ORIGIN}}/articles",
     bodyClass: "articles-page",
     structuredData: {

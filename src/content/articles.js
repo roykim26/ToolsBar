@@ -74,7 +74,7 @@ const articles = [
   {
     slug: "unix-timestamp-10-vs-13",
     title: "Unix 时间戳 10 位和 13 位有什么区别？",
-    description: "解释秒级与毫秒级 Unix 时间戳的区别、识别方法、换算规则以及常见时区误区。",
+    description: "详解 10 位秒级与 13 位毫秒级 Unix 时间戳的区别，介绍按位数和数量级识别单位、秒与毫秒互转、日期格式化及接口联调方法，并说明时间戳本身为何不含时区、出现 1970 年或固定相差 8 小时时应如何排查。",
     category: "productivity",
     publishedAt: "2026-07-20",
     updatedAt: "2026-07-20",
@@ -114,7 +114,7 @@ const articles = [
   {
     slug: "jwt-three-parts-explained",
     title: "JWT 为什么由三段组成？Header、Payload、Signature 详解",
-    description: "介绍 JWT 三段结构、常见声明、解码与验签区别，以及调试 Token 时的安全注意事项。",
+    description: "详解 JWT 为何由 Header、Payload、Signature 三段组成，说明 Base64URL 编码、alg、typ、exp、iat、iss、aud、sub 等常见声明，以及解码和验签的关键区别；并介绍排查 Token 过期、时钟偏差与签名问题时应注意的安全事项。",
     category: "development",
     publishedAt: "2026-07-20",
     updatedAt: "2026-07-20",

@@ -13,7 +13,7 @@
   </head>
   <body class="article-detail-page">
     <header class="site-header"><div class="header-inner"><a class="brand" href="/" aria-label="{{SITE_NAME}} 首页"><span class="brand-mark">{{SITE_BRAND_MARK}}</span><span class="brand-name">{{SITE_NAME}}</span></a><nav class="primary-nav" aria-label="主导航"><a href="/">首页</a><a class="active" href="/articles">文章指南</a></nav><div class="header-actions"><details class="nav-menu"><summary>全部工具</summary><div class="menu-panel" aria-label="工具分类菜单"></div></details><a class="about-link" href="/about">关于本站</a></div></div></header>
-    
+
       <nav class="site-breadcrumbs" aria-label="面包屑"><ol class="section"><li><a href="/">首页</a></li><li class="has-separator"><a href="/articles">文章指南</a></li><li class="has-separator"><span aria-current="page">DNS 中 A、AAAA、CNAME、MX、TXT 记录有什么区别？</span></li></ol></nav>
       <main>
         <article class="article-detail">
@@ -29,12 +29,12 @@
             <aside class="article-toc" aria-label="文章目录"><strong>本文目录</strong><ol><li><a href="#address">A、AAAA 与 CNAME</a></li><li><a href="#mail">MX 与 TXT 的常见用途</a></li><li><a href="#propagation">为什么修改后没有立即生效</a></li><li><a href="#query-path">一次 DNS 查询经过哪些环节</a></li><li><a href="#migration">网站迁移时如何降低解析中断</a></li><li><a href="#dns-checklist">DNS 配置排查清单</a></li></ol></aside>
             <div class="article-body">
               <p class="article-answer">A 和 AAAA 记录把域名指向 IP 地址，CNAME 把名称指向另一个名称，MX 负责邮件投递，TXT 常用于域名验证和邮件安全策略。</p>
-              
+
 <section id="address" class="article-section">
       <h2>A、AAAA 与 CNAME</h2>
       <p>A 记录返回 IPv4 地址，AAAA 记录返回 IPv6 地址。CNAME 不直接保存 IP，而是指定另一个规范域名，解析器会继续查询目标名称。</p>
 <p>同一个主机名通常不应同时配置 CNAME 和其他业务记录。根域名能否使用类似 CNAME 的功能取决于 DNS 服务商提供的 ALIAS 或 ANAME 能力。</p>
-      
+
     </section>
 
 <!-- AD_SLOT:article-inline-01 -->
@@ -42,7 +42,7 @@
       <h2>MX 与 TXT 的常见用途</h2>
       <p>MX 记录指定接收邮件的服务器，并通过优先级决定投递顺序。TXT 可以保存域名所有权验证、SPF、DKIM 和 DMARC 等文本策略。</p>
 <p>邮件配置不能只看 MX。发信信誉和防伪还依赖多项 TXT 记录，配置后应分别查询并检查语法。</p>
-      
+
     </section>
 
 <!-- AD_SLOT:article-inline-02 -->
@@ -50,7 +50,7 @@
       <h2>为什么修改后没有立即生效</h2>
       <p>DNS 记录会被递归解析器和客户端缓存，缓存时间通常受 TTL 影响。修改后不同网络看到新结果的时间可能不同。</p>
 <p>排查时应确认查询的名称、记录类型和权威服务器是否正确，并区分权威结果与本地缓存结果。</p>
-      
+
     </section>
 
 <section id="query-path" class="article-section">
@@ -73,17 +73,17 @@
 <p>如果查询结果与控制台不同，应查看域名 NS 记录，确认注册商实际委派的权威服务器。很多“修改不生效”问题，是在已经不负责该域名解析的旧控制台中进行了修改。</p>
       <ul><li>确认域名 NS 委派</li><li>确认主机名和记录类型</li><li>检查目标值格式</li><li>区分权威结果与缓存结果</li><li>检查 CDN 或代理开关</li></ul>
     </section>
-              <section class="article-tool-cta" aria-labelledby="articleToolsTitle"><p class="eyebrow">立即处理</p><h2 id="articleToolsTitle">使用相关工具</h2><div><a href="/tools/dns-lookup"><strong>DNS 查询</strong><span>查询 A、AAAA、CNAME、MX、TXT、NS 和 SOA 等常见 DNS 记录。</span></a><a href="/tools/domain-lookup"><strong>域名查询</strong><span>解析域名的 IPv4、IPv6、CNAME 和相关 IP 信息，帮助检查解析与站点配置。</span></a><a href="/tools/ip-lookup"><strong>IP 归属地查询</strong><span>查询公网 IP 的地区、城市、运营商和参考位置，适合网络排查与访问来源判断。</span></a></div></section>
+              <section class="article-tool-cta" aria-labelledby="articleToolsTitle"><p class="eyebrow">立即处理</p><h2 id="articleToolsTitle">使用相关工具</h2><div><a href="/tools/dns-lookup"><strong>DNS 查询</strong><span>查询 A、AAAA、CNAME、MX、TXT、NS 和 SOA 等常见 DNS 记录。</span></a><a href="/tools/domain-lookup"><strong>域名查询</strong><span>免费域名查询工具，可解析域名的 IPv4、IPv6 与 CNAME 记录，并展示相关 IP 的归属地和运营商参考信息。适合检查 DNS 是否生效、域名是否指向预期服务器，以及排查更换主机、CDN 或解析配置后出现的网站访问问题。</span></a><a href="/tools/ip-lookup"><strong>IP 归属地查询</strong><span>免费 IP 归属地查询工具，支持 IPv4 和 IPv6 格式识别，可查询公网 IP 对应的国家、省份、城市、区县、运营商与参考位置，并查看当前公网 IP。适合网络故障排查、访问来源判断和代理线路核对；归属地结果仅供参考，不能用于精确定位。</span></a></div></section>
               <section class="article-faq" aria-labelledby="articleFaqTitle"><p class="eyebrow">常见问题</p><h2 id="articleFaqTitle">关于这个问题</h2><div><details open><summary>TTL 越小越好吗？</summary><p>不是。较小 TTL 更新更快，但会增加查询量；稳定后通常可以适当提高。</p></details><details><summary>CNAME 能直接填写 IP 地址吗？</summary><p>不能。CNAME 的目标应是域名，指向 IP 应使用 A 或 AAAA 记录。</p></details></div></section>
               <!-- AD_SLOT:article-end-01 -->
             </div>
           </div>
         </article>
-        <section class="article-related-band" aria-labelledby="relatedArticlesTitle"><div class="section"><div class="article-related-head"><p class="eyebrow">继续阅读</p><h2 id="relatedArticlesTitle">相关文章</h2></div><div class="article-related-grid"><a class="article-related-card" href="/articles/public-ip-vs-private-ip"><span>网络与域名</span><strong>公网 IP 和内网 IP 有什么区别？如何判断与查询</strong><small>解释公网 IP、内网 IP、IPv4 私有地址段和 IPv6 常见地址类型，并给出查询与排查思路。</small></a><a class="article-related-card" href="/articles/domain-resolves-but-site-unreachable"><span>网络与域名</span><strong>域名解析正常但网站打不开？逐层排查 DNS、端口与 HTTPS</strong><small>从 DNS 解析、端口连通、TLS 证书、反向代理和应用状态逐层排查域名可解析但无法访问的问题。</small></a></div></div></section>
+        <section class="article-related-band" aria-labelledby="relatedArticlesTitle"><div class="section"><div class="article-related-head"><p class="eyebrow">继续阅读</p><h2 id="relatedArticlesTitle">相关文章</h2></div><div class="article-related-grid"><a class="article-related-card" href="/articles/public-ip-vs-private-ip"><span>网络与域名</span><strong>公网 IP 和内网 IP 有什么区别？如何判断与查询</strong><small>解释公网 IP、内网 IP、IPv4 私有地址段和 IPv6 常见地址类型，并给出查询与排查思路。</small></a><a class="article-related-card" href="/articles/domain-resolves-but-site-unreachable"><span>网络与域名</span><strong>域名解析正常但网站打不开？逐层排查 DNS、端口与 HTTPS</strong><small>从 DNS 解析、端口连通、TLS 证书、反向代理和应用状态逐层排查域名可解析但无法访问的问题。</small></a><a class="article-related-card" href="/articles/ip-address-lookup-results-guide"><span>网络与域名</span><strong>IP 地址查询结果怎么看？归属地、运营商、公网与代理的判断方法</strong><small>说明 IP 地址查询中的国家、省市、运营商、云服务商和参考位置分别代表什么，解释公网 IP、内网 IP、代理与 CDN 对结果的影响，并提供查询异常来源时的实用判断步骤。</small></a></div></div></section>
       </main>
-    
+
     <footer class="site-footer"><span>© {{COPYRIGHT_YEAR}} {{SITE_NAME}}</span><a href="/privacy">隐私政策</a><a href="/disclaimer">免责声明</a><a href="/about">关于本站</a>{{ICP_BEIAN_HTML}}{{PUBLIC_SECURITY_BEIAN_HTML}}</footer>
     <script src="/assets/app.js?v=20260716nav3"></script>
-    
+
   </body>
 </html>
