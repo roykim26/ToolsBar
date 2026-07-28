@@ -68,20 +68,73 @@ window.addEventListener("DOMContentLoaded", syncHomeCategoryFromLocation);
 initMobileActionToolbars();
 
 initRecentToolTracking();
+initToolFavorites();
 
 function initRecentToolTracking() {
+  const currentTool = getCurrentTool(normalizePath(window.location.pathname));
+  if (currentTool?.href) {
+    saveToolPath(currentTool.href);
+  }
+
   document.addEventListener("click", (event) => {
     const link = event.target.closest?.('a[href^="/tools/"]');
     if (!link) return;
-    try {
-      const storageKey = "tHubRecentTools";
-      const href = link.getAttribute("href");
-      const recent = JSON.parse(localStorage.getItem(storageKey) || "[]");
-      localStorage.setItem(storageKey, JSON.stringify([href, ...recent.filter((path) => path !== href)].slice(0, 4)));
-    } catch (error) {
-      // 本地存储不可用时不影响工具导航。
-    }
+    saveToolPath(link.getAttribute("href"));
   });
+}
+
+function saveToolPath(path) {
+  if (!path) return;
+  try {
+    const storageKey = "tHubRecentTools";
+    const recent = JSON.parse(localStorage.getItem(storageKey) || "[]");
+    localStorage.setItem(storageKey, JSON.stringify([path, ...recent.filter((item) => item !== path)].slice(0, 4)));
+  } catch (error) {
+    // 本地存储不可用时不影响工具导航。
+  }
+}
+
+function initToolFavorites() {
+  const buttons = Array.from(document.querySelectorAll("[data-favorite-tool]"));
+  if (!buttons.length) return;
+
+  const storageKey = "tHubFavoriteTools";
+  let favorites = [];
+  try {
+    favorites = JSON.parse(localStorage.getItem(storageKey) || "[]");
+  } catch (error) {
+    favorites = [];
+  }
+
+  const sync = () => {
+    buttons.forEach((button) => {
+      const active = favorites.includes(button.dataset.favoriteTool);
+      const label = button.dataset.favoriteLabel || "此工具";
+      button.classList.toggle("is-favorited", active);
+      button.setAttribute("aria-pressed", String(active));
+      button.textContent = active ? `已收藏${label}` : `收藏${label}`;
+    });
+  };
+
+  buttons.forEach((button) => button.addEventListener("click", () => {
+    const path = button.dataset.favoriteTool;
+    if (!path) return;
+    favorites = favorites.includes(path) ? favorites.filter((item) => item !== path) : [...favorites, path];
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(favorites));
+      trackToolEvent("tool_favorite", path);
+    } catch (error) {
+      return;
+    }
+    sync();
+  }));
+
+  sync();
+}
+
+function trackToolEvent(action, label) {
+  window._hmt = window._hmt || [];
+  window._hmt.push(["_trackEvent", "tool_engagement", action, label]);
 }
 
 function initSiteNavigation() {
@@ -512,6 +565,7 @@ async function queryIp(ip, updateUrl) {
     }
 
     renderResult(payload.data);
+    trackToolEvent("lookup_success", "ip_lookup");
     if (updateUrl) {
       window.history.replaceState(null, "", `/ip/${encodeURIComponent(payload.data.ip)}`);
     }
@@ -538,6 +592,11 @@ function renderResult(data) {
     meta: data.fullLocation,
     badge: data.isp
   });
+  renderResultNextActions(resultBox, [
+    { href: "/tools/domain-lookup", label: "查询网站域名解析", description: "继续确认域名对应的 IP 和 CNAME" },
+    { href: "/tools/cidr-calculator", label: "计算 IP 网段", description: "查看 CIDR、可用地址范围和子网信息" },
+    { href: "/articles/public-ip-vs-private-ip", label: "了解公网与内网 IP", description: "判断查询结果是否适合公网访问" }
+  ]);
   resultBox.hidden = false;
 }
 
@@ -698,6 +757,35 @@ function renderHighlightSummary(container, { label, value, meta, badge }) {
 
 function clearHighlightSummary(container) {
   container?.querySelector(".highlight-summary-card")?.remove();
+}
+
+function renderResultNextActions(container, actions) {
+  if (!container) return;
+  container.querySelector(".result-next-actions")?.remove();
+  const availableActions = actions.filter((item) => item?.href && item?.label);
+  if (!availableActions.length) return;
+
+  const section = document.createElement("section");
+  section.className = "result-next-actions";
+  section.setAttribute("aria-label", "下一步操作");
+  const heading = document.createElement("strong");
+  heading.textContent = "接下来可以这样做";
+  const list = document.createElement("div");
+
+  availableActions.forEach((item) => {
+    const link = document.createElement("a");
+    link.href = item.href;
+    const title = document.createElement("span");
+    title.textContent = item.label;
+    const description = document.createElement("small");
+    description.textContent = item.description || "打开相关工具";
+    link.append(title, description);
+    link.addEventListener("click", () => trackToolEvent("next_action_click", item.href));
+    list.appendChild(link);
+  });
+
+  section.append(heading, list);
+  container.appendChild(section);
 }
 
 function initJsonTool() {
@@ -1302,6 +1390,12 @@ function initDnsTool() {
   clearButton.addEventListener("click", clearDnsTool);
   sampleButton.addEventListener("click", loadDnsSample);
 
+  const presetDomain = new URLSearchParams(window.location.search).get("domain")?.trim();
+  if (presetDomain) {
+    domainInput.value = presetDomain;
+    void queryDns();
+  }
+
   async function queryDns() {
     const domain = domainInput.value.trim();
     const type = typeSelect.value;
@@ -1479,6 +1573,7 @@ function initDomainTool() {
       }
 
       renderDomainResult(payload.data);
+      trackToolEvent("lookup_success", "domain_lookup");
       return true;
     } catch (error) {
       setDomainError("网络异常或服务暂不可用，请稍后再试。");
@@ -1553,12 +1648,21 @@ function initDomainTool() {
 
     for (const row of rows) {
       const tr = document.createElement("tr");
-      tr.innerHTML = `<td>${escapeText(row.type)}</td><td>${escapeText(row.value)}</td><td>${escapeText(row.detail)}</td>`;
+      const ipLink = row.type === "A" || row.type === "AAAA"
+        ? `<a class="result-inline-link" href="/ip/${encodeURIComponent(row.value)}">${escapeText(row.value)}</a>`
+        : escapeText(row.value);
+      tr.innerHTML = `<td>${escapeText(row.type)}</td><td>${ipLink}</td><td>${escapeText(row.detail)}</td>`;
       tbody.appendChild(tr);
     }
 
     lastResultText = rows.map((row) => `${row.type}: ${row.value} ${row.detail}`).join("\n");
     updateCopyState();
+    const primaryIp = rows.find((row) => row.type === "A" || row.type === "AAAA")?.value;
+    renderResultNextActions(resultBox, [
+      primaryIp ? { href: `/ip/${encodeURIComponent(primaryIp)}`, label: "查询主要 IP 归属地", description: `查看 ${primaryIp} 的地区与运营商` } : null,
+      { href: `/tools/dns-lookup?domain=${encodeURIComponent(data.domain)}`, label: "查看完整 DNS 记录", description: "继续检查 A、AAAA、CNAME、MX、TXT 等记录" },
+      { href: "/articles/domain-resolves-but-site-unreachable", label: "域名已解析但网站打不开？", description: "按 DNS、HTTPS 和服务状态逐层排查" }
+    ].filter(Boolean));
     resultBox.hidden = false;
   }
 

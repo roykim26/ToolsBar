@@ -75,6 +75,10 @@ button:disabled:not(.is-generating) { cursor: not-allowed; }
 .mini-label { display: block; color: var(--brand); font-size: 13px; font-weight: 850; }
 .my-ip-card strong { display: block; margin-top: 4px; font-size: 21px; line-height: 1.25; overflow-wrap: anywhere; }
 .my-ip-card p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+.tool-local-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; margin-top: 14px; }
+.tool-local-actions > span { color: var(--muted); font-size: 13px; }
+.tool-favorite-button { min-height: 36px; padding: 0 12px; color: #6a4a0a; background: #fffaf0; border: 1px solid #eed39b; border-radius: 8px; font-size: 13px; font-weight: 800; }
+.tool-favorite-button:hover, .tool-favorite-button.is-favorited { color: #614108; background: #fff0c9; border-color: #d7ad51; }
 .secondary-button { min-width: 118px; min-height: 42px; color: var(--brand); background: #fff; border: 1px solid #b8d6d4; }
 .secondary-button:hover { color: #fff; background: var(--brand); }
 .result-panel { margin-top: 20px; padding: 20px; background: linear-gradient(180deg, #ffffff 0%, #f8fbfd 100%); border: 1px solid var(--line); border-radius: 8px; }
@@ -88,6 +92,14 @@ button:disabled:not(.is-generating) { cursor: not-allowed; }
 .result-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; margin: 0; }
 .result-list div { min-width: 0; padding: 13px 14px; background: var(--surface-soft); border: 1px solid var(--line); border-radius: 8px; }
 .result-full { grid-column: 1 / -1; display: grid; grid-template-columns: 120px 1fr; align-items: center; }
+.result-next-actions { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.result-next-actions > strong { display: block; margin-bottom: 10px; color: var(--text); font-size: 15px; }
+.result-next-actions > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.result-next-actions a { display: grid; gap: 4px; min-height: 76px; padding: 12px; color: var(--brand); background: #fff; border: 1px solid #d8e6e5; border-radius: 8px; text-decoration: none; }
+.result-next-actions a:hover, .result-next-actions a:focus-visible { border-color: var(--brand); background: #f3fbfa; }
+.result-next-actions a span { font-weight: 850; }
+.result-next-actions a small { color: var(--muted); font-size: 12px; line-height: 1.45; }
+.result-inline-link { color: var(--brand); font-weight: 800; text-decoration: underline; text-underline-offset: 2px; }
 dt { color: var(--muted); font-size: 14px; }
 dd { margin: 2px 0 0; color: #111827; font-size: 17px; font-weight: 850; overflow-wrap: anywhere; }
 .error-box { margin: 16px 0 0; padding: 12px; color: var(--danger); background: #fff3f2; border: 1px solid #ffd2cf; border-radius: 8px; }
@@ -510,8 +522,9 @@ details p { margin: 0; padding: 0 18px 18px; }
   .currency-panel .json-status { order: 5; }
   .tool-panel > .result-panel { order: 1; }
   .tool-panel > form { order: 2; }
-  .tool-panel > .my-ip-card { order: 3; }
-  .tool-panel > .error-box { order: 4; }
+  .tool-panel > .tool-local-actions { order: 3; }
+  .tool-panel > .my-ip-card { order: 4; }
+  .tool-panel > .error-box { order: 5; }
   .json-workbench > .editor-shell:first-of-type { order: 3; }
   .json-workbench > .editor-shell:last-of-type { order: 1; }
   .json-workbench > .json-toolbar { order: 2; }
@@ -577,6 +590,7 @@ details p { margin: 0; padding: 0 18px 18px; }
   .dns-form-grid { grid-template-columns: 1fr; }
   .search-row { padding: 0; background: transparent; border: 0; }
   .result-full { grid-column: auto; display: block; }
+  .result-next-actions > div { grid-template-columns: 1fr; }
   .my-ip-card { align-items: stretch; flex-direction: column; }
   .secondary-button { width: 100%; }
   .currency-rate-meta { align-items: stretch; flex-direction: column; }

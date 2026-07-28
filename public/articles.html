@@ -26,12 +26,24 @@
         <section class="section article-index-content" aria-labelledby="latestArticlesTitle">
           <div class="article-index-head">
             <div><p class="eyebrow">全部文章</p><h2 id="latestArticlesTitle">最新指南</h2></div>
-            <p>当前共 18 篇，内容会根据工具更新和实际问题持续补充。</p>
+            <p>当前共 20 篇，内容会根据工具更新和实际问题持续补充。</p>
           </div>
           <div class="article-filter-bar" aria-label="按分类筛选文章">
             <button class="active" type="button" data-article-filter="all">全部</button><button type="button" data-article-filter="development">开发与数据</button><button type="button" data-article-filter="network">网络与域名</button><button type="button" data-article-filter="operation">运营与增长</button><button type="button" data-article-filter="productivity">效率与实用</button>
           </div>
-          <div class="article-card-grid" id="articleCardGrid"><article class="article-card" data-article-category="development">
+          <div class="article-card-grid" id="articleCardGrid"><article class="article-card" data-article-category="network">
+    <div class="article-card-meta"><span>网络与域名</span><time datetime="2026-07-28">2026 年 7 月 28 日</time></div>
+    <h3><a href="/articles/ip-address-lookup-results-guide">IP 地址查询结果怎么看？归属地、运营商、公网与代理的判断方法</a></h3>
+    <p>说明 IP 地址查询中的国家、省市、运营商、云服务商和参考位置分别代表什么，解释公网 IP、内网 IP、代理与 CDN 对结果的影响，并提供查询异常来源时的实用判断步骤。</p>
+    <div class="article-card-footer"><span>约 7 分钟</span><a href="/articles/ip-address-lookup-results-guide" aria-label="阅读：IP 地址查询结果怎么看？归属地、运营商、公网与代理的判断方法">阅读全文 →</a></div>
+  </article>
+<article class="article-card" data-article-category="network">
+    <div class="article-card-meta"><span>网络与域名</span><time datetime="2026-07-28">2026 年 7 月 28 日</time></div>
+    <h3><a href="/articles/domain-ip-lookup-troubleshooting-guide">域名查询到 IP 后怎么排查？A、AAAA、CNAME 与网站访问检查</a></h3>
+    <p>介绍域名查询结果中的 A、AAAA、CNAME 记录代表什么，以及解析到 IP 后如何依次检查 DNS 生效、IPv6、CDN、HTTPS 和服务器响应，帮助定位域名解析与网站访问问题。</p>
+    <div class="article-card-footer"><span>约 8 分钟</span><a href="/articles/domain-ip-lookup-troubleshooting-guide" aria-label="阅读：域名查询到 IP 后怎么排查？A、AAAA、CNAME 与网站访问检查">阅读全文 →</a></div>
+  </article>
+<article class="article-card" data-article-category="development">
     <div class="article-card-meta"><span>开发与数据</span><time datetime="2026-07-27">2026 年 7 月 27 日</time></div>
     <h3><a href="/articles/javascript-formatting-guide">JavaScript 代码格式化指南：缩进、引号、分号与报错定位</a></h3>
     <p>介绍 JavaScript 格式化的常用选项、适用场景、语法错误定位方法，以及格式化前后应检查的内容。</p>
@@ -112,7 +124,7 @@
 <article class="article-card" data-article-category="development">
     <div class="article-card-meta"><span>开发与数据</span><time datetime="2026-07-20">2026 年 7 月 20 日</time></div>
     <h3><a href="/articles/jwt-three-parts-explained">JWT 为什么由三段组成？Header、Payload、Signature 详解</a></h3>
-    <p>介绍 JWT 三段结构、常见声明、解码与验签区别，以及调试 Token 时的安全注意事项。</p>
+    <p>详解 JWT 为何由 Header、Payload、Signature 三段组成，说明 Base64URL 编码、alg、typ、exp、iat、iss、aud、sub 等常见声明，以及解码和验签的关键区别；并介绍排查 Token 过期、时钟偏差与签名问题时应注意的安全事项。</p>
     <div class="article-card-footer"><span>约 7 分钟</span><a href="/articles/jwt-three-parts-explained" aria-label="阅读：JWT 为什么由三段组成？Header、Payload、Signature 详解">阅读全文 →</a></div>
   </article>
 <article class="article-card" data-article-category="network">
@@ -143,7 +155,7 @@
         </section>
         <!-- AD_SLOT:article-list-01 -->
       </main>
-    
+
     <footer class="site-footer"><span>© {{COPYRIGHT_YEAR}} {{SITE_NAME}}</span><a href="/privacy">隐私政策</a><a href="/disclaimer">免责声明</a><a href="/about">关于本站</a>{{ICP_BEIAN_HTML}}{{PUBLIC_SECURITY_BEIAN_HTML}}</footer>
     <script src="/assets/app.js?v=20260716nav3"></script>
     <script>
