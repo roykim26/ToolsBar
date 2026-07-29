@@ -8,7 +8,9 @@ module.exports = {
       exec_mode: "fork",
       env: {
         NODE_ENV: "production",
-        APP_VERSION: process.env.APP_VERSION || "20260724adhide2",
+        // Empty falls back to the release-directory SHA in server.js, so a manual
+        // PM2 reload can never keep serving an old static-asset cache key.
+        APP_VERSION: process.env.APP_VERSION || "",
         PORT: process.env.PORT || 3000,
         SITE_ORIGIN: process.env.SITE_ORIGIN || "https://toolsbar.cn",
         SITE_NAME: process.env.SITE_NAME || "实用工具吧",

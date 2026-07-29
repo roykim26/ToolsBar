@@ -1,5 +1,6 @@
 const fs = require("node:fs");
 const path = require("node:path");
+const crypto = require("node:crypto");
 
 loadDotEnv();
 
@@ -7,14 +8,23 @@ const PORT = Number(process.env.PORT || 3000);
 const DEFAULT_BAIDU_TONGJI_ID = "fa321c88e91e8898aa92a339b2d9d854";
 const GOOGLE_ADSENSE_ACCOUNT = "ca-pub-9280880914358196";
 const RELEASE_VERSION = normalizeAssetVersion(process.env.APP_VERSION);
+const DEFAULT_ASSET_VERSION = "20260728growth1";
+const STYLES_VERSION = createAssetVersion(
+  RELEASE_VERSION || normalizeAssetVersion(process.env.SITE_STYLES_VERSION) || DEFAULT_ASSET_VERSION,
+  ".css"
+);
+const SCRIPTS_VERSION = createAssetVersion(
+  RELEASE_VERSION || normalizeAssetVersion(process.env.SITE_SCRIPTS_VERSION) || DEFAULT_ASSET_VERSION,
+  ".js"
+);
 
 const siteConfig = {
   port: PORT,
   origin: process.env.SITE_ORIGIN || `http://localhost:${PORT}`,
   name: process.env.SITE_NAME || "实用工具吧",
   brandMark: process.env.SITE_BRAND_MARK || '<img src="/assets/logo.png" alt="Toolsbar 在线工具平台" decoding="async" />',
-  stylesVersion: RELEASE_VERSION || process.env.SITE_STYLES_VERSION || "20260728growth1",
-  scriptsVersion: RELEASE_VERSION || process.env.SITE_SCRIPTS_VERSION || "20260728growth1",
+  stylesVersion: STYLES_VERSION,
+  scriptsVersion: SCRIPTS_VERSION,
   copyrightYear: process.env.SITE_COPYRIGHT_YEAR || "2026",
   icpBeian: process.env.SITE_ICP_BEIAN || "黔ICP备2026012117号-1",
   publicSecurityBeian: process.env.SITE_PUBLIC_SECURITY_BEIAN || "贵公网安备52011502010128号",
@@ -112,6 +122,28 @@ function normalizeAssetVersion(value) {
     return "";
   }
   return /^[a-zA-Z0-9._-]{1,64}$/.test(normalized) ? normalized : "";
+}
+
+function createAssetVersion(baseVersion, extension) {
+  const assetsDir = path.join(__dirname, "..", "..", "public", "assets");
+
+  try {
+    const digest = crypto.createHash("sha256");
+    const assetNames = fs.readdirSync(assetsDir)
+      .filter((name) => path.extname(name) === extension)
+      .sort();
+
+    for (const assetName of assetNames) {
+      digest.update(assetName);
+      digest.update("\0");
+      digest.update(fs.readFileSync(path.join(assetsDir, assetName)));
+      digest.update("\0");
+    }
+
+    return `${baseVersion}-${digest.digest("hex").slice(0, 12)}`;
+  } catch (error) {
+    return baseVersion;
+  }
 }
 
 function loadDotEnv() {

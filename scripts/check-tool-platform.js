@@ -3,6 +3,7 @@ const path = require("node:path");
 
 const { toolsSeo, getToolCatalogForClient } = require("../src/config/toolsSeo");
 const { publicRoutes } = require("../src/config/publicRoutes");
+const { siteConfig, renderTemplate } = require("../src/config/siteConfig");
 const { enhancePageHtml } = require("../src/services/pageEnhancer");
 const { buildToolFiles } = require("./create-tool");
 
@@ -48,6 +49,11 @@ assert(formatterController.includes("navigator.clipboard.writeText(output.value)
 assert(formatterController.includes("window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000)"), "Formatter download URL must not be revoked before the browser receives it.");
 assert(formatterWorker.includes("self.addEventListener(\"message\""), "Large formatting work must run in a Web Worker.");
 assert(formatterPage.includes("formatterLayoutSide") && formatterPage.includes("formatterLayoutStack"), "Formatter layout controls are missing.");
+
+const renderedAssets = renderTemplate('<link rel="stylesheet" href="/assets/styles.css?v=legacy"><script src="/assets/app.js?v=legacy"></script><script src="/assets/code-formatter.js"></script>');
+assert(/\/assets\/styles\.css\?v=.+-[a-f0-9]{12}/.test(renderedAssets), "Stylesheet cache key must include a content fingerprint.");
+assert(/\/assets\/app\.js\?v=.+-[a-f0-9]{12}/.test(renderedAssets), "Main script cache key must include a content fingerprint.");
+assert(renderedAssets.includes(`/assets/code-formatter.js?v=${siteConfig.scriptsVersion}`), "Bare local scripts must receive the shared cache key.");
 
 const sampleHtml = '<!doctype html><html><head></head><body></body></html>';
 const enhanced = enhancePageHtml(sampleHtml, toolsSeo[0].route);

@@ -234,8 +234,8 @@ async function run() {
   }
 
   if (
-    !home.body.includes("/assets/styles.css?v=smoke-test-version") ||
-    !home.body.includes("/assets/app.js?v=smoke-test-version")
+    !/\/assets\/styles\.css\?v=smoke-test-version-[a-f0-9]{12}/.test(home.body) ||
+    !/\/assets\/app\.js\?v=smoke-test-version-[a-f0-9]{12}/.test(home.body)
   ) {
     throw new Error("发布版本未用于静态资源缓存刷新");
   }
