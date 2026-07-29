@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>{{SITE_ORIGIN}}/</loc>
-    <lastmod>2026-07-28</lastmod>
+    <lastmod>2026-07-29</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/articles</loc>
@@ -119,6 +119,10 @@
   <url>
     <loc>{{SITE_ORIGIN}}/tools/keyword-grouper</loc>
     <lastmod>2026-07-24</lastmod>
+  </url>
+  <url>
+    <loc>{{SITE_ORIGIN}}/tools/xiaohongshu-cover</loc>
+    <lastmod>2026-07-29</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/tools/text-stats</loc>

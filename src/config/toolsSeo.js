@@ -20,8 +20,8 @@ const TOOL_CATEGORIES = [
   {
     slug: "marketing",
     label: "营销工具",
-    title: "营销工具 - UTM 链接、参数提取与关键词分组 | {{SITE_NAME}}",
-    description: "免费营销效率工具集合，支持 UTM 链接生成、UTM 参数提取和关键词分组。",
+    title: "营销工具 - UTM 链接、关键词分组与小红书封面 | {{SITE_NAME}}",
+    description: "免费营销效率工具集合，支持 UTM 链接生成、UTM 参数提取、关键词分组和小红书封面制作。",
     h1: "营销工具",
     summary: "发布或复盘前整理推广链接、跟踪参数和关键词词库。",
     icon: "MKT"
@@ -279,6 +279,13 @@ const LOCALIZED_TOOL_COPY = {
     keywords: ["关键词分组", "词库整理", "SEO 关键词", "广告词"],
     howTo: ["粘贴关键词列表。", "设置分组规则或分隔方式。", "复制整理后的关键词分组结果。"]
   },
+  "xiaohongshu-cover": {
+    name: "小红书封面生成器",
+    h1: "小红书封面生成器",
+    description: "在线制作 3:4 小红书图文封面，支持选择模板、编辑标题标签、调整颜色字号、上传背景图片并导出高清 PNG。所有内容均在浏览器本地处理。",
+    keywords: ["小红书封面生成器", "小红书封面制作", "小红书图文封面", "3:4 封面", "小红书模板"],
+    howTo: ["选择一个适合笔记风格的封面模板。", "填写主标题、副标题和顶部标签，并调整颜色与字号。", "按需上传背景图片，预览后下载 PNG 封面。"]
+  },
   "text-stats": {
     name: "文本字符统计",
     h1: "文本字符统计工具",
@@ -398,6 +405,7 @@ const ALL_TOOL_DEFINITIONS = [
   tool("utm-builder", "UTM Builder", "UTM 链接生成器", "marketing", "Build campaign URLs with consistent UTM source, medium, campaign, content, and term parameters.", ["utm builder", "campaign url", "tracking link", "UTM 生成"], ["Enter the landing page URL.", "Fill in UTM campaign fields.", "Generate and copy the campaign link."], ["utm-analyzer", "url-parser", "keyword-grouper", "url-encode"], ARTICLE_BY_TOPIC.utm),
   tool("utm-analyzer", "UTM Analyzer", "UTM 参数提取器", "marketing", "Extract and compare UTM parameters from one or more campaign URLs.", ["utm analyzer", "utm checker", "campaign tracking", "UTM 参数"], ["Paste campaign links.", "Extract UTM fields.", "Review missing or inconsistent parameters."], ["utm-builder", "url-parser", "keyword-grouper"], ARTICLE_BY_TOPIC.utm),
   tool("keyword-grouper", "Keyword Grouper", "关键词分组工具", "marketing", "Group keyword lists by rules for SEO planning, ads, and content organization.", ["keyword grouper", "keyword clustering", "SEO keywords", "关键词分组"], ["Paste a keyword list.", "Set grouping rules or separators.", "Copy grouped keywords for planning."], ["utm-builder", "utm-analyzer", "text-dedupe-sort"], ARTICLE_BY_TOPIC.utm),
+  tool("xiaohongshu-cover", "小红书封面生成器", "小红书封面生成器", "marketing", "在线制作适合小红书图文笔记的 3:4 封面，支持模板、文字编辑、配色调整和高清 PNG 导出。", ["小红书封面生成器", "小红书封面制作", "小红书图文封面", "3:4封面"], ["选择封面模板。", "编辑标题、副标题和标签，并调整视觉样式。", "预览后下载 1242 × 1660 px PNG 图片。"], ["character-limit", "keyword-grouper", "utm-builder", "color-converter"]),
   tool("text-stats", "Text Statistics", "文本字符统计工具", "text", "Count characters, words, lines, and other text length indicators.", ["text statistics", "character count", "word count", "字数统计"], ["Paste text.", "Review character, word, and line counts.", "Use the numbers for editing or publishing checks."], ["character-limit", "text-dedupe-sort", "case-converter"], ARTICLE_BY_TOPIC.text),
   tool("text-dedupe-sort", "Text Dedupe and Sort", "文本去重排序工具", "text", "Remove duplicate lines, clean blank lines, and sort text lists.", ["text dedupe", "remove duplicate lines", "sort lines", "文本去重"], ["Paste line-based text.", "Choose cleanup and sorting options.", "Copy the deduplicated result."], ["text-stats", "case-converter", "batch-replace"], ARTICLE_BY_TOPIC.text),
   tool("character-limit", "Character Limit Checker", "字符限制检查器", "text", "Check titles, descriptions, and content against practical character limits.", ["character limit", "title length", "description length", "字符限制"], ["Enter title, description, or body text.", "Run the limit check.", "Adjust copy based on the returned counts."], ["text-stats", "batch-replace", "case-converter"], ARTICLE_BY_TOPIC.text),
