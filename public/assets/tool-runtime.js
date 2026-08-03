@@ -6,8 +6,10 @@
   let viewTracked = false;
 
   function getToolSlug(pathname) {
-    const match = String(pathname || "").match(/^\/tools\/([a-z0-9-]+)\/?$/);
-    return match ? match[1] : "";
+    const normalizedPath = String(pathname || "");
+    const match = normalizedPath.match(/^\/tools\/([a-z0-9-]+)\/?$/);
+    if (match) return match[1];
+    return /^\/ip(?:\/|$)/.test(normalizedPath) ? "ip-lookup" : "";
   }
 
   function sanitizeDetails(details) {
@@ -31,6 +33,19 @@
     }
     window.dispatchEvent(new CustomEvent("toolsbar:tool-event", {
       detail: { tool: toolSlug, action, ...safeDetails }
+    }));
+  }
+
+  function trackQueryEvent(status, operation = "lookup") {
+    if (!toolSlug || !["success", "error"].includes(status)) return;
+
+    const safeDetails = sanitizeDetails({ operation, status });
+    window._hmt = window._hmt || [];
+    if (typeof window._hmt.push === "function") {
+      window._hmt.push(["_trackEvent", "tool_query", status, toolSlug, 1]);
+    }
+    window.dispatchEvent(new CustomEvent("toolsbar:query-event", {
+      detail: { tool: toolSlug, status, ...safeDetails }
     }));
   }
 
@@ -65,9 +80,22 @@
       }
     }
 
+    async function runQuery(operation, task) {
+      try {
+        const result = await run(operation, task);
+        trackQueryEvent("success", operation);
+        return result;
+      } catch (error) {
+        trackQueryEvent("error", operation);
+        throw error;
+      }
+    }
+
     return Object.freeze({
       slug,
       run,
+      runQuery,
+      trackQueryEvent: (status, operation = "lookup") => trackQueryEvent(status, operation),
       trackCopy: (operation = "") => track("tool_copy", { operation }),
       trackDownload: (operation = "") => track("tool_download", { operation }),
       trackShare: (operation = "") => track("tool_share", { operation }),
@@ -77,7 +105,8 @@
 
   window.ToolsBar = Object.freeze({
     initTool,
-    trackToolEvent: track
+    trackToolEvent: track,
+    trackQueryEvent
   });
 
   if (document.readyState === "loading") {

@@ -40,7 +40,7 @@
     updateCopyButtons();
 
     try {
-      const payload = await runtime.run("inspect_headers", async () => {
+      const payload = await runtime.runQuery("inspect_headers", async () => {
         const response = await fetch(`/api/http-headers?url=${encodeURIComponent(input.value.trim())}`, {
           headers: { Accept: "application/json" }
         });

@@ -82,6 +82,8 @@ RATE_LIMIT_WINDOW_MS=60000
 
 项目启动时会自动读取根目录 `.env` 文件；服务器面板或 PM2 中设置的系统环境变量优先级更高。
 
+查询工具会通过百度统计自定义事件上报查询结果，事件分类为 `tool_query`，操作为 `success` 或 `error`，标签为工具 slug（例如 `ip-lookup`）。事件不包含用户输入的 IP、域名、URL 或邮编关键词。
+
 ## IP 数据库
 
 已接入 ip2region xdb 离线数据库：

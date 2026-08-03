@@ -137,6 +137,19 @@ function trackToolEvent(action, label) {
   window._hmt.push(["_trackEvent", "tool_engagement", action, label]);
 }
 
+function trackQueryEvent(status, operation = "lookup") {
+  if (window.ToolsBar?.trackQueryEvent) {
+    window.ToolsBar.trackQueryEvent(status, operation);
+    return;
+  }
+
+  const toolSlug = window.location.pathname.match(/^\/tools\/([a-z0-9-]+)\/?$/)?.[1]
+    || (/^\/ip(?:\/|$)/.test(window.location.pathname) ? "ip-lookup" : "");
+  if (!toolSlug || !["success", "error"].includes(status)) return;
+  window._hmt = window._hmt || [];
+  window._hmt.push(["_trackEvent", "tool_query", status, toolSlug, 1]);
+}
+
 function initSiteNavigation() {
   const header = document.querySelector(".site-header");
   if (!header) return;
@@ -561,16 +574,19 @@ async function queryIp(ip, updateUrl) {
 
     if (!payload.ok) {
       setError(payload.message || "查询失败，请稍后再试。");
+      trackQueryEvent("error", "ip_lookup");
       return;
     }
 
     renderResult(payload.data);
     trackToolEvent("lookup_success", "ip_lookup");
+    trackQueryEvent("success", "ip_lookup");
     if (updateUrl) {
       window.history.replaceState(null, "", `/ip/${encodeURIComponent(payload.data.ip)}`);
     }
   } catch (error) {
     setError("网络异常或服务暂不可用，请稍后再试。");
+    trackQueryEvent("error", "ip_lookup");
   } finally {
     button.disabled = false;
     button.textContent = "查询";
@@ -1420,13 +1436,16 @@ function initDnsTool() {
 
       if (!payload.ok) {
         setDnsError(payload.message || "DNS 查询失败，请稍后再试。");
+        trackQueryEvent("error", "dns_lookup");
         return false;
       }
 
       renderDnsResult(payload.data);
+      trackQueryEvent("success", "dns_lookup");
       return true;
     } catch (error) {
       setDnsError("网络异常或服务暂不可用，请稍后再试。");
+      trackQueryEvent("error", "dns_lookup");
       return false;
     } finally {
       submitButton.disabled = false;
@@ -1569,14 +1588,17 @@ function initDomainTool() {
 
       if (!payload.ok) {
         setDomainError(payload.message || "域名查询失败，请稍后再试。");
+        trackQueryEvent("error", "domain_lookup");
         return false;
       }
 
       renderDomainResult(payload.data);
       trackToolEvent("lookup_success", "domain_lookup");
+      trackQueryEvent("success", "domain_lookup");
       return true;
     } catch (error) {
       setDomainError("网络异常或服务暂不可用，请稍后再试。");
+      trackQueryEvent("error", "domain_lookup");
       return false;
     } finally {
       submitButton.disabled = false;
@@ -2371,10 +2393,12 @@ function initPostcodeTool() {
     const results = /^\d+$/.test(query) ? searchByCode(query) : searchByArea(query);
     if (results.length === 0) {
       setPostcodeError("暂未找到匹配结果，请尝试输入上一级城市、省份或完整 6 位邮编。");
+      trackQueryEvent("error", "postcode_lookup");
       return false;
     }
 
     renderPostcodeResults(query, results.slice(0, 20));
+    trackQueryEvent("success", "postcode_lookup");
     return true;
   }
 

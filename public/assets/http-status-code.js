@@ -48,12 +48,14 @@
     if (!status) {
       currentStatus = null;
       result.hidden = true;
+      runtime.trackQueryEvent("error", "status_lookup");
       showMessage("暂未收录该状态码，请输入 100–599 范围内的常见 HTTP 状态码。", "error");
       return;
     }
 
     currentStatus = status;
     runtime.track("status_lookup", { operation: String(code) });
+    runtime.trackQueryEvent("success", "status_lookup");
     setText("httpStatusCodeValue", status.code);
     setText("httpStatusName", status.name);
     setText("httpStatusMeaning", status.meaning);

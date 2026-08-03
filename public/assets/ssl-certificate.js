@@ -29,7 +29,7 @@
     showStatus("正在安全连接目标的 443 端口…", "success");
 
     try {
-      const data = await runtime.run("inspect_ssl", async () => {
+      const data = await runtime.runQuery("inspect_ssl", async () => {
         const response = await fetch(`/api/ssl-certificate?target=${encodeURIComponent(input.value.trim())}`, {
           headers: { Accept: "application/json" }
         });
