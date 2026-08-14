@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="google-adsense-account" content="ca-pub-9280880914358196" />
+    <title>Base64 编码和 URL 编码有什么区别？适用场景对比 - {{SITE_NAME}}</title>
+    <meta name="description" content="对比 Base64 编码和 URL 编码的目的、输入输出、可读性、适用场景和常见误区，帮助判断什么时候应该用哪一种编码方式。" />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="{{SITE_ORIGIN}}/articles/base64-vs-url-encoding" />
+    <link rel="stylesheet" href="/assets/styles.css?v=20260720articles1" />
+    <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Article","headline":"Base64 编码和 URL 编码有什么区别？适用场景对比","description":"对比 Base64 编码和 URL 编码的目的、输入输出、可读性、适用场景和常见误区，帮助判断什么时候应该用哪一种编码方式。","datePublished":"2026-08-10","dateModified":"2026-08-10","inLanguage":"zh-CN","mainEntityOfPage":"{{SITE_ORIGIN}}/articles/base64-vs-url-encoding","author":{"@type":"Organization","name":"{{SITE_NAME}}"},"publisher":{"@type":"Organization","name":"{{SITE_NAME}}"},"about":[{"@type":"SoftwareApplication","name":"Base64 编码解码","url":"{{SITE_ORIGIN}}/tools/base64"},{"@type":"SoftwareApplication","name":"URL 编码解码","url":"{{SITE_ORIGIN}}/tools/url-encode"},{"@type":"SoftwareApplication","name":"URL 解析器","url":"{{SITE_ORIGIN}}/tools/url-parser"},{"@type":"SoftwareApplication","name":"JWT 解析器","url":"{{SITE_ORIGIN}}/tools/jwt-parser"}]},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"{{SITE_ORIGIN}}/"},{"@type":"ListItem","position":2,"name":"文章指南","item":"{{SITE_ORIGIN}}/articles"},{"@type":"ListItem","position":3,"name":"Base64 编码和 URL 编码有什么区别？适用场景对比","item":"{{SITE_ORIGIN}}/articles/base64-vs-url-encoding"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Base64 编码后还需要 URL 编码吗？","acceptedAnswer":{"@type":"Answer","text":"如果编码结果要放进 URL 查询参数，普通 Base64 中的 +、/、= 可能需要 URL 编码，或改用 Base64URL。"}},{"@type":"Question","name":"URL 编码能隐藏内容吗？","acceptedAnswer":{"@type":"Answer","text":"不能。URL 编码是可逆表示，任何人都可以解码查看原始内容。"}}]}]</script>
+  </head>
+  <body class="article-detail-page">
+    <header class="site-header"><div class="header-inner"><a class="brand" href="/" aria-label="{{SITE_NAME}} 首页"><span class="brand-mark">{{SITE_BRAND_MARK}}</span><span class="brand-name">{{SITE_NAME}}</span></a><nav class="primary-nav" aria-label="主导航"><a href="/">首页</a><a class="active" href="/articles">文章指南</a></nav><div class="header-actions"><details class="nav-menu"><summary>全部工具</summary><div class="menu-panel" aria-label="工具分类菜单"></div></details><a class="about-link" href="/about">关于本站</a></div></div></header>
+
+      <nav class="site-breadcrumbs" aria-label="面包屑"><ol class="section"><li><a href="/">首页</a></li><li class="has-separator"><a href="/articles">文章指南</a></li><li class="has-separator"><span aria-current="page">Base64 编码和 URL 编码有什么区别？适用场景对比</span></li></ol></nav>
+      <main>
+        <article class="article-detail">
+          <header class="article-detail-header">
+            <div class="section article-detail-header-inner">
+              <div class="article-label-row"><a class="article-category-label" href="/articles?category=development">开发与数据</a><span class="article-type-label">对比测试</span></div>
+              <h1>Base64 编码和 URL 编码有什么区别？适用场景对比</h1>
+              <p class="article-lead">Base64 主要用于把字节数据表示成可打印文本，URL 编码主要用于让字符安全地出现在 URL 中。两者都不是加密，目的和适用场景不同。</p>
+              <div class="article-meta"><span>发布于 <time datetime="2026-08-10">2026 年 8 月 10 日</time></span><span>更新于 <time datetime="2026-08-10">2026 年 8 月 10 日</time></span><span>约 6 分钟阅读</span></div>
+            </div>
+          </header>
+          <div class="section article-layout-v2">
+            <aside class="article-toc" aria-label="文章目录"><strong>本文目录</strong><ol><li><a href="#purpose">两者解决的问题不同</a></li><li><a href="#matrix">核心差异</a></li><li><a href="#examples">常见组合场景</a></li><li><a href="#recommendation">如何选择</a></li></ol></aside>
+            <div class="article-body">
+              <p class="article-answer">Base64 主要用于把字节数据表示成可打印文本，URL 编码主要用于让字符安全地出现在 URL 中。两者都不是加密，目的和适用场景不同。</p>
+
+<section id="purpose" class="article-section">
+      <h2>两者解决的问题不同</h2>
+      <p>Base64 把字节转换成一组可打印字符，常用于传输小段二进制数据、Token 片段或需要文本化保存的内容。URL 编码则把 URL 中有特殊含义或不安全的字符转换成百分号形式。</p>
+<p>如果目标是放进查询参数，应优先考虑 URL 编码；如果目标是把字节内容变成文本，再根据上下文决定是否还需要 URL 编码。</p>
+
+    </section>
+
+<!-- AD_SLOT:article-inline-01 -->
+<section id="matrix" class="article-section">
+      <h2>核心差异</h2>
+      <p>以下对比是通用使用边界，不代表某个框架或接口的全部规则。实际接口仍应以文档约定为准。</p>
+      <ul><li>Base64：处理字节到文本的表示</li><li>URL 编码：处理字符在 URL 中的安全传递</li><li>Base64 后的 +、/、= 放进 URL 时仍可能需要 URL 编码</li><li>两者都不提供保密能力</li></ul>
+    </section>
+
+<!-- AD_SLOT:article-inline-02 -->
+<section id="examples" class="article-section">
+      <h2>常见组合场景</h2>
+      <p>把中文文本 Base64 后再放进 URL 参数时，可能需要先 Base64，再对结果做 URL 编码，或者直接使用 Base64URL 变体。</p>
+<p>如果只是把搜索词、活动名称或中文页面标题放进 URL，通常只需要 URL 编码，不需要先 Base64。</p>
+
+    </section>
+
+<section id="recommendation" class="article-section">
+      <h2>如何选择</h2>
+      <p>需要文本化表示字节数据时，用 Base64；需要把字符安全放进 URL 时，用 URL 编码；需要在 URL 中传输 Base64 风格数据时，优先使用 Base64URL 或再做 URL 编码。</p>
+<p>不要把编码当成加密。敏感信息不应因为做了 Base64 或 URL 编码就直接暴露在链接里。</p>
+
+    </section>
+              <section class="article-tool-cta" aria-labelledby="articleToolsTitle"><p class="eyebrow">立即处理</p><h2 id="articleToolsTitle">使用相关工具</h2><div><a href="/tools/base64"><strong>Base64 编码解码</strong><span>编码和解码 Base64 文本，支持 UTF-8 内容和常见 Base64URL 数据。</span></a><a href="/tools/url-encode"><strong>URL 编码解码</strong><span>编码和解码 URL 组件、查询字符串和链接片段。</span></a><a href="/tools/url-parser"><strong>URL 解析器</strong><span>拆解 URL 的协议、域名、路径、查询参数和锚点片段。</span></a><a href="/tools/jwt-parser"><strong>JWT 解析器</strong><span>本地解码 JWT Header 和 Payload，辅助认证调试和声明检查。</span></a></div></section>
+              <section class="article-faq" aria-labelledby="articleFaqTitle"><p class="eyebrow">常见问题</p><h2 id="articleFaqTitle">关于这个问题</h2><div><details open><summary>Base64 编码后还需要 URL 编码吗？</summary><p>如果编码结果要放进 URL 查询参数，普通 Base64 中的 +、/、= 可能需要 URL 编码，或改用 Base64URL。</p></details><details><summary>URL 编码能隐藏内容吗？</summary><p>不能。URL 编码是可逆表示，任何人都可以解码查看原始内容。</p></details></div></section>
+              <!-- AD_SLOT:article-end-01 -->
+            </div>
+          </div>
+        </article>
+        <section class="article-related-band" aria-labelledby="relatedArticlesTitle"><div class="section"><div class="article-related-head"><p class="eyebrow">继续阅读</p><h2 id="relatedArticlesTitle">相关文章</h2></div><div class="article-related-grid"><a class="article-related-card" href="/articles/json-format-error-guide"><span>开发与数据 · 故障排查</span><strong>JSON 格式化报错怎么办？常见原因与排查方法</strong><small>整理 JSON 格式化失败时最常见的引号、逗号、转义和数据类型问题，并给出逐步排查方法。</small></a><a class="article-related-card" href="/articles/base64-chinese-garbled-text"><span>开发与数据 · 故障排查</span><strong>Base64 解码出现中文乱码怎么办？</strong><small>说明 Base64 中文乱码与字符编码的关系，并提供 UTF-8、字节流和浏览器处理的排查思路。</small></a><a class="article-related-card" href="/articles/jwt-three-parts-explained"><span>开发与数据 · 知识参考</span><strong>JWT 为什么由三段组成？Header、Payload、Signature 详解</strong><small>详解 JWT 为何由 Header、Payload、Signature 三段组成，说明 Base64URL 编码、alg、typ、exp、iat、iss、aud、sub 等常见声明，以及解码和验签的关键区别；并介绍排查 Token 过期、时钟偏差与签名问题时应注意的安全事项。</small></a></div></div></section>
+      </main>
+
+    <footer class="site-footer"><span>© {{COPYRIGHT_YEAR}} {{SITE_NAME}}</span><a href="/privacy">隐私政策</a><a href="/disclaimer">免责声明</a><a href="/editorial-policy">内容方针</a><a href="/about">关于本站</a>{{ICP_BEIAN_HTML}}{{PUBLIC_SECURITY_BEIAN_HTML}}</footer>
+    <script src="/assets/app.js?v=20260716nav3"></script>
+
+  </body>
+</html>

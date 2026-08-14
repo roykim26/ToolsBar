@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>内容方针 - 内容创建、验证、修订与反馈说明 | {{SITE_NAME}}</title>
+    <meta name="description" content="{{SITE_NAME}} 内容方针说明，介绍本站工具说明、文章指南和查询结果的创建方式、AI 辅助边界、人工与程序校验、数据来源、更新修订和错误反馈方式。" />
+    <link rel="canonical" href="{{SITE_ORIGIN}}/editorial-policy" />
+    <link rel="stylesheet" href="/assets/styles.css?v=20260730contact" />
+    <meta name="google-adsense-account" content="ca-pub-9280880914358196">
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="/" aria-label="{{SITE_NAME}} 首页"><span class="brand-mark">{{SITE_BRAND_MARK}}</span><span class="brand-name">{{SITE_NAME}}</span></a>
+        <nav class="primary-nav" aria-label="主导航">
+          <a href="/">首页</a>
+          <a href="/articles">文章指南</a>
+          <a class="active" href="/editorial-policy">内容方针</a>
+        </nav>
+        <div class="header-actions">
+          <details class="nav-menu">
+            <summary>工具菜单</summary>
+            <div class="menu-panel" aria-label="工具分类菜单">
+              <section>
+                <h2>网络查询</h2>
+                <a href="/tools/ip-lookup">IP归属地查询</a>
+                <a href="/tools/domain-lookup">域名查询</a>
+                <a href="/tools/dns-lookup">DNS查询</a>
+                <a href="/tools/ssl-certificate">SSL证书检查</a>
+              </section>
+              <section>
+                <h2>开发调试</h2>
+                <a href="/tools/json-format">JSON格式化</a>
+                <a href="/tools/base64">Base64转换</a>
+                <a href="/tools/jwt-parser">JWT解析</a>
+                <a href="/tools/regex-tester">正则测试</a>
+              </section>
+              <section>
+                <h2>运营工具</h2>
+                <a href="/tools/utm-builder">UTM链接生成</a>
+                <a href="/tools/utm-analyzer">UTM参数提取</a>
+                <a href="/tools/url-parser">URL解析</a>
+              </section>
+            </div>
+          </details>
+          <a class="about-link" href="/about">关于本站</a>
+        </div>
+      </div>
+    </header>
+    <main class="section simple-page">
+      <article>
+        <p class="eyebrow">内容方针</p>
+        <h1>内容创建、验证与修订说明</h1>
+        <p>{{SITE_NAME}} 是一个独立维护的在线工具项目。本站内容围绕工具使用、常见问题排查、格式说明和公开查询结果展开，目的是帮助用户理解工具结果、减少误用，并在重要场景中知道需要进一步核实哪些信息。</p>
+
+        <h2>内容如何创建</h2>
+        <p>本站的工具说明和文章指南会结合实际工具功能、常见使用场景、公开技术资料和页面测试结果整理。内容发布前会检查标题、描述、正文结构、相关工具入口和基础可访问性，避免只提供空泛说明或与工具功能无关的段落。</p>
+
+        <h2>AI 辅助使用说明</h2>
+        <p>部分内容可能会使用 AI 辅助生成初稿、整理提纲或改写表达。AI 输出不会作为自动发布依据，发布前需要人工检查事实边界、用词准确性、页面结构和是否存在夸大表述。</p>
+
+        <h2>人工与程序校验</h2>
+        <p>页面上线前会使用本地脚本检查公开路由、sitemap、canonical、metadata、工具页结构和基础生成结果。人工检查重点包括页面是否可读、工具入口是否清晰、示例是否符合当前功能，以及内容是否把事实、示例和推断混在一起。</p>
+
+        <h2>数据来源与限制</h2>
+        <p>文本格式化、编码转换、解析和生成类工具通常在浏览器本地运行，页面会尽量说明输入内容是否离开浏览器。网络、域名、IP、证书、HTTP 等查询类结果可能依赖公开网络响应、第三方数据或实时环境，因此存在更新延迟、区域差异和临时失败的可能。</p>
+
+        <h2>更新时间与修订</h2>
+        <p>文章会显示发布时间和最后更新时间。工具功能、字段说明、排查步骤或外部规则发生变化时，会优先修订受影响页面。小幅文字修正不一定单独记录，涉及结论、步骤或适用范围的调整会在页面内容中体现。</p>
+
+        <h2>错误反馈</h2>
+        <p>如果发现工具结果异常、文章内容过时、链接失效或说明不清，可以通过关于本站页面提供的联系方式反馈。反馈时建议附上页面地址、操作步骤、输入示例、查询时间和截图，便于复现和修正。</p>
+
+        <h2>广告与独立性</h2>
+        <p>本站可能展示广告以支持维护成本。广告展示不会改变工具结果和文章结论。涉及外部服务、第三方数据或限制条件时，页面会尽量说明来源和适用边界。</p>
+
+        <h2>重要说明</h2>
+        <p>本站内容用于一般信息查询、学习和日常排查，不构成法律、医疗、金融、安全审计或其他专业建议。重要决策应结合官方文档、服务商控制台、日志记录或专业人员意见再次确认。</p>
+      </article>
+    </main>
+    <footer class="site-footer"><span>© {{COPYRIGHT_YEAR}} {{SITE_NAME}}</span><a href="/privacy">隐私政策</a><a href="/disclaimer">免责声明</a><a href="/editorial-policy">内容方针</a><a href="/about">关于本站</a>{{ICP_BEIAN_HTML}}{{PUBLIC_SECURITY_BEIAN_HTML}}</footer>
+    <script src="/assets/app.js?v=20260711layerfix" defer></script>
+  {{ANALYTICS_SNIPPET}}</body>
+</html>

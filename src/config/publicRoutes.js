@@ -6,6 +6,10 @@ const publicRoutes = new Map([
   ["/articles", "articles.html"],
   ["/privacy", "privacy.html"],
   ["/disclaimer", "disclaimer.html"],
+  ["/editorial-policy", "editorial-policy.html"],
+  ["/topics/domain-dns", "topics/domain-dns.html"],
+  ["/topics/developer-debug", "topics/developer-debug.html"],
+  ["/topics/website-operations", "topics/website-operations.html"],
   ["/about", "about.html"]
 ]);
 

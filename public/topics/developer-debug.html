@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>开发调试专题 - JSON、JWT、Base64、正则与时间戳 | {{SITE_NAME}}</title>
+    <meta name="description" content="开发调试专题页，聚合 JSON 格式化、JWT 解析、Base64 转换、正则测试、时间戳转换和相关指南，帮助排查接口数据与编码问题。" />
+    <link rel="canonical" href="{{SITE_ORIGIN}}/topics/developer-debug" />
+    <link rel="stylesheet" href="/assets/styles.css?v=20260730contact" />
+    <meta name="google-adsense-account" content="ca-pub-9280880914358196">
+  </head>
+  <body class="topic-page">
+    <header class="site-header"><div class="header-inner"><a class="brand" href="/" aria-label="{{SITE_NAME}} 首页"><span class="brand-mark">{{SITE_BRAND_MARK}}</span><span class="brand-name">{{SITE_NAME}}</span></a><nav class="primary-nav" aria-label="主导航"><a href="/">首页</a><a href="/tools">工具目录</a><a href="/articles">文章指南</a></nav><div class="header-actions"><details class="nav-menu"><summary>全部工具</summary><div class="menu-panel"></div></details><a class="about-link" href="/about">关于本站</a></div></div></header>
+    <main>
+      <section class="topic-hero"><div class="section"><p class="eyebrow">专题 Hub</p><h1>开发调试常用工具路径</h1><p>围绕接口数据、Token、编码、正则和时间字段，把常见调试工具与排查指南放在一个可按问题进入的专题页中。</p></div></section>
+      <section class="section topic-layout">
+        <article class="topic-main">
+          <section><h2>新手路径</h2><ol><li>接口返回不清楚时，先格式化 JSON 并查看错误位置。</li><li>遇到编码文本或 Token，再分别使用 Base64、JWT 和 URL 解析工具。</li><li>字段校验问题进入正则测试，时间字段问题进入时间戳转换。</li><li>修复后回到原接口或日志中再次验证业务含义。</li></ol></section>
+          <section><h2>常见问题</h2><details open><summary>JSON 能格式化是否代表接口结果正确？</summary><p>不一定。格式化只说明语法可解析，字段缺失、类型错误和业务约束仍需要按接口文档检查。</p></details><details><summary>JWT 能解码是否代表有效？</summary><p>不能。解码只能读取 Header 和 Payload，是否有效还需要服务端完成签名、过期时间和受众校验。</p></details></section>
+          <section><h2>核心指南</h2><div class="topic-link-grid"><a href="/articles/json-format-error-guide">JSON 格式化报错怎么办？</a><a href="/articles/base64-chinese-garbled-text">Base64 解码出现中文乱码怎么办？</a><a href="/articles/base64url-decode-troubleshooting">Base64URL 解码失败怎么排查？</a><a href="/articles/base64-vs-url-encoding">Base64 和 URL 编码有什么区别？</a><a href="/articles/jwt-three-parts-explained">JWT 为什么由三段组成？</a><a href="/articles/jwt-expired-or-invalid-token">JWT 过期或无效怎么排查？</a><a href="/articles/unix-timestamp-10-vs-13">Unix 时间戳 10 位和 13 位有什么区别？</a><a href="/articles/common-regex-examples-guide">常用正则表达式示例</a></div></section>
+          <section><h2>典型故障</h2><ul><li>JSON 中混入单引号、尾随逗号或注释。</li><li>Base64 解码结果因字符集不同出现中文乱码。</li><li>JWT Payload 可读，但签名或过期时间无效。</li><li>时间戳秒和毫秒单位混用导致日期异常。</li></ul></section>
+          <section><h2>推荐阅读顺序</h2><p>建议先从 JSON 和 Base64 排查入手，再阅读 JWT 结构、时间戳单位和正则示例。这样能覆盖多数接口调试中的格式、编码、认证和字段校验问题。</p></section>
+        </article>
+        <aside class="topic-side"><h2>核心工具</h2><a href="/tools/json-format">JSON 格式化</a><a href="/tools/base64">Base64 转换</a><a href="/tools/jwt-parser">JWT 解析</a><a href="/tools/regex-tester">正则测试</a><a href="/tools/timestamp">时间戳转换</a><a href="/tools/url-parser">URL 解析</a></aside>
+      </section>
+    </main>
+    <footer class="site-footer"><span>© {{COPYRIGHT_YEAR}} {{SITE_NAME}}</span><a href="/privacy">隐私政策</a><a href="/disclaimer">免责声明</a><a href="/editorial-policy">内容方针</a><a href="/about">关于本站</a>{{ICP_BEIAN_HTML}}{{PUBLIC_SECURITY_BEIAN_HTML}}</footer>
+    <script src="/assets/app.js?v=20260711layerfix" defer></script>
+  {{ANALYTICS_SNIPPET}}</body>
+</html>

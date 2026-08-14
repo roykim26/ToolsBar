@@ -32,7 +32,27 @@ const requiredArticleToolBindings = {
   "common-regex-examples-guide": ["/tools/regex-tester"],
   "uuid-vs-hash-identifiers": ["/tools/uuid-generator", "/tools/hash-generator"],
   "password-length-and-strength": ["/tools/password-generator"],
-  "qr-code-not-scanning": ["/tools/qr-generator"]
+  "qr-code-not-scanning": ["/tools/qr-generator"],
+  "jwt-expired-or-invalid-token": ["/tools/jwt-parser", "/tools/timestamp"],
+  "utm-builder-vs-analyzer": ["/tools/utm-builder", "/tools/utm-analyzer"],
+  "sitemap-placeholder-case-study": ["/tools/url-parser", "/tools/http-headers"],
+  "base64url-decode-troubleshooting": ["/tools/base64", "/tools/jwt-parser"],
+  "base64-vs-url-encoding": ["/tools/base64", "/tools/url-encode"],
+  "utm-naming-inconsistent-case-study": ["/tools/utm-analyzer", "/tools/utm-builder"],
+  "aaaa-record-ipv6-troubleshooting": ["/tools/dns-lookup", "/tools/domain-lookup"],
+  "http-headers-vs-ssl-certificate": ["/tools/http-headers", "/tools/ssl-certificate"],
+  "dns-to-https-failure-case-study": ["/tools/dns-lookup", "/tools/ssl-certificate"],
+  "text-dedupe-missing-lines-troubleshooting": ["/tools/text-dedupe-sort", "/tools/text-stats"],
+  "text-stats-vs-character-limit": ["/tools/text-stats", "/tools/character-limit"],
+  "keyword-list-cleanup-case-study": ["/tools/text-dedupe-sort", "/tools/case-converter"]
+};
+
+const articleTypeLabels = {
+  guide: "使用指南",
+  troubleshooting: "故障排查",
+  "case-study": "实战案例",
+  comparison: "对比测试",
+  reference: "知识参考"
 };
 
 const root = path.join(__dirname, "..");
@@ -68,6 +88,9 @@ function validateContent() {
 
     if (!getCategoryById(article.category)) {
       throw new Error(`Unknown category for article: ${article.slug}`);
+    }
+    if (!articleTypeLabels[article.article_type]) {
+      throw new Error(`Unknown article_type for article: ${article.slug}`);
     }
     if (!article.title || !article.description || !article.summary) {
       throw new Error(`Missing SEO content for article: ${article.slug}`);
@@ -152,6 +175,7 @@ function renderArticleIndex() {
 
 function renderArticlePage(article) {
   const category = getCategoryById(article.category);
+  const articleTypeLabel = getArticleTypeLabel(article.article_type);
   const relatedArticles = articles
     .filter((candidate) => candidate.slug !== article.slug && candidate.category === article.category)
     .slice(0, 3);
@@ -226,7 +250,7 @@ function renderArticlePage(article) {
         <article class="article-detail">
           <header class="article-detail-header">
             <div class="section article-detail-header-inner">
-              <a class="article-category-label" href="/articles?category=${escapeHtml(article.category)}">${escapeHtml(category.label)}</a>
+              <div class="article-label-row"><a class="article-category-label" href="/articles?category=${escapeHtml(article.category)}">${escapeHtml(category.label)}</a><span class="article-type-label">${escapeHtml(articleTypeLabel)}</span></div>
               <h1>${escapeHtml(article.title)}</h1>
               <p class="article-lead">${escapeHtml(article.summary)}</p>
               <div class="article-meta"><span>发布于 <time datetime="${article.publishedAt}">${formatDate(article.publishedAt)}</time></span><span>更新于 <time datetime="${article.updatedAt}">${formatDate(article.updatedAt)}</time></span><span>约 ${article.readingMinutes} 分钟阅读</span></div>
@@ -251,8 +275,9 @@ function renderArticlePage(article) {
 
 function renderArticleCard(article) {
   const category = getCategoryById(article.category);
+  const articleTypeLabel = getArticleTypeLabel(article.article_type);
   return `<article class="article-card" data-article-category="${escapeHtml(article.category)}">
-    <div class="article-card-meta"><span>${escapeHtml(category.label)}</span><time datetime="${article.updatedAt}">${formatDate(article.updatedAt)}</time></div>
+    <div class="article-card-meta"><span>${escapeHtml(category.label)}</span><span class="article-type-label">${escapeHtml(articleTypeLabel)}</span><time datetime="${article.updatedAt}">${formatDate(article.updatedAt)}</time></div>
     <h3><a href="/articles/${escapeHtml(article.slug)}">${escapeHtml(article.title)}</a></h3>
     <p>${escapeHtml(article.description)}</p>
     <div class="article-card-footer"><span>约 ${article.readingMinutes} 分钟</span><a href="/articles/${escapeHtml(article.slug)}" aria-label="阅读：${escapeHtml(article.title)}">阅读全文 →</a></div>
@@ -261,7 +286,12 @@ function renderArticleCard(article) {
 
 function renderCompactArticleCard(article) {
   const category = getCategoryById(article.category);
-  return `<a class="article-related-card" href="/articles/${escapeHtml(article.slug)}"><span>${escapeHtml(category.label)}</span><strong>${escapeHtml(article.title)}</strong><small>${escapeHtml(article.description)}</small></a>`;
+  const articleTypeLabel = getArticleTypeLabel(article.article_type);
+  return `<a class="article-related-card" href="/articles/${escapeHtml(article.slug)}"><span>${escapeHtml(category.label)} · ${escapeHtml(articleTypeLabel)}</span><strong>${escapeHtml(article.title)}</strong><small>${escapeHtml(article.description)}</small></a>`;
+}
+
+function getArticleTypeLabel(type) {
+  return articleTypeLabels[type] || type;
 }
 
 function updateHomeArticleSection() {
@@ -331,7 +361,7 @@ function renderHeader() {
 }
 
 function renderFooter() {
-  return `<footer class="site-footer"><span>© {{COPYRIGHT_YEAR}} {{SITE_NAME}}</span><a href="/privacy">隐私政策</a><a href="/disclaimer">免责声明</a><a href="/about">关于本站</a>{{ICP_BEIAN_HTML}}{{PUBLIC_SECURITY_BEIAN_HTML}}</footer>`;
+  return `<footer class="site-footer"><span>© {{COPYRIGHT_YEAR}} {{SITE_NAME}}</span><a href="/privacy">隐私政策</a><a href="/disclaimer">免责声明</a><a href="/editorial-policy">内容方针</a><a href="/about">关于本站</a>{{ICP_BEIAN_HTML}}{{PUBLIC_SECURITY_BEIAN_HTML}}</footer>`;
 }
 
 function renderBreadcrumbs(items) {

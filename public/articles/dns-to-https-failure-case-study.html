@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="google-adsense-account" content="ca-pub-9280880914358196" />
+    <title>示例复盘：DNS 解析正常但 HTTPS 证书域名不匹配如何定位 - {{SITE_NAME}}</title>
+    <meta name="description" content="以示例场景复盘域名 DNS 解析正常但 HTTPS 访问提示证书域名不匹配时，如何依次检查 CNAME、CDN、源站证书和访问域名。" />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="{{SITE_ORIGIN}}/articles/dns-to-https-failure-case-study" />
+    <link rel="stylesheet" href="/assets/styles.css?v=20260720articles1" />
+    <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Article","headline":"示例复盘：DNS 解析正常但 HTTPS 证书域名不匹配如何定位","description":"以示例场景复盘域名 DNS 解析正常但 HTTPS 访问提示证书域名不匹配时，如何依次检查 CNAME、CDN、源站证书和访问域名。","datePublished":"2026-08-06","dateModified":"2026-08-06","inLanguage":"zh-CN","mainEntityOfPage":"{{SITE_ORIGIN}}/articles/dns-to-https-failure-case-study","author":{"@type":"Organization","name":"{{SITE_NAME}}"},"publisher":{"@type":"Organization","name":"{{SITE_NAME}}"},"about":[{"@type":"SoftwareApplication","name":"DNS 查询","url":"{{SITE_ORIGIN}}/tools/dns-lookup"},{"@type":"SoftwareApplication","name":"域名查询","url":"{{SITE_ORIGIN}}/tools/domain-lookup"},{"@type":"SoftwareApplication","name":"SSL Certificate Checker","url":"{{SITE_ORIGIN}}/tools/ssl-certificate"},{"@type":"SoftwareApplication","name":"HTTP Headers 查看器","url":"{{SITE_ORIGIN}}/tools/http-headers"}]},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"{{SITE_ORIGIN}}/"},{"@type":"ListItem","position":2,"name":"文章指南","item":"{{SITE_ORIGIN}}/articles"},{"@type":"ListItem","position":3,"name":"示例复盘：DNS 解析正常但 HTTPS 证书域名不匹配如何定位","item":"{{SITE_ORIGIN}}/articles/dns-to-https-failure-case-study"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"CNAME 正确是否代表证书也正确？","acceptedAnswer":{"@type":"Answer","text":"不能。CNAME 只说明解析指向，证书是否覆盖访问域名需要单独检查 Subject 和 SAN。"}},{"@type":"Question","name":"只给 www 域名签证书够吗？","acceptedAnswer":{"@type":"Answer","text":"取决于实际访问入口。如果用户也会访问根域名，证书和跳转配置都需要覆盖根域名。"}}]}]</script>
+  </head>
+  <body class="article-detail-page">
+    <header class="site-header"><div class="header-inner"><a class="brand" href="/" aria-label="{{SITE_NAME}} 首页"><span class="brand-mark">{{SITE_BRAND_MARK}}</span><span class="brand-name">{{SITE_NAME}}</span></a><nav class="primary-nav" aria-label="主导航"><a href="/">首页</a><a class="active" href="/articles">文章指南</a></nav><div class="header-actions"><details class="nav-menu"><summary>全部工具</summary><div class="menu-panel" aria-label="工具分类菜单"></div></details><a class="about-link" href="/about">关于本站</a></div></div></header>
+
+      <nav class="site-breadcrumbs" aria-label="面包屑"><ol class="section"><li><a href="/">首页</a></li><li class="has-separator"><a href="/articles">文章指南</a></li><li class="has-separator"><span aria-current="page">示例复盘：DNS 解析正常但 HTTPS 证书域名不匹配如何定位</span></li></ol></nav>
+      <main>
+        <article class="article-detail">
+          <header class="article-detail-header">
+            <div class="section article-detail-header-inner">
+              <div class="article-label-row"><a class="article-category-label" href="/articles?category=network">网络与域名</a><span class="article-type-label">实战案例</span></div>
+              <h1>示例复盘：DNS 解析正常但 HTTPS 证书域名不匹配如何定位</h1>
+              <p class="article-lead">这是一个示例场景复盘：DNS 正常解析到 CDN 并不代表 HTTPS 证书一定覆盖当前域名。定位时要把解析链路、访问域名和证书 Subject/SAN 对齐。</p>
+              <div class="article-meta"><span>发布于 <time datetime="2026-08-06">2026 年 8 月 6 日</time></span><span>更新于 <time datetime="2026-08-06">2026 年 8 月 6 日</time></span><span>约 7 分钟阅读</span></div>
+            </div>
+          </header>
+          <div class="section article-layout-v2">
+            <aside class="article-toc" aria-label="文章目录"><strong>本文目录</strong><ol><li><a href="#context">背景与初始现象</a></li><li><a href="#hypothesis">初步假设</a></li><li><a href="#process">排查过程</a></li><li><a href="#resolution">修正动作</a></li><li><a href="#lesson">经验总结</a></li></ol></aside>
+            <div class="article-body">
+              <p class="article-answer">这是一个示例场景复盘：DNS 正常解析到 CDN 并不代表 HTTPS 证书一定覆盖当前域名。定位时要把解析链路、访问域名和证书 Subject/SAN 对齐。</p>
+
+<section id="context" class="article-section">
+      <h2>背景与初始现象</h2>
+      <p>本文为示例场景，不代表真实客户案例或官方安全结论。场景中，域名可以解析，也能连到服务器，但浏览器提示证书名称不匹配。</p>
+<p>这类问题经常出现在新域名接入 CDN、临时切换 CNAME、源站证书复用或忘记给 www 与根域名分别签发证书时。</p>
+
+    </section>
+
+<!-- AD_SLOT:article-inline-01 -->
+<section id="hypothesis" class="article-section">
+      <h2>初步假设</h2>
+      <p>第一种假设是 DNS 指向了错误的 CDN 或源站。第二种假设是证书只覆盖了另一个域名。第三种假设是用户访问了带 www 或不带 www 的版本，但证书没有覆盖这个变体。</p>
+<p>排查时要记录完整访问 URL，而不是只写“域名打不开”。</p>
+
+    </section>
+
+<!-- AD_SLOT:article-inline-02 -->
+<section id="process" class="article-section">
+      <h2>排查过程</h2>
+      <p>先用 DNS 查询查看 A、AAAA、CNAME 记录，确认当前域名最终指向哪里。再用 SSL 证书检查查看证书的 Subject 和 SAN 列表，确认是否包含访问域名。</p>
+<p>随后用 HTTP Headers 查看器检查是否存在 HTTP 到 HTTPS、裸域到 www 或 www 到裸域的跳转，避免跳转后落到未配置证书的域名。</p>
+
+    </section>
+
+<section id="resolution" class="article-section">
+      <h2>修正动作</h2>
+      <p>如果证书不覆盖当前访问域名，应重新签发或在 CDN 中绑定包含该域名的证书。如果 DNS 指向错误，应修正 CNAME 或 A 记录，并等待 TTL 生效。</p>
+<p>如果问题来自跳转链，应统一 canonical 域名，并确保跳转前后所有域名都具备有效证书。</p>
+
+    </section>
+
+<section id="lesson" class="article-section">
+      <h2>经验总结</h2>
+      <p>DNS、HTTPS 和 HTTP 跳转是连续链路，但故障点不同。解析正确只说明域名能找到目标，不代表证书覆盖、跳转和应用响应都正确。</p>
+<p>上线前应把根域名、www、IPv6、CDN 域名和源站域名分别列入检查清单。</p>
+
+    </section>
+              <section class="article-tool-cta" aria-labelledby="articleToolsTitle"><p class="eyebrow">立即处理</p><h2 id="articleToolsTitle">使用相关工具</h2><div><a href="/tools/dns-lookup"><strong>DNS 查询</strong><span>查询 A、AAAA、CNAME、MX、TXT、NS 和 SOA 等常见 DNS 记录。</span></a><a href="/tools/domain-lookup"><strong>域名查询</strong><span>免费域名查询工具，可解析域名的 IPv4、IPv6 与 CNAME 记录，并展示相关 IP 的归属地和运营商参考信息。适合检查 DNS 是否生效、域名是否指向预期服务器，以及排查更换主机、CDN 或解析配置后出现的网站访问问题。</span></a><a href="/tools/ssl-certificate"><strong>SSL Certificate Checker</strong><span>检测公开网站 SSL 证书的颁发者、有效期、剩余天数、域名匹配、信任状态和证书链信息。</span></a><a href="/tools/http-headers"><strong>HTTP Headers 查看器</strong><span>检测公开网页的状态码、最终 URL、重定向、响应时间和分类响应头，并检查常见安全响应头。</span></a></div></section>
+              <section class="article-faq" aria-labelledby="articleFaqTitle"><p class="eyebrow">常见问题</p><h2 id="articleFaqTitle">关于这个问题</h2><div><details open><summary>CNAME 正确是否代表证书也正确？</summary><p>不能。CNAME 只说明解析指向，证书是否覆盖访问域名需要单独检查 Subject 和 SAN。</p></details><details><summary>只给 www 域名签证书够吗？</summary><p>取决于实际访问入口。如果用户也会访问根域名，证书和跳转配置都需要覆盖根域名。</p></details></div></section>
+              <!-- AD_SLOT:article-end-01 -->
+            </div>
+          </div>
+        </article>
+        <section class="article-related-band" aria-labelledby="relatedArticlesTitle"><div class="section"><div class="article-related-head"><p class="eyebrow">继续阅读</p><h2 id="relatedArticlesTitle">相关文章</h2></div><div class="article-related-grid"><a class="article-related-card" href="/articles/dns-record-types-guide"><span>网络与域名 · 知识参考</span><strong>DNS 中 A、AAAA、CNAME、MX、TXT 记录有什么区别？</strong><small>梳理常见 DNS 记录的用途、查询方法和配置排查重点，帮助理解域名解析结果。</small></a><a class="article-related-card" href="/articles/public-ip-vs-private-ip"><span>网络与域名 · 对比测试</span><strong>公网 IP 和内网 IP 有什么区别？如何判断与查询</strong><small>解释公网 IP、内网 IP、IPv4 私有地址段和 IPv6 常见地址类型，并给出查询与排查思路。</small></a><a class="article-related-card" href="/articles/domain-resolves-but-site-unreachable"><span>网络与域名 · 故障排查</span><strong>域名解析正常但网站打不开？逐层排查 DNS、端口与 HTTPS</strong><small>从 DNS 解析、端口连通、TLS 证书、反向代理和应用状态逐层排查域名可解析但无法访问的问题。</small></a></div></div></section>
+      </main>
+
+    <footer class="site-footer"><span>© {{COPYRIGHT_YEAR}} {{SITE_NAME}}</span><a href="/privacy">隐私政策</a><a href="/disclaimer">免责声明</a><a href="/editorial-policy">内容方针</a><a href="/about">关于本站</a>{{ICP_BEIAN_HTML}}{{PUBLIC_SECURITY_BEIAN_HTML}}</footer>
+    <script src="/assets/app.js?v=20260716nav3"></script>
+
+  </body>
+</html>

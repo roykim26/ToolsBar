@@ -54,7 +54,8 @@ function insertToolSeoContent(html, tool) {
     ? ""
     : `<aside class="tool-seo-side"><section aria-labelledby="toolRelatedToolsTitle"><h2 id="toolRelatedToolsTitle">相关工具</h2><div class="tool-related-tools-grid">${relatedTools}</div></section></aside>`;
 
-  const block = `<section class="tool-seo-module" aria-labelledby="toolSeoTitle"><div class="${layoutClass}"><article class="tool-seo-main"><p class="eyebrow">工具指南</p><h2 id="toolSeoTitle">${escapeHtml(tool.name)}是什么？</h2><p>${escapeHtml(tool.intro)}</p><div class="tool-seo-keywords" aria-label="关键词">${keywords}</div><h3>如何使用${escapeHtml(tool.name)}</h3><ol class="tool-howto-list">${tool.howTo.map((step) => `<li>${escapeHtml(step)}</li>`).join("")}</ol><h3>功能特点</h3><ul class="tool-feature-list">${tool.features.map((feature) => `<li>${escapeHtml(feature)}</li>`).join("")}</ul></article>${relatedToolsAside}</div><div class="section tool-seo-faq" id="seo-faq"><div class="section-title"><p class="eyebrow">常见问题</p><h2>关于${escapeHtml(tool.name)}</h2></div><div class="faq-list">${faqItems}</div></div></section>${relatedArticles}`;
+  const pilotBlock = renderPilotContent(tool);
+  const block = `<section class="tool-seo-module" aria-labelledby="toolSeoTitle"><div class="${layoutClass}"><article class="tool-seo-main"><p class="eyebrow">工具指南</p><h2 id="toolSeoTitle">${escapeHtml(tool.name)}是什么？</h2><p>${escapeHtml(tool.intro)}</p><div class="tool-seo-keywords" aria-label="关键词">${keywords}</div><h3>如何使用${escapeHtml(tool.name)}</h3><ol class="tool-howto-list">${tool.howTo.map((step) => `<li>${escapeHtml(step)}</li>`).join("")}</ol><h3>功能特点</h3><ul class="tool-feature-list">${tool.features.map((feature) => `<li>${escapeHtml(feature)}</li>`).join("")}</ul></article>${relatedToolsAside}</div>${pilotBlock}<div class="section tool-seo-faq" id="seo-faq"><div class="section-title"><p class="eyebrow">常见问题</p><h2>关于${escapeHtml(tool.name)}</h2></div><div class="faq-list">${faqItems}</div></div></section>${relatedArticles}`;
   const faqBlockIndex = block.indexOf('<div class="section tool-seo-faq" id="seo-faq">');
   const renderedBlock = hasNativeFaq && faqBlockIndex >= 0
     ? `${block.slice(0, faqBlockIndex)}</section>${relatedArticles}`
@@ -65,6 +66,39 @@ function insertToolSeoContent(html, tool) {
 
   if (insertionIndex < 0) return html;
   return `${html.slice(0, insertionIndex)}${renderedBlock}${html.slice(insertionIndex)}`;
+}
+
+function renderPilotContent(tool) {
+  const content = tool.pilotContent;
+  if (!content) return "";
+
+  const sections = [
+    renderCardList("适合什么时候使用", content.scenarios),
+    renderExample(content.example),
+    renderCardList("结果怎么看", content.resultFields),
+    renderCardList("常见错误与排查", content.troubleshooting),
+    renderCardList("数据处理说明", content.dataHandling)
+  ].filter(Boolean).join("");
+
+  return sections ? `<div class="section tool-pilot-content">${sections}</div>` : "";
+}
+
+function renderCardList(title, items) {
+  if (!Array.isArray(items) || items.length === 0) return "";
+  const cards = items.map((item) => {
+    const heading = typeof item === "string" ? item : item.title;
+    const body = typeof item === "string" ? "" : item.body;
+    return `<li><strong>${escapeHtml(heading)}</strong>${body ? `<span>${escapeHtml(body)}</span>` : ""}</li>`;
+  }).join("");
+  return `<section class="tool-pilot-section"><h3>${escapeHtml(title)}</h3><ul class="tool-pilot-card-list">${cards}</ul></section>`;
+}
+
+function renderExample(example) {
+  if (!example) return "";
+  const steps = Array.isArray(example.steps) && example.steps.length
+    ? `<ol>${example.steps.map((step) => `<li>${escapeHtml(step)}</li>`).join("")}</ol>`
+    : "";
+  return `<section class="tool-pilot-section tool-pilot-example"><h3>可直接尝试的示例</h3><div><strong>${escapeHtml(example.title)}</strong><pre><code>${escapeHtml(example.input)}</code></pre>${steps}</div></section>`;
 }
 
 function findNativeFaqIndex(html) {

@@ -33,6 +33,7 @@ const articles = [
     title: "JSON 格式化报错怎么办？常见原因与排查方法",
     description: "整理 JSON 格式化失败时最常见的引号、逗号、转义和数据类型问题，并给出逐步排查方法。",
     category: "development",
+    article_type: "troubleshooting",
     publishedAt: "2026-07-20",
     updatedAt: "2026-07-20",
     readingMinutes: 6,
@@ -76,6 +77,7 @@ const articles = [
     title: "Unix 时间戳 10 位和 13 位有什么区别？",
     description: "详解 10 位秒级与 13 位毫秒级 Unix 时间戳的区别，介绍按位数和数量级识别单位、秒与毫秒互转、日期格式化及接口联调方法，并说明时间戳本身为何不含时区、出现 1970 年或固定相差 8 小时时应如何排查。",
     category: "productivity",
+    article_type: "comparison",
     publishedAt: "2026-07-20",
     updatedAt: "2026-07-20",
     readingMinutes: 5,
@@ -96,6 +98,7 @@ const articles = [
     title: "Base64 解码出现中文乱码怎么办？",
     description: "说明 Base64 中文乱码与字符编码的关系，并提供 UTF-8、字节流和浏览器处理的排查思路。",
     category: "development",
+    article_type: "troubleshooting",
     publishedAt: "2026-07-20",
     updatedAt: "2026-07-20",
     readingMinutes: 6,
@@ -116,6 +119,7 @@ const articles = [
     title: "JWT 为什么由三段组成？Header、Payload、Signature 详解",
     description: "详解 JWT 为何由 Header、Payload、Signature 三段组成，说明 Base64URL 编码、alg、typ、exp、iat、iss、aud、sub 等常见声明，以及解码和验签的关键区别；并介绍排查 Token 过期、时钟偏差与签名问题时应注意的安全事项。",
     category: "development",
+    article_type: "reference",
     publishedAt: "2026-07-20",
     updatedAt: "2026-07-20",
     readingMinutes: 7,
@@ -136,6 +140,7 @@ const articles = [
     title: "DNS 中 A、AAAA、CNAME、MX、TXT 记录有什么区别？",
     description: "梳理常见 DNS 记录的用途、查询方法和配置排查重点，帮助理解域名解析结果。",
     category: "network",
+    article_type: "reference",
     publishedAt: "2026-07-20",
     updatedAt: "2026-07-20",
     readingMinutes: 7,
@@ -156,6 +161,7 @@ const articles = [
     title: "UTM 参数怎么设置？来源、媒介和活动命名指南",
     description: "解释 utm_source、utm_medium、utm_campaign 等参数，并提供可持续维护的推广链接命名规则。",
     category: "operation",
+    article_type: "guide",
     publishedAt: "2026-07-20",
     updatedAt: "2026-07-20",
     readingMinutes: 7,
@@ -176,6 +182,7 @@ const articles = [
     title: "Cron 表达式常用写法：从每分钟到每月任务",
     description: "通过常见示例解释五字段 Cron 表达式，并说明星期、月份和服务器时区等易错点。",
     category: "development",
+    article_type: "guide",
     publishedAt: "2026-07-20",
     updatedAt: "2026-07-20",
     readingMinutes: 7,
@@ -196,6 +203,7 @@ const articles = [
     title: "文本批量去重和排序：名单、关键词与日志整理方法",
     description: "介绍按行去重、空白清理、大小写处理和排序策略，适用于名单、关键词与日志片段。",
     category: "productivity",
+    article_type: "guide",
     publishedAt: "2026-07-20",
     updatedAt: "2026-07-20",
     readingMinutes: 6,
@@ -216,6 +224,7 @@ const articles = [
     title: "公网 IP 和内网 IP 有什么区别？如何判断与查询",
     description: "解释公网 IP、内网 IP、IPv4 私有地址段和 IPv6 常见地址类型，并给出查询与排查思路。",
     category: "network",
+    article_type: "comparison",
     publishedAt: "2026-07-26",
     updatedAt: "2026-07-26",
     readingMinutes: 6,
@@ -237,6 +246,7 @@ const articles = [
     title: "域名解析正常但网站打不开？逐层排查 DNS、端口与 HTTPS",
     description: "从 DNS 解析、端口连通、TLS 证书、反向代理和应用状态逐层排查域名可解析但无法访问的问题。",
     category: "network",
+    article_type: "troubleshooting",
     publishedAt: "2026-07-26",
     updatedAt: "2026-07-26",
     readingMinutes: 7,
@@ -258,6 +268,7 @@ const articles = [
     title: "IP 地址查询结果怎么看？归属地、运营商、公网与代理的判断方法",
     description: "说明 IP 地址查询中的国家、省市、运营商、云服务商和参考位置分别代表什么，解释公网 IP、内网 IP、代理与 CDN 对结果的影响，并提供查询异常来源时的实用判断步骤。",
     category: "network",
+    article_type: "guide",
     publishedAt: "2026-07-28",
     updatedAt: "2026-07-28",
     readingMinutes: 7,
@@ -279,6 +290,7 @@ const articles = [
     title: "域名查询到 IP 后怎么排查？A、AAAA、CNAME 与网站访问检查",
     description: "介绍域名查询结果中的 A、AAAA、CNAME 记录代表什么，以及解析到 IP 后如何依次检查 DNS 生效、IPv6、CDN、HTTPS 和服务器响应，帮助定位域名解析与网站访问问题。",
     category: "network",
+    article_type: "troubleshooting",
     publishedAt: "2026-07-28",
     updatedAt: "2026-07-28",
     readingMinutes: 8,
@@ -300,6 +312,7 @@ const articles = [
     title: "常用正则表达式示例：手机号、邮箱、URL 与数字校验",
     description: "整理常见正则示例，并说明边界、转义、贪婪匹配和表单校验中的实用注意事项。",
     category: "development",
+    article_type: "guide",
     publishedAt: "2026-07-26",
     updatedAt: "2026-07-26",
     readingMinutes: 7,
@@ -321,6 +334,7 @@ const articles = [
     title: "UUID、哈希和自增 ID 有什么区别？如何选择标识符",
     description: "比较 UUID、哈希摘要和数据库自增 ID 的适用场景，说明唯一性、可读性、可排序性和隐私风险。",
     category: "development",
+    article_type: "comparison",
     publishedAt: "2026-07-26",
     updatedAt: "2026-07-26",
     readingMinutes: 6,
@@ -342,6 +356,7 @@ const articles = [
     title: "密码多长才安全？长度、随机性与密码管理建议",
     description: "说明密码长度、字符集、随机性、复用风险和密码管理器的实用做法，并区分生成密码与保存密码。",
     category: "productivity",
+    article_type: "guide",
     publishedAt: "2026-07-26",
     updatedAt: "2026-07-26",
     readingMinutes: 6,
@@ -363,6 +378,7 @@ const articles = [
     title: "二维码为什么扫不出来？尺寸、容错率与内容排查方法",
     description: "解释二维码无法识别的常见原因，包括尺寸、留白、对比度、容错率、链接有效性和印刷场景。",
     category: "productivity",
+    article_type: "troubleshooting",
     publishedAt: "2026-07-26",
     updatedAt: "2026-07-26",
     readingMinutes: 6,
@@ -384,6 +400,7 @@ const articles = [
     title: "JavaScript 代码格式化指南：缩进、引号、分号与报错定位",
     description: "介绍 JavaScript 格式化的常用选项、适用场景、语法错误定位方法，以及格式化前后应检查的内容。",
     category: "development",
+    article_type: "guide",
     publishedAt: "2026-07-27",
     updatedAt: "2026-07-27",
     readingMinutes: 6,
@@ -416,6 +433,7 @@ const articles = [
     title: "CSS 格式化指南：选择器、声明、媒体查询与嵌套规则",
     description: "说明 CSS 代码如何通过统一缩进和换行提升可读性，并介绍常见语法错误与格式化后的检查要点。",
     category: "development",
+    article_type: "guide",
     publishedAt: "2026-07-27",
     updatedAt: "2026-07-27",
     readingMinutes: 5,
@@ -448,6 +466,7 @@ const articles = [
     title: "HTML 格式化指南：标签层级、属性与内嵌代码",
     description: "介绍 HTML 标签嵌套、属性换行、script 与 style 内嵌代码的格式化方式，以及常见无效标记排查方法。",
     category: "development",
+    article_type: "guide",
     publishedAt: "2026-07-27",
     updatedAt: "2026-07-27",
     readingMinutes: 6,
@@ -480,6 +499,7 @@ const articles = [
     title: "SQL 格式化指南：数据库方言、关键字与复杂查询",
     description: "介绍 SQL 格式化时如何选择数据库方言、关键字大小写和缩进，并说明复杂查询及错误排查要点。",
     category: "development",
+    article_type: "guide",
     publishedAt: "2026-07-27",
     updatedAt: "2026-07-27",
     readingMinutes: 6,
@@ -506,6 +526,495 @@ const articles = [
       { question: "关键字必须大写吗？", answer: "不是。大写和小写主要是风格选择，优先遵循团队或项目规范。" }
     ],
     relatedTools: ["/tools/sql-formatter", "/tools/json-format", "/tools/cron-parser", "/tools/regex-tester"]
+  },
+  {
+    slug: "jwt-expired-or-invalid-token",
+    title: "JWT 过期或无效怎么排查？exp、nbf、签名与时钟偏差检查",
+    description: "从 JWT 三段结构、exp 和 nbf 时间字段、签名算法、密钥、aud、iss 与服务器时钟偏差等角度，整理 Token 过期或无效时的排查顺序。",
+    category: "development",
+    article_type: "troubleshooting",
+    publishedAt: "2026-08-14",
+    updatedAt: "2026-08-14",
+    readingMinutes: 7,
+    summary: "JWT 能被解码不代表有效。排查无效 Token 时，应先确认三段结构和时间字段，再检查签名算法、密钥、受众、签发方和服务端时钟。",
+    sections: [
+      {
+        id: "symptoms",
+        title: "先区分过期、未生效和签名失败",
+        paragraphs: ["接口返回 401、invalid token、token expired 或 signature verification failed 时，先不要只看 Payload。JWT 的 Header、Payload 和 Signature 分别对应算法、声明和签名校验，错误来源可能完全不同。", "如果错误只在部分用户、部分服务器或某个时间段出现，还要记录请求时间、服务器时间、Token 签发时间和接口返回的错误码。"],
+        bullets: ["expired：通常和 exp 字段或刷新逻辑有关", "not before：通常和 nbf 字段或时钟偏差有关", "signature failed：通常和算法、密钥或签名输入有关"]
+      },
+      {
+        id: "quick-checks",
+        title: "快速检查清单",
+        paragraphs: ["先用 JWT 解析器读取 Header 和 Payload，确认是否为三段结构，alg 是否符合服务端允许列表，exp、nbf、iat 是否为秒级 Unix 时间戳。", "再用时间戳工具把 exp 和当前时间对齐。很多误判来自把毫秒当秒，或把 UTC 时间重复加上本地时区。"],
+        bullets: ["检查 Token 是否完整复制，点号数量是否为两个", "确认 exp 是否早于当前服务端时间", "确认 nbf 是否晚于当前服务端时间", "确认 aud、iss 是否与当前接口配置一致"]
+      },
+      {
+        id: "signature",
+        title: "签名问题不要用解码结果代替验签",
+        paragraphs: ["JWT 前两段只是 Base64URL 编码，任何人都可以构造看起来合理的 Header 和 Payload。真正判断 Token 是否可信，必须由服务端使用允许的算法和正确密钥验签。", "排查签名失败时，重点检查密钥版本、算法白名单、Header 中 alg 是否被拒绝、服务端是否使用了错误环境的密钥，以及网关是否替换或截断了 Authorization 头。"]
+      },
+      {
+        id: "verify",
+        title: "修复后如何验证",
+        paragraphs: ["修复后应分别验证正常 Token、过期 Token、未生效 Token、签名被篡改 Token 和错误 aud/iss Token。只用一个成功样例无法覆盖真实接口中的失败路径。", "如果系统包含刷新令牌，还要验证刷新后旧 Token 的行为、并发刷新、退出登录后的失效策略和服务端缓存时间。"]
+      }
+    ],
+    faqs: [
+      { question: "JWT 能解析出来是否代表没有问题？", answer: "不能。解析只能读取内容，是否有效必须经过签名、时间、签发方和受众校验。" },
+      { question: "exp 字段应该用秒还是毫秒？", answer: "JWT 标准声明中的 exp 通常使用秒级 Unix 时间戳。若误用毫秒，校验结果会明显偏离预期。" }
+    ],
+    relatedTools: ["/tools/jwt-parser", "/tools/timestamp", "/tools/base64", "/tools/json-format"]
+  },
+  {
+    slug: "utm-builder-vs-analyzer",
+    title: "UTM Builder 和 UTM Analyzer 有什么区别？生成、检查与复盘场景对比",
+    description: "对比 UTM Builder 与 UTM Analyzer 的使用场景、输入输出、适合人群和常见误区，帮助在推广链接生成、发布前检查和投放后复盘中选择合适工具。",
+    category: "operation",
+    article_type: "comparison",
+    publishedAt: "2026-08-13",
+    updatedAt: "2026-08-13",
+    readingMinutes: 6,
+    summary: "UTM Builder 适合在发布前生成规范链接，UTM Analyzer 适合在发布前后批量检查已有链接。一个负责创建，一个负责拆解和复核。",
+    sections: [
+      {
+        id: "scope",
+        title: "先明确对比对象",
+        paragraphs: ["UTM Builder 的输入是落地页和参数字段，输出是一条编码后的推广链接。UTM Analyzer 的输入是一批已有 URL，输出是拆分后的 source、medium、campaign、term 和 content。", "两者不是谁替代谁，而是出现在推广链接生命周期的不同环节。"]
+      },
+      {
+        id: "criteria",
+        title: "按三个标准选择工具",
+        paragraphs: ["如果你的任务是从零创建链接，优先使用 Builder；如果任务是检查别人发来的链接、短链还原后的链接或历史投放链接，优先使用 Analyzer。", "如果团队多人协作，建议先用 Builder 固定命名，再用 Analyzer 在发布前抽查，减少同一活动出现多个写法。"],
+        bullets: ["生成新链接：使用 UTM Builder", "检查已有链接：使用 UTM Analyzer", "复盘历史数据：先用 Analyzer 提取，再在表格中汇总"]
+      },
+      {
+        id: "matrix",
+        title: "核心差异表",
+        paragraphs: ["以下是使用场景层面的对比，不代表具体统计平台的归因规则。正式归因仍以所使用的分析工具和广告平台规则为准。"],
+        bullets: ["Builder：单条生成、字段规范、发布前使用", "Analyzer：批量拆解、发现缺失、发布前后都可使用", "两者都不会替代统计平台，只处理链接文本本身"]
+      },
+      {
+        id: "recommendation",
+        title: "推荐工作流",
+        paragraphs: ["新活动开始时，先用 Builder 生成首批链接，并把 source、medium、campaign 的命名规则记录下来。链接发布前，再把最终 URL 批量放入 Analyzer，检查参数是否丢失、大小写是否一致、是否混入站内 UTM。", "投放结束后，可以用 Analyzer 提取历史链接字段，和统计后台中的维度名称对照，找出需要在下一轮活动中统一的命名。"]
+      }
+    ],
+    faqs: [
+      { question: "两个工具会访问目标网页吗？", answer: "不会。Builder 和 Analyzer 都只处理 URL 文本，不会请求目标页面。" },
+      { question: "UTM 参数是否越多越好？", answer: "不是。至少统一 source、medium、campaign；term 和 content 应按实际分析需求使用。" }
+    ],
+    relatedTools: ["/tools/utm-builder", "/tools/utm-analyzer", "/tools/url-parser", "/tools/url-encode"]
+  },
+  {
+    slug: "sitemap-placeholder-case-study",
+    title: "示例复盘：sitemap 中残留 SITE_ORIGIN 占位符时如何发现与修复",
+    description: "以示例场景复盘 sitemap 中残留域名占位符的发现、排查、修复和验证过程，说明 sitemap、robots.txt、canonical 与线上响应需要分开核对。",
+    category: "operation",
+    article_type: "case-study",
+    publishedAt: "2026-08-12",
+    updatedAt: "2026-08-12",
+    readingMinutes: 7,
+    summary: "这是一个示例场景复盘：sitemap 文件在仓库中使用占位符并不一定是错误，但线上响应必须替换为真实域名。排查时要同时看仓库模板、服务端渲染和线上返回内容。",
+    sections: [
+      {
+        id: "context",
+        title: "背景与目标",
+        paragraphs: ["本文为示例场景，不代表 Google 官方反馈或真实客户案例。场景目标是检查站点提交前的 sitemap 是否输出真实域名，避免把模板占位符暴露给搜索引擎。", "仓库中的 sitemap 可以保留 {{SITE_ORIGIN}} 这类占位符，但服务端或部署流程需要在实际响应时替换为 https://toolsbar.cn。"]
+      },
+      {
+        id: "symptom",
+        title: "初始现象",
+        paragraphs: ["检查时发现仓库文件中存在 SITE_ORIGIN，占位符本身不能直接判断为线上失败。真正需要确认的是访问 /sitemap.xml 时，响应内容中的 loc 是否已经变成真实 URL。", "如果 robots.txt 指向旧域名、测试域名或占位符，也会影响后续提交和排查。"]
+      },
+      {
+        id: "process",
+        title: "排查过程",
+        paragraphs: ["第一步读取 public/sitemap.xml，确认它是模板还是最终产物。第二步请求线上 /sitemap.xml，看响应中是否仍有占位符。第三步请求 /robots.txt，确认 Sitemap 行是否指向同一个正式域名。", "如果线上仍是占位符，应检查服务端替换逻辑、环境变量 SITE_ORIGIN、部署缓存和静态文件发布顺序。"]
+      },
+      {
+        id: "resolution",
+        title: "修复与验证",
+        paragraphs: ["修复动作通常不是手工把每个 URL 写死，而是保证生成或响应阶段统一替换域名。这样本地、测试和正式环境可以使用不同 origin，线上又能返回真实地址。", "验证时应记录状态码、响应中的首个 loc、是否存在占位符、robots.txt 中的 Sitemap 行，以及 sitemap URL 数量是否与公开路由一致。"]
+      },
+      {
+        id: "lesson",
+        title: "经验总结",
+        paragraphs: ["技术基线检查要区分仓库模板状态和线上响应状态。仓库中出现占位符不一定错误，线上提交给搜索引擎的响应仍有占位符才是明确问题。", "类似检查也适用于 canonical、Open Graph URL 和结构化数据中的 mainEntityOfPage。"]
+      }
+    ],
+    faqs: [
+      { question: "仓库 sitemap 有占位符是否一定错误？", answer: "不一定。若服务端或部署流程会在响应时替换为真实域名，仓库模板保留占位符是可以接受的。" },
+      { question: "sitemap 修好是否代表 AdSense 一定通过？", answer: "不能。sitemap 属于技术基础项，AdSense 内容价值仍取决于页面内容质量、原创性、可用性和整体站点信任度。" }
+    ],
+    relatedTools: ["/tools/url-parser", "/tools/http-headers", "/tools/dns-lookup", "/tools/domain-lookup"]
+  },
+  {
+    slug: "base64url-decode-troubleshooting",
+    title: "Base64URL 和普通 Base64 混用导致解码失败怎么排查？",
+    description: "整理 Base64URL 与普通 Base64 的差异，说明减号、下划线、加号、斜杠和等号填充导致解码失败时的检查顺序。",
+    category: "development",
+    article_type: "troubleshooting",
+    publishedAt: "2026-08-11",
+    updatedAt: "2026-08-11",
+    readingMinutes: 6,
+    summary: "Base64URL 常见于 JWT 和 URL 参数，它会把普通 Base64 中的 + 和 / 替换成 - 和 _，并可能省略末尾填充。解码失败时，应先确认使用的是哪种变体。",
+    sections: [
+      {
+        id: "symptoms",
+        title: "先看失败现象",
+        paragraphs: ["如果同一段内容在某些工具中能解码，在另一些工具中提示非法字符、长度错误或 padding 错误，常见原因是 Base64URL 和普通 Base64 被混用了。", "JWT 的 Header 和 Payload 使用 Base64URL，不应直接假设它们一定能被严格普通 Base64 解码器接受。"],
+        bullets: ["包含 - 或 _ 时优先考虑 Base64URL", "包含 + 或 / 时更像普通 Base64", "末尾缺少 = 不一定是错误，可能是省略填充"]
+      },
+      {
+        id: "checks",
+        title: "快速检查清单",
+        paragraphs: ["先确认字符串来源：如果来自 JWT、URL 查询参数或 Web 安全场景，优先按 Base64URL 处理。然后检查是否被 URL 编码、复制截断或自动换行。", "再根据长度补齐填充。Base64 编码长度通常应为 4 的倍数，Base64URL 可能省略等号，但底层解码前仍可能需要补齐。"],
+        bullets: ["把 - 转回 +", "把 _ 转回 /", "按长度补齐 = 填充", "确认没有混入空格、换行或引号"]
+      },
+      {
+        id: "fix",
+        title: "修复步骤",
+        paragraphs: ["如果工具支持 Base64URL 模式，优先直接切换模式。若只能处理普通 Base64，可以先把字符替换回普通 Base64，再按长度补齐等号。", "如果解码后仍是乱码，问题可能已经从编码变体转向字符集，需要继续检查 UTF-8、GBK 或二进制数据的解释方式。"]
+      },
+      {
+        id: "verify",
+        title: "如何验证修复完成",
+        paragraphs: ["对 JWT 场景，解码 Header 和 Payload 只能说明格式可读，不能说明 Token 有效。仍需服务端验签并检查 exp、aud、iss 等声明。", "对 URL 参数场景，修复后还应确认参数没有被二次编码，避免把 %2B、%2F 或 %3D 当成原始字符直接处理。"]
+      }
+    ],
+    faqs: [
+      { question: "Base64URL 可以直接放进 URL 吗？", answer: "通常更适合放进 URL，因为它避免了 + 和 / 这类在 URL 中容易产生歧义的字符。" },
+      { question: "缺少等号一定是坏数据吗？", answer: "不一定。很多 Base64URL 实现会省略填充，解码前按长度补齐即可。" }
+    ],
+    relatedTools: ["/tools/base64", "/tools/jwt-parser", "/tools/url-encode", "/tools/url-parser"]
+  },
+  {
+    slug: "base64-vs-url-encoding",
+    title: "Base64 编码和 URL 编码有什么区别？适用场景对比",
+    description: "对比 Base64 编码和 URL 编码的目的、输入输出、可读性、适用场景和常见误区，帮助判断什么时候应该用哪一种编码方式。",
+    category: "development",
+    article_type: "comparison",
+    publishedAt: "2026-08-10",
+    updatedAt: "2026-08-10",
+    readingMinutes: 6,
+    summary: "Base64 主要用于把字节数据表示成可打印文本，URL 编码主要用于让字符安全地出现在 URL 中。两者都不是加密，目的和适用场景不同。",
+    sections: [
+      {
+        id: "purpose",
+        title: "两者解决的问题不同",
+        paragraphs: ["Base64 把字节转换成一组可打印字符，常用于传输小段二进制数据、Token 片段或需要文本化保存的内容。URL 编码则把 URL 中有特殊含义或不安全的字符转换成百分号形式。", "如果目标是放进查询参数，应优先考虑 URL 编码；如果目标是把字节内容变成文本，再根据上下文决定是否还需要 URL 编码。"]
+      },
+      {
+        id: "matrix",
+        title: "核心差异",
+        paragraphs: ["以下对比是通用使用边界，不代表某个框架或接口的全部规则。实际接口仍应以文档约定为准。"],
+        bullets: ["Base64：处理字节到文本的表示", "URL 编码：处理字符在 URL 中的安全传递", "Base64 后的 +、/、= 放进 URL 时仍可能需要 URL 编码", "两者都不提供保密能力"]
+      },
+      {
+        id: "examples",
+        title: "常见组合场景",
+        paragraphs: ["把中文文本 Base64 后再放进 URL 参数时，可能需要先 Base64，再对结果做 URL 编码，或者直接使用 Base64URL 变体。", "如果只是把搜索词、活动名称或中文页面标题放进 URL，通常只需要 URL 编码，不需要先 Base64。"]
+      },
+      {
+        id: "recommendation",
+        title: "如何选择",
+        paragraphs: ["需要文本化表示字节数据时，用 Base64；需要把字符安全放进 URL 时，用 URL 编码；需要在 URL 中传输 Base64 风格数据时，优先使用 Base64URL 或再做 URL 编码。", "不要把编码当成加密。敏感信息不应因为做了 Base64 或 URL 编码就直接暴露在链接里。"]
+      }
+    ],
+    faqs: [
+      { question: "Base64 编码后还需要 URL 编码吗？", answer: "如果编码结果要放进 URL 查询参数，普通 Base64 中的 +、/、= 可能需要 URL 编码，或改用 Base64URL。" },
+      { question: "URL 编码能隐藏内容吗？", answer: "不能。URL 编码是可逆表示，任何人都可以解码查看原始内容。" }
+    ],
+    relatedTools: ["/tools/base64", "/tools/url-encode", "/tools/url-parser", "/tools/jwt-parser"]
+  },
+  {
+    slug: "utm-naming-inconsistent-case-study",
+    title: "示例复盘：UTM 参数命名不一致导致报表拆散如何修正",
+    description: "以示例场景复盘 UTM source、medium、campaign 命名不一致造成统计报表被拆散时，如何发现问题、统一规则、修正链接并验证结果。",
+    category: "operation",
+    article_type: "case-study",
+    publishedAt: "2026-08-09",
+    updatedAt: "2026-08-09",
+    readingMinutes: 7,
+    summary: "这是一个示例场景复盘：同一渠道如果混用 google、Google、google_ads 等写法，统计平台可能把数据拆成多个维度。修复重点是建立允许值清单，并在发布前批量检查。",
+    sections: [
+      {
+        id: "context",
+        title: "背景与初始现象",
+        paragraphs: ["本文为示例场景，不代表真实客户数据或某个统计平台的官方判定。场景中，同一个活动投放后，报表里出现多个看起来相似的来源和媒介名称，导致汇总结果需要手工合并。", "常见表现包括 source 同时出现 google、Google、google_cpc，medium 同时出现 cpc、paid、paid_search，campaign 则混用日期、活动名和中文说明。"]
+      },
+      {
+        id: "hypothesis",
+        title: "初步假设",
+        paragraphs: ["第一种可能是投放平台自动追加了参数；第二种可能是团队成员手工生成链接时命名规则不统一；第三种可能是短链、跳转或落地页脚本改写了 URL。", "排查前需要收集最终发布出去的 URL，而不是只看原始计划表。"]
+      },
+      {
+        id: "process",
+        title: "排查过程",
+        paragraphs: ["先把历史链接批量放入 UTM Analyzer，提取 source、medium、campaign、term、content。再按活动和渠道排序，找出大小写、分隔符和同义词差异。", "随后用 URL Parser 检查是否存在重复参数、编码异常或跳转后参数丢失。对仍未发布的链接，用 UTM Builder 重新生成统一版本。"]
+      },
+      {
+        id: "resolution",
+        title: "修正动作",
+        paragraphs: ["修正的核心不是事后手工合并报表，而是在发布前建立允许值清单。例如 source 只允许 google、baidu、wechat，medium 只允许 cpc、email、social。", "已发布链接如果无法替换，应在复盘报表中保留映射表；新链接则全部按规则重新生成，并在发布前用 Analyzer 抽查。"]
+      },
+      {
+        id: "lesson",
+        title: "经验总结",
+        paragraphs: ["UTM 质量问题通常不是工具生成失败，而是命名规则没有前置统一。Builder 负责减少手工拼接错误，Analyzer 负责发现已生成链接中的命名偏差。", "下次活动开始前，应先确定字段允许值、命名分隔符、大小写规则和检查人，再进入投放。"]
+      }
+    ],
+    faqs: [
+      { question: "历史 UTM 写错后能完全修复数据吗？", answer: "不一定。已进入统计平台的数据通常只能在报表层做映射或合并；新链接应按统一规则重新生成。" },
+      { question: "UTM source 和 medium 谁更重要？", answer: "两者都重要。source 标记具体来源平台，medium 标记渠道类型，混乱任一字段都会影响后续归因分析。" }
+    ],
+    relatedTools: ["/tools/utm-analyzer", "/tools/utm-builder", "/tools/url-parser", "/tools/url-encode"]
+  },
+  {
+    slug: "aaaa-record-ipv6-troubleshooting",
+    title: "AAAA 记录存在但 IPv6 访问失败怎么排查？",
+    description: "从 DNS AAAA 记录、客户端 IPv6 网络、服务器监听、CDN、HTTPS 证书和防火墙规则等角度，整理 IPv6 解析正常但访问失败的排查顺序。",
+    category: "network",
+    article_type: "troubleshooting",
+    publishedAt: "2026-08-08",
+    updatedAt: "2026-08-08",
+    readingMinutes: 7,
+    summary: "AAAA 记录能查到只说明域名返回了 IPv6 地址，不代表客户端、CDN、服务器和证书链都能正常支持 IPv6。排查时要把 DNS 结果和实际连接结果分开看。",
+    sections: [
+      {
+        id: "symptoms",
+        title: "先确认是不是 IPv6 路径问题",
+        paragraphs: ["同一域名在部分网络能打开、部分网络打不开，或移动网络正常但办公网络异常时，可能与 IPv6 路径有关。尤其是同时配置 A 和 AAAA 记录的站点，浏览器可能优先尝试 IPv6。", "先记录访问网络、失败时间、浏览器提示、解析到的 AAAA 地址和同一时间的 IPv4 访问结果。不要只凭 DNS 查询成功判断站点一定可访问。"],
+        bullets: ["IPv4 可以访问，IPv6 失败", "只有部分运营商或地区失败", "证书或连接超时只在 IPv6 出现"]
+      },
+      {
+        id: "checks",
+        title: "快速检查清单",
+        paragraphs: ["先用 DNS 查询确认 AAAA 记录是否来自权威配置或 CDN。再确认本机是否真的具备可用 IPv6 出口，避免把本地网络问题误判为服务器问题。", "然后检查服务器或 CDN 是否监听 IPv6 地址、443 和 80 端口是否开放、证书是否覆盖当前域名，以及防火墙是否允许 IPv6 入站。"],
+        bullets: ["查询 AAAA 记录是否为预期地址", "确认客户端网络支持 IPv6", "检查服务器是否监听 IPv6", "检查 CDN 和证书配置是否同步"]
+      },
+      {
+        id: "fix",
+        title: "修复顺序",
+        paragraphs: ["如果服务端暂时不支持 IPv6，不建议保留无效 AAAA 记录。可以先移除 AAAA 或在 CDN 中关闭 IPv6，避免用户被引导到不可用路径。", "如果计划正式支持 IPv6，应从监听地址、防火墙、证书、反向代理和健康检查逐项补齐，并在多个网络环境验证。"]
+      },
+      {
+        id: "verify",
+        title: "如何验证",
+        paragraphs: ["验证时要分别测试 DNS 查询、IPv6 直连、HTTPS 握手和 HTTP 响应。只看到 AAAA 记录存在不是完整验证。", "修复后等待 TTL 过期，并在本地网络、移动网络和至少一个外部检测环境中复查，确认不再只在某类网络失败。"]
+      }
+    ],
+    faqs: [
+      { question: "没有 IPv6 支持可以保留 AAAA 记录吗？", answer: "不建议。无效 AAAA 记录可能让支持 IPv6 的客户端优先走失败路径，导致访问变慢或打不开。" },
+      { question: "IPv4 正常是否代表 IPv6 也正常？", answer: "不能。IPv4 和 IPv6 是两条不同连接路径，服务器监听、防火墙、CDN 和证书都需要分别确认。" }
+    ],
+    relatedTools: ["/tools/dns-lookup", "/tools/domain-lookup", "/tools/ip-lookup", "/tools/http-headers"]
+  },
+  {
+    slug: "http-headers-vs-ssl-certificate",
+    title: "HTTP Headers 检查和 SSL 证书检查有什么区别？",
+    description: "对比 HTTP Headers 查看器和 SSL 证书检查工具的检查目标、输出结果和适用场景，帮助区分响应头问题、HTTPS 证书问题和服务端配置问题。",
+    category: "network",
+    article_type: "comparison",
+    publishedAt: "2026-08-07",
+    updatedAt: "2026-08-07",
+    readingMinutes: 6,
+    summary: "HTTP Headers 检查关注服务器返回了什么响应头，SSL 证书检查关注 HTTPS 握手和证书链是否可信。两者都常用于网站排查，但对应的问题层级不同。",
+    sections: [
+      {
+        id: "scope",
+        title: "检查层级不同",
+        paragraphs: ["SSL 证书检查发生在 HTTPS 建立连接阶段，重点是证书域名、有效期、签发链和协议握手。HTTP Headers 检查发生在请求成功后，重点是状态码、缓存、安全响应头、跳转和内容类型。", "如果 HTTPS 连接都无法建立，通常应先看证书和 TLS；如果页面能访问但缓存、跳转或安全策略异常，再看响应头。"]
+      },
+      {
+        id: "matrix",
+        title: "常见差异",
+        paragraphs: ["以下对比用于一般排查，不替代完整安全审计。正式安全配置还需要结合服务器、CDN、浏览器控制台和业务日志。"],
+        bullets: ["SSL 证书检查：域名匹配、有效期、证书链、HTTPS 握手", "HTTP Headers 检查：状态码、跳转、缓存、安全头、内容类型", "证书正常不代表响应头合理", "响应头正常也不代表证书不会过期"]
+      },
+      {
+        id: "workflow",
+        title: "推荐排查顺序",
+        paragraphs: ["网站打不开且浏览器提示证书错误时，先检查 SSL 证书。网站能打开但跳转异常、缓存不生效、CSP 或 HSTS 配置有疑问时，再检查 HTTP Headers。", "如果站点经过 CDN，应同时检查用户访问域名和源站域名，避免只看到 CDN 层配置而忽略源站问题。"]
+      },
+      {
+        id: "limits",
+        title: "限制与例外",
+        paragraphs: ["在线检查工具只能看到一次请求或一次连接的结果，无法完整代表所有地区、所有 CDN 节点和所有浏览器版本。", "安全相关结论需要谨慎表述。看到某个响应头缺失，不一定代表存在可利用漏洞，但说明配置可能需要进一步核对。"]
+      }
+    ],
+    faqs: [
+      { question: "证书没过期是否代表 HTTPS 没问题？", answer: "不一定。还需要检查域名匹配、证书链、协议支持和客户端是否信任签发链。" },
+      { question: "HTTP Headers 能看出证书问题吗？", answer: "通常不能。响应头是在 HTTPS 连接建立后返回的，证书问题应使用专门的 SSL 检查。" }
+    ],
+    relatedTools: ["/tools/http-headers", "/tools/ssl-certificate", "/tools/domain-lookup", "/tools/dns-lookup"]
+  },
+  {
+    slug: "dns-to-https-failure-case-study",
+    title: "示例复盘：DNS 解析正常但 HTTPS 证书域名不匹配如何定位",
+    description: "以示例场景复盘域名 DNS 解析正常但 HTTPS 访问提示证书域名不匹配时，如何依次检查 CNAME、CDN、源站证书和访问域名。",
+    category: "network",
+    article_type: "case-study",
+    publishedAt: "2026-08-06",
+    updatedAt: "2026-08-06",
+    readingMinutes: 7,
+    summary: "这是一个示例场景复盘：DNS 正常解析到 CDN 并不代表 HTTPS 证书一定覆盖当前域名。定位时要把解析链路、访问域名和证书 Subject/SAN 对齐。",
+    sections: [
+      {
+        id: "context",
+        title: "背景与初始现象",
+        paragraphs: ["本文为示例场景，不代表真实客户案例或官方安全结论。场景中，域名可以解析，也能连到服务器，但浏览器提示证书名称不匹配。", "这类问题经常出现在新域名接入 CDN、临时切换 CNAME、源站证书复用或忘记给 www 与根域名分别签发证书时。"]
+      },
+      {
+        id: "hypothesis",
+        title: "初步假设",
+        paragraphs: ["第一种假设是 DNS 指向了错误的 CDN 或源站。第二种假设是证书只覆盖了另一个域名。第三种假设是用户访问了带 www 或不带 www 的版本，但证书没有覆盖这个变体。", "排查时要记录完整访问 URL，而不是只写“域名打不开”。"]
+      },
+      {
+        id: "process",
+        title: "排查过程",
+        paragraphs: ["先用 DNS 查询查看 A、AAAA、CNAME 记录，确认当前域名最终指向哪里。再用 SSL 证书检查查看证书的 Subject 和 SAN 列表，确认是否包含访问域名。", "随后用 HTTP Headers 查看器检查是否存在 HTTP 到 HTTPS、裸域到 www 或 www 到裸域的跳转，避免跳转后落到未配置证书的域名。"]
+      },
+      {
+        id: "resolution",
+        title: "修正动作",
+        paragraphs: ["如果证书不覆盖当前访问域名，应重新签发或在 CDN 中绑定包含该域名的证书。如果 DNS 指向错误，应修正 CNAME 或 A 记录，并等待 TTL 生效。", "如果问题来自跳转链，应统一 canonical 域名，并确保跳转前后所有域名都具备有效证书。"]
+      },
+      {
+        id: "lesson",
+        title: "经验总结",
+        paragraphs: ["DNS、HTTPS 和 HTTP 跳转是连续链路，但故障点不同。解析正确只说明域名能找到目标，不代表证书覆盖、跳转和应用响应都正确。", "上线前应把根域名、www、IPv6、CDN 域名和源站域名分别列入检查清单。"]
+      }
+    ],
+    faqs: [
+      { question: "CNAME 正确是否代表证书也正确？", answer: "不能。CNAME 只说明解析指向，证书是否覆盖访问域名需要单独检查 Subject 和 SAN。" },
+      { question: "只给 www 域名签证书够吗？", answer: "取决于实际访问入口。如果用户也会访问根域名，证书和跳转配置都需要覆盖根域名。" }
+    ],
+    relatedTools: ["/tools/dns-lookup", "/tools/domain-lookup", "/tools/ssl-certificate", "/tools/http-headers"]
+  },
+  {
+    slug: "text-dedupe-missing-lines-troubleshooting",
+    title: "文本去重后少了内容怎么办？空格、大小写与空行规则排查",
+    description: "整理文本去重后看起来少了内容时的排查方法，说明空格、大小写、全角半角、空行、排序和规范化规则如何影响去重结果。",
+    category: "productivity",
+    article_type: "troubleshooting",
+    publishedAt: "2026-08-05",
+    updatedAt: "2026-08-05",
+    readingMinutes: 6,
+    summary: "文本去重后少了内容，不一定是工具误删。常见原因是去重前后忽略了空格、大小写、空行或全角半角差异，需要先确认规则再判断结果。",
+    sections: [
+      {
+        id: "symptoms",
+        title: "先确认少的是哪类内容",
+        paragraphs: ["如果处理后的行数明显减少，先不要直接覆盖原文件。应保留原文，记录启用的去重、排序、去空行、大小写规范化等选项，再对比前后差异。", "很多看起来不同的行，可能只差前后空格、连续空白、大小写或不可见字符。工具按规则处理后，这些行可能被视为重复。"],
+        bullets: ["同一词条只保留了一行", "空白行被清理", "大小写不同的行被合并", "排序后原始顺序丢失"]
+      },
+      {
+        id: "checks",
+        title: "快速检查清单",
+        paragraphs: ["先统计原文行数和非空行数，再检查是否开启了去空行或修剪首尾空格。然后抽取几条被认为丢失的内容，看它们是否和其他行只存在格式差异。", "如果内容来自表格、日志或导出文件，还要注意制表符、全角空格、不可见控制字符和不同换行符。"],
+        bullets: ["确认是否保留原始备份", "确认是否区分大小写", "确认是否修剪空格", "确认排序是否改变了对比方式"]
+      },
+      {
+        id: "fix",
+        title: "如何避免误删",
+        paragraphs: ["处理重要名单或关键词前，建议先复制一份样本测试规则。确认规则符合预期后，再处理完整列表。", "如果要保留原始顺序，不要同时启用排序；如果大小写代表不同含义，不要启用不区分大小写的去重方式。"]
+      },
+      {
+        id: "verify",
+        title: "修复后如何验证",
+        paragraphs: ["验证时不要只看最终行数，还要抽查被合并的典型行。对于投放关键词、用户名单或配置片段，最好保留处理前后两个版本，便于回滚。", "如果需要严谨对账，可以把原文和结果分别导入表格，通过计数、筛选和差异检查确认哪些行被合并。"]
+      }
+    ],
+    faqs: [
+      { question: "去重前是否需要先排序？", answer: "不一定。排序便于查看结果，但会改变原始顺序；如果顺序有意义，应先只去重不排序。" },
+      { question: "空格不同的两行算重复吗？", answer: "取决于工具规则。如果启用首尾空格修剪或规范化，空格差异可能会被忽略。" }
+    ],
+    relatedTools: ["/tools/text-dedupe-sort", "/tools/text-stats", "/tools/case-converter", "/tools/batch-replace"]
+  },
+  {
+    slug: "text-stats-vs-character-limit",
+    title: "文本字符统计和字符限制检查有什么区别？",
+    description: "对比文本字符统计工具和字符限制检查器的使用场景、输入内容、输出结果和发布前检查方式，帮助选择合适的文本效率工具。",
+    category: "productivity",
+    article_type: "comparison",
+    publishedAt: "2026-08-04",
+    updatedAt: "2026-08-04",
+    readingMinutes: 6,
+    summary: "文本字符统计适合了解一段文本的整体长度，字符限制检查更适合发布前核对标题、描述和摘要是否超过预设阈值。",
+    sections: [
+      {
+        id: "scope",
+        title: "两类工具关注点不同",
+        paragraphs: ["文本字符统计关注整段文本的字符数、行数、英文单词数和中文字符数，适合写作、编辑和内容整理。字符限制检查则按字段分别检查标题、描述、摘要等内容是否接近或超过限制。", "如果只是想知道一段文字有多长，用字符统计更直接；如果准备发布广告、SEO 元信息或社交标题，用字符限制检查更贴近实际流程。"]
+      },
+      {
+        id: "matrix",
+        title: "核心差异",
+        paragraphs: ["以下对比用于日常发布前检查，不代表所有平台的字数规则。正式发布仍应以目标平台、CMS 或广告后台的实际限制为准。"],
+        bullets: ["文本字符统计：适合整段文本、日志、文稿和多行内容", "字符限制检查：适合标题、描述、摘要等固定字段", "字符统计更适合了解现状", "限制检查更适合判断是否需要改写"]
+      },
+      {
+        id: "workflow",
+        title: "推荐使用顺序",
+        paragraphs: ["写作阶段可以先用文本字符统计估算整体篇幅。进入发布阶段后，再把标题、描述和摘要分别放入字符限制检查器，看是否需要压缩表达。", "如果团队有固定平台规则，可以把限制值作为内部发布规范，而不是每次依赖人工记忆。"]
+      },
+      {
+        id: "limits",
+        title: "注意限制",
+        paragraphs: ["不同平台对中文、英文、表情、换行和链接的计算方式可能不同。本站工具适合快速参考，不能完全替代平台最终校验。", "遇到展示截断时，应优先在实际平台预览中确认，而不是只看本地统计结果。"]
+      }
+    ],
+    faqs: [
+      { question: "为什么工具统计和平台显示不完全一致？", answer: "平台可能按字节、字符、展示宽度或特殊规则计算，本站结果适合发布前快速参考。" },
+      { question: "SEO 标题一定要卡在某个固定字数吗？", answer: "不一定。更重要的是关键信息靠前、表达清楚，并在实际搜索结果或页面中不过度截断。" }
+    ],
+    relatedTools: ["/tools/text-stats", "/tools/character-limit", "/tools/batch-replace", "/tools/case-converter"]
+  },
+  {
+    slug: "keyword-list-cleanup-case-study",
+    title: "示例复盘：关键词列表重复、大小写混乱时如何清理",
+    description: "以示例场景复盘关键词列表中重复、空行、大小写和分隔符混乱时，如何用文本去重、大小写转换和批量替换工具整理发布前素材。",
+    category: "productivity",
+    article_type: "case-study",
+    publishedAt: "2026-08-03",
+    updatedAt: "2026-08-03",
+    readingMinutes: 7,
+    summary: "这是一个示例场景复盘：关键词列表混乱时，不应直接一次性替换和去重，而应先定义清理规则，再分步处理、抽样复核和保留原始备份。",
+    sections: [
+      {
+        id: "context",
+        title: "背景与初始现象",
+        paragraphs: ["本文为示例场景，不代表真实客户数据。场景中，一份关键词列表来自表格、聊天记录和历史投放素材，混有重复行、空白行、大小写差异和不同分隔符。", "如果直接复制到广告后台或内容计划表，可能导致重复投放、分组混乱或后续报表难以汇总。"]
+      },
+      {
+        id: "rules",
+        title: "先定义清理规则",
+        paragraphs: ["开始处理前，先决定是否统一大小写、是否保留原始顺序、是否删除空行、是否把中文逗号和英文逗号统一。没有规则就直接去重，容易把本应保留的差异误删。", "重要数据应先保存原始版本，并用少量样本验证清理规则。"]
+      },
+      {
+        id: "process",
+        title: "分步处理过程",
+        paragraphs: ["第一步用批量替换统一分隔符和明显错误字符。第二步用大小写转换统一英文关键词风格。第三步用文本去重排序删除重复项和空白行。", "每一步完成后都记录行数变化，并抽查被合并的关键词。这样即使发现规则不合适，也能退回到上一阶段。"]
+      },
+      {
+        id: "verification",
+        title: "复核与交付",
+        paragraphs: ["整理后的关键词列表应检查总行数、重复项、空行、异常符号和过短词。对于广告或 SEO 用途，还应确认分组逻辑是否仍然符合主题。", "最终交付时保留原始表、清理规则和处理后结果，比只交付一份最终列表更容易复盘。"]
+      },
+      {
+        id: "lesson",
+        title: "经验总结",
+        paragraphs: ["文本清理的价值不只是删掉重复项，而是让后续使用者理解规则。规则越清楚，后续新增关键词时越不容易重新混乱。", "批量处理前的小样本验证，往往比事后人工找错更省时间。"]
+      }
+    ],
+    faqs: [
+      { question: "关键词去重后是否应该排序？", answer: "如果用于人工检查，排序有帮助；如果原始顺序代表优先级，则应保留顺序。" },
+      { question: "大小写统一会不会改变含义？", answer: "部分品牌名、代码名或缩写可能区分大小写，统一前应先确认业务含义。" }
+    ],
+    relatedTools: ["/tools/text-dedupe-sort", "/tools/case-converter", "/tools/batch-replace", "/tools/text-stats"]
   }
 ];
 

@@ -60,7 +60,7 @@ if (missing.length > 0 || missingVendorAssets.length > 0) {
   process.exit(1);
 }
 
-const standardFooter = '<footer class="site-footer"><span>© {{COPYRIGHT_YEAR}} {{SITE_NAME}}</span><a href="/privacy">隐私政策</a><a href="/disclaimer">免责声明</a><a href="/about">关于本站</a>{{ICP_BEIAN_HTML}}{{PUBLIC_SECURITY_BEIAN_HTML}}</footer>';
+const standardFooter = '<footer class="site-footer"><span>© {{COPYRIGHT_YEAR}} {{SITE_NAME}}</span><a href="/privacy">隐私政策</a><a href="/disclaimer">免责声明</a><a href="/editorial-policy">内容方针</a><a href="/about">关于本站</a>{{ICP_BEIAN_HTML}}{{PUBLIC_SECURITY_BEIAN_HTML}}</footer>';
 const publicDir = path.join(root, "public");
 const htmlFiles = fs.readdirSync(publicDir).filter((file) => file.endsWith(".html"));
 const inconsistentFooters = htmlFiles.filter((file) => {

@@ -277,7 +277,11 @@ function initBreadcrumbs() {
   const staticPages = {
     "/about": "关于本站",
     "/privacy": "隐私政策",
-    "/disclaimer": "免责声明"
+    "/disclaimer": "免责声明",
+    "/editorial-policy": "内容方针",
+    "/topics/domain-dns": "域名与 DNS",
+    "/topics/developer-debug": "开发调试",
+    "/topics/website-operations": "网站运营"
   };
   const tool = getCurrentTool(currentPath);
   const categoryPage = TOOL_GROUPS.find((group) => normalizePath(group.href || getCategoryHref(group.id)) === currentPath);

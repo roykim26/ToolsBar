@@ -11,7 +11,7 @@ const { publicRoutes } = require("../src/config/publicRoutes");
 const expectedCategories = {
   network: ["ip-lookup", "domain-lookup", "dns-lookup", "postcode-lookup", "http-headers", "http-status-code", "ssl-certificate", "cidr-calculator"],
   developer: ["json-format", "json-to-csv", "url-parser", "base64", "timestamp", "uuid-generator", "hash-generator", "regex-tester", "jwt-parser", "cron-parser", "javascript-formatter", "css-formatter", "html-formatter", "sql-formatter"],
-  marketing: ["utm-builder", "utm-analyzer", "keyword-grouper"],
+  marketing: ["utm-builder", "utm-analyzer", "keyword-grouper", "xiaohongshu-cover"],
   text: ["text-stats", "text-dedupe-sort", "character-limit", "batch-replace", "case-converter"],
   converter: ["currency-converter", "timezone-converter", "color-converter", "url-encode"],
   productivity: ["qr-generator", "password-generator", "mbti-test", "running-pace-calculator", "teleprompter"]

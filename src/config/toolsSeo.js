@@ -87,6 +87,201 @@ const ARTICLE_BY_TOPIC = {
 };
 
 const TOOL_OVERRIDES = {
+  "json-format": {
+    faq: [
+      { question: "JSON 格式化成功是否代表接口数据一定正确？", answer: "不是。格式化成功只说明文本符合 JSON 语法，字段是否缺失、类型是否符合接口约定，还需要对照接口文档或实际业务规则检查。" },
+      { question: "为什么复制来的 JSON 会提示 Unexpected token？", answer: "常见原因是使用了单引号、尾随逗号、注释、未转义双引号，或从聊天和日志中复制时混入了代码块标记。" },
+      { question: "可以用它处理包含中文的 JSON 吗？", answer: "可以。页面按文本处理 JSON 内容，中文字段和值可以正常格式化；如果原始内容已经乱码，需要先回到数据来源确认编码。" },
+      { question: "大段 JSON 格式化前要注意什么？", answer: "建议先保留原文副本。格式化失败时不要用空结果覆盖原始数据，先根据错误位置缩小问题片段。" }
+    ],
+    features: ["格式化与压缩", "语法校验", "错误位置提示", "结果可复制"],
+    pilotContent: {
+      scenarios: [
+        { title: "接口联调返回难以阅读", body: "把压缩 JSON 展开为多行结构，快速查看字段层级和数组内容。" },
+        { title: "复制配置前先做语法检查", body: "在粘贴到配置文件、低代码平台或接口工具前，先确认括号、逗号和引号没有问题。" },
+        { title: "定位日志里的 JSON 片段错误", body: "根据错误提示附近的字符，判断是尾随逗号、未闭合字符串还是多余注释。" },
+        { title: "提交前压缩 JSON", body: "需要把示例、参数或配置压成单行时，可先确认格式化成功再压缩。" }
+      ],
+      example: {
+        title: "接口返回示例",
+        input: "{\"code\":0,\"data\":{\"items\":[{\"id\":1,\"name\":\"ToolsBar\"}],\"page\":1},\"message\":\"ok\"}",
+        steps: ["粘贴示例 JSON。", "点击格式化查看 data.items 的层级。", "再尝试压缩，对比格式化和压缩输出。"]
+      },
+      resultFields: [
+        { title: "对象与数组层级", body: "花括号表示对象，方括号表示数组；缩进可以帮助看清字段归属。" },
+        { title: "字符串和数字", body: "带双引号的是字符串，不带引号的数字、true、false、null 有不同类型含义。" },
+        { title: "错误位置", body: "错误通常出现在提示位置附近，也可能由上一行缺少逗号或引号导致。" },
+        { title: "压缩结果", body: "压缩只移除不必要空白，不应改变字段和值的语义。" }
+      ],
+      troubleshooting: [
+        { title: "Unexpected end of JSON input", body: "优先检查右花括号、右方括号或字符串引号是否缺失。" },
+        { title: "Unexpected token", body: "检查单引号、注释、全角标点、尾随逗号和未转义双引号。" },
+        { title: "中文显示异常", body: "JSON 工具无法修复来源编码错误，需要回到接口、文件或数据库确认字符集。" },
+        { title: "格式化后接口仍报错", body: "语法正确不等于业务正确，需要继续检查字段名、类型、必填项和枚举值。" }
+      ],
+      dataHandling: [
+        { title: "浏览器本地处理", body: "JSON 文本在当前浏览器中格式化、压缩和校验。" },
+        { title: "不需要登录", body: "正常使用无需账号，不依赖用户身份。" },
+        { title: "敏感数据建议脱敏", body: "处理令牌、手机号、邮箱或业务数据前，建议先替换敏感字段。" }
+      ]
+    }
+  },
+  "base64": {
+    faq: [
+      { question: "Base64 是加密吗？", answer: "不是。Base64 只是可逆编码，任何人拿到内容都可以尝试解码，不应当用它保存密码或密钥。" },
+      { question: "为什么 Base64 解码后中文乱码？", answer: "通常是编码端和解码端使用的字符集不一致。中文文本建议按 UTF-8 编码和解码。" },
+      { question: "Base64URL 和普通 Base64 有什么区别？", answer: "Base64URL 常把加号和斜杠替换为减号和下划线，并可能省略末尾等号，常见于 JWT 和 URL 参数。" },
+      { question: "末尾缺少等号是否一定错误？", answer: "不一定。部分 Base64URL 会省略填充，但普通 Base64 场景可能需要补齐等号。" }
+    ],
+    features: ["文本编码", "文本解码", "支持 UTF-8", "识别常见 Base64URL"],
+    pilotContent: {
+      scenarios: [
+        { title: "接口字段以 Base64 传输", body: "解码查看字段原文，确认是否为 JSON、文本或其他字节内容。" },
+        { title: "排查中文乱码", body: "对比来源系统字符集，确认是否按 UTF-8 处理中文。" },
+        { title: "检查 JWT 前两段", body: "JWT 的 Header 和 Payload 本质是 Base64URL 编码，可辅助理解结构。" },
+        { title: "把短文本编码后放入配置", body: "适合临时转换文本，不适合作为安全加密手段。" }
+      ],
+      example: {
+        title: "中文文本示例",
+        input: "实用工具吧 ToolsBar",
+        steps: ["选择编码得到 Base64 文本。", "再把结果切换为解码，确认能还原中文。", "如果结果乱码，优先检查来源编码。"]
+      },
+      resultFields: [
+        { title: "编码结果", body: "由字母、数字、加号、斜杠和等号等字符组成，适合在文本协议中传输字节。" },
+        { title: "解码结果", body: "如果原文是文本，会显示为字符串；如果原文是二进制，直接按文本显示可能不可读。" },
+        { title: "填充等号", body: "末尾等号用于补齐长度，不代表加密强度。" },
+        { title: "URL Safe 字符", body: "减号和下划线常出现在 Base64URL 中，适合 URL 参数场景。" }
+      ],
+      troubleshooting: [
+        { title: "Invalid character", body: "检查是否混入空格、换行、URL 编码字符或非 Base64 字符。" },
+        { title: "中文乱码", body: "确认编码端是否使用 UTF-8，避免把字节按错误字符集解释。" },
+        { title: "解码为空或不完整", body: "检查复制内容是否截断，必要时补齐末尾填充。" },
+        { title: "误当作加密", body: "Base64 不提供保密能力，敏感内容应使用真正的加密或密钥管理方案。" }
+      ],
+      dataHandling: [
+        { title: "浏览器本地转换", body: "普通文本编码和解码在当前浏览器完成。" },
+        { title: "不保存输入内容", body: "工具页面不需要注册，也不提供历史记录保存能力。" },
+        { title: "令牌内容需谨慎", body: "生产 JWT、密钥和隐私字段建议先脱敏再粘贴。" }
+      ]
+    }
+  },
+  "jwt-parser": {
+    faq: [
+      { question: "JWT 能解析就代表有效吗？", answer: "不能。解析只能读取 Header 和 Payload，是否有效还要由服务端验签，并检查过期时间、签发方和受众。" },
+      { question: "可以把生产 Token 粘贴到页面里吗？", answer: "不建议。即使只是本地解析，生产 Token 也可能包含用户身份、权限或业务字段，排查时应先脱敏。" },
+      { question: "exp、iat、nbf 通常是什么单位？", answer: "JWT 标准时间声明通常使用秒级 Unix 时间戳，和 JavaScript 常见的毫秒时间戳不同。" },
+      { question: "为什么 Payload 能直接看到？", answer: "普通 JWT 只是签名而不是加密，Payload 可被持有 Token 的人读取，所以不应放密码或密钥。" }
+    ],
+    features: ["Header 解码", "Payload 解码", "时间声明辅助阅读", "本地结构检查"],
+    pilotContent: {
+      scenarios: [
+        { title: "认证接口返回 401", body: "先看 Token 是否过期、nbf 是否未生效，再排查服务端验签和权限。" },
+        { title: "确认登录态里的用户声明", body: "检查 sub、iss、aud、scope、role 等字段是否符合预期。" },
+        { title: "排查前端拿错 Token", body: "对比不同环境、不同用户或刷新前后的 Payload 差异。" },
+        { title: "学习 JWT 结构", body: "拆开 Header、Payload、Signature 三段，理解解码和验签的区别。" }
+      ],
+      example: {
+        title: "演示 Token 结构",
+        input: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTYiLCJuYW1lIjoiVG9vbHNCYXIiLCJpYXQiOjE3MjE2MDAwMDAsImV4cCI6MTcyMTYwMzYwMH0.demo-signature",
+        steps: ["粘贴示例 Token。", "查看 Header 中的 alg 和 typ。", "查看 Payload 中的 sub、iat、exp，并注意这里只是演示签名。"]
+      },
+      resultFields: [
+        { title: "Header", body: "描述令牌类型和签名算法，常见字段包括 alg、typ、kid。" },
+        { title: "Payload", body: "保存身份和业务声明，可以读取但不应存放敏感秘密。" },
+        { title: "Signature", body: "签名用于服务端校验内容是否被篡改，单纯解码无法验证。" },
+        { title: "时间声明", body: "exp 表示过期，iat 表示签发，nbf 表示在此时间前不可用。" }
+      ],
+      troubleshooting: [
+        { title: "Token expired", body: "检查 exp 与当前时间，注意秒和毫秒单位不要混用。" },
+        { title: "Invalid signature", body: "需要服务端用正确密钥、算法和 kid 验签，页面解码不能代替验签。" },
+        { title: "aud 或 iss 不匹配", body: "Token 可能来自不同环境、应用或租户，需要对照服务端配置。" },
+        { title: "Payload 乱码或解析失败", body: "检查是否缺少三段结构，或是否粘贴了 Bearer 前缀和多余空格。" }
+      ],
+      dataHandling: [
+        { title: "浏览器本地解码", body: "Header 和 Payload 的读取在当前浏览器完成。" },
+        { title: "不执行验签", body: "页面不宣称验证生产签名，验签必须在可信服务端完成。" },
+        { title: "生产 Token 先脱敏", body: "建议替换 sub、email、scope 等身份字段后再用于排查展示。" }
+      ]
+    }
+  },
+  "dns-lookup": {
+    faq: [
+      { question: "DNS 查询结果为空是否代表域名没有配置？", answer: "不一定。可能是查询的记录类型不对、解析尚未传播、递归解析器缓存未更新，或域名本身不存在。" },
+      { question: "A、AAAA、CNAME 应该先看哪个？", answer: "网站打不开时通常先看 A/AAAA 是否指向预期地址；如果存在 CNAME，再继续检查 CNAME 目标是否能解析。" },
+      { question: "TXT 记录为什么常用于验证？", answer: "TXT 可以保存域名所有权验证、SPF、DKIM、DMARC 等文本信息，很多平台通过它确认你能管理该域名。" },
+      { question: "DNS 修改后多久生效？", answer: "不同递归解析器和客户端缓存时间不同，通常受 TTL、运营商缓存和本地缓存影响。" }
+    ],
+    features: ["多记录类型查询", "解析结果核对", "适合域名排障", "与相关网络工具联动"],
+    pilotContent: {
+      scenarios: [
+        { title: "域名刚改解析", body: "检查 A、AAAA、CNAME 是否已经返回新记录，对比预期主机或 CDN 地址。" },
+        { title: "网站打不开", body: "先确认域名是否能解析，再继续检查端口、HTTP 响应和 SSL 证书。" },
+        { title: "邮箱收发异常", body: "查询 MX 和 TXT，确认邮件服务器、SPF、DKIM、DMARC 配置是否存在。" },
+        { title: "平台要求 TXT 验证", body: "查询 TXT 记录是否已被权威或递归解析器看到。" }
+      ],
+      example: {
+        title: "域名解析检查示例",
+        input: "example.com",
+        steps: ["输入 example.com。", "分别查询 A、AAAA、MX、TXT 等记录。", "对照每类记录理解域名当前暴露的信息。"]
+      },
+      resultFields: [
+        { title: "A / AAAA", body: "分别指向 IPv4 和 IPv6 地址，是网站访问排查的基础。" },
+        { title: "CNAME", body: "把当前名称指向另一个域名，常见于 CDN、对象存储和托管平台。" },
+        { title: "MX", body: "指定邮件接收服务器，优先级数字越小通常越优先。" },
+        { title: "TXT", body: "保存验证和邮件安全策略等文本内容。" }
+      ],
+      troubleshooting: [
+        { title: "记录类型查错", body: "验证文本要查 TXT，网站地址通常查 A/AAAA 或 CNAME，邮箱要查 MX。" },
+        { title: "结果新旧不一致", body: "可能是 TTL 或递归解析器缓存导致，可以换网络或稍后重试。" },
+        { title: "CNAME 指向后仍打不开", body: "继续检查目标域名解析、HTTP 状态、SSL 证书和源站配置。" },
+        { title: "IPv6 访问异常", body: "如果 AAAA 指向了不可用地址，部分网络可能优先走 IPv6 后访问失败。" }
+      ],
+      dataHandling: [
+        { title: "需要服务器查询", body: "DNS 查询属于网络请求，页面需要向服务端发起查询并返回解析结果。" },
+        { title: "不要求登录", body: "查询公开 DNS 信息无需账号。" },
+        { title: "结果仅代表查询时刻", body: "DNS 会受缓存、TTL 和解析器影响，重要变更应多次复核。" }
+      ]
+    }
+  },
+  "utm-builder": {
+    faq: [
+      { question: "UTM 参数会影响页面打开吗？", answer: "通常不会影响页面主体内容，但如果站点对查询参数有特殊逻辑，发布前应实际打开生成后的链接检查。" },
+      { question: "utm_source 和 utm_medium 怎么区分？", answer: "source 通常写平台或来源，例如 wechat、google；medium 写流量类型，例如 social、cpc、email。" },
+      { question: "站内链接要不要加 UTM？", answer: "一般不建议。站内 UTM 可能覆盖真实来源，影响分析工具的会话归因。" },
+      { question: "中文活动名能不能放进 UTM？", answer: "可以被 URL 编码，但长期统计更建议使用稳定的小写英文、数字和短横线命名。" }
+    ],
+    features: ["生成推广链接", "规范 UTM 字段", "预览最终 URL", "便于投放前检查"],
+    pilotContent: {
+      scenarios: [
+        { title: "社媒推广前生成链接", body: "统一 source、medium、campaign，避免同一渠道出现多个写法。" },
+        { title: "广告素材 A/B 对比", body: "用 utm_content 区分按钮、海报、短视频或文案版本。" },
+        { title: "邮件或社群活动追踪", body: "为 newsletter、社群公告或合作投放生成可识别链接。" },
+        { title: "发布前检查参数", body: "确认原链接已有查询参数时不会被覆盖或拼接错误。" }
+      ],
+      example: {
+        title: "活动链接示例",
+        input: "https://toolsbar.cn/tools/json-format\nutm_source=wechat\nutm_medium=social\nutm_campaign=json-guide-2026\nutm_content=group-post",
+        steps: ["输入落地页 URL。", "填写 source、medium、campaign 和 content。", "复制生成链接，并在新窗口打开确认能访问。"]
+      },
+      resultFields: [
+        { title: "utm_source", body: "流量来源或平台，例如 wechat、google、newsletter。" },
+        { title: "utm_medium", body: "渠道类型，例如 social、cpc、email、referral。" },
+        { title: "utm_campaign", body: "活动名称，建议稳定命名并包含项目或时间线索。" },
+        { title: "utm_content / term", body: "用于区分素材、按钮、关键词或更细粒度版本。" }
+      ],
+      troubleshooting: [
+        { title: "链接中出现两个问号", body: "原 URL 已有查询参数时，新参数应使用 & 继续拼接。" },
+        { title: "统计里来源被拆散", body: "统一大小写和命名，避免 wechat、wx、WeChat 混用。" },
+        { title: "中文显示成百分号编码", body: "这是 URL 编码后的正常表现，但统计命名建议尽量使用英文。" },
+        { title: "站内来源被覆盖", body: "站内导航通常不要加 UTM，避免污染真实来源和会话归因。" }
+      ],
+      dataHandling: [
+        { title: "浏览器本地生成", body: "UTM 参数拼接和预览在当前浏览器中完成。" },
+        { title: "不验证第三方统计", body: "工具生成链接，不代表 GA、广告平台或短链服务已经正确记录。" },
+        { title: "发布前实际打开", body: "带参数链接仍应手动访问一次，确认落地页、跳转和参数保留正常。" }
+      ]
+    }
+  },
   "ip-lookup": {
     page: "ip.html"
   },
@@ -158,6 +353,332 @@ const COMMON_FAQS = [
     answer: (name) => `可以。${name}支持现代移动浏览器，大段内容通常在电脑上处理更方便。`
   }
 ];
+
+const TOOL_PILOT_FAQS = {
+  "domain-lookup": [
+    { question: "域名查询到 IP 是否代表网站一定能打开？", answer: "不是。域名能解析只说明 DNS 层有结果，网站是否能打开还要继续检查端口、HTTP 状态、SSL 证书和服务器应用。" },
+    { question: "CNAME 和 A 记录有什么排查顺序？", answer: "如果域名有 CNAME，先确认 CNAME 目标是否正确，再继续查询目标域名最终返回的 A 或 AAAA 记录。" },
+    { question: "为什么不同网络查到的 IP 不一样？", answer: "可能是 CDN、智能 DNS、递归解析器缓存或地理线路调度导致。排查时应结合访问地区和解析服务商判断。" },
+    { question: "域名刚修改解析后要立刻刷新吗？", answer: "可以刷新查询，但不同递归解析器受 TTL 和缓存影响，短时间内新旧结果并存是常见现象。" }
+  ],
+  "ip-lookup": [
+    { question: "IP 归属地查询可以精确定位到个人吗？", answer: "不能。IP 归属地通常只能作为国家、省市、运营商或网络出口参考，不能用于精确定位个人或设备。" },
+    { question: "为什么 IP 归属地和实际位置不同？", answer: "云服务器、代理、CDN、移动网络出口和运营商地址库更新都会导致归属地与实际使用位置不完全一致。" },
+    { question: "公网 IP 和内网 IP 怎么区分？", answer: "10.0.0.0/8、172.16.0.0/12、192.168.0.0/16 等常见地址段属于内网地址，公网无法直接访问。" },
+    { question: "查询结果能作为风控唯一依据吗？", answer: "不建议。IP 归属地只能作为参考信号，重要判断应结合登录行为、设备、账号和业务规则。" }
+  ],
+  "http-headers": [
+    { question: "HTTP Headers 检测返回 200 是否代表页面完全正常？", answer: "不一定。200 只代表请求得到成功响应，页面内容、脚本执行、登录态和业务数据仍需进一步检查。" },
+    { question: "为什么检测到重定向？", answer: "常见原因包括 http 跳 https、www 跳根域、尾斜杠规范化、登录跳转或 CDN 规则。" },
+    { question: "安全响应头缺失一定是高危漏洞吗？", answer: "不一定。它是安全加固信号，具体风险要结合页面类型、登录状态、是否嵌入第三方内容判断。" },
+    { question: "可以检测内网地址吗？", answer: "不可以。工具应只检测公开 HTTP/HTTPS 地址，避免访问内网、回环或本机地址。" }
+  ],
+  "ssl-certificate": [
+    { question: "证书未过期是否代表 HTTPS 一定正常？", answer: "不一定。还要检查域名是否匹配、证书链是否完整、浏览器是否信任以及服务器是否正确部署中间证书。" },
+    { question: "为什么浏览器提示不安全但证书看起来有效？", answer: "可能是混合内容、证书链不完整、访问域名不匹配、旧协议或本地时间错误。" },
+    { question: "剩余天数很少时应该怎么处理？", answer: "应尽快续期并验证新证书已部署到真实访问链路，尤其是 CDN、负载均衡和源站可能各有证书。" },
+    { question: "通配符证书能覆盖所有层级吗？", answer: "不能。`*.example.com` 通常覆盖 `a.example.com`，不覆盖 `a.b.example.com`，也不覆盖根域本身。" }
+  ],
+  "cron-parser": [
+    { question: "Cron 表达式解析正确是否代表任务一定会执行？", answer: "不是。表达式正确只说明语法可读，实际执行还受任务平台、时区、权限、服务状态和调度器实现影响。" },
+    { question: "五字段和六字段 Cron 有什么区别？", answer: "传统 Cron 常用五字段，部分框架在最左侧增加秒字段。复制表达式前必须确认目标平台规则。" },
+    { question: "为什么任务时间差 8 小时？", answer: "常见原因是服务器或平台使用 UTC，而你按北京时间理解。应确认调度器时区配置。" },
+    { question: "日期和星期同时写会怎样？", answer: "不同 Cron 实现规则可能不同，有的按或关系处理，有的限制更严格，关键任务必须在目标平台测试。" }
+  ],
+  "regex-tester": [
+    { question: "正则测试通过是否代表生产校验安全？", answer: "不一定。在线测试只验证样本文本，生产校验还要考虑边界、性能、后端二次校验和恶意输入。" },
+    { question: "为什么复制到代码里正则失效？", answer: "常见原因是字符串转义层级不同，例如反斜杠在代码字符串里可能需要再转义一次。" },
+    { question: "为什么匹配到了不该匹配的内容？", answer: "通常是缺少 `^`、`$`、单词边界或使用了过宽的 `.*`，需要收紧匹配范围。" },
+    { question: "能用一个正则完整校验 URL 吗？", answer: "可以写得很复杂，但维护成本高。重要场景更建议使用语言内置 URL 解析 API。" }
+  ],
+  "timestamp": [
+    { question: "10 位和 13 位时间戳怎么区分？", answer: "常见情况下 10 位是秒，13 位是毫秒。判断时也要结合接口文档和数值量级。" },
+    { question: "为什么转换结果是 1970 年？", answer: "通常是把毫秒当秒、传入了过小数字，或字段为空时被默认解析为 0。" },
+    { question: "时间戳本身有时区吗？", answer: "没有。时间戳表示绝对时刻，显示成本地时间、UTC 或北京时间是格式化阶段的选择。" },
+    { question: "为什么显示时间差 8 小时？", answer: "通常是 UTC 和 Asia/Shanghai 显示混淆，或者重复做了时区换算。" }
+  ],
+  "javascript-formatter": [
+    { question: "JavaScript 格式化会运行代码吗？", answer: "不会。工具只解析和重新排版文本，不执行函数、请求或脚本逻辑。" },
+    { question: "格式化后代码是否一定正确？", answer: "不是。格式化只说明语法可解析，不代表类型、业务逻辑和运行结果正确。" },
+    { question: "语法错误应该看哪一行？", answer: "先看提示行列，再检查该行和上一行的括号、引号、逗号和模板字符串是否闭合。" },
+    { question: "压缩代码可以直接格式化吗？", answer: "可以。格式化会展开缩进和换行，便于阅读和排查，但不应覆盖原始代码副本。" }
+  ],
+  "html-formatter": [
+    { question: "HTML 格式化会自动修复错误标签吗？", answer: "不会可靠修复。浏览器可能容错显示，但标签嵌套、闭合和属性错误仍需人工确认。" },
+    { question: "script 和 style 里的内容会影响格式化吗？", answer: "会。内嵌脚本或样式如果语法异常，可能影响整体解析和错误提示。" },
+    { question: "页面能显示是否代表 HTML 合法？", answer: "不代表。浏览器会自动修复部分无效标记，正式模板仍建议配合校验工具。" },
+    { question: "模板语法都能格式化吗？", answer: "不一定。特定框架模板语法如果偏离标准 HTML，可能需要在项目工具链中格式化。" }
+  ],
+  "sql-formatter": [
+    { question: "SQL 格式化会连接数据库吗？", answer: "不会。工具只处理 SQL 文本，不连接数据库，也不会执行查询。" },
+    { question: "格式化后 SQL 是否一定能运行？", answer: "不是。表名、字段名、权限、方言差异和业务条件仍需在目标数据库验证。" },
+    { question: "应该选择哪种数据库方言？", answer: "优先选择与你实际运行环境一致的方言，例如 MySQL、PostgreSQL、SQLite、SQL Server 或 BigQuery。" },
+    { question: "危险 SQL 可以直接格式化吗？", answer: "可以整理文本，但 UPDATE、DELETE、DROP 等语句执行前必须确认环境、条件、备份和事务。" }
+  ]
+};
+
+const TOOL_PILOT_CONTENT = {
+  "domain-lookup": {
+    scenarios: [
+      { title: "域名刚迁移服务器", body: "确认域名是否已经指向新主机、CDN 或托管平台。" },
+      { title: "网站打不开但 DNS 看似正常", body: "先拿到解析 IP，再继续检查端口、HTTP 响应和证书。" },
+      { title: "核对 CNAME 配置", body: "检查 CNAME 目标是否拼写正确，是否继续返回预期地址。" },
+      { title: "排查 IPv6 差异", body: "同时查看 IPv4 和 IPv6，避免 AAAA 记录指向不可用链路。" }
+    ],
+    example: { title: "域名到 IP 示例", input: "example.com", steps: ["输入域名。", "查看 IPv4、IPv6 和 CNAME。", "把结果与 DNS 控制台配置对照。"] },
+    resultFields: [
+      { title: "IPv4 / IPv6", body: "域名最终指向的地址，后续可用 IP 查询或 HTTP 检测继续排查。" },
+      { title: "CNAME", body: "别名目标，常见于 CDN、对象存储和托管平台。" },
+      { title: "归属地参考", body: "帮助判断是否落到预期云厂商、地区或运营商。" },
+      { title: "无记录", body: "可能是记录类型不存在、缓存未更新或域名输入错误。" }
+    ],
+    troubleshooting: [
+      { title: "新旧 IP 并存", body: "TTL 和递归缓存可能导致不同网络看到不同结果。" },
+      { title: "CNAME 指错", body: "继续查询 CNAME 目标，确认目标域名本身可解析。" },
+      { title: "IPv6 失败", body: "暂时移除错误 AAAA 或修复 IPv6 服务链路。" },
+      { title: "解析正常仍打不开", body: "继续检查 HTTP 状态、SSL 证书、防火墙和应用服务。" }
+    ],
+    dataHandling: [
+      { title: "需要服务器解析", body: "域名查询需要服务端发起 DNS 查询并返回结果。" },
+      { title: "公开信息查询", body: "DNS 解析结果属于公开网络信息。" },
+      { title: "结果会变化", body: "CDN、TTL 和线路调度会让结果随时间和网络变化。" }
+    ]
+  },
+  "ip-lookup": {
+    scenarios: [
+      { title: "判断访问来源", body: "查看公网 IP 的国家、省市和运营商参考信息。" },
+      { title: "核对云服务器出口", body: "确认服务器、代理或 NAT 出口是否符合预期。" },
+      { title: "区分公网和内网地址", body: "排查为什么局域网地址不能被公网直接访问。" },
+      { title: "代理和 CDN 初步判断", body: "结合运营商和归属地判断是否可能经过中转。" }
+    ],
+    example: { title: "公共 DNS IP 示例", input: "8.8.8.8", steps: ["输入示例 IP。", "查看国家、城市、运营商等参考字段。", "理解归属地只是网络出口参考。"] },
+    resultFields: [
+      { title: "国家/省市", body: "地址库中的归属地参考，不等于设备精确位置。" },
+      { title: "运营商", body: "可能是电信运营商、云厂商或公共 DNS 服务。" },
+      { title: "公网/内网", body: "内网地址不能直接从公网访问。" },
+      { title: "参考位置", body: "适合排障和记录，不适合作为唯一风控证据。" }
+    ],
+    troubleshooting: [
+      { title: "结果与实际城市不同", body: "运营商出口、代理和地址库更新都会造成差异。" },
+      { title: "查不到内网 IP", body: "私有地址没有公网归属地，只能在局域网内解释。" },
+      { title: "云厂商识别不准", body: "IP 段可能转让或地址库滞后，需结合 ASN/服务商后台确认。" },
+      { title: "CDN 影响判断", body: "访问网站时看到的可能是 CDN 节点，不是源站 IP。" }
+    ],
+    dataHandling: [
+      { title: "服务器查询地址库", body: "IP 归属地需要通过本地或服务端地址库返回参考结果。" },
+      { title: "不采集精确定位", body: "工具不提供 GPS 或个人位置识别能力。" },
+      { title: "结果仅供参考", body: "关键业务判断应结合多种信号。" }
+    ]
+  },
+  "http-headers": {
+    scenarios: [
+      { title: "检查网站是否真实返回 200", body: "确认状态码、最终 URL 和响应时间。" },
+      { title: "排查重定向链路", body: "查看 http 到 https、www 到根域等跳转是否符合预期。" },
+      { title: "核对安全响应头", body: "检查 HSTS、CSP、X-Content-Type-Options 等加固信号。" },
+      { title: "定位缓存或 CDN 问题", body: "观察 cache-control、server、via 等响应头线索。" }
+    ],
+    example: { title: "公开页面检测示例", input: "https://toolsbar.cn/", steps: ["输入完整 URL。", "查看状态码和最终 URL。", "检查重定向、安全头和分类响应头。"] },
+    resultFields: [
+      { title: "Status Code", body: "HTTP 响应状态，200、301、404、502 代表不同处理方向。" },
+      { title: "Final URL", body: "经过重定向后的最终地址，用于确认规范域名。" },
+      { title: "Security Headers", body: "安全响应头缺失不一定失败，但会影响安全基线。" },
+      { title: "Response Time", body: "可作为一次检测的耗时参考，不代表长期性能。" }
+    ],
+    troubleshooting: [
+      { title: "连接超时", body: "检查目标是否公开可访问，或是否被防火墙和源站策略拦截。" },
+      { title: "重定向过多", body: "检查 http/https、www、尾斜杠和登录跳转规则。" },
+      { title: "安全头缺失", body: "根据页面类型逐项补充，不要机械复制不适配的 CSP。" },
+      { title: "返回 403", body: "可能是 WAF、地区限制、User-Agent 或鉴权策略导致。" }
+    ],
+    dataHandling: [
+      { title: "服务端请求目标 URL", body: "检测公开网页需要由服务端发起 HTTP/HTTPS 请求。" },
+      { title: "限制内网目标", body: "工具应阻止内网、回环和本机地址，降低 SSRF 风险。" },
+      { title: "不读取登录态", body: "检测不携带你的浏览器登录 Cookie。" }
+    ]
+  },
+  "ssl-certificate": {
+    scenarios: [
+      { title: "上线前检查 HTTPS", body: "确认域名匹配、证书链和有效期。" },
+      { title: "排查浏览器不安全提示", body: "定位过期、链不完整或域名不匹配问题。" },
+      { title: "续期后验证部署", body: "确认新证书已经应用到 CDN、负载均衡或源站。" },
+      { title: "多域名证书核对", body: "检查 SAN 列表是否覆盖访问域名。" }
+    ],
+    example: { title: "HTTPS 证书示例", input: "toolsbar.cn", steps: ["输入域名或 HTTPS 地址。", "查看颁发者、有效期和匹配状态。", "临近过期时安排续期并复查。"] },
+    resultFields: [
+      { title: "颁发者", body: "证书由哪个 CA 签发，可辅助识别证书来源。" },
+      { title: "有效期", body: "证书开始和结束时间，过期会导致浏览器拦截。" },
+      { title: "域名匹配", body: "访问域名必须被证书 CN 或 SAN 覆盖。" },
+      { title: "证书链", body: "中间证书缺失可能导致部分客户端不信任。" }
+    ],
+    troubleshooting: [
+      { title: "证书过期", body: "续期后确认真实访问链路已经部署新证书。" },
+      { title: "域名不匹配", body: "检查是否访问了未被证书覆盖的子域名或根域。" },
+      { title: "链不完整", body: "在服务器或 CDN 配置中补齐中间证书。" },
+      { title: "本地时间错误", body: "客户端时间异常也会导致证书有效期判断失败。" }
+    ],
+    dataHandling: [
+      { title: "服务端建立 TLS 连接", body: "证书检测需要连接公开站点并读取证书信息。" },
+      { title: "不需要账号", body: "公开 HTTPS 证书无需登录即可检查。" },
+      { title: "结果代表当前连接", body: "CDN 多节点可能需要从多个网络继续复核。" }
+    ]
+  },
+  "cron-parser": {
+    scenarios: [
+      { title: "上线前核对定时任务", body: "预览未来执行时间，避免频率或日期写错。" },
+      { title: "排查任务没按时运行", body: "先确认表达式和时区，再看调度器日志。" },
+      { title: "迁移不同平台", body: "比较五字段、六字段和平台扩展语法差异。" },
+      { title: "解释复杂排期", body: "把月、周、步长和范围拆开阅读。" }
+    ],
+    example: { title: "工作日 9 点示例", input: "0 9 * * 1-5", steps: ["输入表达式。", "查看字段含义。", "确认下几次执行时间和目标时区。"] },
+    resultFields: [
+      { title: "分钟/小时", body: "控制一天内的执行时刻。" },
+      { title: "日期/月", body: "控制每月或特定月份的执行范围。" },
+      { title: "星期", body: "控制一周中的执行日，不同平台编号可能不同。" },
+      { title: "下次执行", body: "用于快速发现频率过高或时区偏差。" }
+    ],
+    troubleshooting: [
+      { title: "时区偏差", body: "确认服务器、容器或平台是否使用 UTC。" },
+      { title: "字段数量不对", body: "检查目标平台需要五字段还是六字段。" },
+      { title: "任务重复执行", body: "日期和星期同时填写时需确认平台规则。" },
+      { title: "表达式过于频繁", body: "高频任务应评估执行耗时、锁和幂等性。" }
+    ],
+    dataHandling: [
+      { title: "浏览器本地解析", body: "表达式解释和预览不需要连接你的服务器。" },
+      { title: "不读取任务配置", body: "工具只处理输入文本，不访问调度平台。" },
+      { title: "以平台为准", body: "最终执行结果仍由目标 Cron 实现决定。" }
+    ]
+  },
+  "regex-tester": {
+    scenarios: [
+      { title: "表单规则上线前测试", body: "用正反样本验证邮箱、URL、编号等格式。" },
+      { title: "提取日志片段", body: "测试捕获组是否能稳定提取目标字段。" },
+      { title: "排查匹配过宽", body: "观察贪婪匹配、边界和转义问题。" },
+      { title: "教学和沟通", body: "用样本文本解释表达式每一段的效果。" }
+    ],
+    example: { title: "简单邮箱示例", input: "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$", steps: ["输入正则。", "准备正常邮箱和错误样本。", "查看匹配结果并调整边界。"] },
+    resultFields: [
+      { title: "匹配结果", body: "显示表达式命中的文本片段。" },
+      { title: "捕获组", body: "括号中的子表达式可用于提取字段。" },
+      { title: "边界", body: "^、$ 和单词边界决定是否匹配整段。" },
+      { title: "标志位", body: "全局、多行、忽略大小写会改变匹配行为。" }
+    ],
+    troubleshooting: [
+      { title: "匹配太多", body: "收紧字符范围，减少 `.*`，补充边界。" },
+      { title: "复制到代码失效", body: "检查字符串里的反斜杠转义。" },
+      { title: "中文或换行异常", body: "确认字符范围、unicode 支持和多行模式。" },
+      { title: "性能过慢", body: "避免复杂回溯，准备长文本样本测试。" }
+    ],
+    dataHandling: [
+      { title: "浏览器本地测试", body: "正则和样本文本在当前浏览器中匹配。" },
+      { title: "不替代后端校验", body: "生产输入仍需后端二次校验。" },
+      { title: "样本可脱敏", body: "日志和用户数据建议先替换敏感字段。" }
+    ]
+  },
+  "timestamp": {
+    scenarios: [
+      { title: "接口联调时间字段", body: "确认字段是秒、毫秒还是日期字符串。" },
+      { title: "排查 1970 年问题", body: "判断是否单位传错或空值被解析成 0。" },
+      { title: "日志时间换算", body: "在本地时间和 UTC 之间快速对照。" },
+      { title: "排期和过期时间确认", body: "检查 token、缓存或任务时间是否符合预期。" }
+    ],
+    example: { title: "秒级时间戳示例", input: "1721600000", steps: ["输入 10 位时间戳。", "查看本地时间和 UTC。", "再乘以 1000 对比毫秒单位。"] },
+    resultFields: [
+      { title: "秒级", body: "常见 10 位，后端接口和 JWT 常用。" },
+      { title: "毫秒级", body: "常见 13 位，JavaScript Date 常用。" },
+      { title: "本地时间", body: "按当前浏览器或选择时区显示。" },
+      { title: "UTC", body: "跨系统对齐时常用的标准时间。" }
+    ],
+    troubleshooting: [
+      { title: "1970 年", body: "检查是否把毫秒当秒或传入空值。" },
+      { title: "差 8 小时", body: "区分 UTC 和北京时间显示，不要重复换算。" },
+      { title: "过期判断错误", body: "确认 exp 等字段单位通常是秒。" },
+      { title: "日期字符串歧义", body: "带时区偏移的 ISO 字符串更稳定。" }
+    ],
+    dataHandling: [
+      { title: "浏览器本地换算", body: "时间戳转换不需要上传到服务器。" },
+      { title: "不修改系统时间", body: "工具只做显示和计算。" },
+      { title: "以接口文档为准", body: "字段单位最终应由系统约定确认。" }
+    ]
+  },
+  "javascript-formatter": {
+    scenarios: [
+      { title: "阅读压缩代码片段", body: "展开缩进和换行，便于定位函数与对象结构。" },
+      { title: "提交前统一风格", body: "临时代码片段可按缩进、引号和分号规则整理。" },
+      { title: "定位语法错误", body: "根据解析错误行列检查括号、引号和模板字符串。" },
+      { title: "分享示例代码", body: "把一行示例整理为更容易阅读的格式。" }
+    ],
+    example: { title: "压缩 JS 示例", input: "const add=(a,b)=>{return a+b};console.log(add(1,2));", steps: ["粘贴示例代码。", "选择缩进和引号规则。", "格式化后检查函数结构。"] },
+    resultFields: [
+      { title: "缩进", body: "显示代码块层级，帮助阅读作用域。" },
+      { title: "换行", body: "让对象、数组和函数调用更清晰。" },
+      { title: "语法错误", body: "提示位置通常在错误点或其后一行。" },
+      { title: "格式化结果", body: "只改变排版，不改变业务逻辑。" }
+    ],
+    troubleshooting: [
+      { title: "字符串未闭合", body: "检查单双引号和模板字符串反引号。" },
+      { title: "括号缺失", body: "从提示行向上找最近的函数、对象或数组。" },
+      { title: "格式化失败", body: "保留原文，先修语法再格式化。" },
+      { title: "结果风格不一致", body: "按项目 ESLint/Prettier 配置为准。" }
+    ],
+    dataHandling: [
+      { title: "浏览器本地格式化", body: "代码文本在当前浏览器中处理。" },
+      { title: "不会执行代码", body: "工具不运行输入脚本。" },
+      { title: "敏感代码先脱敏", body: "内部变量、接口和密钥建议替换后再粘贴。" }
+    ]
+  },
+  "html-formatter": {
+    scenarios: [
+      { title: "整理压缩 HTML", body: "展开标签层级，快速看清结构。" },
+      { title: "排查标签闭合", body: "检查 div、section、table 等嵌套是否异常。" },
+      { title: "查看长属性", body: "让 class、data、aria 属性更容易校对。" },
+      { title: "整理内嵌代码", body: "辅助阅读 script 和 style 片段。" }
+    ],
+    example: { title: "HTML 片段示例", input: "<main><section><h1>ToolsBar</h1><p>在线工具</p></section></main>", steps: ["粘贴 HTML。", "执行格式化。", "检查 main、section、标题和段落层级。"] },
+    resultFields: [
+      { title: "标签层级", body: "缩进反映元素包含关系。" },
+      { title: "属性", body: "长属性整理后更容易发现遗漏或拼写错误。" },
+      { title: "内嵌脚本", body: "script 中错误可能影响整体格式化。" },
+      { title: "无效标记", body: "浏览器能显示不代表 HTML 合法。" }
+    ],
+    troubleshooting: [
+      { title: "标签错位", body: "检查最近的未闭合标签。" },
+      { title: "模板语法报错", body: "框架语法可能需要项目专用格式化器。" },
+      { title: "属性引号冲突", body: "检查属性值内部引号是否转义。" },
+      { title: "script/style 失败", body: "单独检查内嵌 JS 或 CSS 语法。" }
+    ],
+    dataHandling: [
+      { title: "浏览器本地格式化", body: "HTML 文本在当前浏览器中处理。" },
+      { title: "不加载外部资源", body: "格式化文本不会请求其中引用的图片或脚本。" },
+      { title: "保留原文副本", body: "修复无效标记前建议先保存原始片段。" }
+    ]
+  },
+  "sql-formatter": {
+    scenarios: [
+      { title: "阅读复杂查询", body: "拆分 SELECT、JOIN、WHERE 和 ORDER BY。" },
+      { title: "评审 SQL 变更", body: "让条件、排序和聚合字段更容易检查。" },
+      { title: "切换数据库方言", body: "按 MySQL、PostgreSQL 等环境选择格式化规则。" },
+      { title: "上线前检查危险语句", body: "更清楚地查看 UPDATE/DELETE 条件。" }
+    ],
+    example: { title: "查询格式化示例", input: "select u.id,u.name,count(o.id) from users u left join orders o on o.user_id=u.id where u.active=1 group by u.id,u.name;", steps: ["粘贴 SQL。", "选择数据库方言。", "格式化后检查 JOIN、WHERE 和 GROUP BY。"] },
+    resultFields: [
+      { title: "SELECT 字段", body: "查看返回列和别名是否符合预期。" },
+      { title: "JOIN 条件", body: "检查是否遗漏关联条件导致笛卡尔积。" },
+      { title: "WHERE 条件", body: "危险更新和删除最需要确认过滤条件。" },
+      { title: "方言", body: "不同数据库的函数、分页和引用符可能不同。" }
+    ],
+    troubleshooting: [
+      { title: "方言错误", body: "切换到实际数据库类型后重试。" },
+      { title: "语法不完整", body: "检查括号、字符串和子查询是否闭合。" },
+      { title: "格式化后不能执行", body: "字段、权限和业务逻辑仍需数据库验证。" },
+      { title: "危险语句", body: "执行前确认事务、备份和环境。" }
+    ],
+    dataHandling: [
+      { title: "浏览器本地格式化", body: "SQL 文本不连接数据库。" },
+      { title: "不会执行查询", body: "工具只整理文本，不读取或修改数据。" },
+      { title: "敏感信息先脱敏", body: "库名、表名、字段和条件中的隐私值建议替换。" }
+    ]
+  }
+};
 
 const LOCALIZED_TOOL_COPY = {
   "ip-lookup": {
@@ -452,7 +973,7 @@ function tool(slug, name, h1, category, description, keywords, howTo, relatedToo
   const toolKeywords = localized.keywords || keywords;
   const steps = localized.howTo || howTo;
   const title = `${displayName} - 免费在线工具 | {{SITE_NAME}}`;
-  const customFaq = override.faq || [
+  const customFaq = override.faq || TOOL_PILOT_FAQS[slug] || [
     {
       question: `${displayName}可以用来做什么？`,
       answer: intro
@@ -478,7 +999,7 @@ function tool(slug, name, h1, category, description, keywords, howTo, relatedToo
     keywords: toolKeywords,
     intro,
     howTo: steps,
-    features: ["免费使用", "无需注册", "支持现代浏览器", "流程清晰，结果可复制"],
+    features: override.features || ["免费使用", "无需注册", "支持现代浏览器", "流程清晰，结果可复制"],
     faq: [
       ...customFaq,
       ...COMMON_FAQS.map((faq) => ({
@@ -487,7 +1008,8 @@ function tool(slug, name, h1, category, description, keywords, howTo, relatedToo
       }))
     ],
     relatedTools,
-    relatedArticles
+    relatedArticles,
+    pilotContent: override.pilotContent || TOOL_PILOT_CONTENT[slug] || null
   };
 }
 
