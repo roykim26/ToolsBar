@@ -1,6 +1,6 @@
 {
   "name": "toolsbar",
-  "version": "0.4.3",
+  "version": "0.4.4",
   "private": true,
   "description": "实用工具吧是一个免费的在线工具箱，提供 IP 查询、JSON 格式化、URL 编码、Base64 转换、时间戳转换等常用工具。",
   "scripts": {
@@ -22,6 +22,7 @@
     "tool:check": "node scripts/check-tool-platform.js",
     "seo:structure": "node scripts/check-tools-seo.js",
     "seo:final": "node scripts/final-seo-audit.js",
+    "url:audit": "node scripts/check-url-canonicalization.js",
     "sitemap:audit": "node scripts/check-sitemap-urls.js",
     "preflight": "node scripts/preflight.js"
   },

@@ -17,6 +17,7 @@ const requiredFiles = [
   "src/services/sslCertificateInspector.js",
   "scripts/generate-articles.js",
   "scripts/check-sitemap-urls.js",
+  "scripts/check-url-canonicalization.js",
   "scripts/check-tools-seo.js",
   "scripts/final-seo-audit.js",
   "scripts/check-network-tools.js",

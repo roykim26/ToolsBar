@@ -2,8 +2,25 @@ server {
     listen 80;
     server_name toolsbar.cn www.toolsbar.cn;
 
-    # If HTTPS is already configured, redirect HTTP to HTTPS.
-    # return 301 https://$host$request_uri;
+    # Both HTTP hosts converge directly on the HTTPS apex domain.
+    return 301 https://toolsbar.cn$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    server_name www.toolsbar.cn;
+
+    # The certificate must cover www.toolsbar.cn for this one-hop redirect.
+    include /etc/nginx/snippets/toolsbar-www-tls.conf;
+    return 301 https://toolsbar.cn$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    server_name toolsbar.cn;
+
+    # The certificate must cover toolsbar.cn.
+    include /etc/nginx/snippets/toolsbar-tls.conf;
 
     client_max_body_size 1m;
 

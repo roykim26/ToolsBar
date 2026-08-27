@@ -569,40 +569,40 @@ const articles = [
   },
   {
     slug: "utm-builder-vs-analyzer",
-    title: "UTM Builder 和 UTM Analyzer 有什么区别？生成、检查与复盘场景对比",
-    description: "对比 UTM Builder 与 UTM Analyzer 的使用场景、输入输出、适合人群和常见误区，帮助在推广链接生成、发布前检查和投放后复盘中选择合适工具。",
+    title: "UTM 链接生成器和参数提取器有什么区别？生成、检查与复盘场景对比",
+    description: "对比 UTM 链接生成器与参数提取器的使用场景、输入输出、适合人群和常见误区，帮助在推广链接生成、发布前检查和投放后复盘中选择合适工具。",
     category: "operation",
     article_type: "comparison",
     publishedAt: "2026-08-13",
     updatedAt: "2026-08-13",
     readingMinutes: 6,
-    summary: "UTM Builder 适合在发布前生成规范链接，UTM Analyzer 适合在发布前后批量检查已有链接。一个负责创建，一个负责拆解和复核。",
+    summary: "UTM 链接生成器适合在发布前生成规范链接，参数提取器适合在发布前后批量检查已有链接。一个负责创建，一个负责拆解和复核。",
     sections: [
       {
         id: "scope",
         title: "先明确对比对象",
-        paragraphs: ["UTM Builder 的输入是落地页和参数字段，输出是一条编码后的推广链接。UTM Analyzer 的输入是一批已有 URL，输出是拆分后的 source、medium、campaign、term 和 content。", "两者不是谁替代谁，而是出现在推广链接生命周期的不同环节。"]
+        paragraphs: ["UTM 链接生成器的输入是落地页和参数字段，输出是一条编码后的推广链接。参数提取器的输入是一批已有 URL，输出是拆分后的 source、medium、campaign、term 和 content。", "两者不是谁替代谁，而是出现在推广链接生命周期的不同环节。"]
       },
       {
         id: "criteria",
         title: "按三个标准选择工具",
-        paragraphs: ["如果你的任务是从零创建链接，优先使用 Builder；如果任务是检查别人发来的链接、短链还原后的链接或历史投放链接，优先使用 Analyzer。", "如果团队多人协作，建议先用 Builder 固定命名，再用 Analyzer 在发布前抽查，减少同一活动出现多个写法。"],
-        bullets: ["生成新链接：使用 UTM Builder", "检查已有链接：使用 UTM Analyzer", "复盘历史数据：先用 Analyzer 提取，再在表格中汇总"]
+        paragraphs: ["如果你的任务是从零创建链接，优先使用 UTM 链接生成器；如果任务是检查别人发来的链接、短链还原后的链接或历史投放链接，优先使用参数提取器。", "如果团队多人协作，建议先用 UTM 链接生成器固定命名，再用参数提取器在发布前抽查，减少同一活动出现多个写法。"],
+        bullets: ["生成新链接：使用 UTM 链接生成器", "检查已有链接：使用参数提取器", "复盘历史数据：先用参数提取器提取，再在表格中汇总"]
       },
       {
         id: "matrix",
         title: "核心差异表",
         paragraphs: ["以下是使用场景层面的对比，不代表具体统计平台的归因规则。正式归因仍以所使用的分析工具和广告平台规则为准。"],
-        bullets: ["Builder：单条生成、字段规范、发布前使用", "Analyzer：批量拆解、发现缺失、发布前后都可使用", "两者都不会替代统计平台，只处理链接文本本身"]
+        bullets: ["链接生成器：单条生成、字段规范、发布前使用", "参数提取器：批量拆解、发现缺失、发布前后都可使用", "两者都不会替代统计平台，只处理链接文本本身"]
       },
       {
         id: "recommendation",
         title: "推荐工作流",
-        paragraphs: ["新活动开始时，先用 Builder 生成首批链接，并把 source、medium、campaign 的命名规则记录下来。链接发布前，再把最终 URL 批量放入 Analyzer，检查参数是否丢失、大小写是否一致、是否混入站内 UTM。", "投放结束后，可以用 Analyzer 提取历史链接字段，和统计后台中的维度名称对照，找出需要在下一轮活动中统一的命名。"]
+        paragraphs: ["新活动开始时，先用 UTM 链接生成器生成首批链接，并把 source、medium、campaign 的命名规则记录下来。链接发布前，再把最终 URL 批量放入参数提取器，检查参数是否丢失、大小写是否一致、是否混入站内 UTM。", "投放结束后，可以用参数提取器提取历史链接字段，和统计后台中的维度名称对照，找出需要在下一轮活动中统一的命名。"]
       }
     ],
     faqs: [
-      { question: "两个工具会访问目标网页吗？", answer: "不会。Builder 和 Analyzer 都只处理 URL 文本，不会请求目标页面。" },
+      { question: "两个工具会访问目标网页吗？", answer: "不会。UTM 链接生成器和参数提取器都只处理 URL 文本，不会请求目标页面。" },
       { question: "UTM 参数是否越多越好？", answer: "不是。至少统一 source、medium、campaign；term 和 content 应按实际分析需求使用。" }
     ],
     relatedTools: ["/tools/utm-builder", "/tools/utm-analyzer", "/tools/url-parser", "/tools/url-encode"]
@@ -753,17 +753,17 @@ const articles = [
       {
         id: "process",
         title: "排查过程",
-        paragraphs: ["先把历史链接批量放入 UTM Analyzer，提取 source、medium、campaign、term、content。再按活动和渠道排序，找出大小写、分隔符和同义词差异。", "随后用 URL Parser 检查是否存在重复参数、编码异常或跳转后参数丢失。对仍未发布的链接，用 UTM Builder 重新生成统一版本。"]
+        paragraphs: ["先把历史链接批量放入 UTM 参数提取器，提取 source、medium、campaign、term、content。再按活动和渠道排序，找出大小写、分隔符和同义词差异。", "随后用 URL 解析器检查是否存在重复参数、编码异常或跳转后参数丢失。对仍未发布的链接，用 UTM 链接生成器重新生成统一版本。"]
       },
       {
         id: "resolution",
         title: "修正动作",
-        paragraphs: ["修正的核心不是事后手工合并报表，而是在发布前建立允许值清单。例如 source 只允许 google、baidu、wechat，medium 只允许 cpc、email、social。", "已发布链接如果无法替换，应在复盘报表中保留映射表；新链接则全部按规则重新生成，并在发布前用 Analyzer 抽查。"]
+        paragraphs: ["修正的核心不是事后手工合并报表，而是在发布前建立允许值清单。例如 source 只允许 google、baidu、wechat，medium 只允许 cpc、email、social。", "已发布链接如果无法替换，应在复盘报表中保留映射表；新链接则全部按规则重新生成，并在发布前用参数提取器抽查。"]
       },
       {
         id: "lesson",
         title: "经验总结",
-        paragraphs: ["UTM 质量问题通常不是工具生成失败，而是命名规则没有前置统一。Builder 负责减少手工拼接错误，Analyzer 负责发现已生成链接中的命名偏差。", "下次活动开始前，应先确定字段允许值、命名分隔符、大小写规则和检查人，再进入投放。"]
+        paragraphs: ["UTM 质量问题通常不是工具生成失败，而是命名规则没有前置统一。UTM 链接生成器负责减少手工拼接错误，参数提取器负责发现已生成链接中的命名偏差。", "下次活动开始前，应先确定字段允许值、命名分隔符、大小写规则和检查人，再进入投放。"]
       }
     ],
     faqs: [

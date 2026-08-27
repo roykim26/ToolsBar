@@ -8,7 +8,7 @@ const validCategories = new Set(["network", "developer", "marketing", "text", "c
 function buildToolFiles(options) {
   const slug = options.slug;
   const name = options.name || slug.split("-").map(capitalize).join(" ");
-  const category = options.category || "developer";
+  const category = options.category || "network";
   const description = options.description || `${name}，在浏览器中快速完成处理。`;
 
   if (!slugPattern.test(slug || "")) {
@@ -125,7 +125,7 @@ if (require.main === module) {
     } else {
       const written = writeToolFiles(options);
       console.log(`Created tool scaffold:\n${written.map((file) => `- ${file}`).join("\n")}`);
-      console.log("Review the draft config, add the tool to src/config/toolsSeo.js, then enable it.");
+      console.log("Review the draft against docs/product-scope.md, add it to src/config/toolsSeo.js, then enable it only after implementation and data-based approval.");
     }
   } catch (error) {
     console.error(error.message);

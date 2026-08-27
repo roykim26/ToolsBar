@@ -54,6 +54,12 @@ const exchangeRateCache = {
 };
 const SUPPORTED_CURRENCY_CODES = new Set(["CNY", "USD", "EUR", "JPY", "HKD", "GBP", "AUD", "CAD", "SGD", "KRW", "THB"]);
 
+const legacyHtmlRoutes = new Map();
+for (const [route, page] of publicRoutes) {
+  const legacyPath = `/${page}`;
+  if (!legacyHtmlRoutes.has(legacyPath)) legacyHtmlRoutes.set(legacyPath, route);
+}
+
 const mimeTypes = {
   ".html": "text/html; charset=utf-8",
   ".css": "text/css; charset=utf-8",
@@ -263,6 +269,25 @@ async function handleApi(req, res, url) {
   }
 
   sendJson(res, 404, { ok: false, message: "接口不存在" });
+}
+
+function sendRedirect(res, location) {
+  res.writeHead(301, {
+    ...securityHeaders(),
+    Location: location,
+    "Cache-Control": "public, max-age=300",
+    "Content-Type": "text/plain; charset=utf-8"
+  });
+  res.end("Moved Permanently");
+}
+
+function getCanonicalRedirect(pathname, search) {
+  const withoutTrailingSlash = pathname.length > 1 && pathname.endsWith("/")
+    ? pathname.slice(0, -1)
+    : pathname;
+  const canonicalRoute = publicRoutes.has(withoutTrailingSlash) ? withoutTrailingSlash : legacyHtmlRoutes.get(withoutTrailingSlash);
+  if (!canonicalRoute || canonicalRoute === pathname) return null;
+  return `${canonicalRoute}${search}`;
 }
 
 async function getExchangeRates() {
@@ -643,6 +668,12 @@ function createServer() {
       logApiError(error, url.pathname);
       sendJson(res, 500, { ok: false, message: "服务暂时不可用，请稍后再试。" });
     });
+    return;
+  }
+
+  const canonicalRedirect = getCanonicalRedirect(url.pathname, url.search);
+  if (canonicalRedirect) {
+    sendRedirect(res, canonicalRedirect);
     return;
   }
 
