@@ -17,6 +17,7 @@
     "formatter:performance": "node scripts/check-formatter-performance.js",
     "http:check": "node scripts/check-http-tools.js",
     "network:check": "node scripts/check-network-tools.js",
+    "site-check:check": "node scripts/check-site-diagnostics.js",
     "teleprompter:check": "node scripts/check-teleprompter.js",
     "tool:new": "node scripts/create-tool.js",
     "tool:check": "node scripts/check-tool-platform.js",

@@ -87,6 +87,17 @@ const ARTICLE_BY_TOPIC = {
 };
 
 const TOOL_OVERRIDES = {
+  "site-check": {
+    page: "site-check.html",
+    faq: [
+      { question: "网站综合诊断会检查哪些内容？", answer: "它会并发检查 DNS、公开 IP、HTTP/HTTPS、重定向、SSL 证书、安全响应头以及常见邮件记录，并把结果按严重程度整理。" },
+      { question: "为什么检测结果可能是部分完成？", answer: "网络模块彼此独立，某个 DNS、HTTP 或 SSL 请求超时不会丢弃已经完成的结果，报告会标记为部分完成并保留证据。" },
+      { question: "没有 AAAA 记录算网站故障吗？", answer: "不一定。没有 IPv6 通常只是提醒，只有在业务明确要求 IPv6 时才需要继续配置和验证。" },
+      { question: "为什么没有 DMARC 也不是严重故障？", answer: "DMARC 主要影响邮件域名的反欺诈策略，不直接决定网页能否访问，因此报告将其作为提醒。" },
+      { question: "综合诊断会访问内网地址吗？", answer: "不会。输入和每次重定向都会复用公开目标校验，只允许标准 HTTP/HTTPS 端口，并拒绝本地、内网、保留和云元数据地址。" }
+    ],
+    features: ["DNS 与邮件记录汇总", "HTTP/HTTPS 和重定向检测", "SSL 证书与安全响应头", "分级发现与下一步建议"]
+  },
   "json-format": {
     faq: [
       { question: "JSON 格式化成功是否代表接口数据一定正确？", answer: "不是。格式化成功只说明文本符合 JSON 语法，字段是否缺失、类型是否符合接口约定，还需要对照接口文档或实际业务规则检查。" },
@@ -901,6 +912,7 @@ const LOCALIZED_TOOL_COPY = {
 };
 
 const ALL_TOOL_DEFINITIONS = [
+  tool("site-check", "Website Site Check", "网站综合诊断", "network", "输入域名或首页地址，汇总检查 DNS、IP、HTTP/HTTPS、重定向、SSL 证书、安全响应头和邮件记录，并按证据给出分级建议。", ["网站综合诊断", "网站检测", "域名健康检查", "HTTPS 检测"], ["输入域名或完整的 HTTP/HTTPS 首页地址。", "等待 DNS、IP、HTTP/HTTPS 和 SSL 模块完成。", "根据重点发现和下一步入口排查网站配置。"], ["domain-lookup", "dns-lookup", "http-headers", "ssl-certificate"]),
   tool("ip-lookup", "IP Lookup", "IP 归属地查询", "network", "Find the region, city, ISP, and reference location for a public IP address.", ["ip lookup", "ip address lookup", "ip location", "IP 查询"], ["Enter an IPv4 or IPv6 address.", "Run the lookup and review the returned region and ISP.", "Copy or compare the result for troubleshooting."], ["domain-lookup", "dns-lookup", "cidr-calculator", "ssl-certificate"], ARTICLE_BY_TOPIC.ip),
   tool("domain-lookup", "Domain Lookup", "域名查询", "network", "Resolve a domain name to IPv4, IPv6, CNAME, and related IP location details.", ["domain lookup", "domain resolver", "CNAME lookup", "域名查询"], ["Enter a domain name.", "Check resolved IPv4, IPv6, and CNAME records.", "Use the result to compare DNS and hosting behavior."], ["dns-lookup", "http-headers", "ssl-certificate", "ip-lookup"], ARTICLE_BY_TOPIC.domain),
   tool("dns-lookup", "DNS Lookup", "DNS 查询", "network", "Query common DNS record types including A, AAAA, CNAME, MX, TXT, NS, and SOA.", ["dns lookup", "DNS records", "MX lookup", "TXT lookup"], ["Enter a domain name.", "Choose the DNS record type.", "Review returned records and retry after DNS propagation if needed."], ["domain-lookup", "http-headers", "ssl-certificate", "ip-lookup"], ARTICLE_BY_TOPIC.dns),

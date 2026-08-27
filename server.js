@@ -6,6 +6,7 @@ const { URL, domainToASCII } = require("node:url");
 const { lookupIp } = require("./src/services/ipLookup");
 const { inspectHttpHeaders } = require("./src/services/httpHeadersInspector");
 const { inspectSslCertificate } = require("./src/services/sslCertificateInspector");
+const { runSiteDiagnostics } = require("./src/services/siteDiagnostics");
 const { enhancePageHtml } = require("./src/services/pageEnhancer");
 const { siteConfig, renderTemplate } = require("./src/config/siteConfig");
 const { publicRoutes } = require("./src/config/publicRoutes");
@@ -264,6 +265,22 @@ async function handleApi(req, res, url) {
         message: error.message || "SSL 证书检测失败，请稍后重试。",
         code: error.publicCode || "CERTIFICATE_FAILED"
       });
+    }
+    return;
+  }
+
+  if (url.pathname === "/api/site-check") {
+    try {
+      const result = await runSiteDiagnostics(url.searchParams.get("target") || "");
+      sendJson(res, 200, { ok: true, data: result });
+    } catch (error) {
+      const clientErrors = new Set(["INVALID_TARGET", "UNSUPPORTED_PROTOCOL", "URL_CREDENTIALS_BLOCKED", "PORT_BLOCKED", "PRIVATE_TARGET"]);
+      const statusCode = error.publicCode === "REQUEST_TIMEOUT" || error.publicCode === "DNS_LOOKUP_TIMEOUT"
+        ? 504
+        : clientErrors.has(error.publicCode) || error.publicCode === "DNS_LOOKUP_FAILED"
+          ? 400
+          : 502;
+      sendJson(res, statusCode, { ok: false, message: error.message || "网站综合诊断失败，请稍后重试。", code: error.publicCode || "DIAGNOSTIC_FAILED" });
     }
     return;
   }

@@ -2,11 +2,11 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>{{SITE_ORIGIN}}/</loc>
-    <lastmod>2026-08-14</lastmod>
+    <lastmod>2026-08-27</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/articles</loc>
-    <lastmod>2026-08-14</lastmod>
+    <lastmod>2026-08-27</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/privacy</loc>
@@ -35,6 +35,10 @@
   <url>
     <loc>{{SITE_ORIGIN}}/about</loc>
     <lastmod>2026-08-14</lastmod>
+  </url>
+  <url>
+    <loc>{{SITE_ORIGIN}}/tools/site-check</loc>
+    <lastmod>2026-08-27</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/tools/ip-lookup</loc>
@@ -226,130 +230,130 @@
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/articles/json-format-error-guide</loc>
-    <lastmod>2026-08-14</lastmod>
+    <lastmod>2026-08-27</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/articles/unix-timestamp-10-vs-13</loc>
-    <lastmod>2026-08-14</lastmod>
+    <lastmod>2026-08-27</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/articles/base64-chinese-garbled-text</loc>
-    <lastmod>2026-08-14</lastmod>
+    <lastmod>2026-08-27</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/articles/jwt-three-parts-explained</loc>
-    <lastmod>2026-08-14</lastmod>
+    <lastmod>2026-08-27</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/articles/dns-record-types-guide</loc>
-    <lastmod>2026-08-14</lastmod>
+    <lastmod>2026-08-27</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/articles/utm-parameters-guide</loc>
-    <lastmod>2026-08-14</lastmod>
+    <lastmod>2026-08-27</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/articles/cron-expression-examples</loc>
-    <lastmod>2026-08-14</lastmod>
+    <lastmod>2026-08-27</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/articles/text-deduplicate-sort-guide</loc>
-    <lastmod>2026-08-14</lastmod>
+    <lastmod>2026-08-27</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/articles/public-ip-vs-private-ip</loc>
-    <lastmod>2026-08-14</lastmod>
+    <lastmod>2026-08-27</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/articles/domain-resolves-but-site-unreachable</loc>
-    <lastmod>2026-08-14</lastmod>
+    <lastmod>2026-08-27</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/articles/ip-address-lookup-results-guide</loc>
-    <lastmod>2026-08-14</lastmod>
+    <lastmod>2026-08-27</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/articles/domain-ip-lookup-troubleshooting-guide</loc>
-    <lastmod>2026-08-14</lastmod>
+    <lastmod>2026-08-27</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/articles/common-regex-examples-guide</loc>
-    <lastmod>2026-08-14</lastmod>
+    <lastmod>2026-08-27</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/articles/uuid-vs-hash-identifiers</loc>
-    <lastmod>2026-08-14</lastmod>
+    <lastmod>2026-08-27</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/articles/password-length-and-strength</loc>
-    <lastmod>2026-08-14</lastmod>
+    <lastmod>2026-08-27</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/articles/qr-code-not-scanning</loc>
-    <lastmod>2026-08-14</lastmod>
+    <lastmod>2026-08-27</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/articles/javascript-formatting-guide</loc>
-    <lastmod>2026-08-14</lastmod>
+    <lastmod>2026-08-27</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/articles/css-formatting-guide</loc>
-    <lastmod>2026-08-14</lastmod>
+    <lastmod>2026-08-27</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/articles/html-formatting-guide</loc>
-    <lastmod>2026-08-14</lastmod>
+    <lastmod>2026-08-27</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/articles/sql-formatting-guide</loc>
-    <lastmod>2026-08-14</lastmod>
+    <lastmod>2026-08-27</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/articles/jwt-expired-or-invalid-token</loc>
-    <lastmod>2026-08-14</lastmod>
+    <lastmod>2026-08-27</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/articles/utm-builder-vs-analyzer</loc>
-    <lastmod>2026-08-14</lastmod>
+    <lastmod>2026-08-27</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/articles/sitemap-placeholder-case-study</loc>
-    <lastmod>2026-08-14</lastmod>
+    <lastmod>2026-08-27</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/articles/base64url-decode-troubleshooting</loc>
-    <lastmod>2026-08-14</lastmod>
+    <lastmod>2026-08-27</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/articles/base64-vs-url-encoding</loc>
-    <lastmod>2026-08-14</lastmod>
+    <lastmod>2026-08-27</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/articles/utm-naming-inconsistent-case-study</loc>
-    <lastmod>2026-08-14</lastmod>
+    <lastmod>2026-08-27</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/articles/aaaa-record-ipv6-troubleshooting</loc>
-    <lastmod>2026-08-14</lastmod>
+    <lastmod>2026-08-27</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/articles/http-headers-vs-ssl-certificate</loc>
-    <lastmod>2026-08-14</lastmod>
+    <lastmod>2026-08-27</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/articles/dns-to-https-failure-case-study</loc>
-    <lastmod>2026-08-14</lastmod>
+    <lastmod>2026-08-27</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/articles/text-dedupe-missing-lines-troubleshooting</loc>
-    <lastmod>2026-08-14</lastmod>
+    <lastmod>2026-08-27</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/articles/text-stats-vs-character-limit</loc>
-    <lastmod>2026-08-14</lastmod>
+    <lastmod>2026-08-27</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/articles/keyword-list-cleanup-case-study</loc>
-    <lastmod>2026-08-14</lastmod>
+    <lastmod>2026-08-27</lastmod>
   </url>
 </urlset>
