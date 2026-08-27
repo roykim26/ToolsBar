@@ -30,11 +30,7 @@ async function inspectSslCertificate(input, dependencies = {}) {
   );
   validateResolvedAddresses(addresses);
 
-  const connection = await withDeadline(
-    Promise.resolve().then(() => connectTls(target, addresses[0], { timeoutMs: Math.max(1, deadline - Date.now()) })),
-    deadline,
-    "REQUEST_TIMEOUT"
-  );
+  const connection = await connectTlsWithAddressFallback(connectTls, target, addresses, deadline);
   const certificate = connection.peerCertificate;
   if (!certificate || !certificate.raw && !certificate.valid_to) {
     throw publicError("目标未返回可解析的 TLS 证书。", "CERTIFICATE_FAILED");
@@ -75,6 +71,32 @@ async function inspectSslCertificate(input, dependencies = {}) {
   };
 }
 
+async function connectTlsWithAddressFallback(connectTls, target, addresses, deadline) {
+  let lastError;
+  const orderedAddresses = orderResolvedAddresses(addresses);
+  for (const [index, address] of orderedAddresses.entries()) {
+    if (deadline - Date.now() <= 0) {
+      throw publicError("SSL 检测超时，请稍后重试。", "REQUEST_TIMEOUT");
+    }
+    try {
+      const remainingMs = deadline - Date.now();
+      const attemptTimeoutMs = Math.max(250, Math.ceil(remainingMs / (orderedAddresses.length - index)));
+      return await withDeadline(
+        Promise.resolve().then(() => connectTls(target, address, { timeoutMs: attemptTimeoutMs })),
+        deadline,
+        "REQUEST_TIMEOUT"
+      );
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  throw lastError || publicError("无法连接目标的 443 端口。", "CONNECTION_FAILED");
+}
+
+function orderResolvedAddresses(addresses) {
+  return [...addresses].sort((left, right) => (right.family === 4 ? 1 : 0) - (left.family === 4 ? 1 : 0));
+}
+
 function normalizeSslTarget(input) {
   const value = String(input || "").trim();
   if (!value) throw publicError("请输入需要检测的域名。", "INVALID_TARGET");
@@ -113,6 +135,10 @@ function connectTlsTarget(target, resolvedAddress, options) {
       servername: net.isIP(target.hostname) ? undefined : target.hostname,
       rejectUnauthorized: false,
       lookup(hostname, lookupOptions, callback) {
+        if (lookupOptions.all) {
+          callback(null, [{ address: resolvedAddress.address, family: resolvedAddress.family }]);
+          return;
+        }
         callback(null, resolvedAddress.address, resolvedAddress.family);
       }
     });

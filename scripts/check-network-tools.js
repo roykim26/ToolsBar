@@ -87,6 +87,26 @@ async function checkSslInspector() {
   assert(result.chain[1].selfSigned, "Root certificate should be marked self-signed.");
   assert(result.subjectAltName.length === 2, "Subject alternative names were not parsed.");
 
+  let tlsFallbackAttempts = 0;
+  const tlsFallbackResult = await inspectSslCertificate("example.com", {
+    resolveHost: async () => [
+      { address: "93.184.216.34", family: 4 },
+      { address: "93.184.216.35", family: 4 }
+    ],
+    connectTls: async (_target, address) => {
+      tlsFallbackAttempts += 1;
+      if (address.address === "93.184.216.34") throw Object.assign(new Error("first address unavailable"), { code: "ECONNREFUSED" });
+      return {
+        authorized: true,
+        authorizationError: "",
+        protocol: "TLSv1.3",
+        cipher: { name: "TLS_AES_256_GCM_SHA384", version: "TLSv1.3" },
+        peerCertificate: leaf
+      };
+    }
+  });
+  assert(tlsFallbackAttempts === 2 && tlsFallbackResult.authorized, "SSL probe did not fall back to the next resolved address.");
+
   const mismatch = certificate({
     commonName: "other.example",
     issuerName: "Example Root CA",

@@ -99,6 +99,20 @@ async function run() {
   assert(inspected.headers.other["x-request-id"] === "abc", "Other header classification failed.");
   assert(inspected.securityChecks.find((item) => item.header === "content-security-policy").present, "Security check presence failed.");
 
+  let fallbackAttempts = 0;
+  const fallbackInspected = await inspectHttpHeaders("https://example.com/", {
+    resolveHost: async () => [
+      { address: "93.184.216.34", family: 4 },
+      { address: "93.184.216.35", family: 4 }
+    ],
+    requestOnce: async (_target, address) => {
+      fallbackAttempts += 1;
+      if (address.address === "93.184.216.34") throw new Error("first address unavailable");
+      return { statusCode: 200, headers: { "content-type": "text/html" } };
+    }
+  });
+  assert(fallbackAttempts === 2 && fallbackInspected.statusCode === 200, "HTTP probe did not fall back to the next resolved address.");
+
   await assertRejects(
     () => inspectHttpHeaders("https://example.com/", {
       maxRedirects: 0,

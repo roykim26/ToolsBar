@@ -89,16 +89,16 @@ async function inspectHttpHeaders(input, dependencies = {}) {
     visited.add(currentUrl);
 
     const target = validateTargetUrl(currentUrl);
-    const addresses = await resolveHost(target.hostname);
+    const addresses = orderResolvedAddresses(await resolveHost(target.hostname));
     validateResolvedAddresses(addresses);
     const remainingMs = deadline - Date.now();
     if (remainingMs <= 0) throw publicError("请求超时，请稍后重试。", "REQUEST_TIMEOUT");
 
-    const response = await requestOnce(target, addresses[0], {
+    const response = await requestWithAddressFallback(requestOnce, target, addresses, {
       timeoutMs: remainingMs,
       maxHeaderBytes: MAX_HEADER_BYTES,
       maxResponseBytes: MAX_RESPONSE_BYTES
-    });
+    }, deadline);
     const location = getHeaderValue(response.headers, "location");
 
     if (REDIRECT_STATUS_CODES.has(response.statusCode) && location) {
@@ -141,6 +141,25 @@ async function inspectHttpHeaders(input, dependencies = {}) {
   }
 
   throw publicError("请求未能完成。", "REQUEST_FAILED");
+}
+
+async function requestWithAddressFallback(requestOnce, target, addresses, options, deadline) {
+  let lastError;
+  for (const [index, address] of addresses.entries()) {
+    const remainingMs = deadline - Date.now();
+    if (remainingMs <= 0) throw publicError("请求超时，请稍后重试。", "REQUEST_TIMEOUT");
+    const attemptTimeoutMs = Math.max(250, Math.ceil(remainingMs / (addresses.length - index)));
+    try {
+      return await requestOnce(target, address, { ...options, timeoutMs: attemptTimeoutMs });
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  throw lastError || publicError("目标站点连接失败或拒绝了请求。", "CONNECTION_FAILED");
+}
+
+function orderResolvedAddresses(addresses) {
+  return [...addresses].sort((left, right) => (right.family === 4 ? 1 : 0) - (left.family === 4 ? 1 : 0));
 }
 
 function validateTargetUrl(input) {
@@ -189,6 +208,10 @@ function requestHeaders(target, resolvedAddress, options) {
       servername: stripIpv6Brackets(target.hostname),
       maxHeaderSize: options.maxHeaderBytes,
       lookup(hostname, lookupOptions, callback) {
+        if (lookupOptions.all) {
+          callback(null, [{ address: resolvedAddress.address, family: resolvedAddress.family }]);
+          return;
+        }
         callback(null, resolvedAddress.address, resolvedAddress.family);
       }
     });
