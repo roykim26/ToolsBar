@@ -70,6 +70,72 @@ initMobileActionToolbars();
 initRecentToolTracking();
 initToolFavorites();
 initHomeEntryTracking();
+init51laButtonTracking();
+
+const LA51_WATCH_BUTTONS = new Set([
+  "开始诊断",
+  "开始处理",
+  "开始测试",
+  "开始检测",
+  "开始分组",
+  "开始替换",
+  "开始统计",
+  "重新测试",
+  "重新开始",
+  "提交",
+  "查询",
+  "查询本机IP",
+  "查询状态码",
+  "生成",
+  "生成链接",
+  "生成UUID",
+  "生成哈希",
+  "生成换算表",
+  "下载",
+  "下载 PNG",
+  "下载文件",
+  "解析",
+  "提取参数",
+  "格式化",
+  "格式化代码",
+  "压缩",
+  "转换",
+  "换算",
+  "计算子网",
+  "检测证书",
+  "校验",
+  "复制",
+  "复制结果",
+  "复制 CSV",
+  "复制 JSON",
+  "复制毫秒",
+  "复制图片",
+  "复制文本"
+]);
+
+function init51laButtonTracking() {
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest?.("button");
+    if (!button) return;
+
+    const buttonText = (button.innerText || button.value || "").trim();
+    if (!LA51_WATCH_BUTTONS.has(buttonText)) return;
+
+    const eventData = {
+      button_text: buttonText,
+      page_url: window.location.href
+    };
+
+    if (window.LA && typeof window.LA.track === "function") {
+      window.LA.track("btn_click", eventData);
+      return;
+    }
+
+    // 兼容旧版 51la 队列写法；SDK 尚未加载时也不会丢失点击。
+    window._51la = window._51la || [];
+    window._51la.push(["trackEvent", "btn_click", "页面按钮点击", eventData]);
+  });
+}
 
 function initHomeEntryTracking() {
   if (window.location.pathname !== "/") return;
