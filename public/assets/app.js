@@ -69,6 +69,19 @@ initMobileActionToolbars();
 
 initRecentToolTracking();
 initToolFavorites();
+initHomeEntryTracking();
+
+function initHomeEntryTracking() {
+  if (window.location.pathname !== "/") return;
+  document.addEventListener("click", (event) => {
+    const link = event.target.closest?.("a[data-home-entry]");
+    const entry = link?.dataset.homeEntry;
+    if (!entry || !/^[a-z][a-z0-9-]*$/.test(entry)) return;
+    window._hmt = window._hmt || [];
+    window._hmt.push(["_trackEvent", "home_entry", "click", entry, 1]);
+    window.dispatchEvent(new CustomEvent("toolsbar:home-entry", { detail: { entry } }));
+  });
+}
 
 function initRecentToolTracking() {
   const currentTool = getCurrentTool(normalizePath(window.location.pathname));
@@ -133,8 +146,29 @@ function initToolFavorites() {
 }
 
 function trackToolEvent(action, label) {
+  const operation = normalizeAnalyticsOperation(label);
+  const toolSlug = window.location.pathname.match(/^\/tools\/([a-z0-9-]+)\/?$/)?.[1]
+    || (/^\/ip(?:\/|$)/.test(window.location.pathname) ? "ip-lookup" : "");
+  if (toolSlug && window.ToolsBar?.initTool) {
+    window.ToolsBar.initTool({ slug: toolSlug }).track(action, { operation });
+  }
   window._hmt = window._hmt || [];
-  window._hmt.push(["_trackEvent", "tool_engagement", action, label]);
+  window._hmt.push(["_trackEvent", "tool_engagement", action, operation]);
+}
+
+function normalizeAnalyticsOperation(value) {
+  const text = String(value || "");
+  try {
+    const url = new URL(text, window.location.origin);
+    if (url.origin === window.location.origin) {
+      return url.pathname.match(/^\/tools\/([a-z0-9-]+)/)?.[1]
+        || url.pathname.match(/^\/articles\/([a-z0-9-]+)/)?.[1]
+        || url.pathname;
+    }
+  } catch (error) {
+    // Fall through to a short fixed operation label.
+  }
+  return text.replace(/[^a-z0-9_-]/gi, "_").slice(0, 40);
 }
 
 function trackQueryEvent(status, operation = "lookup") {
@@ -505,12 +539,16 @@ let currentIp = "";
 
 const fields = {
   ip: document.querySelector("#resultIp"),
+  type: document.querySelector("#resultType"),
+  scope: document.querySelector("#resultScope"),
   location: document.querySelector("#resultLocation"),
   country: document.querySelector("#resultCountry"),
   province: document.querySelector("#resultProvince"),
   city: document.querySelector("#resultCity"),
   district: document.querySelector("#resultDistrict"),
   isp: document.querySelector("#resultIsp"),
+  reverseDns: document.querySelector("#resultReverseDns"),
+  updatedAt: document.querySelector("#resultUpdatedAt"),
   source: document.querySelector("#resultSource")
 };
 
@@ -571,6 +609,7 @@ async function queryIp(ip, updateUrl) {
 
   button.disabled = true;
   button.textContent = "查询中";
+  trackToolEvent("tool_submit", "ip_lookup");
 
   try {
     const response = await fetch(`/api/ip-lookup?ip=${encodeURIComponent(ip)}`);
@@ -583,7 +622,6 @@ async function queryIp(ip, updateUrl) {
     }
 
     renderResult(payload.data);
-    trackToolEvent("lookup_success", "ip_lookup");
     trackQueryEvent("success", "ip_lookup");
     if (updateUrl) {
       window.history.replaceState(null, "", `/ip/${encodeURIComponent(payload.data.ip)}`);
@@ -599,12 +637,16 @@ async function queryIp(ip, updateUrl) {
 
 function renderResult(data) {
   fields.ip.textContent = data.ip;
+  fields.type.textContent = data.type;
+  fields.scope.textContent = data.scopeLabel || "公网地址";
   fields.location.textContent = data.fullLocation;
   fields.country.textContent = data.country;
   fields.province.textContent = data.province;
   fields.city.textContent = data.city;
   fields.district.textContent = data.district;
   fields.isp.textContent = data.isp;
+  fields.reverseDns.textContent = renderReverseDns(data);
+  fields.updatedAt.textContent = data.updatedAt || "未知";
   fields.source.textContent = data.source;
   renderHighlightSummary(resultBox, {
     label: "IP 归属地",
@@ -612,12 +654,26 @@ function renderResult(data) {
     meta: data.fullLocation,
     badge: data.isp
   });
-  renderResultNextActions(resultBox, [
-    { href: "/tools/domain-lookup", label: "查询网站域名解析", description: "继续确认域名对应的 IP 和 CNAME" },
-    { href: "/tools/cidr-calculator", label: "计算 IP 网段", description: "查看 CIDR、可用地址范围和子网信息" },
-    { href: "/articles/public-ip-vs-private-ip", label: "了解公网与内网 IP", description: "判断查询结果是否适合公网访问" }
-  ]);
+  const nextActions = data.scope === "public"
+    ? [
+      { href: "/tools/domain-lookup", label: "查询网站域名解析", description: "继续确认域名对应的 IP 和 CNAME" },
+      { href: "/tools/cidr-calculator", label: "计算 IP 网段", description: "查看当前地址所在网段和可用范围" },
+      { href: "/tools/ssl-certificate", label: "检查网站证书", description: "如果这是网站地址，继续核对 HTTPS 证书" }
+    ]
+    : [
+      { href: "/tools/cidr-calculator", label: "计算 IP 网段", description: "查看当前内网或保留地址的网段范围" },
+      { href: "/articles/public-ip-vs-private-ip", label: "了解公网与内网 IP", description: "区分设备地址和互联网出口地址" }
+    ];
+  renderResultNextActions(resultBox, nextActions);
   resultBox.hidden = false;
+}
+
+function renderReverseDns(data) {
+  if (data.scope !== "public") return "不适用（非公网地址）";
+  if (Array.isArray(data.reverseDns) && data.reverseDns.length) return data.reverseDns.join("、");
+  if (data.reverseDnsStatus === "not_found") return "未找到 PTR 记录";
+  if (data.reverseDnsStatus === "timeout") return "PTR 查询超时";
+  return "未查询到 PTR 记录";
 }
 
 function setError(message) {
@@ -1395,6 +1451,7 @@ function initDnsTool() {
   const tbody = document.querySelector("#dnsResultBody");
   const resultTitle = document.querySelector("#dnsResultTitle");
   const copyButton = document.querySelector("#dnsCopyButton");
+  const mailPolicy = document.querySelector("#dnsMailPolicy");
   const clearButton = document.querySelector("#dnsClearButton");
   const sampleButton = document.querySelector("#dnsSampleButton");
   const submitButton = form.querySelector("button[type='submit']");
@@ -1423,6 +1480,8 @@ function initDnsTool() {
     resultBox.hidden = true;
     tbody.textContent = "";
     lastRecordsText = "";
+    mailPolicy.hidden = true;
+    mailPolicy.replaceChildren();
     updateCopyState();
 
     if (!domain) {
@@ -1433,6 +1492,7 @@ function initDnsTool() {
 
     submitButton.disabled = true;
     submitButton.textContent = "查询中";
+    trackToolEvent("tool_submit", "dns_lookup");
 
     try {
       const response = await fetch(`/api/dns-lookup?domain=${encodeURIComponent(domain)}&type=${encodeURIComponent(type)}`);
@@ -1477,6 +1537,8 @@ function initDnsTool() {
     tbody.textContent = "";
     lastRecordsText = "";
     updateCopyState();
+    mailPolicy.hidden = true;
+    mailPolicy.replaceChildren();
     resultBox.hidden = true;
     setDnsError("");
     domainInput.focus();
@@ -1490,13 +1552,17 @@ function initDnsTool() {
 
   function renderDnsResult(data) {
     resultTitle.textContent = `${data.domain} 的 ${data.type} 记录`;
-    const rows = data.records.map((record, index) => {
+    const sourceRecords = data.type === "ALL"
+      ? Object.entries(data.records || {}).flatMap(([type, item]) => (item.records || []).map((record) => ({ ...record, type })))
+      : data.records;
+    const rows = sourceRecords.map((record, index) => {
       const fields = Object.entries(record)
-        .filter(([, value]) => value !== undefined && value !== null && value !== "")
+        .filter(([key, value]) => key !== "value" && key !== "type" && value !== undefined && value !== null && value !== "")
         .map(([key, value]) => `${key}: ${value}`)
         .join(" / ");
       return {
         index: index + 1,
+        type: record.type || data.type,
         value: record.value || "-",
         detail: fields || "-"
       };
@@ -1511,7 +1577,7 @@ function initDnsTool() {
             <span class="lookup-summary-label">首条记录</span>
             <strong class="lookup-summary-value">${escapeText(rows[0].value)}</strong>
             <span class="lookup-summary-meta">${escapeText(rows[0].detail)}</span>
-            <span class="lookup-summary-badge">${escapeText(data.type)}</span>
+            <span class="lookup-summary-badge">${escapeText(rows[0].type)}</span>
           </div>
         </td>
       `;
@@ -1520,11 +1586,21 @@ function initDnsTool() {
 
     for (const row of rows) {
       const tr = document.createElement("tr");
-      tr.innerHTML = `<td>${row.index}</td><td>${escapeText(row.value)}</td><td>${escapeText(row.detail)}</td>`;
+      tr.innerHTML = `<td>${escapeText(row.type || row.index)}</td><td>${escapeText(row.value)}</td><td>${escapeText(row.detail)}</td>`;
       tbody.appendChild(tr);
     }
 
-    lastRecordsText = rows.map((row) => `${row.index}. ${row.detail}`).join("\n");
+    const policyText = data.type === "ALL" && data.mailPolicy
+      ? `\nSPF: ${data.mailPolicy.spf.explanation}\nDMARC: ${data.mailPolicy.dmarc.explanation}`
+      : "";
+    lastRecordsText = `${rows.map((row) => `${row.type}: ${row.value} ${row.detail}`).join("\n")}${policyText}`.trim();
+    if (data.type === "ALL" && data.mailPolicy) {
+      mailPolicy.innerHTML = `<strong>邮件策略提示</strong><p>SPF：${escapeText(data.mailPolicy.spf.explanation)}</p><p>DMARC：${escapeText(data.mailPolicy.dmarc.explanation)}</p>`;
+      mailPolicy.hidden = false;
+    } else {
+      mailPolicy.hidden = true;
+      mailPolicy.replaceChildren();
+    }
     updateCopyState();
     resultBox.hidden = false;
   }
@@ -1553,6 +1629,8 @@ function initDomainTool() {
   const errorBox = document.querySelector("#domainErrorBox");
   const title = document.querySelector("#domainResultTitle");
   const tbody = document.querySelector("#domainResultBody");
+  const summary = document.querySelector("#domainDiagnosticSummary");
+  const findings = document.querySelector("#domainFindings");
   const copyButton = document.querySelector("#domainCopyButton");
   const clearButton = document.querySelector("#domainClearButton");
   const sampleButton = document.querySelector("#domainSampleButton");
@@ -1585,6 +1663,7 @@ function initDomainTool() {
 
     submitButton.disabled = true;
     submitButton.textContent = "查询中";
+    trackToolEvent("tool_submit", "domain_lookup");
 
     try {
       const response = await fetch(`/api/domain-lookup?domain=${encodeURIComponent(domain)}`);
@@ -1597,7 +1676,6 @@ function initDomainTool() {
       }
 
       renderDomainResult(payload.data);
-      trackToolEvent("lookup_success", "domain_lookup");
       trackQueryEvent("success", "domain_lookup");
       return true;
     } catch (error) {
@@ -1643,16 +1721,18 @@ function initDomainTool() {
     title.textContent = `${data.domain} 的域名解析结果`;
     const rows = [];
 
-    for (const value of data.cname) {
-      rows.push({ type: "CNAME", value, detail: "别名记录" });
-    }
-    for (const value of data.ipv4) {
-      const location = data.ipLocations.find((item) => item.ip === value);
-      rows.push({ type: "A", value, detail: location ? `${location.location} / ${location.isp}` : "IPv4 地址" });
-    }
-    for (const value of data.ipv6) {
-      const location = data.ipLocations.find((item) => item.ip === value);
-      rows.push({ type: "AAAA", value, detail: location ? `${location.location} / ${location.isp}` : "IPv6 地址" });
+    for (const type of ["A", "AAAA", "CNAME", "NS", "MX", "TXT", "SOA"]) {
+      const record = data.records?.[type];
+      for (const item of record?.values || []) {
+        const value = formatDomainRecord(item);
+        const location = data.ipLocations?.find((entry) => entry.ip === value);
+        const detail = location
+          ? `${location.type} · ${location.scopeLabel} · ${location.location} / ${location.isp}`
+          : type === "CNAME" ? "别名记录"
+            : record.status === "ok" ? "DNS 记录"
+              : "未查询到记录";
+        rows.push({ type, value, detail });
+      }
     }
 
     const primary = rows.find((row) => row.type === "A" || row.type === "AAAA") || rows[0];
@@ -1681,15 +1761,56 @@ function initDomainTool() {
       tbody.appendChild(tr);
     }
 
-    lastResultText = rows.map((row) => `${row.type}: ${row.value} ${row.detail}`).join("\n");
+    const moduleText = [
+      `HTTPS: ${data.http?.status === "ok" ? `HTTP ${data.http.data.statusCode}` : data.http?.error || "未完成"}`,
+      `SSL: ${data.ssl?.status === "ok" ? `${data.ssl.data.domainMatches ? "域名匹配" : "域名不匹配"}，剩余 ${data.ssl.data.remainingDays} 天` : data.ssl?.error || "未完成"}`
+    ].join("\n");
+    lastResultText = `${rows.map((row) => `${row.type}: ${row.value} ${row.detail}`).join("\n")}\n${moduleText}`.trim();
+    renderDomainDiagnostics(data);
     updateCopyState();
     const primaryIp = rows.find((row) => row.type === "A" || row.type === "AAAA")?.value;
-    renderResultNextActions(resultBox, [
+    const nextActions = [
       primaryIp ? { href: `/ip/${encodeURIComponent(primaryIp)}`, label: "查询主要 IP 归属地", description: `查看 ${primaryIp} 的地区与运营商` } : null,
       { href: `/tools/dns-lookup?domain=${encodeURIComponent(data.domain)}`, label: "查看完整 DNS 记录", description: "继续检查 A、AAAA、CNAME、MX、TXT 等记录" },
-      { href: "/articles/domain-resolves-but-site-unreachable", label: "域名已解析但网站打不开？", description: "按 DNS、HTTPS 和服务状态逐层排查" }
-    ].filter(Boolean));
+      data.http?.status !== "ok" || data.ssl?.status !== "ok"
+        ? { href: "/tools/site-check", label: "进行网站综合诊断", description: "继续检查 DNS、HTTP/HTTPS、SSL 和安全响应头" }
+        : { href: "/articles/domain-resolves-but-site-unreachable", label: "域名已解析但网站打不开？", description: "按 DNS、HTTPS 和服务状态逐层排查" }
+    ].filter(Boolean);
+    renderResultNextActions(resultBox, nextActions);
     resultBox.hidden = false;
+  }
+
+  function renderDomainDiagnostics(data) {
+    summary.replaceChildren();
+    findings.replaceChildren();
+    for (const item of [
+      { label: "DNS 记录", value: `${data.recordCount} 条`, meta: "A / AAAA / CNAME / NS / MX / TXT / SOA" },
+      { label: "HTTPS", value: data.http?.status === "ok" ? `HTTP ${data.http.data.statusCode}` : "未完成", meta: data.http?.status === "ok" ? `${data.http.data.responseTimeMs} ms` : data.http?.error },
+      { label: "SSL 证书", value: data.ssl?.status === "ok" ? (data.ssl.data.domainMatches ? "域名匹配" : "不匹配") : "未完成", meta: data.ssl?.status === "ok" ? `剩余 ${data.ssl.data.remainingDays} 天` : data.ssl?.error }
+    ]) {
+      const card = document.createElement("article");
+      card.innerHTML = `<span>${escapeText(item.label)}</span><strong>${escapeText(item.value)}</strong><small>${escapeText(item.meta || "")}</small>`;
+      summary.appendChild(card);
+    }
+    for (const item of data.findings || []) {
+      const card = document.createElement("article");
+      card.className = `diagnostic-finding severity-${item.severity}`;
+      card.innerHTML = `<h3>${escapeText(item.title)}</h3><p>证据：${escapeText(item.evidence)}</p><p>建议：${escapeText(item.suggestion)}</p>`;
+      findings.appendChild(card);
+    }
+  }
+
+  function formatDomainRecord(record) {
+    if (typeof record === "string") return record;
+    if (!record || typeof record !== "object") return String(record || "");
+    if (record.type === undefined && record.value) {
+      const extras = Object.entries(record)
+        .filter(([key]) => key !== "value")
+        .map(([key, value]) => `${key}=${value}`)
+        .join(" ");
+      return extras ? `${record.value} (${extras})` : String(record.value);
+    }
+    return String(record.value || "");
   }
 
   function setDomainError(message) {
@@ -2394,6 +2515,7 @@ function initPostcodeTool() {
     }
 
     await loadPostcodeRecords();
+    trackToolEvent("tool_submit", "postcode_lookup");
     const results = /^\d+$/.test(query) ? searchByCode(query) : searchByArea(query);
     if (results.length === 0) {
       setPostcodeError("暂未找到匹配结果，请尝试输入上一级城市、省份或完整 6 位邮编。");

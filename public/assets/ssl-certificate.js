@@ -12,6 +12,8 @@
   const sampleButton = document.getElementById("sslSample");
   const copyButton = document.getElementById("sslCopy");
   const clearButton = document.getElementById("sslClear");
+  const diagnosticFindings = document.getElementById("sslDiagnosticFindings");
+  const nextSteps = document.getElementById("sslNextSteps");
   const storageKey = "toolsbar:ssl-certificate:target";
   let currentData = null;
 
@@ -93,6 +95,7 @@
     setText("sslSerialNumber", data.serialNumber || "-");
     setText("sslFingerprint", data.fingerprint256 || "-");
     setText("sslSubjectAltName", data.subjectAltName.join("、") || "-");
+    renderDiagnostics(data.diagnosticFindings || []);
 
     const chain = document.getElementById("sslChain");
     chain.replaceChildren();
@@ -111,6 +114,35 @@
         : "有效期信息不可用";
       card.append(heading, issuer, validity);
       chain.appendChild(card);
+    }
+  }
+
+  function renderDiagnostics(items) {
+    const findings = items.length ? items : [{ severity: "normal", title: "未发现明显问题", evidence: "证书有效期、域名匹配和信任链已完成检查，规则未命中异常。", impact: "当前证书结果未见本工具覆盖的明显异常。", suggestion: "继续定期复查证书有效期、链和部署入口。" }];
+    const labels = { critical: "严重", warning: "警告", reminder: "提醒", normal: "正常" };
+    diagnosticFindings.replaceChildren();
+    for (const item of findings) {
+      const card = document.createElement("article");
+      card.className = `diagnostic-finding severity-${item.severity}`;
+      const badge = document.createElement("span");
+      badge.className = "diagnostic-badge";
+      badge.textContent = labels[item.severity] || "结果";
+      const title = document.createElement("h3");
+      title.textContent = item.title;
+      card.append(badge, title);
+      for (const [label, value] of [["证据", item.evidence], ["影响", item.impact], ["建议", item.suggestion]]) {
+        const paragraph = document.createElement("p");
+        paragraph.textContent = `${label}：${value || "-"}`;
+        card.appendChild(paragraph);
+      }
+      diagnosticFindings.appendChild(card);
+    }
+    nextSteps.replaceChildren();
+    for (const [href, label] of [["/tools/http-headers", "检查 HTTP 响应头"], ["/tools/dns-lookup", "核对 DNS 解析"], ["/tools/domain-lookup", "查看域名信息"]]) {
+      const link = document.createElement("a");
+      link.href = href;
+      link.textContent = label;
+      nextSteps.appendChild(link);
     }
   }
 

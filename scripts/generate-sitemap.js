@@ -2,6 +2,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const { publicRoutes } = require("../src/config/publicRoutes");
+const { getLastModified } = require("../src/config/seoDates");
 
 const root = path.join(__dirname, "..");
 const publicDir = path.join(root, "public");
@@ -14,7 +15,7 @@ const entries = Array.from(publicRoutes, ([route, file]) => {
     throw new Error(`Cannot add missing page to sitemap: public/${file}`);
   }
 
-  const lastModified = fs.statSync(filePath).mtime.toISOString().slice(0, 10);
+  const lastModified = getLastModified(route);
   const url = route === "/" ? `${origin}/` : `${origin}${route}`;
 
   return [

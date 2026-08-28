@@ -14,7 +14,9 @@ const {
   normalizeSslTarget,
   serializeCertificateChain
 } = require("../src/services/sslCertificateInspector");
+const { lookupIp, lookupReverseDns } = require("../src/services/ipLookup");
 const cidr = require("../public/assets/cidr-calculator-engine");
+const { evaluateSslFindings } = require("../src/services/diagnosticRules");
 const { toolsSeo } = require("../src/config/toolsSeo");
 
 const root = path.join(__dirname, "..");
@@ -25,12 +27,37 @@ run().catch((error) => {
 });
 
 async function run() {
+  const sslFindings = evaluateSslFindings({ validNow: false, domainMatches: false, authorized: false, authorizationError: "unable to verify", remainingDays: -1 }, "2026-08-28T00:00:00.000Z");
+  assert(sslFindings.some((item) => item.title === "SSL 证书无效或域名不匹配") && sslFindings.some((item) => item.title === "SSL 证书链不受信任"), "SSL single-page rules are not aligned with site diagnostics.");
+  assert(sslFindings.every((item) => item.checkedAt === "2026-08-28T00:00:00.000Z" && item.evidence && item.suggestion), "SSL diagnostic findings must include evidence and suggestions.");
   checkTargetPolicy();
+  await checkIpLookup();
   await checkSslInspector();
   checkCidrCalculator();
   await checkFailureStability();
   checkIntegrationSources();
   console.log("Network tools checks passed: shared SSRF policy, SSL error classes, CIDR calculations, and failure stability.");
+}
+
+async function checkIpLookup() {
+  const reverse = await lookupReverseDns("8.8.8.8", { reverseLookup: async () => ["dns.google", "resolver.example"] });
+  assert(reverse.status === "ok" && reverse.hostnames.length === 2, "Reverse DNS hostnames were not returned.");
+
+  const missing = await lookupReverseDns("8.8.8.8", {
+    reverseLookup: async () => { throw Object.assign(new Error("no PTR"), { code: "ENOTFOUND" }); }
+  });
+  assert(missing.status === "not_found" && missing.hostnames.length === 0, "Missing Reverse DNS should be classified.");
+
+  const timedOut = await lookupReverseDns("8.8.8.8", {
+    reverseTimeoutMs: 10,
+    reverseLookup: () => new Promise(() => {})
+  });
+  assert(timedOut.status === "timeout", "Reverse DNS timeout should be contained.");
+
+  const privateIpv6 = await lookupIp("fc00::1");
+  assert(privateIpv6.ok && privateIpv6.data.type === "IPv6", "Private IPv6 lookup should return a typed result.");
+  assert(privateIpv6.data.scope === "non-public" && privateIpv6.data.reverseDnsStatus === "not_applicable", "Private IPv6 scope was not explained.");
+  assert(privateIpv6.data.scopeLabel === "内网或保留地址", "Private IPv6 scope label is incorrect.");
 }
 
 function checkTargetPolicy() {

@@ -8,8 +8,8 @@
     <meta name="baidu_union_verify" content="4e4038483833a93e822eb510d8c29847" />
     <meta name="bytedance-verification-code" content="qanFzDfx4GFhTY7TcMNl" />
     <meta name="shenma-site-verification" content="76e8043b1b59c14db458cd4818f40cc6_1784968970" />
-    <title>{{SITE_NAME}} - 免费在线工具箱，开发、网络与运营工具集合</title>
-    <meta name="description" content="{{SITE_NAME}} 是无需注册的免费在线工具箱，提供 40 个开发调试、网络查询、文本处理、数据转换、运营效率和生活换算工具。可快速完成 IP 与 DNS 查询、JSON 格式化、Base64 编解码、时间戳转换、文本整理和 UTM 链接生成；能在浏览器本地完成的内容不会上传服务器。" />
+    <title>{{SITE_NAME}} - 网站诊断、DNS、IP 与开发在线工具</title>
+    <meta name="description" content="{{SITE_NAME}} 提供网站综合诊断、DNS、域名、IP、HTTP/SSL 检查，以及 JSON、编码、文本和运营工具。网络查询结果会说明检测范围；可在浏览器本地完成的内容不会上传服务器。" />
     <meta name="keywords" content="在线工具,在线工具箱,IP查询,邮政编码查询,二维码生成器,正则测试器,文本去重,随机密码生成器,颜色转换,大小写转换,JWT解析,Cron解析,货币换算,汇率换算,JSON格式化,DNS查询,域名查询,Base64转换,URL编码,时间戳转换,UUID生成器,哈希生成,UTM链接生成,{{SITE_NAME}}" />
     <meta name="robots" content="index,follow" />
     <link rel="canonical" href="{{SITE_ORIGIN}}/" />
@@ -84,9 +84,9 @@
       <section class="home-hero">
         <div class="section home-hero-inner">
           <div class="home-hero-copy">
-            <p class="eyebrow">40 个轻量在线工具</p>
-            <h1>常用在线工具，<span>打开即用</span></h1>
-            <p>开发、网络、文本和运营工具集中在一个地方。无需安装或登录，搜索后直接开始处理。</p>
+            <p class="eyebrow">网站排查与在线工具</p>
+            <h1>先定位网站问题，<span>再处理手头任务</span></h1>
+            <p>从 DNS、域名、IP、HTTP 到 SSL，按一条清晰路径检查网站访问问题；格式化、编码和文本工具仍可直接打开使用。</p>
             <form class="home-search" role="search" action="/" method="get">
               <label for="homeToolSearch">搜索工具</label>
               <div class="home-search-row">
@@ -97,15 +97,15 @@
             </form>
             <div class="home-hot-terms" aria-label="热门搜索"><span>热门：</span><button type="button" data-search-term="JSON">JSON</button><button type="button" data-search-term="IP">IP 查询</button><button type="button" data-search-term="Base64">Base64</button><button type="button" data-search-term="时间戳">时间戳</button><button type="button" data-search-term="二维码">二维码</button></div>
             <div class="home-trust-row" aria-label="站点特点">
-              <span>无需登录</span>
-              <span>浏览器直接使用</span>
-              <span>适配手机与电脑</span>
+              <span>公开目标安全检测</span>
+              <span>结果附证据与建议</span>
+              <span>无需登录即可使用</span>
             </div>
           </div>
           <div class="home-hero-panel" aria-label="按任务开始">
             <div class="home-panel-head"><strong>按任务开始</strong><span>选择场景，快速定位</span></div>
             <div class="home-scene-grid">
-              <a href="#all-tools" data-filter-target="network"><span class="scene-mark scene-network">NET</span><span><strong>排查网络</strong><small>IP、域名与 DNS</small></span><b>→</b></a>
+              <a href="/tools/site-check" data-home-entry="site-check"><span class="scene-mark scene-network">NET</span><span><strong>综合诊断网站</strong><small>DNS、IP、HTTP 与 SSL</small></span><b>→</b></a>
               <a href="#all-tools" data-filter-target="developer"><span class="scene-mark scene-developer">DEV</span><span><strong>开发调试</strong><small>格式、编码与解析</small></span><b>→</b></a>
               <a href="#all-tools" data-filter-target="text"><span class="scene-mark scene-text">TXT</span><span><strong>处理文本</strong><small>转换、去重与校验</small></span><b>→</b></a>
               <a href="#all-tools" data-filter-target="marketing"><span class="scene-mark scene-operation">OPS</span><span><strong>运营提效</strong><small>链接、换算与词库</small></span><b>→</b></a>
@@ -124,9 +124,23 @@
         <div id="recentToolsGrid" class="recent-tools-grid"></div>
       </section>
 
+      <section class="section home-featured home-network-featured" aria-labelledby="networkFeaturedTitle">
+        <div class="home-section-head">
+          <div><p class="eyebrow">核心网络入口</p><h2 id="networkFeaturedTitle">从网站访问问题开始排查</h2><p class="section-description">先用综合诊断建立全貌，再按模块核对 DNS、域名、响应头和证书。</p></div>
+          <a class="section-more" href="/tools/site-check" data-home-entry="site-check">打开综合诊断 →</a>
+        </div>
+        <div class="featured-grid featured-grid-v3">
+          <a class="featured-card featured-card-primary" href="/tools/site-check" data-home-entry="site-check"><span class="featured-symbol">SCAN</span><span class="tool-badge">推荐起点</span><h3>网站综合诊断</h3><p>串联 DNS、IP、HTTP/HTTPS 和 SSL，集中查看异常与下一步。</p><em>开始诊断 →</em></a>
+          <a class="featured-card" href="/tools/dns-lookup" data-home-entry="dns-lookup"><span class="featured-symbol">DNS</span><span class="tool-badge">解析基础</span><h3>DNS 查询</h3><p>查看 A、AAAA、CNAME、MX、TXT、NS 和 SOA 记录。</p></a>
+          <a class="featured-card" href="/tools/domain-lookup" data-home-entry="domain-lookup"><span class="featured-symbol">WEB</span><span class="tool-badge">域名概览</span><h3>域名查询</h3><p>汇总解析、HTTP 摘要、SSL 状态和可操作发现。</p></a>
+          <a class="featured-card" href="/tools/http-headers" data-home-entry="http-headers"><span class="featured-symbol">HTTP</span><span class="tool-badge">响应诊断</span><h3>HTTP Headers 查看器</h3><p>检查状态码、重定向、响应时间和安全响应头。</p></a>
+          <a class="featured-card" href="/tools/ssl-certificate" data-home-entry="ssl-certificate"><span class="featured-symbol">TLS</span><span class="tool-badge">证书检查</span><h3>SSL 证书检测</h3><p>核对有效期、域名匹配、信任状态和证书链。</p></a>
+        </div>
+      </section>
+
       <section class="section home-featured" aria-labelledby="featuredTitle">
         <div class="home-section-head">
-          <div><p class="eyebrow">高频入口</p><h2 id="featuredTitle">常用工具</h2><p class="section-description">选择一个工具，立即开始处理。</p></div>
+          <div><p class="eyebrow">更多高频入口</p><h2 id="featuredTitle">其他常用工具</h2><p class="section-description">网络排查之外，继续处理开发、文本和运营任务。</p></div>
           <a class="section-more" href="#all-tools">查看全部工具</a>
         </div>
         <div class="featured-grid featured-grid-v3">
@@ -245,10 +259,10 @@
             <div><p class="eyebrow">文章指南</p><h2 id="homeArticlesTitle">从问题出发，找到清晰答案</h2></div>
             <p>查看常见错误、配置方法和操作步骤，再进入对应工具快速处理。<a class="text-link home-articles-more" href="/articles">查看全部文章 →</a></p>
           </div>
-          <div class="home-article-grid"><article><div class="home-article-meta"><span>开发与数据</span><time datetime="2026-08-14">2026 年 8 月 14 日</time></div><h3><a href="/articles/jwt-expired-or-invalid-token">JWT 过期或无效怎么排查？exp、nbf、签名与时钟偏差检查</a></h3><p>从 JWT 三段结构、exp 和 nbf 时间字段、签名算法、密钥、aud、iss 与服务器时钟偏差等角度，整理 Token 过期或无效时的排查顺序。</p><a class="home-article-link" href="/articles/jwt-expired-or-invalid-token" aria-label="阅读：JWT 过期或无效怎么排查？exp、nbf、签名与时钟偏差检查">阅读指南 →</a></article>
-<article><div class="home-article-meta"><span>运营与增长</span><time datetime="2026-08-13">2026 年 8 月 13 日</time></div><h3><a href="/articles/utm-builder-vs-analyzer">UTM 链接生成器和参数提取器有什么区别？生成、检查与复盘场景对比</a></h3><p>对比 UTM 链接生成器与参数提取器的使用场景、输入输出、适合人群和常见误区，帮助在推广链接生成、发布前检查和投放后复盘中选择合适工具。</p><a class="home-article-link" href="/articles/utm-builder-vs-analyzer" aria-label="阅读：UTM 链接生成器和参数提取器有什么区别？生成、检查与复盘场景对比">阅读指南 →</a></article>
-<article><div class="home-article-meta"><span>运营与增长</span><time datetime="2026-08-12">2026 年 8 月 12 日</time></div><h3><a href="/articles/sitemap-placeholder-case-study">示例复盘：sitemap 中残留 SITE_ORIGIN 占位符时如何发现与修复</a></h3><p>以示例场景复盘 sitemap 中残留域名占位符的发现、排查、修复和验证过程，说明 sitemap、robots.txt、canonical 与线上响应需要分开核对。</p><a class="home-article-link" href="/articles/sitemap-placeholder-case-study" aria-label="阅读：示例复盘：sitemap 中残留 SITE_ORIGIN 占位符时如何发现与修复">阅读指南 →</a></article>
-<article><div class="home-article-meta"><span>开发与数据</span><time datetime="2026-08-11">2026 年 8 月 11 日</time></div><h3><a href="/articles/base64url-decode-troubleshooting">Base64URL 和普通 Base64 混用导致解码失败怎么排查？</a></h3><p>整理 Base64URL 与普通 Base64 的差异，说明减号、下划线、加号、斜杠和等号填充导致解码失败时的检查顺序。</p><a class="home-article-link" href="/articles/base64url-decode-troubleshooting" aria-label="阅读：Base64URL 和普通 Base64 混用导致解码失败怎么排查？">阅读指南 →</a></article></div>
+          <div class="home-article-grid"><article><div class="home-article-meta"><span>网络与域名</span><time datetime="2026-08-28">2026 年 8 月 28 日</time></div><h3><a href="/articles/site-check-report-reading-workflow">网站综合诊断报告怎么看？从 DNS 到 SSL 的证据核对顺序</a></h3><p>以一次可复现的公开目标检测为例，说明网站综合诊断中的 DNS、IP、HTTP/HTTPS、SSL 和发现项应该如何阅读、记录和交叉验证。</p><a class="home-article-link" href="/articles/site-check-report-reading-workflow" aria-label="阅读：网站综合诊断报告怎么看？从 DNS 到 SSL 的证据核对顺序">阅读指南 →</a></article>
+<article><div class="home-article-meta"><span>网络与域名</span><time datetime="2026-08-28">2026 年 8 月 28 日</time></div><h3><a href="/articles/dns-timeout-vs-no-data-troubleshooting">DNS 查询超时和没有记录有什么区别？按状态与 TTL 排查</a></h3><p>区分 DNS 查询超时、域名没有记录、域名不存在和缓存未更新等情况，给出使用批量 DNS 查询、TTL 和多次复核结果的排障步骤。</p><a class="home-article-link" href="/articles/dns-timeout-vs-no-data-troubleshooting" aria-label="阅读：DNS 查询超时和没有记录有什么区别？按状态与 TTL 排查">阅读指南 →</a></article>
+<article><div class="home-article-meta"><span>网络与域名</span><time datetime="2026-08-28">2026 年 8 月 28 日</time></div><h3><a href="/articles/ssl-certificate-chain-untrusted-troubleshooting">SSL 证书有效但证书链不受信任怎么办？</a></h3><p>解释证书有效期、域名匹配与证书链信任之间的区别，提供从授权错误、链层级到 CDN/源站部署的验证步骤。</p><a class="home-article-link" href="/articles/ssl-certificate-chain-untrusted-troubleshooting" aria-label="阅读：SSL 证书有效但证书链不受信任怎么办？">阅读指南 →</a></article>
+<article><div class="home-article-meta"><span>网络与域名</span><time datetime="2026-08-28">2026 年 8 月 28 日</time></div><h3><a href="/articles/website-unreachable-layered-diagnostic-workflow">网站打不开怎么分层排查？从 DNS、端口到 HTTPS 响应</a></h3><p>提供一条可复现的网站不可访问排查流程，按 DNS、IP、HTTP/HTTPS、SSL 和应用响应分层记录证据，避免把不同层级的故障混在一起。</p><a class="home-article-link" href="/articles/website-unreachable-layered-diagnostic-workflow" aria-label="阅读：网站打不开怎么分层排查？从 DNS、端口到 HTTPS 响应">阅读指南 →</a></article></div>
         </div>
       </section>
       <!-- HOME_ARTICLES_END -->

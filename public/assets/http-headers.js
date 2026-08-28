@@ -14,6 +14,8 @@
   const copyTextButton = document.getElementById("httpHeadersCopyText");
   const clearButton = document.getElementById("httpHeadersClear");
   const securityChecks = document.getElementById("httpSecurityChecks");
+  const diagnosticFindings = document.getElementById("httpDiagnosticFindings");
+  const nextSteps = document.getElementById("httpNextSteps");
   const headerGroups = document.getElementById("httpHeaderGroups");
   const storageKey = "toolsbar:http-headers:url";
   let currentData = null;
@@ -96,6 +98,7 @@
     setText("httpHeadersResponseTime", `${data.responseTimeMs} ms`);
     setText("httpHeadersRedirects", `${data.redirectCount} 次`);
     setText("httpHeadersFinalUrl", data.finalUrl);
+    renderDiagnostics(data.diagnosticFindings || []);
 
     securityChecks.replaceChildren();
     const presentCount = data.securityChecks.filter((item) => item.present).length;
@@ -140,6 +143,35 @@
       tableWrap.appendChild(table);
       section.append(heading, tableWrap);
       headerGroups.appendChild(section);
+    }
+  }
+
+  function renderDiagnostics(items) {
+    const findings = items.length ? items : [{ severity: "normal", title: "未发现明显问题", evidence: "HTTP 响应、重定向和安全响应头已完成检查，规则未命中异常。", impact: "当前结果未见本工具覆盖的明显异常。", suggestion: "继续定期复查响应头和重定向配置。" }];
+    const labels = { critical: "严重", warning: "警告", reminder: "提醒", normal: "正常" };
+    diagnosticFindings.replaceChildren();
+    for (const item of findings) {
+      const card = document.createElement("article");
+      card.className = `diagnostic-finding severity-${item.severity}`;
+      const badge = document.createElement("span");
+      badge.className = "diagnostic-badge";
+      badge.textContent = labels[item.severity] || "结果";
+      const title = document.createElement("h3");
+      title.textContent = item.title;
+      card.append(badge, title);
+      for (const [label, value] of [["证据", item.evidence], ["影响", item.impact], ["建议", item.suggestion]]) {
+        const paragraph = document.createElement("p");
+        paragraph.textContent = `${label}：${value || "-"}`;
+        card.appendChild(paragraph);
+      }
+      diagnosticFindings.appendChild(card);
+    }
+    nextSteps.replaceChildren();
+    for (const [href, label] of [["/tools/ssl-certificate", "继续检查 SSL 证书"], ["/tools/dns-lookup", "核对 DNS 解析"], ["/tools/domain-lookup", "查看域名信息"]]) {
+      const link = document.createElement("a");
+      link.href = href;
+      link.textContent = label;
+      nextSteps.appendChild(link);
     }
   }
 

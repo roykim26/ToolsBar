@@ -3,7 +3,8 @@ const {
   toolCategories,
   getToolsByCategory,
   getToolCatalogForClient,
-  getToolDirectoryPageByRoute
+  getToolDirectoryPageByRoute,
+  getToolBySlug
 } = require("../src/config/toolsSeo");
 const { articles } = require("../src/content/articles");
 const { publicRoutes } = require("../src/config/publicRoutes");
@@ -75,6 +76,14 @@ for (const tool of toolsSeo) {
     }
   }
 }
+
+for (const slug of ["site-check", "ip-lookup", "domain-lookup", "dns-lookup", "http-headers", "ssl-certificate"]) {
+  const tool = getToolBySlug(slug);
+  assert(tool.faq.length >= 5, `Core network tool ${slug} needs at least 5 real FAQs.`);
+  assert(!tool.faq.some((faq) => /是否免费|需要注册账号|手机上可以使用/.test(faq.question)), `Core network tool ${slug} still contains a generic FAQ.`);
+  assert(tool.features.length >= 4 && !tool.features.some((feature) => /免费使用|无需注册|支持现代浏览器/.test(feature)), `Core network tool ${slug} still contains generic features.`);
+}
+assert(!toolsSeo.some((tool) => tool.features.some((feature) => /免费使用|无需注册|支持现代浏览器/.test(feature))), "Generic feature copy must not be injected into tool SEO data.");
 
 for (const [articleSlug, requiredToolPaths] of Object.entries(requiredArticleToolBindings)) {
   const article = articles.find((item) => item.slug === articleSlug);

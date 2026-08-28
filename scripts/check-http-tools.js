@@ -12,6 +12,7 @@ const {
   validateTargetUrl
 } = require("../src/services/httpHeadersInspector");
 const statusData = require("../public/assets/http-status-data");
+const { evaluateHttpFindings } = require("../src/services/diagnosticRules");
 
 const root = path.join(__dirname, "..");
 
@@ -98,6 +99,9 @@ async function run() {
   assert(inspected.headers.server.server === "origin", "Server header classification failed.");
   assert(inspected.headers.other["x-request-id"] === "abc", "Other header classification failed.");
   assert(inspected.securityChecks.find((item) => item.header === "content-security-policy").present, "Security check presence failed.");
+  const httpFindings = evaluateHttpFindings({ protocol: "http", statusCode: 503, statusText: "Service Unavailable", redirectCount: 4, securityChecks: [{ header: "strict-transport-security", label: "HSTS", present: false }] }, "2026-08-28T00:00:00.000Z");
+  assert(JSON.stringify(httpFindings.map((item) => item.title)) === JSON.stringify(["HTTP 返回 5xx", "HTTP 重定向较多", "缺少 HSTS"]), "HTTP single-page rules are not aligned with site diagnostics.");
+  assert(httpFindings.every((item) => item.checkedAt === "2026-08-28T00:00:00.000Z" && item.evidence && item.suggestion), "HTTP diagnostic findings must include evidence and suggestions.");
 
   let fallbackAttempts = 0;
   const fallbackInspected = await inspectHttpHeaders("https://example.com/", {

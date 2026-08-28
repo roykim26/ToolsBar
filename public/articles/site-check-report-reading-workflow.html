@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="google-adsense-account" content="ca-pub-9280880914358196" />
+    <title>网站综合诊断报告怎么看？从 DNS 到 SSL 的证据核对顺序 - {{SITE_NAME}}</title>
+    <meta name="description" content="以一次可复现的公开目标检测为例，说明网站综合诊断中的 DNS、IP、HTTP/HTTPS、SSL 和发现项应该如何阅读、记录和交叉验证。" />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="{{SITE_ORIGIN}}/articles/site-check-report-reading-workflow" />
+    <link rel="stylesheet" href="/assets/styles.css?v=20260720articles1" />
+    <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Article","headline":"网站综合诊断报告怎么看？从 DNS 到 SSL 的证据核对顺序","description":"以一次可复现的公开目标检测为例，说明网站综合诊断中的 DNS、IP、HTTP/HTTPS、SSL 和发现项应该如何阅读、记录和交叉验证。","datePublished":"2026-08-28","dateModified":"2026-08-28","inLanguage":"zh-CN","mainEntityOfPage":"{{SITE_ORIGIN}}/articles/site-check-report-reading-workflow","author":{"@type":"Organization","name":"{{SITE_NAME}}"},"publisher":{"@type":"Organization","name":"{{SITE_NAME}}"},"about":[{"@type":"SoftwareApplication","name":"Website Site Check","url":"{{SITE_ORIGIN}}/tools/site-check"},{"@type":"SoftwareApplication","name":"DNS 查询","url":"{{SITE_ORIGIN}}/tools/dns-lookup"},{"@type":"SoftwareApplication","name":"域名查询","url":"{{SITE_ORIGIN}}/tools/domain-lookup"},{"@type":"SoftwareApplication","name":"HTTP Headers 查看器","url":"{{SITE_ORIGIN}}/tools/http-headers"},{"@type":"SoftwareApplication","name":"SSL Certificate Checker","url":"{{SITE_ORIGIN}}/tools/ssl-certificate"}]},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"{{SITE_ORIGIN}}/"},{"@type":"ListItem","position":2,"name":"文章指南","item":"{{SITE_ORIGIN}}/articles"},{"@type":"ListItem","position":3,"name":"网站综合诊断报告怎么看？从 DNS 到 SSL 的证据核对顺序","item":"{{SITE_ORIGIN}}/articles/site-check-report-reading-workflow"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"综合诊断显示 complete 就代表网站没有问题吗？","acceptedAnswer":{"@type":"Answer","text":"不代表。complete 只说明模块都返回了结果，仍需阅读 findings 和具体证据；正常结果也只覆盖本工具定义的检查范围。"}},{"@type":"Question","name":"为什么同一个域名重复检测结果会变化？","acceptedAnswer":{"@type":"Answer","text":"DNS 缓存、CDN 节点、网络路径、服务器负载和证书部署都可能变化。应结合检测时间、目标入口和报告版本比较。"}}]}]</script>
+  </head>
+  <body class="article-detail-page">
+    <header class="site-header"><div class="header-inner"><a class="brand" href="/" aria-label="{{SITE_NAME}} 首页"><span class="brand-mark">{{SITE_BRAND_MARK}}</span><span class="brand-name">{{SITE_NAME}}</span></a><nav class="primary-nav" aria-label="主导航"><a href="/">首页</a><a class="active" href="/articles">文章指南</a></nav><div class="header-actions"><details class="nav-menu"><summary>全部工具</summary><div class="menu-panel" aria-label="工具分类菜单"></div></details><a class="about-link" href="/about">关于本站</a></div></div></header>
+
+      <nav class="site-breadcrumbs" aria-label="面包屑"><ol class="section"><li><a href="/">首页</a></li><li class="has-separator"><a href="/articles">文章指南</a></li><li class="has-separator"><span aria-current="page">网站综合诊断报告怎么看？从 DNS 到 SSL 的证据核对顺序</span></li></ol></nav>
+      <main>
+        <article class="article-detail">
+          <header class="article-detail-header">
+            <div class="section article-detail-header-inner">
+              <div class="article-label-row"><a class="article-category-label" href="/articles?category=network">网络与域名</a><span class="article-type-label">使用指南</span></div>
+              <h1>网站综合诊断报告怎么看？从 DNS 到 SSL 的证据核对顺序</h1>
+              <p class="article-lead">网站综合诊断适合先建立全貌，但每个模块回答的问题不同。正确的阅读顺序是先记录检测时间和目标，再把 DNS 可达、HTTP 响应、证书状态和规则发现逐项对齐，不能只看最终的正常或异常标签。</p>
+              <div class="article-meta"><span>发布于 <time datetime="2026-08-28">2026 年 8 月 28 日</time></span><span>更新于 <time datetime="2026-08-28">2026 年 8 月 28 日</time></span><span>约 8 分钟阅读</span></div>
+            </div>
+          </header>
+          <div class="section article-layout-v2">
+            <aside class="article-toc" aria-label="文章目录"><strong>本文目录</strong><ol><li><a href="#record">先保存一次可复核的检测记录</a></li><li><a href="#sequence">按依赖关系阅读五个模块</a></li><li><a href="#findings">如何处理规则发现</a></li><li><a href="#verify">用单项工具完成验证闭环</a></li></ol></aside>
+            <div class="article-body">
+              <p class="article-answer">网站综合诊断适合先建立全貌，但每个模块回答的问题不同。正确的阅读顺序是先记录检测时间和目标，再把 DNS 可达、HTTP 响应、证书状态和规则发现逐项对齐，不能只看最终的正常或异常标签。</p>
+
+<section id="record" class="article-section">
+      <h2>先保存一次可复核的检测记录</h2>
+      <p>开始排查前，记录目标主机名、输入协议、检测时间、工具版本或报告版本，以及报告是否为 complete 还是 partial。相同域名在 CDN、DNS 缓存和证书续期后可能返回不同结果，没有时间点就无法比较前后变化。</p>
+<p>不要把报告里的 IP、证书指纹或响应头直接当成永久事实。它们是某个检测节点在某个时刻看到的公开结果，后续复查时应保留新的完整记录。</p>
+      <ul><li>目标域名和输入协议</li><li>checkedAt、报告状态和耗时</li><li>各模块状态与错误信息</li><li>重点 finding 的证据原文</li></ul>
+    </section>
+
+<!-- AD_SLOT:article-inline-01 -->
+<section id="sequence" class="article-section">
+      <h2>按依赖关系阅读五个模块</h2>
+      <p>先看 DNS 是否有 A 或 AAAA，再看 IP 是否为预期公开地址；DNS 没有结果时，后面的 HTTP 和 SSL 失败应作为后续影响理解。解析有结果后，再看 HTTP/HTTPS 是否返回状态码、是否发生过多跳转，最后核对 SSL 域名匹配、有效期和信任链。</p>
+<p>如果 HTTP 成功而 SSL 失败，说明不同检测路径可能使用了不同入口或结果已发生变化，应重新用同一域名和时间点复查，而不是简单合并两个结论。</p>
+      <ul><li>DNS：名称能否得到地址</li><li>IP：地址范围和归属只是参考</li><li>HTTP：请求是否得到响应</li><li>SSL：HTTPS 握手和证书是否可信</li></ul>
+    </section>
+
+<!-- AD_SLOT:article-inline-02 -->
+<section id="findings" class="article-section">
+      <h2>如何处理规则发现</h2>
+      <p>规则发现包含严重程度、证据、影响和建议。严重程度表示继续排查的优先级，不等于漏洞评级或业务损失金额。例如缺少 HSTS/CSP 通常是加固提醒，不能单凭缺失就断言存在可利用漏洞。</p>
+<p>先确认证据是否与目标和协议对应，再采取建议动作。对于 5xx、证书不匹配和解析无地址等问题，应优先保留原始响应、证书错误或 DNS 状态，方便交给运维复现。</p>
+      <ul><li>先核对证据，再看影响</li><li>不要把 reminder 当成 confirmed vulnerability</li><li>部分完成报告要区分失败模块</li><li>建议动作完成后重新检测</li></ul>
+    </section>
+
+<section id="verify" class="article-section">
+      <h2>用单项工具完成验证闭环</h2>
+      <p>综合报告用于定位方向，单项工具用于补充细节：DNS 查询查看具体记录和 TTL，域名查询对照地址与 HTTP/SSL 摘要，HTTP Headers 查看完整跳转和响应头，SSL 证书检测查看 Subject、SAN 和证书链。</p>
+<p>修复后至少复查一次成功路径和原异常路径。例如修复证书后同时测试根域、www、IPv4/IPv6 或 CDN 入口，确认不是只修复了某一个节点。</p>
+      <ul><li>保留修复前报告</li><li>使用对应单项工具核对细节</li><li>修复后等待 TTL 或 CDN 缓存变化</li><li>在原入口再次确认结果</li></ul>
+    </section>
+              <section class="article-tool-cta" aria-labelledby="articleToolsTitle"><p class="eyebrow">立即处理</p><h2 id="articleToolsTitle">使用相关工具</h2><div><a href="/tools/site-check"><strong>Website Site Check</strong><span>输入域名或首页地址，汇总检查 DNS、IP、HTTP/HTTPS、重定向、SSL 证书、安全响应头和邮件记录，并按证据给出分级建议。</span></a><a href="/tools/dns-lookup"><strong>DNS 查询</strong><span>查询 A、AAAA、CNAME、MX、TXT、NS 和 SOA 等常见 DNS 记录。</span></a><a href="/tools/domain-lookup"><strong>域名查询</strong><span>免费域名查询工具，可解析域名的 IPv4、IPv6 与 CNAME 记录，并展示相关 IP 的归属地和运营商参考信息。适合检查 DNS 是否生效、域名是否指向预期服务器，以及排查更换主机、CDN 或解析配置后出现的网站访问问题。</span></a><a href="/tools/http-headers"><strong>HTTP Headers 查看器</strong><span>检测公开网页的状态码、最终 URL、重定向、响应时间和分类响应头，并检查常见安全响应头。</span></a><a href="/tools/ssl-certificate"><strong>SSL Certificate Checker</strong><span>检测公开网站 SSL 证书的颁发者、有效期、剩余天数、域名匹配、信任状态和证书链信息。</span></a></div></section>
+              <section class="article-faq" aria-labelledby="articleFaqTitle"><p class="eyebrow">常见问题</p><h2 id="articleFaqTitle">关于这个问题</h2><div><details open><summary>综合诊断显示 complete 就代表网站没有问题吗？</summary><p>不代表。complete 只说明模块都返回了结果，仍需阅读 findings 和具体证据；正常结果也只覆盖本工具定义的检查范围。</p></details><details><summary>为什么同一个域名重复检测结果会变化？</summary><p>DNS 缓存、CDN 节点、网络路径、服务器负载和证书部署都可能变化。应结合检测时间、目标入口和报告版本比较。</p></details></div></section>
+              <!-- AD_SLOT:article-end-01 -->
+            </div>
+          </div>
+        </article>
+        <section class="article-related-band" aria-labelledby="relatedArticlesTitle"><div class="section"><div class="article-related-head"><p class="eyebrow">继续阅读</p><h2 id="relatedArticlesTitle">相关文章</h2></div><div class="article-related-grid"><a class="article-related-card" href="/articles/dns-record-types-guide"><span>网络与域名 · 知识参考</span><strong>DNS 中 A、AAAA、CNAME、MX、TXT 记录有什么区别？</strong><small>梳理常见 DNS 记录的用途、查询方法和配置排查重点，帮助理解域名解析结果。</small></a><a class="article-related-card" href="/articles/public-ip-vs-private-ip"><span>网络与域名 · 对比测试</span><strong>公网 IP 和内网 IP 有什么区别？如何判断与查询</strong><small>解释公网 IP、内网 IP、IPv4 私有地址段和 IPv6 常见地址类型，并给出查询与排查思路。</small></a><a class="article-related-card" href="/articles/domain-resolves-but-site-unreachable"><span>网络与域名 · 故障排查</span><strong>域名解析正常但网站打不开？逐层排查 DNS、端口与 HTTPS</strong><small>从 DNS 解析、端口连通、TLS 证书、反向代理和应用状态逐层排查域名可解析但无法访问的问题。</small></a></div></div></section>
+      </main>
+
+    <footer class="site-footer"><span>© {{COPYRIGHT_YEAR}} {{SITE_NAME}}</span><a href="/privacy">隐私政策</a><a href="/disclaimer">免责声明</a><a href="/editorial-policy">内容方针</a><a href="/about">关于本站</a>{{ICP_BEIAN_HTML}}{{PUBLIC_SECURITY_BEIAN_HTML}}</footer>
+    <script src="/assets/app.js?v=20260716nav3"></script>
+
+  </body>
+</html>

@@ -2,11 +2,11 @@ const { getToolsByCategory, toolsSeo } = require("../config/toolsSeo");
 
 const HOME_SEO_GROUPS = [
   {
-    id: "popular",
-    title: "热门工具",
-    eyebrow: "热门入口",
-    description: "从访问频率较高的查询、格式化和推广检查工具开始。",
-    tools: ["ip-lookup", "domain-lookup", "postcode-lookup", "json-format", "base64", "utm-builder"]
+    id: "diagnostic",
+    title: "网站诊断",
+    eyebrow: "核心网络入口",
+    description: "从综合诊断开始，再按 DNS、域名、HTTP、SSL 和 IP 模块逐项核对。",
+    tools: ["site-check", "dns-lookup", "domain-lookup", "http-headers", "ssl-certificate", "ip-lookup"]
   },
   {
     id: "network",
@@ -58,6 +58,7 @@ const HOME_SEO_GROUPS = [
 ];
 
 const HOME_TOOL_COPY = {
+  "site-check": ["网站综合诊断", "串联 DNS、IP、HTTP/HTTPS 和 SSL，集中查看异常与下一步。"],
   "ip-lookup": ["IP 归属地查询", "查询公网 IP 的地区、城市、运营商和参考位置。"],
   "domain-lookup": ["域名查询", "解析域名的 IPv4、IPv6、CNAME 和相关 IP 信息。"],
   "postcode-lookup": ["邮政编码查询", "按邮编或地区关键词查询常见邮政编码资料。"],

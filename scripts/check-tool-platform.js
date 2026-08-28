@@ -21,6 +21,18 @@ const runtimeSource = fs.readFileSync(runtimePath, "utf8");
 const httpHeadersSource = fs.readFileSync(path.join(root, "public", "assets", "http-headers.js"), "utf8");
 const httpStatusSource = fs.readFileSync(path.join(root, "public", "assets", "http-status-code.js"), "utf8");
 const sslCertificateSource = fs.readFileSync(path.join(root, "public", "assets", "ssl-certificate.js"), "utf8");
+const rulesSource = fs.readFileSync(path.join(root, "src", "services", "diagnosticRules.js"), "utf8");
+const topicPages = [
+  ["domain-dns", "/topics/domain-dns", "按问题开始"],
+  ["developer-debug", "/topics/developer-debug", "按问题开始"],
+  ["website-operations", "/topics/website-operations", "按阶段开始"]
+];
+const dnsPageSource = fs.readFileSync(path.join(root, "public", "dns-lookup.html"), "utf8");
+const homeSource = fs.readFileSync(path.join(root, "public", "index.html"), "utf8");
+const homeRendererSource = fs.readFileSync(path.join(root, "src", "services", "homeSeoRenderer.js"), "utf8");
+const serverSource = fs.readFileSync(path.join(root, "server.js"), "utf8");
+const pageEnhancerSource = fs.readFileSync(path.join(root, "src", "services", "pageEnhancer.js"), "utf8");
+const sitemapSource = fs.readFileSync(path.join(root, "scripts", "generate-sitemap.js"), "utf8");
 
 assert(fs.existsSync(runtimePath), "Missing public/assets/tool-runtime.js.");
 assert(fs.existsSync(formatterWorkerPath), "Missing formatter Web Worker.");
@@ -28,6 +40,16 @@ assert(fs.existsSync(formatterUtilsPath), "Missing formatter shared utilities.")
 assert(appSource.includes("const TOOL_GROUPS = window.TOOL_GROUPS || [];"), "Client tool catalog must come from the server-injected catalog.");
 assert(runtimeSource.includes('["_trackEvent", "tool_query", status, toolSlug, 1]'), "Query events must use the shared Baidu event schema.");
 assert(runtimeSource.includes("runQuery"), "Tool runtime must expose query outcome tracking.");
+for (const action of ["tool_view", "tool_submit", "tool_success", "tool_error", "result_copy", "related_tool_click", "second_tool_use", "article_from_tool", "tool_from_article"]) {
+  assert(runtimeSource.includes(`\"${action}\"`), `Canonical ${action} tracking is missing.`);
+}
+assert(runtimeSource.includes("tHubFirstSuccessfulTool") && runtimeSource.includes("tHubSecondToolTracked"), "Anonymous second-tool session tracking is missing.");
+assert(runtimeSource.includes("sessionStorage"), "Usage funnel tracking must use session-scoped storage.");
+assert(appSource.includes('trackToolEvent("tool_submit", "ip_lookup")'), "IP submit tracking is missing.");
+assert(appSource.includes('trackToolEvent("tool_submit", "domain_lookup")'), "Domain submit tracking is missing.");
+assert(dnsPageSource.includes('<option value="ALL">全部常见记录</option>') && dnsPageSource.includes("dnsMailPolicy"), "DNS batch record view is missing.");
+assert(serverSource.includes("DNS_LOOKUP_TIMEOUT_MS") && serverSource.includes("DNS_CACHE_TTL_MS") && serverSource.includes("lookupDnsBundle"), "DNS timeout/cache/batch implementation is missing.");
+assert(serverSource.includes("mailPolicy") && serverSource.includes("explainTxtRecord"), "SPF/DMARC explanation is missing.");
 assert(appSource.includes('trackQueryEvent("success", "ip_lookup")'), "IP query success tracking is missing.");
 assert(appSource.includes('trackQueryEvent("success", "dns_lookup")'), "DNS query success tracking is missing.");
 assert(appSource.includes('trackQueryEvent("success", "domain_lookup")'), "Domain query success tracking is missing.");
@@ -35,6 +57,19 @@ assert(appSource.includes('trackQueryEvent("success", "postcode_lookup")'), "Pos
 assert(httpHeadersSource.includes('runtime.runQuery("inspect_headers"'), "HTTP Headers query tracking is missing.");
 assert(httpStatusSource.includes('runtime.trackQueryEvent("success", "status_lookup")'), "HTTP status query tracking is missing.");
 assert(sslCertificateSource.includes('runtime.runQuery("inspect_ssl"'), "SSL certificate query tracking is missing.");
+assert(homeSource.includes("网站综合诊断") && homeSource.includes('data-home-entry="site-check"'), "Homepage must prioritize the network diagnostic entry.");
+assert(homeRendererSource.includes('id: "diagnostic"') && homeRendererSource.includes('"site-check"'), "Homepage SEO hub must prioritize network diagnostics.");
+assert(appSource.includes('"home_entry"') && appSource.includes('"toolsbar:home-entry"'), "Homepage core-entry CTR tracking is missing.");
+assert(rulesSource.includes("evaluateHttpFindings") && rulesSource.includes("evaluateSslFindings"), "HTTP/SSL rules must be shared with site diagnostics.");
+assert(httpHeadersSource.includes("diagnosticFindings") && sslCertificateSource.includes("diagnosticFindings"), "HTTP/SSL pages must render structured diagnostic findings.");
+assert(sitemapSource.includes("getLastModified(route)") && !sitemapSource.includes("fs.statSync(filePath).mtime"), "Sitemap lastmod must use content dates instead of file mtime.");
+assert(pageEnhancerSource.includes("enhanceSocialMetadata") && pageEnhancerSource.includes('property=\"og:title\"') && pageEnhancerSource.includes('name=\"twitter:card\"'), "Shared social metadata enhancement is missing.");
+for (const [slug, route, workflowLabel] of topicPages) {
+  const topicSource = fs.readFileSync(path.join(root, "public", "topics", `${slug}.html`), "utf8");
+  assert(topicSource.includes('"@type":"CollectionPage"') && topicSource.includes('"@type":"BreadcrumbList"'), `${slug} topic schema is missing.`);
+  assert(topicSource.includes(workflowLabel) && topicSource.includes("topic-step-grid"), `${slug} topic workflow path is missing.`);
+  assert(topicSource.includes(`{{SITE_ORIGIN}}${route}`), `${slug} topic canonical/schema route is missing.`);
+}
 assert(!appSource.includes('title: "开发调试"'), "Manual client tool catalog still exists in app.js.");
 assert(catalogTools.length === toolsSeo.length, "Client catalog and enabled tool count differ.");
 assert(formatterTools.length === 4, `Expected 4 formatter tools, found ${formatterTools.length}.`);

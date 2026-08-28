@@ -14,6 +14,7 @@ const {
   toolDirectoryPages,
   getToolsByCategory
 } = require("../src/config/toolsSeo");
+const { getLastModified } = require("../src/config/seoDates");
 
 const bingShortDescriptionRoutes = [
   "/tools/ip-lookup",
@@ -113,9 +114,21 @@ async function run() {
   assert(countOccurrences(sitemap.body, "<loc>") === publicRoutes.size, `Sitemap expected ${publicRoutes.size} URLs.`);
   assert(!sitemap.body.includes("/api/") && !sitemap.body.includes("/404"), "Sitemap includes non-indexable routes.");
   assert(!sitemap.body.includes("{{SITE_ORIGIN}}"), "Rendered sitemap still contains SITE_ORIGIN placeholder.");
+  for (const route of publicRoutes.keys()) {
+    const sitemapRoute = route === "/" ? `http://localhost:${port}/` : `http://localhost:${port}${route}`;
+    const entry = sitemap.body.match(new RegExp(`<url>\\s*<loc>${escapeRegExp(sitemapRoute)}</loc>\\s*<lastmod>([^<]+)</lastmod>\\s*</url>`));
+    assert(entry && entry[1] === getLastModified(route), `${route} has an inaccurate sitemap lastmod.`);
+  }
 
   const broken = allPublicPages.filter(({ page }) => page.status !== 200);
   assert(broken.length === 0, `Public route availability check failed: ${broken.map((item) => `${item.route}=${item.page.status}`).join(", ")}`);
+
+  for (const { route, page } of allPublicPages) {
+    assert(page.body.includes('property="og:type"'), `${route} is missing Open Graph metadata.`);
+    assert(page.body.includes('property="og:title"') && page.body.includes('property="og:description"'), `${route} is missing Open Graph title/description.`);
+    assert(page.body.includes('name="twitter:card"') && page.body.includes('name="twitter:title"') && page.body.includes('name="twitter:description"'), `${route} is missing Twitter metadata.`);
+    assert(!page.body.includes("{{SITE_ORIGIN}}") && !page.body.includes("{{SITE_NAME}}"), `${route} has unresolved social metadata placeholders.`);
+  }
 
   for (const route of bingShortDescriptionRoutes) {
     const publicPage = allPublicPages.find((item) => item.route === route);
@@ -147,6 +160,10 @@ function request(route) {
 
 function countOccurrences(value, pattern) {
   return value.split(pattern).length - 1;
+}
+
+function escapeRegExp(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
 function hasNonEmptyTag(html, tagName) {

@@ -1015,6 +1015,174 @@ const articles = [
       { question: "大小写统一会不会改变含义？", answer: "部分品牌名、代码名或缩写可能区分大小写，统一前应先确认业务含义。" }
     ],
     relatedTools: ["/tools/text-dedupe-sort", "/tools/case-converter", "/tools/batch-replace", "/tools/text-stats"]
+  },
+  {
+    slug: "site-check-report-reading-workflow",
+    title: "网站综合诊断报告怎么看？从 DNS 到 SSL 的证据核对顺序",
+    description: "以一次可复现的公开目标检测为例，说明网站综合诊断中的 DNS、IP、HTTP/HTTPS、SSL 和发现项应该如何阅读、记录和交叉验证。",
+    category: "network",
+    article_type: "guide",
+    publishedAt: "2026-08-28",
+    updatedAt: "2026-08-28",
+    readingMinutes: 8,
+    summary: "网站综合诊断适合先建立全貌，但每个模块回答的问题不同。正确的阅读顺序是先记录检测时间和目标，再把 DNS 可达、HTTP 响应、证书状态和规则发现逐项对齐，不能只看最终的正常或异常标签。",
+    sections: [
+      {
+        id: "record",
+        title: "先保存一次可复核的检测记录",
+        paragraphs: ["开始排查前，记录目标主机名、输入协议、检测时间、工具版本或报告版本，以及报告是否为 complete 还是 partial。相同域名在 CDN、DNS 缓存和证书续期后可能返回不同结果，没有时间点就无法比较前后变化。", "不要把报告里的 IP、证书指纹或响应头直接当成永久事实。它们是某个检测节点在某个时刻看到的公开结果，后续复查时应保留新的完整记录。"],
+        bullets: ["目标域名和输入协议", "checkedAt、报告状态和耗时", "各模块状态与错误信息", "重点 finding 的证据原文"]
+      },
+      {
+        id: "sequence",
+        title: "按依赖关系阅读五个模块",
+        paragraphs: ["先看 DNS 是否有 A 或 AAAA，再看 IP 是否为预期公开地址；DNS 没有结果时，后面的 HTTP 和 SSL 失败应作为后续影响理解。解析有结果后，再看 HTTP/HTTPS 是否返回状态码、是否发生过多跳转，最后核对 SSL 域名匹配、有效期和信任链。", "如果 HTTP 成功而 SSL 失败，说明不同检测路径可能使用了不同入口或结果已发生变化，应重新用同一域名和时间点复查，而不是简单合并两个结论。"],
+        bullets: ["DNS：名称能否得到地址", "IP：地址范围和归属只是参考", "HTTP：请求是否得到响应", "SSL：HTTPS 握手和证书是否可信"]
+      },
+      {
+        id: "findings",
+        title: "如何处理规则发现",
+        paragraphs: ["规则发现包含严重程度、证据、影响和建议。严重程度表示继续排查的优先级，不等于漏洞评级或业务损失金额。例如缺少 HSTS/CSP 通常是加固提醒，不能单凭缺失就断言存在可利用漏洞。", "先确认证据是否与目标和协议对应，再采取建议动作。对于 5xx、证书不匹配和解析无地址等问题，应优先保留原始响应、证书错误或 DNS 状态，方便交给运维复现。"],
+        bullets: ["先核对证据，再看影响", "不要把 reminder 当成 confirmed vulnerability", "部分完成报告要区分失败模块", "建议动作完成后重新检测"]
+      },
+      {
+        id: "verify",
+        title: "用单项工具完成验证闭环",
+        paragraphs: ["综合报告用于定位方向，单项工具用于补充细节：DNS 查询查看具体记录和 TTL，域名查询对照地址与 HTTP/SSL 摘要，HTTP Headers 查看完整跳转和响应头，SSL 证书检测查看 Subject、SAN 和证书链。", "修复后至少复查一次成功路径和原异常路径。例如修复证书后同时测试根域、www、IPv4/IPv6 或 CDN 入口，确认不是只修复了某一个节点。"],
+        bullets: ["保留修复前报告", "使用对应单项工具核对细节", "修复后等待 TTL 或 CDN 缓存变化", "在原入口再次确认结果"]
+      }
+    ],
+    faqs: [
+      { question: "综合诊断显示 complete 就代表网站没有问题吗？", answer: "不代表。complete 只说明模块都返回了结果，仍需阅读 findings 和具体证据；正常结果也只覆盖本工具定义的检查范围。" },
+      { question: "为什么同一个域名重复检测结果会变化？", answer: "DNS 缓存、CDN 节点、网络路径、服务器负载和证书部署都可能变化。应结合检测时间、目标入口和报告版本比较。" }
+    ],
+    relatedTools: ["/tools/site-check", "/tools/dns-lookup", "/tools/domain-lookup", "/tools/http-headers", "/tools/ssl-certificate"]
+  },
+  {
+    slug: "dns-timeout-vs-no-data-troubleshooting",
+    title: "DNS 查询超时和没有记录有什么区别？按状态与 TTL 排查",
+    description: "区分 DNS 查询超时、域名没有记录、域名不存在和缓存未更新等情况，给出使用批量 DNS 查询、TTL 和多次复核结果的排障步骤。",
+    category: "network",
+    article_type: "troubleshooting",
+    publishedAt: "2026-08-28",
+    updatedAt: "2026-08-28",
+    readingMinutes: 7,
+    summary: "DNS 查询超时不是没有记录的同义词。超时表示本次查询没有在限定时间内得到可用结果，而 no data 可能表示该记录类型确实没有记录。排查时必须保留状态、记录类型、查询时间和 TTL，而不能只看空列表。",
+    sections: [
+      {
+        id: "states",
+        title: "先区分四种结果状态",
+        paragraphs: ["同一个域名查询 A、AAAA、TXT 或 MX 时，空结果可能来自不同原因。记录不存在通常只影响当前记录类型；域名不存在会影响多种类型；SERVFAIL 或超时则可能是解析器、权威服务器或网络路径暂时无法完成查询。", "工具显示空数组时，要同时查看 status、error、checkedAt 和是否 cached。没有记录和查询失败不能使用同一条修复建议。"],
+        bullets: ["ok：返回了记录或明确的空结果", "no_data/empty：当前类型没有记录", "failed/error：查询过程失败", "timeout：超过本次查询时间限制"]
+      },
+      {
+        id: "checks",
+        title: "按记录类型和名称复核",
+        paragraphs: ["先确认查询名称没有写错：网站地址通常先查 A、AAAA 或 CNAME，邮箱查 MX，验证和邮件策略查 TXT，DMARC 还要查 `_dmarc` 子域。查错类型时，空结果并不能说明 DNS 配置错误。", "批量查询可以同时看到多类记录，但不能替代对异常类型的单项复查。记录每次查询的类型、状态和返回值，避免把不同时间的结果混在一起。"],
+        bullets: ["确认主域名与子域名", "确认记录类型和大小写无关的名称", "记录 status、error、checkedAt", "对异常类型单独重试"]
+      },
+      {
+        id: "cache",
+        title: "用 TTL 和多网络结果判断缓存",
+        paragraphs: ["如果权威配置已经修改，但部分递归解析器仍返回旧值，通常要结合 TTL 和缓存时间判断。TTL 较短不保证所有客户端立即刷新，递归解析器、本地系统和浏览器仍可能有自己的缓存行为。", "如果多次查询都超时，或不同网络同时出现 SERVFAIL，应进一步检查权威 DNS、NS 委派和 DNSSEC，而不是只等待缓存。"],
+        bullets: ["保存修改前后的 TTL", "至少在两个网络环境复查", "区分递归结果与权威结果", "持续失败时检查 NS/DNSSEC"]
+      },
+      {
+        id: "verify",
+        title: "修复后怎样确认恢复",
+        paragraphs: ["修复记录或解析器问题后，先单项查询目标类型，再执行一次全部记录查询，确认 A/AAAA、CNAME、MX 或 TXT 的组合符合预期。网站问题还要继续用 HTTP 和 SSL 工具验证连接，不要以 DNS 恢复作为最终结论。", "如果目标是邮件或域名验证，还应在实际服务商后台完成验证，因为 TXT 能被查询到不代表策略语法或第三方校验一定通过。"],
+        bullets: ["单项查询目标记录", "批量查询确认整体关系", "等待合理 TTL 后再次复核", "继续验证实际 HTTP/邮件业务"]
+      }
+    ],
+    faqs: [
+      { question: "DNS 查询为空一定表示没有记录吗？", answer: "不一定。还要看记录类型、域名是否存在、查询状态和错误信息；超时或服务失败不能等同于 no data。" },
+      { question: "TTL 到期后为什么还看到旧记录？", answer: "递归解析器、本地网络和应用仍可能存在缓存，也可能是权威服务器或委派配置未按预期更新。" }
+    ],
+    relatedTools: ["/tools/dns-lookup", "/tools/domain-lookup", "/tools/site-check", "/tools/http-headers"]
+  },
+  {
+    slug: "ssl-certificate-chain-untrusted-troubleshooting",
+    title: "SSL 证书有效但证书链不受信任怎么办？",
+    description: "解释证书有效期、域名匹配与证书链信任之间的区别，提供从授权错误、链层级到 CDN/源站部署的验证步骤。",
+    category: "network",
+    article_type: "troubleshooting",
+    publishedAt: "2026-08-28",
+    updatedAt: "2026-08-28",
+    readingMinutes: 7,
+    summary: "证书没有过期且覆盖当前域名，并不等于所有客户端都能建立信任。中间证书缺失、部署了错误链或不同入口使用不同证书，都可能导致证书链不受信任。",
+    sections: [
+      {
+        id: "separate",
+        title: "先把三个判断拆开",
+        paragraphs: ["SSL 检查至少包含 validNow、domainMatches 和 authorized 三个不同判断。validNow 只看当前时间是否落在证书有效期内，domainMatches 看 CN/SAN 是否覆盖访问域名，authorized 则看 TLS 客户端能否验证信任链。", "三个结果中任何一个失败，都可能让浏览器或 API 客户端拒绝连接，但修复方向不同。不要只看到有效期正常就关闭证书告警。"],
+        bullets: ["有效期：证书是否在时间范围内", "域名：证书是否覆盖访问名称", "信任链：客户端能否验证签发链", "入口：CDN、负载均衡和源站可能不同"]
+      },
+      {
+        id: "evidence",
+        title: "记录授权错误和证书链证据",
+        paragraphs: ["复查时保留 hostname、issuer、validTo、authorizationError、chain 长度和检测时间。授权错误比“证书不可信”更有排查价值，可能指向 unable to verify、链不完整或服务端返回了错误中间证书。", "如果根域和 www、IPv4 和 IPv6 或不同 CDN 节点结果不同，应分别记录入口。单次检测只能代表本次握手看到的链，不能自动覆盖所有节点。"],
+        bullets: ["复制 authorizationError", "记录证书 issuer 和有效期", "记录 chain 层数及每级颁发者", "区分访问入口和解析地址"]
+      },
+      {
+        id: "fix",
+        title: "按部署层级修复证书链",
+        paragraphs: ["常见修复是把服务器配置从仅站点证书改为包含正确中间证书的完整链文件，并确认私钥与站点证书匹配。使用 CDN 或负载均衡时，还要在实际终止 TLS 的那一层更新证书，不能只更新源站。", "不要把任意下载的中间证书拼到链中。应从签发机构取得与当前证书对应的链，并核对证书主体、颁发者和环境配置。"],
+        bullets: ["确认 TLS 终止位置", "部署与当前证书匹配的完整链", "检查根域和 www 入口", "避免混用旧证书和旧中间证书"]
+      },
+      {
+        id: "verify",
+        title: "用多客户端和单项工具验证",
+        paragraphs: ["部署后先用 SSL 证书检测确认 authorized、domainMatches 和 chain，再用 HTTP Headers 检查 HTTPS 是否能返回响应。随后至少用浏览器和实际业务客户端测试，因为不同客户端的信任库和错误处理可能不同。", "验证通过后保留修复前后的 authorizationError、chain 长度和检测时间。证书续期或 CDN 切换后，应重复检查所有公开入口。"],
+        bullets: ["重新检查 authorized", "确认域名匹配和链层级", "检查 HTTPS HTTP 响应", "用实际浏览器/API 客户端复测"]
+      }
+    ],
+    faqs: [
+      { question: "证书未过期为什么浏览器仍提示不安全？", answer: "可能是域名不匹配、证书链不完整、混合内容、客户端时间错误或不同入口部署了不同证书。" },
+      { question: "更新源站证书后 CDN 仍报错怎么办？", answer: "先确认 CDN 是否在终止 TLS，以及它是否需要单独上传证书和完整中间链；用户看到的是实际终止 TLS 的入口。" }
+    ],
+    relatedTools: ["/tools/ssl-certificate", "/tools/http-headers", "/tools/domain-lookup", "/tools/dns-lookup"]
+  },
+  {
+    slug: "website-unreachable-layered-diagnostic-workflow",
+    title: "网站打不开怎么分层排查？从 DNS、端口到 HTTPS 响应",
+    description: "提供一条可复现的网站不可访问排查流程，按 DNS、IP、HTTP/HTTPS、SSL 和应用响应分层记录证据，避免把不同层级的故障混在一起。",
+    category: "network",
+    article_type: "guide",
+    publishedAt: "2026-08-28",
+    updatedAt: "2026-08-28",
+    readingMinutes: 8,
+    summary: "网站打不开不是一个单一故障类型。应先确认 DNS 是否返回预期地址，再区分 TCP/TLS 连接失败、HTTP 状态错误、过多重定向和应用返回异常；每一步都有不同证据和修复责任人。",
+    sections: [
+      {
+        id: "symptoms",
+        title: "先记录现象而不是直接改配置",
+        paragraphs: ["记录完整 URL、访问时间、浏览器错误、是否只有某个网络失败、根域与 www 是否一致，以及是否经过 CDN。‘打不开’可能对应 NXDOMAIN、连接超时、证书警告、403、5xx 或页面加载后接口失败。", "先保存现象和原始结果，再进行配置修改。否则修复后无法判断究竟是哪一层发生变化。"],
+        bullets: ["完整 URL 和协议", "失败时间与网络环境", "浏览器或客户端错误文本", "根域、www、IPv4/IPv6 是否都受影响"]
+      },
+      {
+        id: "layers",
+        title: "按四层证据逐步缩小范围",
+        paragraphs: ["第一层是 DNS：确认 A、AAAA 或 CNAME 是否有结果且指向预期。第二层是连接与 TLS：确认标准端口能建立 HTTPS，证书域名和信任链正常。第三层是 HTTP：查看状态码、重定向、最终 URL 和响应头。第四层是应用：如果 HTTP 返回 2xx，仍需检查页面脚本、接口、鉴权和业务日志。", "综合诊断可以快速给出模块结果，但每层异常应回到对应单项工具和服务器日志核对。"],
+        bullets: ["DNS 地址结果", "TLS 握手和证书链", "HTTP 状态与跳转", "页面和应用自身响应"]
+      },
+      {
+        id: "decision",
+        title: "用结果组合判断下一步",
+        paragraphs: ["没有 A/AAAA 时，优先查域名和 DNS；有地址但 HTTP 与 SSL 都失败时，检查端口、防火墙、监听和 CDN；SSL 失败而 HTTP 有响应时，检查 HTTPS 终止层和证书；HTTP 返回 4xx/5xx 时，转向 WAF、鉴权、反代和应用日志。", "不要因为某一层正常就跳过其他层。例如 DNS 正常不代表端口开放，证书有效也不代表应用返回 200。"],
+        bullets: ["无地址 → DNS/委派", "有地址无连接 → 端口/防火墙", "TLS 失败 → 证书/终止层", "HTTP 错误 → 代理/WAF/应用"]
+      },
+      {
+        id: "verify",
+        title: "修复后按原现象回归",
+        paragraphs: ["修复后使用同一个 URL、相近时间和原网络环境复测，再补充另一个网络环境或 IPv6/IPv4 路径。对跳转问题，记录每一次 location 和最终 URL；对证书问题，记录 SAN、授权状态和链；对 HTTP 问题，保存状态码和关键响应头。", "如果综合报告为 partial，不要把未完成模块当成正常。应先重试失败模块，再确认完整报告和单项结果是否一致。"],
+        bullets: ["复用原始 URL 和环境", "保留修复前后证据", "验证根域和 www", "确认 partial 模块已补测"]
+      }
+    ],
+    faqs: [
+      { question: "DNS 正常但网站仍打不开，下一步查什么？", answer: "继续查 HTTP/HTTPS 连接、标准端口、SSL 证书、重定向、CDN/反向代理和应用响应；DNS 只证明名称解析有结果。" },
+      { question: "HTTP 返回 200 就代表网站完全正常吗？", answer: "不代表。还要检查页面内容、脚本、接口、登录状态和业务日志；200 只说明本次请求得到了成功响应。" }
+    ],
+    relatedTools: ["/tools/site-check", "/tools/dns-lookup", "/tools/http-headers", "/tools/ssl-certificate", "/tools/domain-lookup"]
   }
 ];
 

@@ -105,6 +105,13 @@ async function run() {
   const articlePages = await Promise.all(
     articles.map((article) => request(`/articles/${article.slug}`))
   );
+  const topicPages = await Promise.all(
+    [
+      ["/topics/domain-dns", "按问题开始"],
+      ["/topics/developer-debug", "按问题开始"],
+      ["/topics/website-operations", "按阶段开始"]
+    ].map(([route]) => request(route))
+  );
   const toolDirectoryResponses = await Promise.all(
     toolDirectoryPages.map((page) => request(page.route))
   );
@@ -205,7 +212,7 @@ async function run() {
 
   if (
     !home.body.includes("home-seo-topical-hub") ||
-    !home.body.includes("热门工具") ||
+    !home.body.includes("网站诊断") ||
     !home.body.includes("网络查询") ||
     !home.body.includes("开发调试") ||
     !home.body.includes("营销工具") ||
@@ -657,6 +664,25 @@ async function run() {
       page.body.includes("Count characters")
     ) {
       throw new Error(`文章相关工具中文化检查失败：${article.slug}`);
+    }
+  });
+
+  topicPages.forEach((page, index) => {
+    const [route, workflowLabel] = [
+      ["/topics/domain-dns", "按问题开始"],
+      ["/topics/developer-debug", "按问题开始"],
+      ["/topics/website-operations", "按阶段开始"]
+    ][index];
+    if (
+      page.status !== 200 ||
+      !page.body.includes('"@type":"CollectionPage"') ||
+      !page.body.includes('"@type":"BreadcrumbList"') ||
+      !page.body.includes(workflowLabel) ||
+      !page.body.includes("topic-step-grid") ||
+      page.body.includes("{{SITE_ORIGIN}}") ||
+      page.body.includes("{{SITE_NAME}}")
+    ) {
+      throw new Error(`专题路径页检查失败：${route}`);
     }
   });
 

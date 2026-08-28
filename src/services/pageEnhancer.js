@@ -9,6 +9,7 @@ function enhancePageHtml(html, route, options = {}) {
   enhanced = insertToolCatalogData(enhanced);
   enhanced = insertToolRuntime(enhanced, route);
   enhanced = renderToolPageConfig(enhanced, route);
+  enhanced = enhanceSocialMetadata(enhanced);
   enhanced = enhanceHomeSeoHtml(enhanced, route);
 
   if (getToolDirectoryPageByRoute(route)) {
@@ -22,6 +23,49 @@ function enhancePageHtml(html, route, options = {}) {
   enhanced = insertToolAdSlot(enhanced, adsEnabled);
   enhanced = enhanceToolSeoHtml(enhanced, route);
   return enhanced;
+}
+
+function enhanceSocialMetadata(html) {
+  if (!html.includes("</head>") || html.includes('property="og:title"')) {
+    return html;
+  }
+
+  const title = extractTagContent(html, "title");
+  const description = extractMetaContent(html, "description");
+  const canonical = extractCanonical(html);
+  if (!title || !description || !canonical) {
+    return html;
+  }
+
+  const tags = [
+    `<meta property="og:type" content="website" />`,
+    `<meta property="og:site_name" content="{{SITE_NAME}}" />`,
+    `<meta property="og:title" content="${escapeHtml(title)}" />`,
+    `<meta property="og:description" content="${escapeHtml(description)}" />`,
+    `<meta property="og:url" content="${escapeHtml(canonical)}" />`,
+    `<meta property="og:locale" content="zh_CN" />`,
+    `<meta name="twitter:card" content="summary" />`,
+    `<meta name="twitter:title" content="${escapeHtml(title)}" />`,
+    `<meta name="twitter:description" content="${escapeHtml(description)}" />`,
+    `<meta name="twitter:url" content="${escapeHtml(canonical)}" />`
+  ].join("\n    ");
+
+  return html.replace("</head>", `    ${tags}\n  </head>`);
+}
+
+function extractTagContent(html, tagName) {
+  const match = html.match(new RegExp(`<${tagName}[^>]*>([\\s\\S]*?)</${tagName}>`, "i"));
+  return match ? match[1].trim() : "";
+}
+
+function extractMetaContent(html, name) {
+  const match = html.match(new RegExp(`<meta\\s+name=["']${name}["']\\s+content=["']([^"']*)["'][^>]*>`, "i"));
+  return match ? match[1].trim() : "";
+}
+
+function extractCanonical(html) {
+  const match = html.match(/<link\s+rel=["']canonical["']\s+href=["']([^"']+)["'][^>]*>/i);
+  return match ? match[1].trim() : "";
 }
 
 function renderToolPageConfig(html, route) {

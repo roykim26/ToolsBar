@@ -1,5 +1,7 @@
-﻿const net = require("node:net");
+const net = require("node:net");
+const dns = require("node:dns").promises;
 const path = require("node:path");
+const { isBlockedAddress } = require("./networkTargetPolicy");
 
 const DATA_DIR = path.join(__dirname, "..", "..", "data", "ip2region");
 const IPV4_DB_PATH = path.join(DATA_DIR, "ip2region_v4.xdb");
@@ -8,7 +10,7 @@ const IPV6_DB_PATH = path.join(DATA_DIR, "ip2region_v6.xdb");
 let ip2regionModulePromise = null;
 let searchersPromise = null;
 
-async function lookupIp(input) {
+async function lookupIp(input, dependencies = {}) {
   const ip = normalizeIp(input);
   if (!ip) {
     return { ok: false, message: "请输入要查询的 IP 地址。" };
@@ -22,8 +24,12 @@ async function lookupIp(input) {
   if (family === 4) {
     const privateInfo = lookupPrivateIpv4(ip);
     if (privateInfo) {
-      return buildResult(ip, privateInfo);
+      return await buildResult(ip, privateInfo, dependencies);
     }
+  }
+
+  if (isBlockedAddress(ip)) {
+    return await buildResult(ip, buildNonPublicInfo(ip), dependencies);
   }
 
   try {
@@ -31,7 +37,7 @@ async function lookupIp(input) {
     const searcher = family === 6 ? searchers.ipv6 : searchers.ipv4;
     const region = await searcher.search(ip);
     if (!region) {
-      return buildResult(ip, {
+      return await buildResult(ip, {
         type: family === 6 ? "IPv6" : "IPv4",
         country: "未知",
         province: "未知",
@@ -39,16 +45,16 @@ async function lookupIp(input) {
         district: "未知",
         isp: "未知",
         source: "ip2region xdb 未命中"
-      });
+      }, dependencies);
     }
 
-    return buildResult(ip, {
+    return await buildResult(ip, {
       type: family === 6 ? "IPv6" : "IPv4",
       ...parseRegion(region),
       source: "ip2region xdb 离线数据库"
-    });
+    }, dependencies);
   } catch (error) {
-    return buildResult(ip, {
+    return await buildResult(ip, {
       type: family === 6 ? "IPv6" : "IPv4",
       country: "未知",
       province: "未知",
@@ -56,7 +62,7 @@ async function lookupIp(input) {
       district: "未知",
       isp: "未知",
       source: `ip2region 查询异常：${error.message}`
-    });
+    }, dependencies);
   }
 }
 
@@ -146,7 +152,7 @@ function normalizeCity(value) {
   return cityAliases[text] || text;
 }
 
-function buildResult(ip, info) {
+async function buildResult(ip, info, dependencies = {}) {
   const data = {
     ip,
     type: info.type || "未知",
@@ -158,8 +164,56 @@ function buildResult(ip, info) {
     source: info.source || "ip2region xdb 离线数据库",
     updatedAt: "2026-06-26"
   };
+  data.scope = info.scope || (isBlockedAddress(ip) ? "non-public" : "public");
+  data.scopeLabel = data.scope === "public" ? "公网地址" : "内网或保留地址";
+  data.reverseDns = [];
+  data.reverseDnsStatus = data.scope === "public" ? "unavailable" : "not_applicable";
+  if (data.scope === "public") {
+    const reverseResult = await lookupReverseDns(ip, dependencies);
+    data.reverseDns = reverseResult.hostnames;
+    data.reverseDnsStatus = reverseResult.status;
+  }
   data.fullLocation = `${data.country}-${data.province}-${data.city}-${data.district}`;
   return { ok: true, data };
+}
+
+function buildNonPublicInfo(ip) {
+  const family = net.isIP(ip);
+  return {
+    type: family === 6 ? "IPv6" : "IPv4",
+    country: "本地网络",
+    province: "内网或保留地址",
+    city: "不可定位",
+    district: "不可定位",
+    isp: "内网/保留地址",
+    source: "本地地址范围判断",
+    scope: "non-public"
+  };
+}
+
+async function lookupReverseDns(ip, dependencies = {}) {
+  const reverseLookup = dependencies.reverseLookup || dns.reverse;
+  const timeoutMs = Number.isFinite(dependencies.reverseTimeoutMs) ? dependencies.reverseTimeoutMs : 1500;
+  let timer;
+  try {
+    const lookupPromise = Promise.resolve().then(() => reverseLookup(ip));
+    const timeoutPromise = new Promise((_, reject) => {
+      timer = setTimeout(() => reject(Object.assign(new Error("Reverse DNS timeout"), { code: "ETIMEOUT" })), timeoutMs);
+      timer.unref?.();
+    });
+    const hostnames = await Promise.race([lookupPromise, timeoutPromise]);
+    return {
+      status: "ok",
+      hostnames: Array.isArray(hostnames) ? hostnames.slice(0, 10) : []
+    };
+  } catch (error) {
+    return {
+      status: error?.code === "ENOTFOUND" ? "not_found" : error?.code === "ETIMEOUT" ? "timeout" : "unavailable",
+      hostnames: []
+    };
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
 }
 
 async function getSearchers() {
@@ -189,4 +243,4 @@ function ipv4ToNumber(ip) {
   return ip.split(".").reduce((sum, part) => sum * 256 + Number(part), 0);
 }
 
-module.exports = { lookupIp };
+module.exports = { lookupIp, lookupReverseDns };

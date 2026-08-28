@@ -220,7 +220,8 @@ const TOOL_OVERRIDES = {
       { question: "DNS 查询结果为空是否代表域名没有配置？", answer: "不一定。可能是查询的记录类型不对、解析尚未传播、递归解析器缓存未更新，或域名本身不存在。" },
       { question: "A、AAAA、CNAME 应该先看哪个？", answer: "网站打不开时通常先看 A/AAAA 是否指向预期地址；如果存在 CNAME，再继续检查 CNAME 目标是否能解析。" },
       { question: "TXT 记录为什么常用于验证？", answer: "TXT 可以保存域名所有权验证、SPF、DKIM、DMARC 等文本信息，很多平台通过它确认你能管理该域名。" },
-      { question: "DNS 修改后多久生效？", answer: "不同递归解析器和客户端缓存时间不同，通常受 TTL、运营商缓存和本地缓存影响。" }
+      { question: "DNS 修改后多久生效？", answer: "不同递归解析器和客户端缓存时间不同，通常受 TTL、运营商缓存和本地缓存影响。" },
+      { question: "DNS 查询超时应该怎么判断？", answer: "先确认域名和记录类型，再稍后重试或更换网络；单次超时不等于记录不存在，也可能来自递归解析器或网络路径暂时不可用。" }
     ],
     features: ["多记录类型查询", "解析结果核对", "适合域名排障", "与相关网络工具联动"],
     pilotContent: {
@@ -365,30 +366,43 @@ const COMMON_FAQS = [
   }
 ];
 
+const CORE_NETWORK_TOOLS = new Set(["site-check", "ip-lookup", "domain-lookup", "dns-lookup", "http-headers", "ssl-certificate"]);
+const CORE_NETWORK_FEATURES = {
+  "ip-lookup": ["IPv4 与 IPv6 地址识别", "公网/非公网范围说明", "国家、省市与运营商参考", "Reverse DNS 结果（如可用）"],
+  "domain-lookup": ["A、AAAA、CNAME 等记录汇总", "HTTP 与 SSL 摘要", "解析状态和 IP 类型说明", "按发现结果继续排障"],
+  "dns-lookup": ["A、AAAA、CNAME、NS、MX、TXT、SOA", "批量记录与单项查询", "TTL、缓存和超时状态说明", "SPF 与 DMARC 基础解释"],
+  "http-headers": ["状态码与最终 URL", "重定向次数和响应耗时", "HSTS、CSP 等安全响应头", "按证据给出分级建议"],
+  "ssl-certificate": ["证书有效期与剩余天数", "CN/SAN 域名匹配", "TLS 信任状态与授权错误", "证书链层级和指纹信息"]
+};
+
 const TOOL_PILOT_FAQS = {
   "domain-lookup": [
     { question: "域名查询到 IP 是否代表网站一定能打开？", answer: "不是。域名能解析只说明 DNS 层有结果，网站是否能打开还要继续检查端口、HTTP 状态、SSL 证书和服务器应用。" },
     { question: "CNAME 和 A 记录有什么排查顺序？", answer: "如果域名有 CNAME，先确认 CNAME 目标是否正确，再继续查询目标域名最终返回的 A 或 AAAA 记录。" },
     { question: "为什么不同网络查到的 IP 不一样？", answer: "可能是 CDN、智能 DNS、递归解析器缓存或地理线路调度导致。排查时应结合访问地区和解析服务商判断。" },
-    { question: "域名刚修改解析后要立刻刷新吗？", answer: "可以刷新查询，但不同递归解析器受 TTL 和缓存影响，短时间内新旧结果并存是常见现象。" }
+    { question: "域名刚修改解析后要立刻刷新吗？", answer: "可以刷新查询，但不同递归解析器受 TTL 和缓存影响，短时间内新旧结果并存是常见现象。" },
+    { question: "域名解析正常但网页打不开怎么办？", answer: "继续检查 HTTP 状态、重定向、443 端口、SSL 证书和服务器应用；DNS 有结果不代表网页服务一定正常。" }
   ],
   "ip-lookup": [
     { question: "IP 归属地查询可以精确定位到个人吗？", answer: "不能。IP 归属地通常只能作为国家、省市、运营商或网络出口参考，不能用于精确定位个人或设备。" },
     { question: "为什么 IP 归属地和实际位置不同？", answer: "云服务器、代理、CDN、移动网络出口和运营商地址库更新都会导致归属地与实际使用位置不完全一致。" },
     { question: "公网 IP 和内网 IP 怎么区分？", answer: "10.0.0.0/8、172.16.0.0/12、192.168.0.0/16 等常见地址段属于内网地址，公网无法直接访问。" },
-    { question: "查询结果能作为风控唯一依据吗？", answer: "不建议。IP 归属地只能作为参考信号，重要判断应结合登录行为、设备、账号和业务规则。" }
+    { question: "查询结果能作为风控唯一依据吗？", answer: "不建议。IP 归属地只能作为参考信号，重要判断应结合登录行为、设备、账号和业务规则。" },
+    { question: "Reverse DNS 反向解析结果代表什么？", answer: "它是 IP 地址对应的 PTR 主机名参考，可能为空、由服务商维护或与实际业务域名不同，不能单独证明资产归属。" }
   ],
   "http-headers": [
     { question: "HTTP Headers 检测返回 200 是否代表页面完全正常？", answer: "不一定。200 只代表请求得到成功响应，页面内容、脚本执行、登录态和业务数据仍需进一步检查。" },
     { question: "为什么检测到重定向？", answer: "常见原因包括 http 跳 https、www 跳根域、尾斜杠规范化、登录跳转或 CDN 规则。" },
     { question: "安全响应头缺失一定是高危漏洞吗？", answer: "不一定。它是安全加固信号，具体风险要结合页面类型、登录状态、是否嵌入第三方内容判断。" },
-    { question: "可以检测内网地址吗？", answer: "不可以。工具应只检测公开 HTTP/HTTPS 地址，避免访问内网、回环或本机地址。" }
+    { question: "可以检测内网地址吗？", answer: "不可以。工具应只检测公开 HTTP/HTTPS 地址，避免访问内网、回环或本机地址。" },
+    { question: "响应时间可以代表网站性能吗？", answer: "不能。它只是本次服务端探测的耗时，受网络、重定向和目标负载影响，不能替代持续性能监控。" }
   ],
   "ssl-certificate": [
     { question: "证书未过期是否代表 HTTPS 一定正常？", answer: "不一定。还要检查域名是否匹配、证书链是否完整、浏览器是否信任以及服务器是否正确部署中间证书。" },
     { question: "为什么浏览器提示不安全但证书看起来有效？", answer: "可能是混合内容、证书链不完整、访问域名不匹配、旧协议或本地时间错误。" },
     { question: "剩余天数很少时应该怎么处理？", answer: "应尽快续期并验证新证书已部署到真实访问链路，尤其是 CDN、负载均衡和源站可能各有证书。" },
-    { question: "通配符证书能覆盖所有层级吗？", answer: "不能。`*.example.com` 通常覆盖 `a.example.com`，不覆盖 `a.b.example.com`，也不覆盖根域本身。" }
+    { question: "通配符证书能覆盖所有层级吗？", answer: "不能。`*.example.com` 通常覆盖 `a.example.com`，不覆盖 `a.b.example.com`，也不覆盖根域本身。" },
+    { question: "证书链不完整会有什么影响？", answer: "部分浏览器或客户端无法建立信任链，即使站点证书本身仍在有效期内，也可能出现连接失败或安全警告。" }
   ],
   "cron-parser": [
     { question: "Cron 表达式解析正确是否代表任务一定会执行？", answer: "不是。表达式正确只说明语法可读，实际执行还受任务平台、时区、权限、服务状态和调度器实现影响。" },
@@ -978,6 +992,7 @@ validateSeoCatalog();
 
 function tool(slug, name, h1, category, description, keywords, howTo, relatedTools, relatedArticles = []) {
   const override = TOOL_OVERRIDES[slug] || {};
+  const isCoreNetwork = CORE_NETWORK_TOOLS.has(slug);
   const localized = LOCALIZED_TOOL_COPY[slug] || {};
   const displayName = localized.name || name;
   const seoH1 = localized.h1 || h1;
@@ -1011,13 +1026,10 @@ function tool(slug, name, h1, category, description, keywords, howTo, relatedToo
     keywords: toolKeywords,
     intro,
     howTo: steps,
-    features: override.features || ["免费使用", "无需注册", "支持现代浏览器", "流程清晰，结果可复制"],
-    faq: [
+    features: override.features || CORE_NETWORK_FEATURES[slug] || [],
+    faq: isCoreNetwork ? customFaq : [
       ...customFaq,
-      ...COMMON_FAQS.map((faq) => ({
-        question: faq.question(displayName),
-        answer: faq.answer(displayName)
-      }))
+      ...COMMON_FAQS.map((faq) => ({ question: faq.question(displayName), answer: faq.answer(displayName) }))
     ],
     relatedTools,
     relatedArticles,
