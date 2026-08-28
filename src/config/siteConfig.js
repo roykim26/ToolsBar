@@ -6,6 +6,7 @@ loadDotEnv();
 
 const PORT = Number(process.env.PORT || 3000);
 const DEFAULT_BAIDU_TONGJI_ID = "fa321c88e91e8898aa92a339b2d9d854";
+const DEFAULT_51LA_ID = "3R1UlKgP6jgBvo7t";
 const GOOGLE_ADSENSE_ACCOUNT = "ca-pub-9280880914358196";
 const RELEASE_VERSION = normalizeAssetVersion(process.env.APP_VERSION);
 const DEFAULT_ASSET_VERSION = "20260728growth1";
@@ -29,6 +30,7 @@ const siteConfig = {
   icpBeian: process.env.SITE_ICP_BEIAN || "黔ICP备2026012117号-1",
   publicSecurityBeian: process.env.SITE_PUBLIC_SECURITY_BEIAN || "贵公网安备52011502010128号",
   baiduTongjiId: process.env.BAIDU_TONGJI_ID || DEFAULT_BAIDU_TONGJI_ID,
+  la51Id: process.env.LA51_ID || DEFAULT_51LA_ID,
   adsEnabled: /^(1|true|yes)$/i.test(process.env.ADS_ENABLED || "")
 };
 
@@ -47,6 +49,16 @@ var _hmt = _hmt || [];
   s.parentNode.insertBefore(hm, s);
 })();
 </script>`;
+}
+
+function get51laSnippet() {
+  const id = siteConfig.la51Id.trim();
+  if (!id || !/^[a-zA-Z0-9_-]+$/.test(id)) {
+    return "";
+  }
+
+  return `<script charset="UTF-8" id="LA_COLLECT" src="//sdk.51.la/js-sdk-pro.min.js"></script>
+<script>LA.init({id:"${id}",ck:"${id}",autoTrack:true})</script>`;
 }
 
 function getToutiaoPushSnippet() {
@@ -93,6 +105,7 @@ function renderTemplate(content, extra = {}) {
   const headSnippets = [
     rendered.includes("google-adsense-account") ? "" : getGoogleAdsenseMeta(),
     getAnalyticsSnippet(),
+    get51laSnippet(),
     getToutiaoPushSnippet()
   ].filter(Boolean);
   if (headSnippets.length > 0 && rendered.includes("</head>")) {
