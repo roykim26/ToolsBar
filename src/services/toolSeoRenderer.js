@@ -176,7 +176,9 @@ function insertToolSchemas(html, tool) {
     }
   ];
 
-  return html.replace("</head>", `    <script class="tools-seo-schema" type="application/ld+json">${JSON.stringify(schemas)}</script>\n  </head>`);
+  // Prevent a literal </script> in user/content fields from terminating JSON-LD early.
+  const jsonLd = JSON.stringify(schemas).replaceAll("<", "\\u003c");
+  return html.replace("</head>", `    <script class="tools-seo-schema" type="application/ld+json">${jsonLd}</script>\n  </head>`);
 }
 
 function escapeHtml(value) {

@@ -79,7 +79,8 @@ function renderDirectorySchema(page, route, tools) {
       }))
     }
   };
-  return `<script type="application/ld+json">${JSON.stringify(schema)}</script>`;
+  const jsonLd = JSON.stringify(schema).replaceAll("<", "\\u003c");
+  return `<script type="application/ld+json">${jsonLd}</script>`;
 }
 
 function escapeHtml(value) {
