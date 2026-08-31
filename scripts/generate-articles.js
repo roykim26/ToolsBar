@@ -30,6 +30,7 @@ const requiredArticleToolBindings = {
   "public-ip-vs-private-ip": ["/tools/ip-lookup"],
   "reverse-dns-ptr-guide": ["/tools/ip-lookup", "/tools/dns-lookup", "/tools/domain-lookup"],
   "domain-resolves-but-site-unreachable": ["/tools/domain-lookup", "/tools/dns-lookup"],
+  "www-root-domain-dns-guide": ["/tools/domain-lookup", "/tools/dns-lookup", "/tools/http-headers", "/tools/ssl-certificate"],
   "common-regex-examples-guide": ["/tools/regex-tester"],
   "uuid-vs-hash-identifiers": ["/tools/uuid-generator", "/tools/hash-generator"],
   "password-length-and-strength": ["/tools/password-generator"],
