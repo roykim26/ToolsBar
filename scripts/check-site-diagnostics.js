@@ -3,6 +3,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { DiagnosticCache } = require("../src/services/diagnosticCache");
 const { evaluateDiagnostic, summarizeFindings } = require("../src/services/diagnosticRules");
+const { resolvePublicHost } = require("../src/services/networkTargetPolicy");
 const {
   OVERALL_TIMEOUT_MS,
   MODULE_TIMEOUT_MS,
@@ -15,6 +16,7 @@ const {
 async function main() {
   checkIntegrationSources();
   checkTargetPolicy();
+  await checkResolvePublicHostOptionsContract();
   checkCache();
   checkRules();
   await checkConcurrencyLimiter();
@@ -23,6 +25,25 @@ async function main() {
   await checkOverallDeadlineAndCancellation();
   await checkCacheDegradation();
   console.log("Site diagnostics checks passed: concurrency, hard deadlines, partial isolation, cache bypass, and degradation.");
+}
+
+async function checkResolvePublicHostOptionsContract() {
+  const controller = new AbortController();
+  let receivedOptions;
+  const addresses = await resolvePublicHost("example.com", {
+    signal: controller.signal,
+    lookup: async (_hostname, options) => {
+      receivedOptions = options;
+      return [{ address: "93.184.216.34", family: 4 }];
+    }
+  });
+  assert.deepEqual(addresses, [{ address: "93.184.216.34", family: 4 }]);
+  assert.equal(receivedOptions.all, true, "The default resolver contract must request every address.");
+  assert.equal(receivedOptions.verbatim, true, "The default resolver contract must preserve resolver order.");
+  assert.equal(receivedOptions.signal, controller.signal, "The Site Check abort signal was not forwarded to DNS lookup.");
+
+  const legacyAddresses = await resolvePublicHost("example.com", async () => [{ address: "93.184.216.34", family: 4 }]);
+  assert.deepEqual(legacyAddresses, addresses, "Legacy lookup-function injection is no longer compatible.");
 }
 
 function checkIntegrationSources() {

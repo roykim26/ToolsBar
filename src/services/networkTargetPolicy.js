@@ -25,7 +25,10 @@ function validatePublicHostname(hostname) {
   return normalized;
 }
 
-async function resolvePublicHost(hostname, lookup = dns.lookup) {
+async function resolvePublicHost(hostname, options = {}) {
+  const legacyLookup = typeof options === "function" ? options : null;
+  const lookup = legacyLookup || options.lookup || dns.lookup;
+  const signal = legacyLookup ? undefined : options.signal;
   const normalized = validatePublicHostname(hostname);
   if (net.isIP(normalized)) {
     return [{ address: normalized, family: net.isIP(normalized) }];
@@ -33,7 +36,11 @@ async function resolvePublicHost(hostname, lookup = dns.lookup) {
 
   let addresses;
   try {
-    addresses = await lookup(normalized, { all: true, verbatim: true });
+    addresses = await lookup(normalized, {
+      all: true,
+      verbatim: true,
+      ...(signal ? { signal } : {})
+    });
   } catch (error) {
     throw publicError("域名解析失败，请检查地址后重试。", "DNS_LOOKUP_FAILED");
   }
