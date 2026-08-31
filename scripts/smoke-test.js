@@ -731,6 +731,8 @@ async function run() {
       throw new Error(`工具页 SEO 模板检查失败：${tool.route}`);
     }
 
+    assertValidToolSchema(page.body, tool.route);
+
     if (
       page.body.includes("Tool Guide") ||
       page.body.includes("What is ") ||
@@ -813,6 +815,29 @@ function hasNativeFaqBlock(html) {
 
 function hasSeoFaqBlock(html) {
   return html.includes('class="section tool-seo-faq"') || html.includes('id="seo-faq"');
+}
+
+function assertValidToolSchema(html, route) {
+  const doctypeCount = (html.match(/<!doctype html>/gi) || []).length;
+  if (doctypeCount !== 1) {
+    throw new Error(`工具页 HTML 文档被重复注入：${route}`);
+  }
+
+  const schemaMatch = html.match(/<script class="tools-seo-schema" type="application\/ld\+json">([\s\S]*?)<\/script>/i);
+  if (!schemaMatch) {
+    throw new Error(`工具页 JSON-LD 标签缺失：${route}`);
+  }
+
+  let schemas;
+  try {
+    schemas = JSON.parse(schemaMatch[1]);
+  } catch (error) {
+    throw new Error(`工具页 JSON-LD 无法解析：${route}（${error.message}）`);
+  }
+
+  if (!Array.isArray(schemas) || schemas.length !== 3) {
+    throw new Error(`工具页 JSON-LD 结构异常：${route}`);
+  }
 }
 
 run()
