@@ -100,6 +100,12 @@ assert(domainSnapshot.intentKeywords.every((keyword) => domainIntentText.include
 assert(domainTool.features.includes("HTTP 与 SSL 摘要") && domainTool.features.includes("进入 Site Check 继续诊断"), "Domain HTTP/SSL boundary or Site Check handoff is missing.");
 assert(!Array.from(publicRoutes.keys()).some((route) => domainSnapshot.forbiddenRoutes.some((forbidden) => route === forbidden || route.startsWith(`${forbidden}/`))), "A competing Domain keyword route was added.");
 
+const postcodeTool = getToolBySlug("postcode-lookup");
+assert(postcodeTool.seo.title === "邮政编码查询 - 按邮编或省市区查常用邮编 | {{SITE_NAME}}", "Postcode title must preserve the approved primary intent.");
+assert(postcodeTool.seo.h1 === "邮政编码查询：邮编与地区双向查询", "Postcode H1 must describe the two supported query directions.");
+assert(postcodeTool.seo.description.includes("非官方实时库") && postcodeTool.seo.description.includes("不支持街道门牌解析"), "Postcode SEO description must disclose the data and address-resolution limits.");
+assert(!Array.from(publicRoutes.keys()).some((route) => /^\/(?:postcode-query|postal-code-query|postcodes)(?:\/|$)/.test(route)), "A competing Postcode keyword route was added.");
+
 for (const [articleSlug, requiredToolPaths] of Object.entries(requiredArticleToolBindings)) {
   const article = articles.find((item) => item.slug === articleSlug);
   assert(article, `Missing article ${articleSlug}.`);

@@ -2476,6 +2476,9 @@ function initPostcodeTool() {
   const errorBox = document.querySelector("#postcodeErrorBox");
   const tbody = document.querySelector("#postcodeResultBody");
   const title = document.querySelector("#postcodeResultTitle");
+  const resultMeta = document.querySelector("#postcodeResultMeta");
+  const dataCoverage = document.querySelector("#postcodeDataCoverage");
+  const dataGeneratedAt = document.querySelector("#postcodeDataGeneratedAt");
   const copyButton = document.querySelector("#postcodeCopyButton");
   const clearButton = document.querySelector("#postcodeClearButton");
   const sampleButton = document.querySelector("#postcodeSampleButton");
@@ -2576,11 +2579,15 @@ function initPostcodeTool() {
           return response.json();
         })
         .then((payload) => {
-          postcodeRecords = Array.isArray(payload.records) ? payload.records : [];
+          const sourceRecords = Array.isArray(payload.records) ? payload.records : [];
+          postcodeRecords = sourceRecords.filter(hasConsistentPostcodeProvince);
+          renderPostcodeDataMeta(payload, sourceRecords.length, postcodeRecords);
           return postcodeRecords;
         })
         .catch(() => {
           postcodeRecords = [];
+          if (dataCoverage) dataCoverage.textContent = "完整候选数据暂未载入，当前仅使用页面内置常用记录。";
+          if (dataGeneratedAt) dataGeneratedAt.textContent = "暂不可用";
           return postcodeRecords;
         });
     }
@@ -2592,11 +2599,12 @@ function initPostcodeTool() {
     setPostcodeError("");
     resultBox.hidden = true;
     tbody.textContent = "";
+    resultMeta.textContent = "";
     lastResultText = "";
     updateCopyState();
 
     if (!query) {
-      setPostcodeError("请输入邮政编码或地区关键词。");
+      setPostcodeError("请输入完整 6 位邮编、邮编前缀，或省、市、区县名称。");
       input.focus();
       return false;
     }
@@ -2605,12 +2613,12 @@ function initPostcodeTool() {
     trackToolEvent("tool_submit", "postcode_lookup");
     const results = /^\d+$/.test(query) ? searchByCode(query) : searchByArea(query);
     if (results.length === 0) {
-      setPostcodeError("暂未找到匹配结果，请尝试输入上一级城市、省份或完整 6 位邮编。");
+      setPostcodeError("暂未找到候选。当前不解析街道、路名或门牌号，请缩短为省、市、区县名称，或输入完整 6 位邮编。");
       trackQueryEvent("error", "postcode_lookup");
       return false;
     }
 
-    renderPostcodeResults(query, results.slice(0, 20));
+    renderPostcodeResults(query, results);
     trackQueryEvent("success", "postcode_lookup");
     return true;
   }
@@ -2620,18 +2628,18 @@ function initPostcodeTool() {
     if (postcodeRecords.length > 0) {
       const legacyMatches = exactRecords
         .filter((record) => record.code === normalized || record.code.startsWith(normalized))
-        .map((record) => ({ ...record, type: record.code === normalized ? "精确匹配" : "邮编前缀" }));
+        .map((record) => ({ ...record, type: formatPostcodeCodeMatchType("常用记录", record.code === normalized) }));
       return uniquePostcodeResults([
         ...legacyMatches,
         ...postcodeRecords
         .filter((record) => record.code === normalized || record.code.startsWith(normalized))
-        .map((record) => ({ ...record, type: record.code === normalized ? "精确匹配" : record.type }))
+        .map((record) => ({ ...record, type: formatPostcodeCodeMatchType(record.type, record.code === normalized) }))
       ]);
     }
 
     const exact = exactRecords
       .filter((record) => record.code === normalized || record.code.startsWith(normalized))
-      .map((record) => ({ ...record, type: record.code === normalized ? "精确匹配" : "邮编前缀" }));
+      .map((record) => ({ ...record, type: formatPostcodeCodeMatchType("常用记录", record.code === normalized) }));
 
     const prefix = prefixRecords.find((record) => normalized.startsWith(record.prefix));
     if (prefix && normalized.length >= 2 && !exact.some((record) => record.area === prefix.province)) {
@@ -2679,6 +2687,40 @@ function initPostcodeTool() {
     });
   }
 
+  function hasConsistentPostcodeProvince(record) {
+    const prefix = prefixRecords.find((item) => String(record.code || "").startsWith(item.prefix));
+    return !prefix || !record.province || prefix.province === record.province;
+  }
+
+  function formatPostcodeCodeMatchType(sourceType, isExactCode) {
+    const matchType = isExactCode ? "邮编完全命中" : "邮编前缀";
+    return sourceType ? `${matchType} · ${sourceType}` : matchType;
+  }
+
+  function renderPostcodeDataMeta(payload, sourceCount, records) {
+    if (dataCoverage) {
+      const provinceCount = new Set(records.map((record) => record.province).filter(Boolean)).size;
+      const removedCount = Math.max(0, sourceCount - records.length);
+      const filterNote = removedCount > 0 ? `，已排除 ${removedCount} 条省级前缀冲突记录` : "";
+      dataCoverage.textContent = `当前加载 ${records.length.toLocaleString("zh-CN")} 条候选，覆盖中国大陆 ${provinceCount} 个省级行政区${filterNote}。`;
+    }
+    if (dataGeneratedAt) {
+      const generatedAt = new Date(payload?.generatedAt || "");
+      if (Number.isNaN(generatedAt.getTime())) {
+        dataGeneratedAt.textContent = "未记录";
+        dataGeneratedAt.removeAttribute("datetime");
+        return;
+      }
+      dataGeneratedAt.dateTime = generatedAt.toISOString();
+      dataGeneratedAt.textContent = new Intl.DateTimeFormat("zh-CN", {
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        timeZone: "Asia/Shanghai"
+      }).format(generatedAt);
+    }
+  }
+
   function rankPostcodeMatch(record, query) {
     const district = (record.district || "").replace(/\s+/g, "");
     const city = (record.city || "").replace(/\s+/g, "");
@@ -2695,14 +2737,23 @@ function initPostcodeTool() {
   }
 
   function renderPostcodeResults(query, results) {
-    title.textContent = `"${query}" 的邮政编码查询结果`;
-    const primary = results[0];
+    const displayedResults = results.slice(0, 20);
+    title.textContent = `"${query}" 的常用邮编候选`;
+    const metaParts = [`共找到 ${results.length} 条候选，当前展示 ${displayedResults.length} 条。`];
+    if (results.length > displayedResults.length) metaParts.push("结果较多，请补充省市区名称缩小范围。");
+    if (!/^\d+$/.test(query) && new Set(results.map((record) => record.province).filter(Boolean)).size > 1) {
+      metaParts.push("结果涉及多个省份，请结合完整行政区判断同名地区。");
+    }
+    if (/^\d{6}$/.test(query)) metaParts.push("邮编完全命中只表示编码相同，不代表地区关系已经过官方核验。");
+    resultMeta.textContent = metaParts.join(" ");
+
+    const primary = displayedResults[0];
     const summary = document.createElement("tr");
     summary.className = "postcode-summary-row";
     summary.innerHTML = `
       <td colspan="4">
         <div class="postcode-summary-card">
-          <span class="postcode-summary-label">最佳匹配</span>
+          <span class="postcode-summary-label">首条候选</span>
           <strong class="postcode-summary-code">${escapeText(primary.code)}</strong>
           <span class="postcode-summary-area">${escapeText(primary.area)}</span>
           <span class="postcode-summary-type">${escapeText(primary.type)}</span>
@@ -2711,12 +2762,12 @@ function initPostcodeTool() {
     `;
     tbody.appendChild(summary);
 
-    for (const result of results) {
+    for (const result of displayedResults) {
       const tr = document.createElement("tr");
       tr.innerHTML = `<td class="postcode-code-cell">${escapeText(result.code)}</td><td class="postcode-area-cell">${escapeText(result.area)}</td><td class="postcode-type-cell">${escapeText(result.type)}</td><td class="postcode-note-cell">${escapeText(result.note)}</td>`;
       tbody.appendChild(tr);
     }
-    lastResultText = results.map((result) => `${result.code} ${result.area} ${result.type} ${result.note}`).join("\n");
+    lastResultText = displayedResults.map((result) => `${result.code} ${result.area} ${result.type} ${result.note}`).join("\n");
     updateCopyState();
     resultBox.hidden = false;
   }
@@ -2738,6 +2789,7 @@ function initPostcodeTool() {
   function clearPostcodeTool() {
     input.value = "";
     tbody.textContent = "";
+    resultMeta.textContent = "";
     lastResultText = "";
     updateCopyState();
     resultBox.hidden = true;

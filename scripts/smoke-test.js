@@ -587,8 +587,10 @@ async function run() {
 
   if (
     postcodeTool.status !== 200 ||
-    !postcodeTool.body.includes("邮政编码查询工具") ||
+    !postcodeTool.body.includes("邮政编码查询：邮编与地区双向查询") ||
     !postcodeTool.body.includes("postcodeLookupForm") ||
+    !postcodeTool.body.includes("不是官方实时邮政库") ||
+    !postcodeTool.body.includes("postcodeDataGeneratedAt") ||
     postcodeTool.body.includes("{{SITE_NAME}}")
   ) {
     throw new Error("邮政编码查询页面检查失败");

@@ -28,6 +28,7 @@ const topicPages = [
   ["website-operations", "/topics/website-operations", "按阶段开始"]
 ];
 const dnsPageSource = fs.readFileSync(path.join(root, "public", "dns-lookup.html"), "utf8");
+const postcodePageSource = fs.readFileSync(path.join(root, "public", "postcode-lookup.html"), "utf8");
 const homeSource = fs.readFileSync(path.join(root, "public", "index.html"), "utf8");
 const homeRendererSource = fs.readFileSync(path.join(root, "src", "services", "homeSeoRenderer.js"), "utf8");
 const serverSource = fs.readFileSync(path.join(root, "server.js"), "utf8");
@@ -54,6 +55,12 @@ assert(appSource.includes('trackQueryEvent("success", "ip_lookup")'), "IP query 
 assert(appSource.includes('trackQueryEvent("success", "dns_lookup")'), "DNS query success tracking is missing.");
 assert(appSource.includes('trackQueryEvent("success", "domain_lookup")'), "Domain query success tracking is missing.");
 assert(appSource.includes('trackQueryEvent("success", "postcode_lookup")'), "Postcode query success tracking is missing.");
+assert(appSource.includes("hasConsistentPostcodeProvince") && appSource.includes("prefix.province === record.province"), "Postcode province-prefix consistency filter is missing.");
+assert(appSource.includes("formatPostcodeCodeMatchType(record.type") && appSource.includes('const matchType = isExactCode ? "邮编完全命中" : "邮编前缀"'), "Postcode code matches must preserve the source match type.");
+assert(appSource.includes("共找到 ${results.length} 条候选") && appSource.includes("结果涉及多个省份"), "Postcode result count or same-name area guidance is missing.");
+assert(postcodePageSource.includes('id="postcodeDataCoverage"') && postcodePageSource.includes('id="postcodeDataGeneratedAt"'), "Postcode source coverage metadata is missing.");
+assert(postcodePageSource.includes("province-city-china 8.5.8") && postcodePageSource.includes("不是官方实时邮政库"), "Postcode source or capability disclosure is missing.");
+assert(postcodePageSource.includes("不解析街道、路名或门牌号"), "Postcode street-address limitation is missing.");
 assert(httpHeadersSource.includes('runtime.runQuery("inspect_headers"'), "HTTP Headers query tracking is missing.");
 assert(httpStatusSource.includes('runtime.trackQueryEvent("success", "status_lookup")'), "HTTP status query tracking is missing.");
 assert(sslCertificateSource.includes('runtime.runQuery("inspect_ssl"'), "SSL certificate query tracking is missing.");

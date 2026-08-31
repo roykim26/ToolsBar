@@ -271,11 +271,16 @@ dd { margin: 2px 0 0; color: #111827; font-size: 17px; font-weight: 850; overflo
 .lookup-summary-badge { color: #8b531a; background: #fff6e8; border: 1px solid #efd6b1; border-radius: 999px; padding: 4px 10px; font-size: 13px; font-weight: 900; white-space: nowrap; }
 .postcode-result-panel { padding: 18px; border-color: #cfe0df; background: #f7fbfb; }
 .postcode-result-panel .result-title { margin-bottom: 12px; font-size: 17px; }
+.postcode-result-meta { margin: -4px 0 14px; color: #526170; font-size: 14px; line-height: 1.65; }
+.postcode-data-note { margin-top: 18px; padding: 14px 16px; color: #425160; background: #f8fafc; border: 1px solid #dce5eb; border-radius: 8px; font-size: 14px; line-height: 1.7; }
+.postcode-data-note strong { display: block; margin-bottom: 4px; color: #17212f; }
+.postcode-data-note p { margin: 0; }
+.postcode-data-note a { color: var(--brand); font-weight: 800; }
 .postcode-table-wrap { border-color: #d6e5e3; background: #fff; }
 .postcode-record-table { table-layout: fixed; min-width: 920px; font-size: 14px; }
 .postcode-record-table th:nth-child(1) { width: 112px; }
 .postcode-record-table th:nth-child(2) { width: 270px; }
-.postcode-record-table th:nth-child(3) { width: 140px; }
+.postcode-record-table th:nth-child(3) { width: 210px; }
 .postcode-record-table th:nth-child(4) { width: auto; }
 .postcode-record-table th, .postcode-record-table td { vertical-align: middle; }
 .postcode-record-table td { overflow-wrap: normal; word-break: keep-all; }

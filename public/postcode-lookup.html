@@ -3,12 +3,12 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>邮政编码查询工具 - 在线邮编归属地查询 | {{SITE_NAME}}</title>
-    <meta name="description" content="{{SITE_NAME}} 免费邮政编码查询工具，支持输入 6 位邮编反查对应省、市、区县，也可按省市区县关键词查找常用邮编。结果适合填写地址、快递和资料表单前快速核对；行政区划及邮编可能调整，重要寄递信息请再以当地邮政机构公布内容为准。" />
+    <title>邮政编码查询 - 按邮编或省市区查常用邮编 | {{SITE_NAME}}</title>
+    <meta name="description" content="{{SITE_NAME}} 邮政编码查询支持按完整 6 位邮编或邮编前缀查地区候选，也可按省、市、区县名称查常用邮编。结果来自公开资料整理，非官方实时库，不支持街道门牌解析；寄递前请按完整地址向当地邮政服务核对。" />
     <meta name="keywords" content="邮政编码查询,邮编查询,邮编归属地,城市邮编,中国邮政编码,{{SITE_NAME}}" />
     <meta name="robots" content="index,follow" />
     <link rel="canonical" href="{{SITE_ORIGIN}}/tools/postcode-lookup" />
-    <link rel="stylesheet" href="/assets/styles.css?v=20260711layerfix" />
+    <link rel="stylesheet" href="/assets/styles.css?v=20260831postcode" />
   <meta name="google-adsense-account" content="ca-pub-9280880914358196">
 </head>
   <body>
@@ -40,28 +40,29 @@
         <div class="section hero-shell">
           <div class="hero-title">
             <p class="eyebrow">生活查询</p>
-            <h1>邮政编码查询工具</h1>
-            <p>输入 6 位邮编、省市区县或地址关键词，查询常用邮政编码和归属地。</p>
+            <h1>邮政编码查询：邮编与地区双向查询</h1>
+            <p>输入完整 6 位邮编或邮编前缀查询地区候选，也可按省、市、区县名称查常用邮编。</p>
           </div>
-          <section class="tool-panel json-workbench" aria-label="邮政编码查询工具"><form id="postcodeLookupForm" class="lookup-form"><label for="postcodeInput">邮政编码或地区</label><div class="search-row"><input id="postcodeInput" name="q" type="search" placeholder="例如：100000、北京、浦东、深圳" autocomplete="off" /><button type="submit">查询</button></div><p class="form-tip">支持精确邮编、邮编前缀、省市区县名称查询，结果以常用邮编和邮编段为准。</p></form><div class="json-toolbar postcode-toolbar" aria-label="邮编操作"><button id="postcodeCopyButton" class="secondary-button" type="button">复制结果</button><button id="postcodeClearButton" class="secondary-button" type="button">清空</button><button id="postcodeSampleButton" class="secondary-button" type="button">示例</button></div><p id="postcodeErrorBox" class="error-box" hidden></p><section id="postcodeResultBox" class="result-panel postcode-result-panel" hidden><div class="result-title"><span class="status-dot"></span><strong id="postcodeResultTitle">查询结果</strong></div><div class="dns-table-wrap postcode-table-wrap"><table class="dns-record-table postcode-record-table"><thead><tr><th>邮编</th><th>地区</th><th>匹配类型</th><th>说明</th></tr></thead><tbody id="postcodeResultBody"></tbody></table></div></section></section>
+          <section class="tool-panel json-workbench" aria-label="邮政编码查询工具"><form id="postcodeLookupForm" class="lookup-form"><label for="postcodeInput">邮政编码或省市区名称</label><div class="search-row"><input id="postcodeInput" name="q" type="search" placeholder="例如：100000、北京、浦东新区、深圳" autocomplete="off" /><button type="submit">查询</button></div><p class="form-tip">支持完整 6 位邮编、邮编前缀和省市区县名称；不解析街道、路名或门牌号。</p></form><div class="json-toolbar postcode-toolbar" aria-label="邮编操作"><button id="postcodeCopyButton" class="secondary-button" type="button">复制结果</button><button id="postcodeClearButton" class="secondary-button" type="button">清空</button><button id="postcodeSampleButton" class="secondary-button" type="button">示例</button></div><p id="postcodeErrorBox" class="error-box" hidden></p><section id="postcodeResultBox" class="result-panel postcode-result-panel" hidden><div class="result-title"><span class="status-dot"></span><strong id="postcodeResultTitle">查询结果</strong></div><p id="postcodeResultMeta" class="postcode-result-meta" aria-live="polite"></p><div class="dns-table-wrap postcode-table-wrap"><table class="dns-record-table postcode-record-table"><thead><tr><th>邮编</th><th>地区</th><th>匹配类型</th><th>说明</th></tr></thead><tbody id="postcodeResultBody"></tbody></table></div></section><aside class="postcode-data-note" aria-labelledby="postcodeDataTitle"><strong id="postcodeDataTitle">数据范围与来源</strong><p><span id="postcodeDataCoverage">正在载入候选数据…</span> 邮编候选整理自 <a href="https://zh.wikipedia.org/wiki/%E4%B8%AD%E5%9B%BD%E5%A4%A7%E9%99%86%E9%82%AE%E6%94%BF%E7%BC%96%E7%A0%81%E5%88%97%E8%A1%A8" rel="noopener noreferrer">Wikipedia 中国大陆邮政编码列表</a>，行政区结构使用 <a href="https://github.com/uiwjs/province-city-china" rel="noopener noreferrer">province-city-china 8.5.8</a>；本地数据生成于 <time id="postcodeDataGeneratedAt">载入后显示</time>。这是公开资料整理的常用候选，不是官方实时邮政库。</p></aside></section>
         </div>
       </section>
       <section class="section content-grid">
-        <article class="content-card card-data"><span class="card-icon">ZIP</span><h2>按邮编查地区</h2><p>输入 6 位邮编查询归属地。</p></article>
-        <article class="content-card card-use"><span class="card-icon">CITY</span><h2>按地区查邮编</h2><p>输入城市或区县查询常用邮编。</p></article>
-        <article class="content-card card-safe"><span class="card-icon">FAST</span><h2>快速核对</h2><p>寄件前快速确认常用邮编。</p></article>
+        <article class="content-card card-data"><span class="card-icon">ZIP</span><h2>按邮编查候选地区</h2><p>输入完整邮编或数字前缀，查看可能对应的地区。</p></article>
+        <article class="content-card card-use"><span class="card-icon">CITY</span><h2>按地区查常用邮编</h2><p>输入省、市或区县名称，查看数据中的邮编候选。</p></article>
+        <article class="content-card card-safe"><span class="card-icon">CHECK</span><h2>寄递前再次核对</h2><p>结果不包含街道投递范围，请按完整地址向当地邮政服务核对。</p></article>
       </section>
       <section class="article-band"><div class="section article-layout"><article class="main-article">
-        <h2>邮编查询怎么用？</h2><p>输入邮编或地区关键词，点击查询即可。</p>
-        <h2>为什么同城有多个邮编？</h2><p>邮编会细分到区县、街道或投递局，寄件时以详细地址为准。</p>
+        <h2>邮编查询怎么用？</h2><p>输入完整 6 位邮编、数字前缀，或省、市、区县名称。名称相同的地区可能分布在不同省市，请结合完整行政区信息判断。</p>
+        <h2>为什么同城有多个邮编？</h2><p>邮编可能细分到街道或投递局，而当前数据没有记录每个邮编的街道适用范围，所以会同时展示多个常用候选。</p>
       </article><aside class="side-panel" aria-label="相关工具"><h2>相关工具</h2><a href="/tools/ip-lookup">IP查询</a><a href="/tools/domain-lookup">域名查询</a><a href="/tools/dns-lookup">DNS查询</a><a href="/tools/json-format">JSON格式化</a><a href="/tools/url-encode">URL编码</a><a href="/tools/base64">Base64转换</a><a href="/tools/timestamp">时间戳转换</a><a href="/tools/uuid-generator">UUID生成器</a><a href="/tools/hash-generator">哈希生成</a><a href="/tools/currency-converter">货币换算</a><a href="/tools/postcode-lookup">邮政编码查询</a></aside></div></section>
       <section id="faq" class="section faq-section"><div class="section-title"><p class="eyebrow">常见问题</p><h2>关于邮政编码查询工具</h2></div><div class="faq-list">
-        <details open><summary>没有查到怎么办？</summary><p>可以尝试输入上一级城市、省份或完整 6 位邮编。</p></details>
-        <details><summary>结果一定精确吗？</summary><p>结果适合常用查询，具体投递请以邮政系统为准。</p></details>
+        <details open><summary>没有查到怎么办？</summary><p>当前查询不解析街道、路名和门牌号。请缩短为省、市或区县名称，或者改用完整 6 位邮编。</p></details>
+        <details><summary>“邮编完全命中”代表地区一定准确吗？</summary><p>不代表。它只说明输入与候选邮编完全相同；一个邮编可能对应多个地区，城市级邮编也可能作为区县候选展示。</p></details>
+        <details><summary>结果可以直接用于寄件吗？</summary><p>结果来自公开资料整理，适合快速查找常用候选。正式寄递前请按完整地址向当地邮政服务核对。</p></details>
       </div></section>
     </main>
     <footer class="site-footer"><span>© {{COPYRIGHT_YEAR}} {{SITE_NAME}}</span><a href="/privacy">隐私政策</a><a href="/disclaimer">免责声明</a><a href="/editorial-policy">内容方针</a><a href="/about">关于本站</a>{{ICP_BEIAN_HTML}}{{PUBLIC_SECURITY_BEIAN_HTML}}</footer>
-    <script src="/assets/app.js?v=20260711layerfix" defer></script>
+    <script src="/assets/app.js?v=20260831postcode" defer></script>
   {{ANALYTICS_SNIPPET}}
   </body>
 </html>

@@ -15,7 +15,8 @@ const CURRENT_TOOL_ROUTES = new Set([
 
 const TOOL_DATE_OVERRIDES = new Map([
   ["/tools/ip-lookup", "2026-08-30"],
-  ["/tools/domain-lookup", "2026-08-31"]
+  ["/tools/domain-lookup", "2026-08-31"],
+  ["/tools/postcode-lookup", "2026-08-31"]
 ]);
 
 const STATIC_ROUTE_DATES = {
