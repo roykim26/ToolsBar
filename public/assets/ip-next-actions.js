@@ -67,7 +67,7 @@
 
     actions.push(
       {
-        href: "/articles/ip-address-lookup-results-guide",
+        href: "/articles/reverse-dns-ptr-guide",
         label: "理解 Reverse DNS 结果",
         description: reverseDnsDescription(data.reverseDnsStatus),
         trackingId: "reverse-dns-guide"

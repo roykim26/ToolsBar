@@ -28,6 +28,7 @@ const requiredArticleToolBindings = {
   "jwt-three-parts-explained": ["/tools/jwt-parser", "/tools/base64"],
   "utm-parameters-guide": ["/tools/utm-builder", "/tools/utm-analyzer"],
   "public-ip-vs-private-ip": ["/tools/ip-lookup"],
+  "reverse-dns-ptr-guide": ["/tools/ip-lookup", "/tools/dns-lookup", "/tools/domain-lookup"],
   "domain-resolves-but-site-unreachable": ["/tools/domain-lookup", "/tools/dns-lookup"],
   "common-regex-examples-guide": ["/tools/regex-tester"],
   "uuid-vs-hash-identifiers": ["/tools/uuid-generator", "/tools/hash-generator"],

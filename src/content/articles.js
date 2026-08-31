@@ -286,6 +286,55 @@ const articles = [
     relatedTools: ["/tools/ip-lookup", "/tools/domain-lookup", "/tools/dns-lookup"]
   },
   {
+    slug: "reverse-dns-ptr-guide",
+    title: "Reverse DNS 与 PTR 记录是什么？如何查询和验证",
+    description: "解释 Reverse DNS、PTR 记录和反向解析区域的工作方式，给出 IPv4/IPv6 查询、正向复核与异常排查步骤，并说明 PTR 的适用边界。",
+    category: "network",
+    article_type: "guide",
+    publishedAt: "2026-08-31",
+    updatedAt: "2026-08-31",
+    readingMinutes: 8,
+    summary: "Reverse DNS 通过 PTR 记录把一个 IP 地址映射到主机名。它由 IP 地址空间的管理方配置，适合核对服务器标识和邮件基础配置，但不能列出该 IP 上的全部域名，也不能单独证明主机归属或可信度。",
+    sections: [
+      {
+        id: "how-ptr-works",
+        title: "Reverse DNS 和普通域名解析方向相反",
+        paragraphs: ["普通 DNS 查询从域名的 A 或 AAAA 记录得到 IP；Reverse DNS 则把 IP 转换成反向区域中的名称，再查询 PTR 记录得到主机名。IPv4 地址使用 in-addr.arpa 区域并反转地址字节，IPv6 使用 ip6.arpa 并按十六进制半字节反转。", "PTR 通常由持有该 IP 地址空间的运营商、云服务商或机房配置，而不是由网站域名的 DNS 控制台自动生成。使用云主机或托管 IP 时，即使你能修改域名 A 记录，也可能仍需在服务商控制台申请或设置反向解析。"],
+        bullets: ["正向解析：域名 → A/AAAA → IP", "反向解析：IP → PTR → 主机名", "IPv4 反向区域：in-addr.arpa", "IPv6 反向区域：ip6.arpa"]
+      },
+      {
+        id: "query-steps",
+        title: "先查 PTR，再确认查询状态",
+        paragraphs: ["可以先在 IP 查询工具中输入公网 IPv4 或 IPv6，查看 Reverse DNS 字段。命令行也可使用 nslookup IP，或使用 dig -x IP 查询；这些方式会自动构造反向区域名称，不需要手工翻转地址。", "必须区分“未找到 PTR”和“查询超时”。未找到通常表示反向区域明确没有可用记录；超时则表示本次没有及时获得答案，可能与递归 DNS、网络或权威服务器有关，不能写成该 IP 一定没有 PTR。内网、回环和保留地址也不应当被当作公网 PTR 结果解释。"],
+        bullets: ["记录查询时间和使用的网络或 DNS 解析器", "保留返回的完整主机名和状态", "超时后更换递归 DNS 复测", "公网与非公网地址分开判断"]
+      },
+      {
+        id: "forward-confirmation",
+        title: "把 PTR 主机名再做一次正向解析",
+        paragraphs: ["PTR 返回主机名后，继续查询该主机名的 A 和 AAAA 记录，并检查结果中是否包含原始 IP。这一步常称为正向确认的反向 DNS（FCrDNS），可以发现 PTR 指向旧名称、正向记录已迁移或 IPv4/IPv6 配置不一致。", "正向结果未包含原 IP 并不自动等于恶意或配置故障，因为负载均衡、共享服务和迁移过程可能采用不同设计。但在邮件服务器、主机标识或访问控制场景中，正反向不一致通常值得结合服务商配置和实际协议日志继续核对。"],
+        bullets: ["复制 PTR 返回的主机名", "查询该名称的 A 与 AAAA", "检查是否包含最初查询的 IP", "结合业务协议和日志判断差异"]
+      },
+      {
+        id: "troubleshooting",
+        title: "PTR 缺失或不正确时如何排查",
+        paragraphs: ["如果没有 PTR，先确认查询的是实际公网出口或服务器 IP，而不是本机内网地址、代理入口或已经更换的旧地址。随后在 IP 服务商控制台查找 rDNS、Reverse DNS 或 PTR 设置；没有自助入口时，应联系负责该 IP 地址段的服务商，而不是只修改域名 DNS。", "修改后可能受到权威服务器更新和递归缓存影响。应再次查询 PTR，并完成主机名的 A/AAAA 正向复核。若不同解析器结果不一致，保存各自返回状态和查询时间，等待缓存更新后复测；若持续 SERVFAIL 或超时，再由地址空间管理方检查反向区域委派和权威服务器。"],
+        bullets: ["确认 IP 当前仍分配给目标服务", "向 IP 地址空间管理方设置 PTR", "等待缓存更新后从不同解析器复测", "同时验证 PTR 与 A/AAAA"]
+      },
+      {
+        id: "limits",
+        title: "PTR 能说明什么，不能说明什么",
+        paragraphs: ["PTR 主要提供地址管理方声明的主机名。一个 IP 可以托管多个网站，而 PTR 通常不会逐一列出这些域名，所以反向解析不能替代站点清单、证书透明度日志或授权资产记录，也不能用来寻找“绑定在该 IP 上的全部域名”。", "PTR 也不是身份、所有权或安全性的充分证据。邮件系统常把 PTR、正向一致性、HELO 名称、SPF、DKIM、DMARC 和发送信誉一起评估；即使 PTR 正确，也不代表邮件一定投递成功。排障时应把它当作一项可验证证据，而不是最终结论。"],
+        bullets: ["不能精确定位设备或用户", "不能枚举共享 IP 上的全部域名", "不能单独证明主机可信或归属", "不能替代邮件认证与信誉检查"]
+      }
+    ],
+    faqs: [
+      { question: "为什么域名已经指向服务器 IP，PTR 还是另一个名称？", answer: "A/AAAA 由域名 DNS 管理方配置，PTR 由 IP 地址空间管理方配置，两者不会自动同步。应先确认 PTR 是否需要调整，再由 IP 服务商设置。" },
+      { question: "一个 IP 可以有多个 PTR 记录吗？", answer: "DNS 协议可以返回多个 PTR，但常见运维和邮件场景通常配置一个稳定主机名。无论返回几个名称，都应分别做 A/AAAA 正向复核。" },
+      { question: "没有 PTR 是否表示网站无法访问？", answer: "通常不会。网站访问主要依赖 A/AAAA、网络端口、TLS 和应用响应；PTR 缺失更常影响主机标识、日志解释或部分邮件系统的信誉检查。" }
+    ],
+    relatedTools: ["/tools/ip-lookup", "/tools/dns-lookup", "/tools/domain-lookup"]
+  },
+  {
     slug: "domain-ip-lookup-troubleshooting-guide",
     title: "域名查询到 IP 后怎么排查？A、AAAA、CNAME 与网站访问检查",
     description: "介绍域名查询结果中的 A、AAAA、CNAME 记录代表什么，以及解析到 IP 后如何依次检查 DNS 生效、IPv6、CDN、HTTPS 和服务器响应，帮助定位域名解析与网站访问问题。",
