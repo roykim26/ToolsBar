@@ -1,0 +1,32 @@
+{
+  "capturedAt": "2026-08-30",
+  "route": "/tools/domain-lookup",
+  "page": "domain-lookup.html",
+  "title": "域名查询工具 - 域名IP解析与归属地查询 | {{SITE_NAME}}",
+  "description": "{{SITE_NAME}} 免费域名查询工具，可解析域名的 IPv4、IPv6 与 CNAME 记录，并展示相关 IP 的归属地和运营商参考信息。适合检查 DNS 是否生效、域名是否指向预期服务器，以及排查更换主机、CDN 或解析配置后出现的网站访问问题。",
+  "h1": "域名查询工具",
+  "canonical": "{{SITE_ORIGIN}}/tools/domain-lookup",
+  "schemaCounts": {
+    "SoftwareApplication": 1,
+    "FAQPage": 1,
+    "BreadcrumbList": 1
+  },
+  "intentKeywords": [
+    "域名查询",
+    "域名解析",
+    "域名查询 IP"
+  ],
+  "forbiddenRoutes": [
+    "/domain-ip",
+    "/domain-analysis",
+    "/domain-query"
+  ],
+  "resultBoundary": {
+    "primary": "DNS records and resolved IP details",
+    "summaryOnly": [
+      "HTTP",
+      "SSL"
+    ],
+    "diagnosticRoute": "/tools/site-check"
+  }
+}

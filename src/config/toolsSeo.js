@@ -369,7 +369,7 @@ const COMMON_FAQS = [
 const CORE_NETWORK_TOOLS = new Set(["site-check", "ip-lookup", "domain-lookup", "dns-lookup", "http-headers", "ssl-certificate"]);
 const CORE_NETWORK_FEATURES = {
   "ip-lookup": ["IPv4 与 IPv6 地址识别", "公网/非公网范围说明", "国家、省市与运营商参考", "Reverse DNS 结果（如可用）"],
-  "domain-lookup": ["A、AAAA、CNAME 等记录汇总", "HTTP 与 SSL 摘要", "解析状态和 IP 类型说明", "按发现结果继续排障"],
+  "domain-lookup": ["A、AAAA、CNAME 等记录汇总", "HTTP 与 SSL 摘要", "解析状态和 IP 类型说明", "进入 Site Check 继续诊断"],
   "dns-lookup": ["A、AAAA、CNAME、NS、MX、TXT、SOA", "批量记录与单项查询", "TTL、缓存和超时状态说明", "SPF 与 DMARC 基础解释"],
   "http-headers": ["状态码与最终 URL", "重定向次数和响应耗时", "HSTS、CSP 等安全响应头", "按证据给出分级建议"],
   "ssl-certificate": ["证书有效期与剩余天数", "CN/SAN 域名匹配", "TLS 信任状态与授权错误", "证书链层级和指纹信息"]
@@ -708,16 +708,18 @@ const TOOL_PILOT_CONTENT = {
 const LOCALIZED_TOOL_COPY = {
   "ip-lookup": {
     name: "IP 归属地查询",
-    h1: "IP 归属地查询",
-    description: "免费 IP 归属地查询工具，支持 IPv4 和 IPv6 格式识别，可查询公网 IP 对应的国家、省份、城市、区县、运营商与参考位置，并查看当前公网 IP。适合网络故障排查、访问来源判断和代理线路核对；归属地结果仅供参考，不能用于精确定位。",
-    keywords: ["IP 查询", "IP 归属地", "公网 IP", "运营商查询"],
-    howTo: ["输入 IPv4 或 IPv6 地址。", "点击查询并查看返回的地区、城市和运营商。", "复制结果用于排查网络或记录参考信息。"]
+    title: "IP地址查询 - IP归属地、运营商及 IPv4/IPv6 查询 | {{SITE_NAME}}",
+    h1: "IP 地址查询与归属地查询",
+    description: "查询当前公网 IP 或指定 IPv4/IPv6 地址，查看 IP 类型、公网或非公网判断、国家、省市、运营商、Reverse DNS、数据来源与更新时间。IP 归属地仅供参考，不能用于精确定位。",
+    keywords: ["IP 地址查询", "IP 归属地查询", "我的 IP", "IPv4 查询", "IPv6 查询", "运营商查询"],
+    howTo: ["直接查看页面识别的当前公网 IP，或输入指定 IPv4/IPv6 地址。", "点击查询并查看地址类型、网络范围、地区、运营商和 Reverse DNS。", "结合数据来源与更新时间判断结果是否适合当前排查场景。"]
   },
   "domain-lookup": {
     name: "域名查询",
+    title: "域名查询工具 - 域名IP解析与归属地查询 | {{SITE_NAME}}",
     h1: "域名查询工具",
     description: "免费域名查询工具，可解析域名的 IPv4、IPv6 与 CNAME 记录，并展示相关 IP 的归属地和运营商参考信息。适合检查 DNS 是否生效、域名是否指向预期服务器，以及排查更换主机、CDN 或解析配置后出现的网站访问问题。",
-    keywords: ["域名查询", "域名解析", "CNAME 查询", "IP 解析"],
+    keywords: ["域名查询", "域名解析", "域名查询 IP", "CNAME 查询", "IP 解析"],
     howTo: ["输入需要查询的域名。", "查看解析得到的 IPv4、IPv6 和 CNAME 记录。", "对照结果检查 DNS、主机和访问配置。"]
   },
   "dns-lookup": {
@@ -999,7 +1001,7 @@ function tool(slug, name, h1, category, description, keywords, howTo, relatedToo
   const intro = localized.description || description;
   const toolKeywords = localized.keywords || keywords;
   const steps = localized.howTo || howTo;
-  const title = `${displayName} - 免费在线工具 | {{SITE_NAME}}`;
+  const title = localized.title || `${displayName} - 免费在线工具 | {{SITE_NAME}}`;
   const customFaq = override.faq || TOOL_PILOT_FAQS[slug] || [
     {
       question: `${displayName}可以用来做什么？`,

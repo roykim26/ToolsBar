@@ -8,6 +8,7 @@ const {
 } = require("../src/config/toolsSeo");
 const { articles } = require("../src/content/articles");
 const { publicRoutes } = require("../src/config/publicRoutes");
+const domainSnapshot = require("./domain-lookup-seo-snapshot.json");
 
 const expectedCategories = {
   network: ["site-check", "ip-lookup", "domain-lookup", "dns-lookup", "postcode-lookup", "http-headers", "http-status-code", "ssl-certificate", "cidr-calculator"],
@@ -84,6 +85,20 @@ for (const slug of ["site-check", "ip-lookup", "domain-lookup", "dns-lookup", "h
   assert(tool.features.length >= 4 && !tool.features.some((feature) => /免费使用|无需注册|支持现代浏览器/.test(feature)), `Core network tool ${slug} still contains generic features.`);
 }
 assert(!toolsSeo.some((tool) => tool.features.some((feature) => /免费使用|无需注册|支持现代浏览器/.test(feature))), "Generic feature copy must not be injected into tool SEO data.");
+
+const ipTool = getToolBySlug("ip-lookup");
+assert(ipTool.seo.title === "IP地址查询 - IP归属地、运营商及 IPv4/IPv6 查询 | {{SITE_NAME}}", "IP tool title does not match the approved intent map.");
+assert(ipTool.seo.h1 === "IP 地址查询与归属地查询", "IP tool H1 must cover address and location lookup without keyword stuffing.");
+assert(ipTool.seo.description.includes("当前公网 IP 或指定 IPv4/IPv6 地址"), "IP tool description must cover both current and specified IP lookup.");
+assert(!Array.from(publicRoutes.keys()).some((route) => /^\/(?:ip-query|ip-address|ip-location|ip-lookup-cn)(?:\/|$)/.test(route)), "A competing IP keyword route was added.");
+
+const domainTool = getToolBySlug("domain-lookup");
+assert(domainTool.seo.title === domainSnapshot.title, "Domain title changed from the protected SEO baseline.");
+assert(domainTool.seo.h1 === domainSnapshot.h1, "Domain H1 changed from the protected SEO baseline.");
+const domainIntentText = [domainTool.seo.title, domainTool.seo.description, domainTool.seo.h1, ...domainTool.keywords].join(" ");
+assert(domainSnapshot.intentKeywords.every((keyword) => domainIntentText.includes(keyword)), "Domain SEO configuration no longer covers the approved query, resolution, and IP intent.");
+assert(domainTool.features.includes("HTTP 与 SSL 摘要") && domainTool.features.includes("进入 Site Check 继续诊断"), "Domain HTTP/SSL boundary or Site Check handoff is missing.");
+assert(!Array.from(publicRoutes.keys()).some((route) => domainSnapshot.forbiddenRoutes.some((forbidden) => route === forbidden || route.startsWith(`${forbidden}/`))), "A competing Domain keyword route was added.");
 
 for (const [articleSlug, requiredToolPaths] of Object.entries(requiredArticleToolBindings)) {
   const article = articles.find((item) => item.slug === articleSlug);

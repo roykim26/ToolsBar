@@ -8,8 +8,11 @@ const { DiagnosticCache } = require("./diagnosticCache");
 const { evaluateDiagnostic, summarizeFindings } = require("./diagnosticRules");
 const { publicError, resolvePublicHost, validatePublicHostname, validateResolvedAddresses } = require("./networkTargetPolicy");
 
-const REPORT_VERSION = "site-check-v1";
+const REPORT_VERSION = "site-check-v2";
 const MAX_RECORDS = 32;
+const OVERALL_TIMEOUT_MS = 9_000;
+const MODULE_TIMEOUT_MS = 4_500;
+const MAX_MODULE_CONCURRENCY = 5;
 const cache = new DiagnosticCache({ maxEntries: 100, ttlMs: 180_000 });
 
 function normalizeDiagnosticTarget(input) {
@@ -36,7 +39,16 @@ function capped(values) {
 
 async function resolveRecord(resolve, domain, type) {
   try { return { status: "ok", records: capped(await resolve[type](domain)) }; }
-  catch (error) { return { status: error?.code === "ENODATA" || error?.code === "ENOTFOUND" ? "empty" : "failed", records: [], error: error?.code === "ETIME" ? "DNS 查询超时" : "DNS 查询未返回记录" }; }
+  catch (error) {
+    const empty = error?.code === "ENODATA" || error?.code === "ENOTFOUND";
+    const timedOut = ["ETIME", "ETIMEDOUT", "DNS_LOOKUP_TIMEOUT"].includes(error?.code) || ["REQUEST_TIMEOUT", "DNS_LOOKUP_TIMEOUT"].includes(error?.publicCode);
+    return {
+      status: empty ? "no_data" : timedOut ? "timeout" : "error",
+      records: [],
+      error: empty ? "DNS 未返回该类型记录" : timedOut ? "DNS 查询超时" : "DNS 查询失败",
+      code: empty ? "DNS_NO_DATA" : timedOut ? "DNS_LOOKUP_TIMEOUT" : error?.code || "DNS_LOOKUP_FAILED"
+    };
+  }
 }
 
 async function collectDns(hostname, dependencies = {}) {
@@ -50,55 +62,215 @@ async function collectDns(hostname, dependencies = {}) {
   if (addresses.length) validateResolvedAddresses(addresses);
   return {
     records: { A: a.records, AAAA: aaaa.records, CNAME: cname.records, NS: ns.records, MX: mx.records, TXT: txt.records, SOA: soa.records },
-    statuses: { A: a.status, AAAA: aaaa.status, CNAME: cname.status, NS: ns.status, MX: mx.status, TXT: txt.status, SOA: soa.status },
+    statuses: { A: a.status, AAAA: aaaa.status, CNAME: cname.status, NS: ns.status, MX: mx.status, TXT: txt.status, SOA: soa.status, DMARC: dmarc.status },
     mail: { mx: mx.records, spf: txt.records.filter((item) => item.toLowerCase().includes("v=spf1")), dmarc: dmarc.records.flat().some((item) => item.toLowerCase().includes("v=dmarc1")) },
     checkedAt: new Date().toISOString()
   };
 }
 
 function moduleOk(data) { return { status: "ok", data }; }
-function moduleFailed(error) { return { status: "failed", error: error?.message || "模块检测失败", code: error?.publicCode || "MODULE_FAILED" }; }
 
-async function withTimeout(task, timeoutMs = 4_500) {
-  return Promise.race([Promise.resolve().then(task), new Promise((_, reject) => setTimeout(() => reject(publicError("模块检测超时，请稍后重试。", "REQUEST_TIMEOUT")), timeoutMs))]);
+function dnsModule(data) {
+  const statuses = Object.values(data.statuses || {});
+  const incomplete = statuses.filter((status) => status === "timeout" || status === "error");
+  return incomplete.length
+    ? { status: "partial", data, error: "部分 DNS 记录检测未完成" }
+    : moduleOk(data);
+}
+
+function moduleFailed(error) {
+  const code = error?.publicCode || error?.code || "MODULE_FAILED";
+  const timedOut = ["MODULE_TIMEOUT", "DIAGNOSTIC_TIMEOUT", "REQUEST_TIMEOUT", "DNS_LOOKUP_TIMEOUT"].includes(code);
+  return {
+    status: timedOut ? "timeout" : "failed",
+    error: error?.message || (timedOut ? "模块检测超时，请稍后重试。" : "模块检测失败"),
+    code
+  };
+}
+
+function withTimeout(task, timeoutMs = MODULE_TIMEOUT_MS, options = {}) {
+  const parentSignal = options.signal;
+  const controller = new AbortController();
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    const finish = (callback, value) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      parentSignal?.removeEventListener("abort", onParentAbort);
+      callback(value);
+    };
+    const onParentAbort = () => {
+      controller.abort(parentSignal.reason);
+      finish(reject, parentSignal.reason || publicError("诊断达到整体时限。", "DIAGNOSTIC_TIMEOUT"));
+    };
+    const timer = setTimeout(() => {
+      const error = publicError("模块检测超时，请稍后重试。", "MODULE_TIMEOUT");
+      controller.abort(error);
+      finish(reject, error);
+    }, timeoutMs);
+
+    if (parentSignal?.aborted) {
+      onParentAbort();
+      return;
+    }
+    parentSignal?.addEventListener("abort", onParentAbort, { once: true });
+    Promise.resolve()
+      .then(() => task(controller.signal))
+      .then((value) => finish(resolve, value), (error) => finish(reject, error));
+  });
+}
+
+function createConcurrencyLimiter(maxConcurrent = MAX_MODULE_CONCURRENCY) {
+  const limit = Math.max(1, Math.floor(maxConcurrent));
+  const queue = [];
+  let active = 0;
+  const drain = () => {
+    while (active < limit && queue.length) {
+      const item = queue.shift();
+      active += 1;
+      Promise.resolve()
+        .then(item.task)
+        .then(item.resolve, item.reject)
+        .finally(() => {
+          active -= 1;
+          drain();
+        });
+    }
+  };
+  return (task) => new Promise((resolve, reject) => {
+    queue.push({ task, resolve, reject });
+    drain();
+  });
+}
+
+async function runSettledTasks(definitions, maxConcurrent = MAX_MODULE_CONCURRENCY) {
+  const schedule = createConcurrencyLimiter(maxConcurrent);
+  return Promise.allSettled(definitions.map((definition) => schedule(definition.run)));
+}
+
+function optionMs(value, fallback, minimum, maximum) {
+  const number = Number(value);
+  return Number.isFinite(number) ? Math.min(maximum, Math.max(minimum, Math.floor(number))) : fallback;
+}
+
+async function collectIpAddresses(hostname, resolveHost, ipLookupFn, signal) {
+  const addresses = validateResolvedAddresses(await resolveHost(hostname, { signal }));
+  const uniqueAddresses = [...new Map(addresses.map((item) => [item.address, item])).values()].slice(0, 4);
+  const lookups = await Promise.allSettled(uniqueAddresses.map((item) => ipLookupFn(item.address, { signal })));
+  return uniqueAddresses.map((item, index) => {
+    const result = lookups[index].status === "fulfilled" ? lookups[index].value : null;
+    return result?.ok
+      ? { ...result.data, ip: item.address, type: item.family === 6 ? "IPv6" : "IPv4" }
+      : { ip: item.address, type: item.family === 6 ? "IPv6" : "IPv4", country: "未知", province: "未知", city: "未知", isp: "未知", source: "查询未命中" };
+  });
+}
+
+function httpAttempt(protocol, settled) {
+  if (settled.status === "fulfilled") return { protocol, ...settled.value };
+  const failed = moduleFailed(settled.reason);
+  return { protocol, error: failed.error, code: failed.code, status: failed.status };
 }
 
 async function runSiteDiagnostics(input, dependencies = {}) {
   const target = normalizeDiagnosticTarget(input);
+  const reportCache = dependencies.cache || cache;
+  const bypassCache = dependencies.bypassCache === true;
   const key = `${REPORT_VERSION}:${target.hostname}:${target.protocol}:ip2region-v1`;
-  const cached = cache.get(key);
-  if (cached) return cached;
+  let cacheAvailable = true;
+  if (!bypassCache) {
+    try {
+      const cached = reportCache.get(key);
+      if (cached) return cached;
+    } catch {
+      cacheAvailable = false;
+    }
+  }
+
   const startedAt = Date.now();
-  const now = new Date().toISOString();
+  const checkedAt = new Date().toISOString();
+  const overallTimeoutMs = optionMs(dependencies.overallTimeoutMs, OVERALL_TIMEOUT_MS, 50, OVERALL_TIMEOUT_MS);
+  const moduleTimeoutMs = optionMs(dependencies.moduleTimeoutMs ?? dependencies.timeoutMs, MODULE_TIMEOUT_MS, 10, overallTimeoutMs);
+  const maxConcurrent = optionMs(dependencies.maxConcurrent, MAX_MODULE_CONCURRENCY, 1, MAX_MODULE_CONCURRENCY);
+  const overallController = new AbortController();
+  const overallTimer = setTimeout(() => {
+    overallController.abort(publicError("诊断达到整体时限，已保留完成模块。", "DIAGNOSTIC_TIMEOUT"));
+  }, overallTimeoutMs);
   const resolveHost = dependencies.resolveHost || resolvePublicHost;
   const ipLookupFn = dependencies.lookupIp || lookupIp;
   const httpInspector = dependencies.inspectHttpHeaders || inspectHttpHeaders;
   const sslInspector = dependencies.inspectSslCertificate || inspectSslCertificate;
-  const modules = {};
-  const dnsResult = await withTimeout(() => collectDns(target.hostname, dependencies), dependencies.timeoutMs || 4_500).then(moduleOk, moduleFailed);
-  modules.dns = dnsResult;
-  const addresses = await withTimeout(() => resolveHost(target.hostname), dependencies.timeoutMs || 4_500).then(validateResolvedAddresses, () => []).catch(() => []);
-  const uniqueAddresses = [...new Map(addresses.map((item) => [item.address, item])).values()].slice(0, 4);
-  modules.ip = { status: "ok", data: await Promise.all(uniqueAddresses.map(async (item) => { const result = await ipLookupFn(item.address); return result?.ok ? { ...result.data, ip: item.address, type: item.family === 6 ? "IPv6" : "IPv4" } : { ip: item.address, type: item.family === 6 ? "IPv6" : "IPv4", country: "未知", province: "未知", city: "未知", isp: "未知", source: "查询未命中" }; })) };
+  const runModule = (task) => withTimeout(task, moduleTimeoutMs, { signal: overallController.signal });
+  const definitions = [
+    { name: "dns", run: () => runModule((signal) => collectDns(target.hostname, { ...dependencies, signal })) },
+    { name: "ip", run: () => runModule((signal) => collectIpAddresses(target.hostname, resolveHost, ipLookupFn, signal)) },
+    { name: "http", run: () => runModule((signal) => httpInspector(`http://${target.hostname}/`, { timeoutMs: moduleTimeoutMs, maxRedirects: 5, signal })) },
+    { name: "https", run: () => runModule((signal) => httpInspector(`https://${target.hostname}/`, { timeoutMs: moduleTimeoutMs, maxRedirects: 5, signal })) },
+    { name: "ssl", run: () => runModule((signal) => sslInspector(`https://${target.hostname}/`, { timeoutMs: moduleTimeoutMs, signal })) }
+  ];
 
-  const base = `${target.protocol}://${target.hostname}/`;
-  const httpTasks = ["http", "https"].map((protocol) => withTimeout(() => httpInspector(`${protocol}://${target.hostname}/`, { timeoutMs: dependencies.timeoutMs || 4_500, maxRedirects: 5 }), dependencies.timeoutMs || 4_500).then((data) => ({ protocol, ...data }), (error) => ({ protocol, error: error?.message || "连接失败", code: error?.publicCode || "CONNECTION_FAILED" })));
-  const [httpResults, sslResult] = await Promise.all([
-    Promise.all(httpTasks),
-    withTimeout(() => sslInspector(`https://${target.hostname}/`, { timeoutMs: dependencies.timeoutMs || 4_500 }), dependencies.timeoutMs || 4_500).then(moduleOk, moduleFailed)
-  ]);
-  modules.http = { status: httpResults.some((item) => !item.error) ? "ok" : "failed", data: { http: httpResults.find((item) => item.protocol === "http" && !item.error), https: httpResults.find((item) => item.protocol === "https" && !item.error), attempts: httpResults } };
-  modules.ssl = sslResult;
-  const findings = evaluateDiagnostic(modules, now);
+  let settled;
+  try {
+    settled = await runSettledTasks(definitions, maxConcurrent);
+  } finally {
+    clearTimeout(overallTimer);
+  }
+  const byName = Object.fromEntries(definitions.map((definition, index) => [definition.name, settled[index]]));
+  const httpAttempts = [httpAttempt("http", byName.http), httpAttempt("https", byName.https)];
+  const successfulHttp = httpAttempts.filter((item) => !item.error);
+  const httpStatus = successfulHttp.length === 2 ? "ok" : successfulHttp.length ? "partial" : httpAttempts.every((item) => item.status === "timeout") ? "timeout" : "failed";
+  const modules = {
+    dns: byName.dns.status === "fulfilled" ? dnsModule(byName.dns.value) : moduleFailed(byName.dns.reason),
+    ip: byName.ip.status === "fulfilled" ? moduleOk(byName.ip.value) : moduleFailed(byName.ip.reason),
+    http: {
+      status: httpStatus,
+      data: {
+        http: successfulHttp.find((item) => item.protocol === "http") || null,
+        https: successfulHttp.find((item) => item.protocol === "https") || null,
+        attempts: httpAttempts
+      },
+      ...(httpStatus === "ok" ? {} : { error: httpStatus === "partial" ? "部分协议检测未完成" : "HTTP 与 HTTPS 检测均未完成" })
+    },
+    ssl: byName.ssl.status === "fulfilled" ? moduleOk(byName.ssl.value) : moduleFailed(byName.ssl.reason)
+  };
+  const findings = evaluateDiagnostic(modules, checkedAt);
   const summary = summarizeFindings(findings);
   const report = {
-    version: REPORT_VERSION, status: Object.values(modules).every((item) => item.status === "ok") ? "complete" : "partial", cached: false,
-    target: { hostname: target.hostname, protocol: target.protocol, origin: base }, checkedAt: now, durationMs: Date.now() - startedAt,
+    version: REPORT_VERSION,
+    status: Object.values(modules).every((item) => item.status === "ok") ? "complete" : "partial",
+    cached: false,
+    cacheStatus: bypassCache ? "refreshed" : cacheAvailable ? "miss" : "unavailable",
+    limits: { overallTimeoutMs, moduleTimeoutMs, maxConcurrent },
+    target: { hostname: target.hostname, protocol: target.protocol, origin: `${target.protocol}://${target.hostname}/` },
+    checkedAt,
+    durationMs: Date.now() - startedAt,
+    modules,
+    findings,
     summary: { ...summary, normalCount: summary.normal, attentionCount: summary.critical + summary.warning + summary.reminder },
-    modules, findings,
     nextSteps: findings.filter((item) => item.severity !== "normal").slice(0, 5).map((item) => ({ title: item.title, suggestion: item.suggestion, relatedRoute: item.relatedRoute }))
   };
-  return cache.set(key, report);
+  if (report.status !== "complete") {
+    report.cacheStatus = cacheAvailable ? "not_stored_partial" : "unavailable";
+    return report;
+  }
+  if (!cacheAvailable) return report;
+  try {
+    return reportCache.set(key, report);
+  } catch {
+    return { ...report, cacheStatus: "unavailable" };
+  }
 }
 
-module.exports = { REPORT_VERSION, cache, collectDns, normalizeDiagnosticTarget, runSiteDiagnostics };
+module.exports = {
+  REPORT_VERSION,
+  OVERALL_TIMEOUT_MS,
+  MODULE_TIMEOUT_MS,
+  MAX_MODULE_CONCURRENCY,
+  cache,
+  collectDns,
+  createConcurrencyLimiter,
+  normalizeDiagnosticTarget,
+  runSettledTasks,
+  runSiteDiagnostics,
+  withTimeout
+};

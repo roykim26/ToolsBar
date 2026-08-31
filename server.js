@@ -8,6 +8,7 @@ const { inspectHttpHeaders } = require("./src/services/httpHeadersInspector");
 const { inspectSslCertificate } = require("./src/services/sslCertificateInspector");
 const { runSiteDiagnostics } = require("./src/services/siteDiagnostics");
 const { evaluateHttpFindings, evaluateSslFindings } = require("./src/services/diagnosticRules");
+const { lookupDomainComparison } = require("./src/services/domainComparison");
 const { enhancePageHtml } = require("./src/services/pageEnhancer");
 const { siteConfig, renderTemplate } = require("./src/config/siteConfig");
 const { publicRoutes } = require("./src/config/publicRoutes");
@@ -215,7 +216,7 @@ async function handleApi(req, res, url) {
     }
 
     const result = await lookupDomain(domain);
-    sendJson(res, result.ok ? 200 : 400, result);
+    sendJson(res, result.ok ? 200 : result.code === "DNS_LOOKUP_TIMEOUT" ? 504 : 400, result);
     return;
   }
 
@@ -276,7 +277,8 @@ async function handleApi(req, res, url) {
 
   if (url.pathname === "/api/site-check") {
     try {
-      const result = await runSiteDiagnostics(url.searchParams.get("target") || "");
+      const bypassCache = /^(?:1|true)$/i.test(url.searchParams.get("refresh") || "");
+      const result = await runSiteDiagnostics(url.searchParams.get("target") || "", { bypassCache });
       sendJson(res, 200, { ok: true, data: result });
     } catch (error) {
       const clientErrors = new Set(["INVALID_TARGET", "UNSUPPORTED_PROTOCOL", "URL_CREDENTIALS_BLOCKED", "PORT_BLOCKED", "PRIVATE_TARGET"]);
@@ -403,13 +405,20 @@ async function lookupDomain(domain) {
   const ips = [...ipv4, ...ipv6];
 
   if (ips.length === 0 && cname.length === 0) {
+    const primaryStatuses = [records.A.status, records.AAAA.status, records.CNAME.status];
+    if (primaryStatuses.includes("timeout")) {
+      return { ok: false, code: "DNS_LOOKUP_TIMEOUT", message: "域名主要解析记录查询超时，暂无法确认是否存在 A、AAAA 或 CNAME 记录。" };
+    }
+    if (primaryStatuses.includes("error")) {
+      return { ok: false, code: "DNS_LOOKUP_FAILED", message: "域名主要解析记录查询失败，暂无法确认是否存在 A、AAAA 或 CNAME 记录。" };
+    }
     return {
       ok: false,
       message: "暂未查询到该域名的 A、AAAA 或 CNAME 记录，请检查域名是否正确。"
     };
   }
 
-  const ipLocations = await Promise.all(ips.map(async (ip) => {
+  const ipLocationsPromise = Promise.all(ips.map(async (ip) => {
     const result = await lookupIp(ip);
     return {
       ip,
@@ -419,17 +428,23 @@ async function lookupDomain(domain) {
       scopeLabel: result.ok ? result.data.scopeLabel : "未知"
     };
   }));
+  const comparisonPromise = lookupDomainComparison(domain, records, lookupDomainRecord);
 
-  const [httpResult, sslResult] = await Promise.allSettled([
+  const httpAndSslPromise = Promise.allSettled([
     inspectHttpHeaders(`https://${domain}`),
     inspectSslCertificate(domain)
   ]);
+  const [ipLocations, comparison, [httpResult, sslResult]] = await Promise.all([
+    ipLocationsPromise,
+    comparisonPromise,
+    httpAndSslPromise
+  ]);
   const http = httpResult.status === "fulfilled"
     ? { status: "ok", data: summarizeHttpResult(httpResult.value) }
-    : { status: "error", error: publicModuleError(httpResult.reason, "HTTP 检测暂不可用。") };
+    : moduleFailure(httpResult.reason, "HTTP 检测暂不可用。");
   const ssl = sslResult.status === "fulfilled"
     ? { status: "ok", data: summarizeSslResult(sslResult.value) }
-    : { status: "error", error: publicModuleError(sslResult.reason, "SSL 检测暂不可用。") };
+    : moduleFailure(sslResult.reason, "SSL 检测暂不可用。");
 
   return {
     ok: true,
@@ -440,9 +455,9 @@ async function lookupDomain(domain) {
       cname,
       ipLocations,
       records,
+      comparison,
       http,
       ssl,
-      findings: buildDomainFindings(domain, records, http, ssl),
       recordCount: Object.values(records).reduce((count, item) => count + item.values.length, 0)
     }
   };
@@ -455,7 +470,7 @@ async function lookupDomainRecord(domain, type) {
   } catch (error) {
     const noDataCodes = new Set(["ENODATA", "ENOTFOUND", "ENODOMAIN"]);
     return {
-      status: noDataCodes.has(error.code) ? "no_data" : "error",
+      status: noDataCodes.has(error.code) ? "no_data" : error.code === "DNS_LOOKUP_TIMEOUT" ? "timeout" : "error",
       values: [],
       error: error.code || "DNS_LOOKUP_FAILED"
     };
@@ -493,33 +508,10 @@ function publicModuleError(error, fallback) {
   return error?.message || fallback;
 }
 
-function buildDomainFindings(domain, records, http, ssl) {
-  const findings = [];
-  const at = new Date().toISOString();
-  const add = (severity, title, evidence, impact, suggestion) => findings.push({ severity, title, evidence, impact, suggestion, checkedAt: at, confidence: "high" });
-
-  if (records.A.status === "ok" || records.AAAA.status === "ok") {
-    add("normal", "域名存在可用地址记录", `${domain} 返回 ${records.A.values.length} 条 A、${records.AAAA.values.length} 条 AAAA 记录。`, "DNS 层已有地址结果。", "继续结合 HTTP 和 SSL 结果判断网站是否可访问。");
-  } else {
-    add("critical", "未发现 A 或 AAAA 地址记录", "A、AAAA 查询均未返回地址。", "网站可能无法通过域名建立连接。", "确认域名、DNS 托管商和地址记录是否已配置或完成传播。");
-  }
-
-  if (records.CNAME.status === "ok") {
-    add("normal", "域名包含 CNAME 记录", `CNAME 返回 ${records.CNAME.values.map((item) => item.value).join("、") || "记录"}。`, "访问可能还依赖 CNAME 目标的后续解析。", "继续检查 CNAME 目标是否有可用地址和正确的托管配置。");
-  }
-  if (http.status === "ok") {
-    const code = Number(http.data.statusCode);
-    if (code >= 500) add("warning", "HTTPS 返回服务器错误", `HTTPS 最终返回 HTTP ${code}。`, "服务器或上游网关可能无法正常提供页面。", "检查应用日志、反向代理和上游服务状态。");
-    else if (code >= 400) add("warning", "HTTPS 返回客户端错误", `HTTPS 最终返回 HTTP ${code}。`, "当前地址未返回正常页面响应。", "确认路径、访问权限和站点默认虚拟主机配置。");
-    else add("normal", "HTTPS 可以返回响应", `HTTPS 返回 HTTP ${code}，最终地址为 ${http.data.finalUrl || `https://${domain}`}。`, "基础 HTTP 可达性未发现明显异常。", "继续确认页面内容和业务接口是否正常。");
-  }
-  if (ssl.status === "ok") {
-    if (!ssl.data.domainMatches) add("critical", "SSL 证书与域名不匹配", "证书的 CN/SAN 未覆盖当前域名。", "浏览器可能阻止 HTTPS 访问。", "为当前域名配置匹配的证书并检查 SNI/虚拟主机设置。");
-    else if (ssl.data.expiryStatus === "expired" || ssl.data.expiryStatus === "critical") add("warning", "SSL 证书临近或已经过期", `证书剩余 ${ssl.data.remainingDays} 天。`, "证书过期会导致 HTTPS 访问被拦截。", "尽快续期证书，并在部署后重新检查证书链。");
-    else add("normal", "SSL 证书已返回", `证书由 ${ssl.data.issuer} 签发，剩余 ${ssl.data.remainingDays} 天。`, "当前证书基本信息可被检测。", "持续关注有效期、域名匹配和证书链状态。");
-  }
-  if (http.status === "error" && ssl.status === "error") add("warning", "HTTP 与 SSL 摘要均未完成", `${http.error}；${ssl.error}`, "仅凭 DNS 结果无法确认网站是否可访问。", "先检查服务器端口、防火墙、HTTPS 配置和站点进程。");
-  return findings;
+function moduleFailure(error, fallback) {
+  const code = error?.publicCode || error?.code || "MODULE_FAILED";
+  const timeoutCodes = new Set(["REQUEST_TIMEOUT", "DNS_LOOKUP_TIMEOUT", "MODULE_TIMEOUT", "DIAGNOSTIC_TIMEOUT"]);
+  return { status: timeoutCodes.has(code) ? "timeout" : "error", error: publicModuleError(error, fallback), code };
 }
 
 function uniqueRecords(values) {
@@ -632,9 +624,9 @@ async function lookupDnsBundle(domain) {
   }));
   const records = Object.fromEntries(entries);
   const txtValues = records.TXT.records.map((record) => record.value);
-  const spf = explainTxtRecord(txtValues, /^v=spf1\b/i, "SPF");
+  const spf = explainTxtRecord(txtValues, /^v=spf1\b/i, "SPF", records.TXT.status);
   const dmarcRecords = await lookupDnsRecordSafe(`_dmarc.${domain}`, "TXT");
-  const dmarc = explainTxtRecord(dmarcRecords.records.map((record) => record.value), /^v=dmarc1\b/i, "DMARC");
+  const dmarc = explainTxtRecord(dmarcRecords.records.map((record) => record.value), /^v=dmarc1\b/i, "DMARC", dmarcRecords.status);
   return {
     domain,
     type: "ALL",
@@ -652,14 +644,21 @@ async function lookupDnsRecordSafe(domain, type) {
     return { status: "ok", records: await resolveDnsRecords(domain, type) };
   } catch (error) {
     const noData = new Set(["ENODATA", "ENOTFOUND", "ENODOMAIN"]);
-    return { status: noData.has(error.code) ? "no_data" : "error", records: [], error: error.code || "DNS_LOOKUP_FAILED" };
+    return { status: noData.has(error.code) ? "no_data" : error.code === "DNS_LOOKUP_TIMEOUT" ? "timeout" : "error", records: [], error: error.code || "DNS_LOOKUP_FAILED" };
   }
 }
 
-function explainTxtRecord(values, pattern, label) {
+function explainTxtRecord(values, pattern, label, queryStatus = "ok") {
   const match = values.find((value) => pattern.test(value));
+  if (!match && queryStatus === "timeout") {
+    return { configured: null, status: "timeout", value: "", explanation: `${label} 查询超时，暂无法确认是否已配置。` };
+  }
+  if (!match && queryStatus === "error") {
+    return { configured: null, status: "error", value: "", explanation: `${label} 查询失败，暂无法确认是否已配置。` };
+  }
   return {
     configured: Boolean(match),
+    status: match ? "configured" : "not_found",
     value: match || "",
     explanation: match ? `发现 ${label} 记录，可继续核对其策略内容。` : `未发现 ${label} 记录；如该域名发送邮件，请按实际邮件服务商文档配置。`
   };
@@ -699,39 +698,6 @@ function normalizeDomain(value) {
   });
 
   return valid ? asciiDomain : "";
-}
-
-async function handleDynamicIpPage(res, ip) {
-  const result = await lookupIp(ip);
-  fs.readFile(path.join(PUBLIC_DIR, "ip.html"), "utf8", (error, html) => {
-    if (error) {
-      sendStaticPage(res, "404.html", 404);
-      return;
-    }
-
-    const titleIp = result.ok ? result.data.ip : ip;
-    const location = result.ok ? result.data.fullLocation : "暂未查询到";
-    const page = renderTemplate(html, {
-      IP_ADDRESS: escapeHtml(titleIp),
-      IP_LOCATION: escapeHtml(location)
-    });
-
-    res.writeHead(200, {
-      "Content-Type": "text/html; charset=utf-8",
-      "Cache-Control": "public, max-age=300",
-      "X-Content-Type-Options": "nosniff"
-    });
-    res.end(page);
-  });
-}
-
-function escapeHtml(value) {
-  return String(value)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#039;");
 }
 
 function getClientIp(req) {
@@ -862,7 +828,15 @@ function createServer() {
   }
 
   if (url.pathname.startsWith("/ip/")) {
-    sendStaticPage(res, "ip.html", 200, "/tools/ip-lookup");
+    const legacyIp = url.pathname.slice("/ip/".length);
+    let target = "/tools/ip-lookup";
+    try {
+      const decodedIp = decodeURIComponent(legacyIp).trim();
+      if (decodedIp) target += `?ip=${encodeURIComponent(decodedIp)}`;
+    } catch {
+      // Invalid percent-encoding still converges on the canonical IP tool page.
+    }
+    sendRedirect(res, target);
     return;
   }
 

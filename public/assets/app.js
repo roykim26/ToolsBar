@@ -620,17 +620,17 @@ const fields = {
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
-  await queryIp(input.value.trim(), true);
+  await queryIp(input.value.trim());
 });
 
 useMyIpButton.addEventListener("click", async () => {
   if (!currentIp) return;
   input.value = currentIp;
-  await queryIp(currentIp, true);
+  await queryIp(currentIp);
 });
 
 loadCurrentIp();
-loadIpFromPath();
+loadIpFromQuery();
 
 async function loadCurrentIp() {
   try {
@@ -655,15 +655,14 @@ async function loadCurrentIp() {
   }
 }
 
-async function loadIpFromPath() {
-  if (!window.location.pathname.startsWith("/ip/")) return;
-  const ip = decodeURIComponent(window.location.pathname.slice(4));
+async function loadIpFromQuery() {
+  const ip = new URLSearchParams(window.location.search).get("ip")?.trim();
   if (!ip) return;
   input.value = ip;
-  await queryIp(ip, false);
+  await queryIp(ip);
 }
 
-async function queryIp(ip, updateUrl) {
+async function queryIp(ip) {
   setError("");
   resultBox.hidden = true;
 
@@ -689,9 +688,6 @@ async function queryIp(ip, updateUrl) {
 
     renderResult(payload.data);
     trackQueryEvent("success", "ip_lookup");
-    if (updateUrl) {
-      window.history.replaceState(null, "", `/ip/${encodeURIComponent(payload.data.ip)}`);
-    }
   } catch (error) {
     setError("网络异常或服务暂不可用，请稍后再试。");
     trackQueryEvent("error", "ip_lookup");
@@ -720,16 +716,10 @@ function renderResult(data) {
     meta: data.fullLocation,
     badge: data.isp
   });
-  const nextActions = data.scope === "public"
-    ? [
-      { href: "/tools/domain-lookup", label: "查询网站域名解析", description: "继续确认域名对应的 IP 和 CNAME" },
-      { href: "/tools/cidr-calculator", label: "计算 IP 网段", description: "查看当前地址所在网段和可用范围" },
-      { href: "/tools/ssl-certificate", label: "检查网站证书", description: "如果这是网站地址，继续核对 HTTPS 证书" }
-    ]
-    : [
-      { href: "/tools/cidr-calculator", label: "计算 IP 网段", description: "查看当前内网或保留地址的网段范围" },
-      { href: "/articles/public-ip-vs-private-ip", label: "了解公网与内网 IP", description: "区分设备地址和互联网出口地址" }
-    ];
+  const nextActions = window.ToolsBarIpNextActions?.buildNextActions(
+    data,
+    window.ToolsBarIpNextActions.getNavigationContext(window.location.search)
+  ) || [];
   renderResultNextActions(resultBox, nextActions);
   resultBox.hidden = false;
 }
@@ -917,12 +907,15 @@ function renderResultNextActions(container, actions) {
   availableActions.forEach((item) => {
     const link = document.createElement("a");
     link.href = item.href;
+    if (item.trackingId) link.dataset.nextAction = item.trackingId;
     const title = document.createElement("span");
     title.textContent = item.label;
     const description = document.createElement("small");
     description.textContent = item.description || "打开相关工具";
     link.append(title, description);
-    link.addEventListener("click", () => trackToolEvent("next_action_click", item.href));
+    if (!item.trackingId) {
+      link.addEventListener("click", () => trackToolEvent("next_action_click", item.href));
+    }
     list.appendChild(link);
   });
 
@@ -1619,9 +1612,16 @@ function initDnsTool() {
   function renderDnsResult(data) {
     resultTitle.textContent = `${data.domain} 的 ${data.type} 记录`;
     const sourceRecords = data.type === "ALL"
-      ? Object.entries(data.records || {}).flatMap(([type, item]) => (item.records || []).map((record) => ({ ...record, type })))
+      ? Object.entries(data.records || {}).flatMap(([type, item]) => {
+        const records = (item.records || []).map((record) => ({ ...record, type }));
+        if (records.length || !["timeout", "error"].includes(item.status)) return records;
+        return [{ type, value: "-", diagnosticStatus: item.status }];
+      })
       : data.records;
     const rows = sourceRecords.map((record, index) => {
+      if (record.diagnosticStatus) {
+        return { index: index + 1, type: record.type, value: "-", detail: record.diagnosticStatus === "timeout" ? "查询超时，状态未知" : "查询失败，状态未知" };
+      }
       const fields = Object.entries(record)
         .filter(([key, value]) => key !== "value" && key !== "type" && value !== undefined && value !== null && value !== "")
         .map(([key, value]) => `${key}: ${value}`)
@@ -1696,7 +1696,9 @@ function initDomainTool() {
   const title = document.querySelector("#domainResultTitle");
   const tbody = document.querySelector("#domainResultBody");
   const summary = document.querySelector("#domainDiagnosticSummary");
-  const findings = document.querySelector("#domainFindings");
+  const comparisonSection = document.querySelector("#domainWwwComparison");
+  const comparisonGrid = document.querySelector("#domainWwwComparisonGrid");
+  const comparisonExplanation = document.querySelector("#domainWwwComparisonExplanation");
   const copyButton = document.querySelector("#domainCopyButton");
   const clearButton = document.querySelector("#domainClearButton");
   const sampleButton = document.querySelector("#domainSampleButton");
@@ -1718,6 +1720,7 @@ function initDomainTool() {
     setDomainError("");
     resultBox.hidden = true;
     tbody.textContent = "";
+    comparisonSection.hidden = true;
     lastResultText = "";
     updateCopyState();
 
@@ -1821,7 +1824,7 @@ function initDomainTool() {
     for (const row of rows) {
       const tr = document.createElement("tr");
       const ipLink = row.type === "A" || row.type === "AAAA"
-        ? `<a class="result-inline-link" href="/ip/${encodeURIComponent(row.value)}">${escapeText(row.value)}</a>`
+        ? `<a class="result-inline-link" href="/tools/ip-lookup?ip=${encodeURIComponent(row.value)}&source=domain&domain=${encodeURIComponent(data.domain)}">${escapeText(row.value)}</a>`
         : escapeText(row.value);
       tr.innerHTML = `<td>${escapeText(row.type)}</td><td>${ipLink}</td><td>${escapeText(row.detail)}</td>`;
       tbody.appendChild(tr);
@@ -1833,14 +1836,13 @@ function initDomainTool() {
     ].join("\n");
     lastResultText = `${rows.map((row) => `${row.type}: ${row.value} ${row.detail}`).join("\n")}\n${moduleText}`.trim();
     renderDomainDiagnostics(data);
+    renderDomainComparison(data.comparison);
     updateCopyState();
     const primaryIp = rows.find((row) => row.type === "A" || row.type === "AAAA")?.value;
     const nextActions = [
-      primaryIp ? { href: `/ip/${encodeURIComponent(primaryIp)}`, label: "查询主要 IP 归属地", description: `查看 ${primaryIp} 的地区与运营商` } : null,
+      primaryIp ? { href: `/tools/ip-lookup?ip=${encodeURIComponent(primaryIp)}&source=domain&domain=${encodeURIComponent(data.domain)}`, label: "查询主要 IP 归属地", description: `查看 ${primaryIp} 的地区与运营商` } : null,
       { href: `/tools/dns-lookup?domain=${encodeURIComponent(data.domain)}`, label: "查看完整 DNS 记录", description: "继续检查 A、AAAA、CNAME、MX、TXT 等记录" },
-      data.http?.status !== "ok" || data.ssl?.status !== "ok"
-        ? { href: "/tools/site-check", label: "进行网站综合诊断", description: "继续检查 DNS、HTTP/HTTPS、SSL 和安全响应头" }
-        : { href: "/articles/domain-resolves-but-site-unreachable", label: "域名已解析但网站打不开？", description: "按 DNS、HTTPS 和服务状态逐层排查" }
+      { href: "/tools/site-check", label: "进行网站综合诊断", description: "需要跨模块排障时，继续检查 DNS、HTTP/HTTPS、SSL 和安全响应头", trackingId: "site-check" }
     ].filter(Boolean);
     renderResultNextActions(resultBox, nextActions);
     resultBox.hidden = false;
@@ -1848,22 +1850,41 @@ function initDomainTool() {
 
   function renderDomainDiagnostics(data) {
     summary.replaceChildren();
-    findings.replaceChildren();
+    const incompleteDns = Object.entries(data.records || {}).filter(([, item]) => ["timeout", "error"].includes(item.status));
+    const dnsMeta = incompleteDns.length
+      ? `${incompleteDns.map(([type, item]) => `${type} ${item.status === "timeout" ? "超时" : "失败"}`).join("、")}；其他记录保留`
+      : "A / AAAA / CNAME / NS / MX / TXT / SOA";
     for (const item of [
-      { label: "DNS 记录", value: `${data.recordCount} 条`, meta: "A / AAAA / CNAME / NS / MX / TXT / SOA" },
-      { label: "HTTPS", value: data.http?.status === "ok" ? `HTTP ${data.http.data.statusCode}` : "未完成", meta: data.http?.status === "ok" ? `${data.http.data.responseTimeMs} ms` : data.http?.error },
-      { label: "SSL 证书", value: data.ssl?.status === "ok" ? (data.ssl.data.domainMatches ? "域名匹配" : "不匹配") : "未完成", meta: data.ssl?.status === "ok" ? `剩余 ${data.ssl.data.remainingDays} 天` : data.ssl?.error }
+      { label: "DNS 记录", value: `${data.recordCount} 条`, meta: dnsMeta },
+      { label: "HTTPS", value: data.http?.status === "ok" ? `HTTP ${data.http.data.statusCode}` : data.http?.status === "timeout" ? "检测超时" : "未完成", meta: data.http?.status === "ok" ? `${data.http.data.responseTimeMs} ms` : data.http?.error },
+      { label: "SSL 证书", value: data.ssl?.status === "ok" ? (data.ssl.data.domainMatches ? "域名匹配" : "不匹配") : data.ssl?.status === "timeout" ? "检测超时" : "未完成", meta: data.ssl?.status === "ok" ? `剩余 ${data.ssl.data.remainingDays} 天` : data.ssl?.error }
     ]) {
       const card = document.createElement("article");
       card.innerHTML = `<span>${escapeText(item.label)}</span><strong>${escapeText(item.value)}</strong><small>${escapeText(item.meta || "")}</small>`;
       summary.appendChild(card);
     }
-    for (const item of data.findings || []) {
-      const card = document.createElement("article");
-      card.className = `diagnostic-finding severity-${item.severity}`;
-      card.innerHTML = `<h3>${escapeText(item.title)}</h3><p>证据：${escapeText(item.evidence)}</p><p>建议：${escapeText(item.suggestion)}</p>`;
-      findings.appendChild(card);
+  }
+
+  function renderDomainComparison(comparison) {
+    comparisonGrid.replaceChildren();
+    if (!comparison) {
+      comparisonSection.hidden = true;
+      return;
     }
+    for (const item of [comparison.input, comparison.counterpart]) {
+      const card = document.createElement("article");
+      const label = document.createElement("span");
+      const value = document.createElement("strong");
+      const detail = document.createElement("small");
+      label.textContent = item.domain.startsWith("www.") ? "www 域名" : "非 www 域名";
+      value.textContent = item.domain;
+      const records = ["A", "AAAA", "CNAME"].flatMap((type) => item.byType[type].map((record) => `${type} ${record}`));
+      detail.textContent = records.length ? records.join("；") : "本次未返回 A、AAAA 或 CNAME";
+      card.append(label, value, detail);
+      comparisonGrid.appendChild(card);
+    }
+    comparisonExplanation.textContent = comparison.explanation;
+    comparisonSection.hidden = false;
   }
 
   function formatDomainRecord(record) {

@@ -40,6 +40,20 @@ async function run() {
     await assertRedirect(`${alias}/?check=html-trailing`, `${route}?check=html-trailing`);
   }
 
+  await assertRedirect("/ip/8.8.8.8", "/tools/ip-lookup?ip=8.8.8.8");
+  await assertRedirect("/ip/2001%3A4860%3A4860%3A%3A8888", "/tools/ip-lookup?ip=2001%3A4860%3A4860%3A%3A8888");
+  const parameterizedIpPage = await request("/tools/ip-lookup?ip=8.8.8.8");
+  assert(parameterizedIpPage.status === 200, "Parameterized IP tool URL must return 200.");
+  assert(parameterizedIpPage.body.includes(`rel="canonical" href="http://localhost:${port}/tools/ip-lookup"`), "Parameterized IP tool URL must keep the canonical URL free of query parameters.");
+
+  const parameterizedDomainPage = await request("/tools/domain-lookup?domain=example.com");
+  assert(parameterizedDomainPage.status === 200, "Parameterized Domain tool URL must return 200.");
+  assert(parameterizedDomainPage.body.includes(`rel="canonical" href="http://localhost:${port}/tools/domain-lookup"`), "Parameterized Domain tool URL must keep the canonical URL free of query parameters.");
+  for (const competingRoute of ["/domain-ip", "/domain-analysis", "/domain-query"]) {
+    const response = await request(competingRoute);
+    assert(response.status === 404 && !response.headers.location, `Competing Domain route ${competingRoute} must remain unavailable.`);
+  }
+
   const assets = ["/assets/app.js", "/assets/styles.css", "/assets/logo.png"];
   for (const asset of assets) {
     const response = await request(`${asset}/`);
@@ -65,8 +79,12 @@ function assertRedirect(path, expectedLocation) {
 function request(route) {
   return new Promise((resolve, reject) => {
     http.get(`http://localhost:${port}${route}`, (res) => {
-      res.resume();
-      res.on("end", () => resolve({ status: res.statusCode, headers: res.headers }));
+      let body = "";
+      res.setEncoding("utf8");
+      res.on("data", (chunk) => {
+        body += chunk;
+      });
+      res.on("end", () => resolve({ status: res.statusCode, headers: res.headers, body }));
     }).on("error", reject);
   });
 }

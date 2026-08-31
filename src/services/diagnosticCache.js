@@ -13,7 +13,7 @@ class DiagnosticCache {
     }
     this.entries.delete(key);
     this.entries.set(key, entry);
-    return { ...entry.value, cached: true };
+    return { ...entry.value, cached: true, cacheStatus: "hit" };
   }
 
   set(key, value, now = Date.now()) {

@@ -350,7 +350,8 @@ async function run() {
   const ipTool = await request("/tools/ip-lookup");
   if (
     ipTool.status !== 200 ||
-    !ipTool.body.includes("IP 地址归属地查询") ||
+    !ipTool.body.includes("IP 地址查询与归属地查询") ||
+    !ipTool.body.includes("当前公网 IP 或指定 IPv4/IPv6 地址") ||
     !ipTool.body.includes("ipLookupForm") ||
     ipTool.body.includes("{{SITE_NAME}}")
   ) {

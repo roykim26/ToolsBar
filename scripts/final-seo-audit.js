@@ -15,6 +15,8 @@ const {
   getToolsByCategory
 } = require("../src/config/toolsSeo");
 const { getLastModified } = require("../src/config/seoDates");
+const { renderTemplate } = require("../src/config/siteConfig");
+const domainSnapshot = require("./domain-lookup-seo-snapshot.json");
 
 const bingShortDescriptionRoutes = [
   "/tools/ip-lookup",
@@ -92,8 +94,29 @@ async function run() {
     assert(page.body.includes('"@type":"SoftwareApplication"'), `${tool.route} is missing SoftwareApplication schema.`);
     assert(page.body.includes('"@type":"FAQPage"'), `${tool.route} is missing FAQ schema.`);
     assert(page.body.includes('"@type":"BreadcrumbList"'), `${tool.route} is missing Breadcrumb schema.`);
+    if (tool.route === "/tools/ip-lookup") {
+      assert(countOccurrences(page.body, '"@type":"SoftwareApplication"') === 1, "IP tool must expose exactly one SoftwareApplication schema.");
+      assert(countOccurrences(page.body, '"@type":"FAQPage"') === 1, "IP tool must expose exactly one FAQPage schema.");
+      assert(countOccurrences(page.body, 'rel="canonical"') === 1, "IP tool must expose exactly one canonical link.");
+    }
     assert(!page.body.includes("{{SITE_ORIGIN}}") && !page.body.includes("{{SITE_NAME}}"), `${tool.route} has unresolved template placeholders.`);
   }
+
+  const protectedDomainPage = toolPages.find(({ tool }) => tool.route === domainSnapshot.route)?.page;
+  assert(protectedDomainPage?.status === 200, "Protected Domain route is unavailable.");
+  assert(getTagContent(protectedDomainPage.body, "title") === renderTemplate(domainSnapshot.title), "Domain title differs from the approved snapshot.");
+  assert(getMetaDescription(protectedDomainPage.body) === renderTemplate(domainSnapshot.description), "Domain description differs from the approved snapshot.");
+  assert(getTagContent(protectedDomainPage.body, "h1") === domainSnapshot.h1, "Domain H1 differs from the approved snapshot.");
+  assert(protectedDomainPage.body.includes(`rel="canonical" href="${renderTemplate(domainSnapshot.canonical)}"`), "Domain canonical differs from the approved snapshot.");
+  for (const [schemaType, expectedCount] of Object.entries(domainSnapshot.schemaCounts)) {
+    assert(countOccurrences(protectedDomainPage.body, `"@type":"${schemaType}"`) === expectedCount, `Domain ${schemaType} schema count differs from the approved snapshot.`);
+  }
+  assert(publicRoutes.get(domainSnapshot.route) === domainSnapshot.page, "Domain public route differs from the approved snapshot.");
+  for (const forbiddenRoute of domainSnapshot.forbiddenRoutes) {
+    assert(!publicRoutes.has(forbiddenRoute), `Competing Domain route is public: ${forbiddenRoute}.`);
+    assert(!sitemap.body.includes(`<loc>http://localhost:${port}${forbiddenRoute}</loc>`), `Competing Domain route appears in Sitemap: ${forbiddenRoute}.`);
+  }
+  assert(countOccurrences(sitemap.body, `<loc>http://localhost:${port}${domainSnapshot.route}</loc>`) === 1, "Domain canonical must appear exactly once in Sitemap.");
 
   for (const { directoryPage, page } of directoryPages) {
     const categoryTools = directoryPage.route === "/tools" ? toolsSeo : getToolsByCategory(directoryPage.slug);

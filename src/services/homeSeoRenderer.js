@@ -5,8 +5,8 @@ const HOME_SEO_GROUPS = [
     id: "diagnostic",
     title: "网站诊断",
     eyebrow: "核心网络入口",
-    description: "从综合诊断开始，再按 DNS、域名、HTTP、SSL 和 IP 模块逐项核对。",
-    tools: ["site-check", "dns-lookup", "domain-lookup", "http-headers", "ssl-certificate", "ip-lookup"]
+    description: "从综合诊断开始，再按 IP、域名、DNS、SSL 和 HTTP 模块逐项核对。",
+    tools: ["site-check", "ip-lookup", "domain-lookup", "dns-lookup", "ssl-certificate", "http-headers"]
   },
   {
     id: "network",

@@ -13,10 +13,15 @@ const CURRENT_TOOL_ROUTES = new Set([
   "/tools/ssl-certificate"
 ]);
 
+const TOOL_DATE_OVERRIDES = new Map([
+  ["/tools/ip-lookup", "2026-08-30"],
+  ["/tools/domain-lookup", "2026-08-31"]
+]);
+
 const STATIC_ROUTE_DATES = {
-  "/": CURRENT_CONTENT_DATE,
+  "/": "2026-08-31",
   "/articles": CURRENT_CONTENT_DATE,
-  "/privacy": CURRENT_CONTENT_DATE,
+  "/privacy": "2026-08-31",
   "/topics/domain-dns": CURRENT_CONTENT_DATE,
   "/topics/developer-debug": CURRENT_CONTENT_DATE,
   "/topics/website-operations": CURRENT_CONTENT_DATE,
@@ -28,7 +33,7 @@ const ARTICLE_DATES = new Map(
 );
 
 const TOOL_DATES = new Map(
-  toolsSeo.map((tool) => [tool.route, CURRENT_TOOL_ROUTES.has(tool.route) ? CURRENT_CONTENT_DATE : BASE_CONTENT_DATE])
+  toolsSeo.map((tool) => [tool.route, TOOL_DATE_OVERRIDES.get(tool.route) || (CURRENT_TOOL_ROUTES.has(tool.route) ? CURRENT_CONTENT_DATE : BASE_CONTENT_DATE)])
 );
 
 function getLastModified(route) {

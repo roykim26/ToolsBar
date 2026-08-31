@@ -7,6 +7,7 @@
   let firstSuccessfulTool = null;
   let secondToolTracked = false;
   const copyClicks = new WeakSet();
+  const activeDiagnostics = new Map();
 
   function getToolSlug(pathname) {
     const normalizedPath = String(pathname || "");
@@ -76,7 +77,7 @@
         return;
       }
       if (!secondToolTracked && firstSuccessfulTool !== toolSlug) {
-        track("second_tool_use", { operation: toolSlug });
+        track("second_tool_use", { operation: `${firstSuccessfulTool}_to_${toolSlug}` });
         sessionStorage.setItem("tHubSecondToolTracked", "1");
         secondToolTracked = true;
       }
@@ -88,6 +89,11 @@
   function trackCrossContentNavigation(event) {
     const link = event.target.closest?.("a[href]");
     if (!link) return;
+    const nextAction = String(link.dataset.nextAction || "");
+    if (["ip-lookup", "domain-lookup"].includes(toolSlug) && /^[a-z0-9-]{1,40}$/.test(nextAction)) {
+      track("related_tool_click", { operation: nextAction });
+      return;
+    }
     let target;
     try {
       target = new URL(link.href, window.location.origin);
@@ -108,6 +114,29 @@
     if (!button || !/copy/i.test(button.id || "")) return;
     copyClicks.add(button);
     track("result_copy", { operation: button.id });
+  }
+
+  function startDiagnostic(operation = "diagnostic") {
+    const safeOperation = sanitizeDetails({ operation }).operation || "diagnostic";
+    const active = activeDiagnostics.get(safeOperation);
+    if (active) return active;
+
+    let finished = false;
+    const lifecycle = Object.freeze({
+      complete(status = "complete", errorType = "") {
+        if (finished) return false;
+        if (!["complete", "partial", "error"].includes(status)) {
+          throw new TypeError(`Unsupported diagnostic status: ${status}.`);
+        }
+        finished = true;
+        activeDiagnostics.delete(safeOperation);
+        track("diagnostic_complete", { operation: status, status, errorType });
+        return true;
+      }
+    });
+    activeDiagnostics.set(safeOperation, lifecycle);
+    track("diagnostic_start", { operation: safeOperation, status: "started" });
+    return lifecycle;
   }
 
   function initTool(config = {}) {
@@ -151,6 +180,7 @@
       slug,
       run,
       runQuery,
+      startDiagnostic,
       trackQueryEvent: (status, operation = "lookup") => trackQueryEvent(status, operation),
       trackCopy: (operation = "") => {
         const button = document.activeElement;

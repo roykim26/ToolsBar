@@ -1,5 +1,6 @@
 const fs = require("node:fs");
 const path = require("node:path");
+const vm = require("node:vm");
 const {
   publicError,
   resolvePublicHost,
@@ -15,6 +16,7 @@ const {
   serializeCertificateChain
 } = require("../src/services/sslCertificateInspector");
 const { lookupIp, lookupReverseDns } = require("../src/services/ipLookup");
+const { buildNextActions, getNavigationContext } = require("../public/assets/ip-next-actions");
 const cidr = require("../public/assets/cidr-calculator-engine");
 const { evaluateSslFindings } = require("../src/services/diagnosticRules");
 const { toolsSeo } = require("../src/config/toolsSeo");
@@ -32,6 +34,8 @@ async function run() {
   assert(sslFindings.every((item) => item.checkedAt === "2026-08-28T00:00:00.000Z" && item.evidence && item.suggestion), "SSL diagnostic findings must include evidence and suggestions.");
   checkTargetPolicy();
   await checkIpLookup();
+  checkIpNextActions();
+  checkIpNextActionTracking();
   await checkSslInspector();
   checkCidrCalculator();
   await checkFailureStability();
@@ -58,6 +62,81 @@ async function checkIpLookup() {
   assert(privateIpv6.ok && privateIpv6.data.type === "IPv6", "Private IPv6 lookup should return a typed result.");
   assert(privateIpv6.data.scope === "non-public" && privateIpv6.data.reverseDnsStatus === "not_applicable", "Private IPv6 scope was not explained.");
   assert(privateIpv6.data.scopeLabel === "内网或保留地址", "Private IPv6 scope label is incorrect.");
+}
+
+function checkIpNextActions() {
+  const publicIpv4 = buildNextActions({ scope: "public", type: "IPv4", reverseDnsStatus: "ok" });
+  assertActionIds(publicIpv4, ["reverse-dns-guide", "domain-lookup", "dns-lookup"], "Public IPv4");
+  assert(publicIpv4.find((item) => item.trackingId === "reverse-dns-guide").description.includes("PTR"), "Public IPv4 Reverse DNS evidence is missing.");
+
+  const domainContext = getNavigationContext("?ip=8.8.8.8&source=domain&domain=Example.COM");
+  assert(domainContext.fromDomain && domainContext.domain === "example.com", "Domain-source context was not normalized.");
+  const fromDomain = buildNextActions({ scope: "public", type: "IPv4", reverseDnsStatus: "not_found" }, domainContext);
+  assert(fromDomain[0].trackingId === "return-domain-lookup" && fromDomain[0].href === "/tools/domain-lookup?domain=example.com", "Domain-source return path is missing.");
+
+  const publicIpv6 = buildNextActions({ scope: "public", type: "IPv6" });
+  assertActionIds(publicIpv6, ["ipv6-reachability-guide", "dns-lookup"], "Public IPv6");
+  assert(publicIpv6.every((item) => !item.href.includes("cidr-calculator")), "IPv6 must not be sent to the IPv4-only CIDR calculator.");
+
+  const privateIp = buildNextActions({ scope: "non-public", type: "IPv4" });
+  assertActionIds(privateIp, ["view-current-public-ip", "public-private-ip-guide"], "Non-public IP");
+  assert(privateIp[0].href === "/tools/ip-lookup#current-ip" && privateIp[0].description.includes("不代表当前网络的公网出口地址"), "Non-public IP explanation or current public IP path is missing.");
+
+  const allActions = [...publicIpv4, ...fromDomain, ...publicIpv6, ...privateIp];
+  assert(allActions.every((item) => /^[a-z0-9-]{1,40}$/.test(item.trackingId)), "IP next actions require sanitized stable tracking IDs.");
+  assert(allActions.every((item) => !/(?:VPN|CDN|Proxy|云厂商)/i.test(`${item.label} ${item.description}`)), "IP next actions must not assert unverified network attributes.");
+  const invalidContext = getNavigationContext("?source=domain&domain=%3Cscript%3E");
+  assert(!invalidContext.fromDomain && invalidContext.domain === "", "Invalid Domain-source context must be discarded.");
+}
+
+function assertActionIds(actions, expected, label) {
+  const actual = actions.map((item) => item.trackingId);
+  assert(JSON.stringify(actual) === JSON.stringify(expected), `${label} next actions differ: ${actual.join(", ")}.`);
+  assert(new Set(actual).size === actual.length, `${label} next actions must have unique tracking IDs.`);
+}
+
+function checkIpNextActionTracking() {
+  assertNextActionTrackedOnce("ip-lookup", "dns-lookup", "https://toolsbar.cn/tools/dns-lookup?domain=private.example");
+  assertNextActionTrackedOnce("domain-lookup", "site-check", "https://toolsbar.cn/tools/site-check");
+}
+
+function assertNextActionTrackedOnce(toolSlug, operation, href) {
+  const clickListeners = [];
+  const analytics = [];
+  const runtimeSource = fs.readFileSync(path.join(root, "public", "assets", "tool-runtime.js"), "utf8");
+  const window = {
+    location: { pathname: `/tools/${toolSlug}`, origin: "https://toolsbar.cn" },
+    _hmt: analytics,
+    dispatchEvent() {}
+  };
+  const document = {
+    activeElement: null,
+    readyState: "complete",
+    addEventListener(type, listener) {
+      if (type === "click") clickListeners.push(listener);
+    }
+  };
+  const sessionStorage = {
+    getItem() { return null; },
+    setItem() {}
+  };
+  vm.runInNewContext(runtimeSource, {
+    CustomEvent: function CustomEvent(type, init) { this.type = type; this.detail = init?.detail; },
+    URL,
+    document,
+    sessionStorage,
+    window
+  });
+
+  const link = {
+    dataset: { nextAction: operation },
+    href
+  };
+  const event = { target: { closest: (selector) => selector === "a[href]" ? link : null } };
+  clickListeners.forEach((listener) => listener(event));
+  const clicks = analytics.filter((item) => item[0] === "_trackEvent" && item[2] === "related_tool_click");
+  assert(clicks.length === 1, `${toolSlug} next action must be counted once, received ${clicks.length}.`);
+  assert(clicks[0][4] === operation && !JSON.stringify(clicks[0]).includes("private.example"), `${toolSlug} next-action analytics must contain only the sanitized action ID.`);
 }
 
 function checkTargetPolicy() {
@@ -232,10 +311,23 @@ async function checkFailureStability() {
 
 function checkIntegrationSources() {
   const serverSource = fs.readFileSync(path.join(root, "server.js"), "utf8");
+  const appSource = fs.readFileSync(path.join(root, "public", "assets", "app.js"), "utf8");
+  const runtimeSource = fs.readFileSync(path.join(root, "public", "assets", "tool-runtime.js"), "utf8");
+  const ipPageSource = fs.readFileSync(path.join(root, "public", "ip.html"), "utf8");
   const pm2Source = fs.readFileSync(path.join(root, "ecosystem.config.cjs"), "utf8");
   assert(serverSource.includes('url.pathname === "/api/ssl-certificate"'), "SSL API route is missing.");
   assert(serverSource.includes("query strings, request headers, and request bodies"), "API log privacy guard is missing.");
   assert(!serverSource.includes("logError(error, { path: url.pathname, clientIp"), "API error logs must not include client IP or query values.");
+  assert(serverSource.includes('url.pathname.startsWith("/ip/")') && serverSource.includes('sendRedirect(res, target)'), "Legacy IP result paths must redirect to the canonical tool.");
+  assert(appSource.includes('new URLSearchParams(window.location.search).get("ip")'), "IP tool must load transferred IP values from the canonical query URL.");
+  assert(!appSource.includes('window.history.replaceState(null, "", `/ip/'), "IP queries must not rewrite the browser URL to a crawlable result path.");
+  assert(!appSource.includes('href="/ip/'), "Internal links must not create legacy IP result paths.");
+  assert(appSource.includes("source=domain&domain="), "Domain-to-IP links must retain their return context.");
+  assert(ipPageSource.includes('id="current-ip"') && ipPageSource.includes('/assets/ip-next-actions.js'), "IP current-address anchor or next-action script is missing.");
+  assert(runtimeSource.includes('["ip-lookup", "domain-lookup"].includes(toolSlug)') && runtimeSource.includes('track("related_tool_click", { operation: nextAction })'), "Tracked result actions must use the shared related-tool event.");
+  assert(appSource.includes("if (!item.trackingId)"), "Tracked IP next actions must not also emit the legacy click event.");
+  assert(appSource.includes('trackingId: "site-check"') && !appSource.includes("data.findings"), "Domain must hand off to Site Check without rendering full diagnostic findings.");
+  assert(!serverSource.includes("buildDomainFindings"), "Domain API must not duplicate Site Check diagnostic rules.");
   assert(pm2Source.includes('exec_mode: "fork"') && pm2Source.includes('max_memory_restart: "512M"'), "PM2 stability settings are incomplete.");
 
   const releaseTools = ["http-headers", "http-status-code", "ssl-certificate", "cidr-calculator"];

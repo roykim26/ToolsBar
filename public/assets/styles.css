@@ -1192,6 +1192,7 @@ input:focus, .select-field:focus { border-color: var(--brand); box-shadow: 0 0 0
 .featured-grid-v3 { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 13px; }
 .featured-grid-v3 .featured-card { grid-column: span 2; min-height: 210px; padding: 18px; }
 .featured-grid-v3 .featured-card-primary { grid-column: span 4; color: #fff; background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 56%, #1689a3 100%); border: 0; box-shadow: 0 18px 45px rgba(37, 99, 235, 0.24); }
+.featured-grid-network .featured-card { grid-column: span 4; }
 .featured-grid-v3 .featured-card-primary .tool-badge { color: #fff; background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.2); }
 .featured-grid-v3 .featured-card-primary p { color: rgba(255,255,255,.78); }
 .featured-grid-v3 .featured-card-primary em { margin-top: auto; color: #fff; font-size: 13px; font-style: normal; font-weight: 800; }

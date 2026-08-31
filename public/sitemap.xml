@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>{{SITE_ORIGIN}}/</loc>
-    <lastmod>2026-08-28</lastmod>
+    <lastmod>2026-08-31</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/articles</loc>
@@ -10,7 +10,7 @@
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/privacy</loc>
-    <lastmod>2026-08-28</lastmod>
+    <lastmod>2026-08-31</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/disclaimer</loc>
@@ -42,11 +42,11 @@
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/tools/ip-lookup</loc>
-    <lastmod>2026-08-28</lastmod>
+    <lastmod>2026-08-30</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/tools/domain-lookup</loc>
-    <lastmod>2026-08-28</lastmod>
+    <lastmod>2026-08-31</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/tools/dns-lookup</loc>

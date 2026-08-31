@@ -40,14 +40,21 @@ function evaluateDiagnostic(modules, checkedAt) {
   if (!dns) {
     findings.push(finding({ severity: "critical", title: "DNS 无法完成检测", evidence: modules.dns?.error || "DNS 模块未返回结果", impact: "无法确认域名是否指向公开地址。", suggestion: "检查域名拼写、DNS 托管和解析记录。", relatedRoute: "/tools/dns-lookup", checkedAt: at, confidence: "medium" }));
   } else {
+    const addressStatuses = [dns.statuses?.A, dns.statuses?.AAAA];
+    const addressCheckIncomplete = addressStatuses.some((status) => status === "timeout" || status === "error" || status === "failed");
     if (!dns.records.A?.length && !dns.records.AAAA?.length) {
-      findings.push(finding({ severity: "critical", title: "域名没有 A 或 AAAA 记录", evidence: "A 与 AAAA 查询均未返回记录。", impact: "网站通常无法通过域名访问。", suggestion: "确认 DNS 中存在正确的 A 或 AAAA 记录。", relatedRoute: "/tools/dns-lookup", checkedAt: at }));
+      findings.push(addressCheckIncomplete
+        ? finding({ severity: "warning", title: "DNS 地址记录未完成检测", evidence: `A：${dns.statuses?.A || "未知"}；AAAA：${dns.statuses?.AAAA || "未知"}。`, impact: "暂时无法确认域名是否存在可用的 A 或 AAAA 记录。", suggestion: "稍后重试 DNS 查询，不要把超时或失败当作无记录。", relatedRoute: "/tools/dns-lookup", checkedAt: at, confidence: "medium" })
+        : finding({ severity: "critical", title: "域名没有 A 或 AAAA 记录", evidence: "A 与 AAAA 查询均未返回记录。", impact: "网站通常无法通过域名访问。", suggestion: "确认 DNS 中存在正确的 A 或 AAAA 记录。", relatedRoute: "/tools/dns-lookup", checkedAt: at }));
     }
-    if (!dns.records.AAAA?.length) {
+    if (!dns.records.AAAA?.length && !["timeout", "error", "failed"].includes(dns.statuses?.AAAA)) {
       findings.push(finding({ severity: "reminder", title: "未发现 IPv6 地址", evidence: "AAAA 查询未返回记录。", impact: "IPv6 用户无法直接使用 IPv6 访问。", suggestion: "如果业务需要 IPv6，配置并验证 AAAA 记录。", relatedRoute: "/tools/dns-lookup", checkedAt: at, confidence: "high" }));
     }
     if (!dns.mail.dmarc) {
-      findings.push(finding({ severity: "reminder", title: "未发现 DMARC 记录", evidence: "_dmarc 子域 TXT 查询未发现 v=DMARC1 记录。", impact: "邮件域名缺少一层反欺诈策略。", suggestion: "如该域名发送邮件，补充 SPF、DKIM 和 DMARC，并先观察报告。", relatedRoute: "/tools/dns-lookup", checkedAt: at, confidence: "high" }));
+      const dmarcIncomplete = ["timeout", "error", "failed"].includes(dns.statuses?.DMARC);
+      findings.push(dmarcIncomplete
+        ? finding({ severity: "reminder", title: "DMARC 记录未完成检测", evidence: `_dmarc TXT 查询状态：${dns.statuses.DMARC}。`, impact: "暂时无法确认该域名是否配置 DMARC。", suggestion: "稍后重试，不要把查询超时或失败当作未配置。", relatedRoute: "/tools/dns-lookup", checkedAt: at, confidence: "medium" })
+        : finding({ severity: "reminder", title: "未发现 DMARC 记录", evidence: "_dmarc 子域 TXT 查询未发现 v=DMARC1 记录。", impact: "邮件域名缺少一层反欺诈策略。", suggestion: "如该域名发送邮件，补充 SPF、DKIM 和 DMARC，并先观察报告。", relatedRoute: "/tools/dns-lookup", checkedAt: at, confidence: "high" }));
     }
   }
 

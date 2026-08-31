@@ -40,7 +40,7 @@ assert(fs.existsSync(formatterUtilsPath), "Missing formatter shared utilities.")
 assert(appSource.includes("const TOOL_GROUPS = window.TOOL_GROUPS || [];"), "Client tool catalog must come from the server-injected catalog.");
 assert(runtimeSource.includes('["_trackEvent", "tool_query", status, toolSlug, 1]'), "Query events must use the shared Baidu event schema.");
 assert(runtimeSource.includes("runQuery"), "Tool runtime must expose query outcome tracking.");
-for (const action of ["tool_view", "tool_submit", "tool_success", "tool_error", "result_copy", "related_tool_click", "second_tool_use", "article_from_tool", "tool_from_article"]) {
+for (const action of ["tool_view", "tool_submit", "tool_success", "tool_error", "result_copy", "related_tool_click", "second_tool_use", "diagnostic_start", "diagnostic_complete", "article_from_tool", "tool_from_article"]) {
   assert(runtimeSource.includes(`\"${action}\"`), `Canonical ${action} tracking is missing.`);
 }
 assert(runtimeSource.includes("tHubFirstSuccessfulTool") && runtimeSource.includes("tHubSecondToolTracked"), "Anonymous second-tool session tracking is missing.");
