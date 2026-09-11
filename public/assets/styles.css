@@ -82,6 +82,9 @@ button:disabled:not(.is-generating) { cursor: not-allowed; }
 .secondary-button { min-width: 118px; min-height: 42px; color: var(--brand); background: #fff; border: 1px solid #b8d6d4; }
 .secondary-button:hover { color: #fff; background: var(--brand); }
 .result-panel { margin-top: 20px; padding: 20px; background: linear-gradient(180deg, #ffffff 0%, #f8fbfd 100%); border: 1px solid var(--line); border-radius: 8px; }
+.result-promotion { width: min(1200px, calc(100% - 40px)); margin: 0 auto 30px; }
+.result-promotion a { display: block; line-height: 0; }
+.result-promotion img { display: block; width: 100%; height: auto; }
 .result-title { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; font-size: 18px; }
 .status-dot { width: 10px; height: 10px; background: var(--success); border-radius: 50%; }
 .highlight-summary-card { display: grid; grid-template-columns: auto minmax(170px, auto) minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 72px; margin-bottom: 14px; padding: 14px 16px; border: 1px solid #cfe5df; border-left: 5px solid var(--success); border-radius: 8px; background: linear-gradient(90deg, #eaf8f2 0%, #f8fcfb 100%); }

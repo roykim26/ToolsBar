@@ -595,6 +595,7 @@ const form = document.querySelector("#ipLookupForm");
 if (!form) return;
 const input = document.querySelector("#ipInput");
 const resultBox = document.querySelector("#resultBox");
+const resultPromotion = document.querySelector("#ipResultPromotion");
 const errorBox = document.querySelector("#errorBox");
 const button = form.querySelector("button");
 const myIpValue = document.querySelector("#myIpValue");
@@ -665,6 +666,7 @@ async function loadIpFromQuery() {
 async function queryIp(ip) {
   setError("");
   resultBox.hidden = true;
+  if (resultPromotion) resultPromotion.hidden = true;
 
   if (!ip) {
     setError("请输入要查询的 IP 地址。");
@@ -722,6 +724,7 @@ function renderResult(data) {
   ) || [];
   renderResultNextActions(resultBox, nextActions);
   resultBox.hidden = false;
+  if (resultPromotion) resultPromotion.hidden = false;
 }
 
 function renderReverseDns(data) {
@@ -1692,6 +1695,7 @@ function initDomainTool() {
 
   const input = document.querySelector("#domainInput");
   const resultBox = document.querySelector("#domainResultBox");
+  const resultPromotion = document.querySelector("#domainResultPromotion");
   const errorBox = document.querySelector("#domainErrorBox");
   const title = document.querySelector("#domainResultTitle");
   const tbody = document.querySelector("#domainResultBody");
@@ -1719,6 +1723,7 @@ function initDomainTool() {
     const domain = input.value.trim();
     setDomainError("");
     resultBox.hidden = true;
+    if (resultPromotion) resultPromotion.hidden = true;
     tbody.textContent = "";
     comparisonSection.hidden = true;
     lastResultText = "";
@@ -1777,6 +1782,7 @@ function initDomainTool() {
     lastResultText = "";
     updateCopyState();
     resultBox.hidden = true;
+    if (resultPromotion) resultPromotion.hidden = true;
     setDomainError("");
     input.focus();
   }
@@ -1846,6 +1852,7 @@ function initDomainTool() {
     ].filter(Boolean);
     renderResultNextActions(resultBox, nextActions);
     resultBox.hidden = false;
+    if (resultPromotion) resultPromotion.hidden = false;
   }
 
   function renderDomainDiagnostics(data) {

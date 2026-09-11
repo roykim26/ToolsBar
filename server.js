@@ -860,6 +860,11 @@ function createServer() {
     return;
   }
 
+  if (url.pathname === "/assets/banner/1200_90.png") {
+    sendFile(res, path.join(__dirname, "docs", "banner", "1200_90.png"), "public, max-age=86400");
+    return;
+  }
+
   if (vendorAssets.has(url.pathname)) {
     sendFile(res, vendorAssets.get(url.pathname), "public, max-age=31536000, immutable");
     return;
