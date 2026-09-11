@@ -6,7 +6,7 @@ const {
   getToolDirectoryPageByRoute,
   getToolBySlug
 } = require("../src/config/toolsSeo");
-const { articles } = require("../src/content/articles");
+const { articles, getArticlesForTool } = require("../src/content/articles");
 const { publicRoutes } = require("../src/config/publicRoutes");
 const domainSnapshot = require("./domain-lookup-seo-snapshot.json");
 
@@ -87,10 +87,14 @@ for (const slug of ["site-check", "ip-lookup", "domain-lookup", "dns-lookup", "h
 assert(!toolsSeo.some((tool) => tool.features.some((feature) => /免费使用|无需注册|支持现代浏览器/.test(feature))), "Generic feature copy must not be injected into tool SEO data.");
 
 const ipTool = getToolBySlug("ip-lookup");
-assert(ipTool.seo.title === "IP地址查询 - IP归属地、运营商及 IPv4/IPv6 查询 | {{SITE_NAME}}", "IP tool title does not match the approved intent map.");
-assert(ipTool.seo.h1 === "IP 地址查询与归属地查询", "IP tool H1 must cover address and location lookup without keyword stuffing.");
-assert(ipTool.seo.description.includes("当前公网 IP 或指定 IPv4/IPv6 地址"), "IP tool description must cover both current and specified IP lookup.");
+assert(ipTool.seo.title === "IP地址查询 - 我的IP与IP归属地查询 | {{SITE_NAME}}", "IP tool title does not match the approved dual-intent map.");
+assert(ipTool.seo.h1 === "IP地址查询", "IP tool H1 must preserve the primary IP lookup intent.");
+assert(ipTool.seo.description.includes("当前公网 IP") && ipTool.seo.description.includes("任意 IPv4/IPv6 地址") && ipTool.seo.description.includes("仅供参考"), "IP tool description must cover both current and specified IP lookup without overstating location accuracy.");
 assert(!Array.from(publicRoutes.keys()).some((route) => /^\/(?:ip-query|ip-address|ip-location|ip-lookup-cn)(?:\/|$)/.test(route)), "A competing IP keyword route was added.");
+assert(
+  JSON.stringify(getArticlesForTool("/tools/ip-lookup", 3).map((article) => article.slug)) === JSON.stringify(["ip-address-lookup-results-guide", "public-ip-vs-private-ip", "reverse-dns-ptr-guide"]),
+  "IP tool must prioritize the selected result, scope, and Reverse DNS guides."
+);
 
 const domainTool = getToolBySlug("domain-lookup");
 assert(domainTool.seo.title === domainSnapshot.title, "Domain title changed from the protected SEO baseline.");

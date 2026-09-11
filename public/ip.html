@@ -3,8 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>IP地址查询 - IP归属地、运营商及 IPv4/IPv6 查询 | {{SITE_NAME}}</title>
-    <meta name="description" content="查询当前公网 IP 或指定 IPv4/IPv6 地址，查看 IP 类型、公网或非公网判断、国家、省市、运营商、Reverse DNS、数据来源与更新时间。IP 归属地仅供参考，不能用于精确定位。" />
+    <title>IP地址查询 - 我的IP与IP归属地查询 | {{SITE_NAME}}</title>
+    <meta name="description" content="打开页面即可查看当前公网 IP、网络归属地区与运营商，也可查询任意 IPv4/IPv6 地址的归属地、IP 类型和网络范围。查询结果反映网络出口或资源归属，仅供参考。" />
     <meta name="keywords" content="IP地址查询,IP归属地查询,我的IP,IPv4查询,IPv6查询,运营商查询,{{SITE_NAME}}" />
     <meta name="robots" content="index,follow" />
     <link rel="canonical" href="{{SITE_ORIGIN}}/tools/ip-lookup" />
@@ -57,27 +57,57 @@
         <div class="section hero-shell">
           <div class="hero-title">
             <p class="eyebrow">网络查询工具</p>
-            <h1>IP 地址查询与归属地查询</h1>
+            <h1>IP地址查询</h1>
             <p>直接查看当前公网 IP，或查询指定 IPv4/IPv6 地址的类型、归属地、运营商和 Reverse DNS。</p>
           </div>
           <section class="tool-panel" aria-label="IP 地址查询与归属地查询">
+            <section id="current-ip" class="my-ip-card" aria-label="当前公网 IP">
+              <div>
+                <span class="mini-label">你的公网 IP</span>
+                <strong id="myIpValue">正在获取...</strong>
+                <p id="myIpLocation">正在识别当前访问 IP 的归属地。</p>
+                <p id="myIpMeta" class="my-ip-meta" hidden></p>
+              </div>
+              <div class="my-ip-actions">
+                <button id="currentIpCopyButton" class="secondary-button" type="button" disabled>复制 IP</button>
+                <button id="useMyIpButton" class="secondary-button" type="button" disabled>查询此 IP</button>
+              </div>
+            </section>
             <form id="ipLookupForm" class="lookup-form">
-              <label for="ipInput">查询指定 IP 地址</label>
+              <label for="ipInput">查询其他 IP 地址</label>
               <div class="search-row"><input id="ipInput" name="ip" type="text" inputmode="url" placeholder="请输入 IP 地址，例如：39.156.66.10" autocomplete="off" /><button type="submit">查询</button></div>
               <p class="form-tip">查询结果仅供参考，部分 IP 可能无法精确到区县。</p>
             </form>
             <div class="tool-local-actions"><button class="tool-favorite-button" type="button" data-favorite-tool="/tools/ip-lookup" data-favorite-label=" IP 查询工具" aria-pressed="false">收藏 IP 查询工具</button><span>收藏仅保存在当前浏览器，不会上传查询内容。</span></div>
 
-            <section id="current-ip" class="my-ip-card" aria-label="当前本机 IP">
-              <div><span class="mini-label">当前本机 IP</span><strong id="myIpValue">正在获取...</strong><p id="myIpLocation">正在识别当前访问 IP 的归属地。</p></div>
-              <button id="useMyIpButton" class="secondary-button" type="button" disabled>查询本机IP</button>
-            </section>
-
             <div id="resultBox" class="result-panel" hidden>
               <div class="result-title"><span class="status-dot" aria-hidden="true"></span><strong>查询结果</strong></div>
-              <dl class="result-list">
-                <div class="result-full"><dt>IP地址</dt><dd id="resultIp">-</dd></div><div class="result-full"><dt>地址类型</dt><dd id="resultType">-</dd></div><div class="result-full"><dt>网络范围</dt><dd id="resultScope">-</dd></div><div class="result-full"><dt>归属地</dt><dd id="resultLocation">-</dd></div><div><dt>国家</dt><dd id="resultCountry">-</dd></div><div><dt>省份</dt><dd id="resultProvince">-</dd></div><div><dt>城市</dt><dd id="resultCity">-</dd></div><div><dt>区县</dt><dd id="resultDistrict">-</dd></div><div><dt>运营商</dt><dd id="resultIsp">-</dd></div><div><dt>反向 DNS</dt><dd id="resultReverseDns">-</dd></div><div><dt>数据更新时间</dt><dd id="resultUpdatedAt">-</dd></div><div><dt>参考来源</dt><dd id="resultSource">-</dd></div>
-              </dl>
+              <section class="result-facts" aria-labelledby="ipResultFactsTitle">
+                <h2 id="ipResultFactsTitle" class="result-section-title">核心结果</h2>
+                <dl class="result-list result-fact-list">
+                  <div class="result-full"><dt>IP地址</dt><dd id="resultIp">-</dd></div>
+                  <div><dt>地址类型</dt><dd id="resultType">-</dd></div>
+                  <div><dt>网络范围</dt><dd id="resultScope">-</dd></div>
+                  <div class="result-full"><dt>归属地</dt><dd id="resultLocation">-</dd></div>
+                  <div class="result-full"><dt>运营商</dt><dd id="resultIsp">-</dd></div>
+                </dl>
+              </section>
+              <section class="result-details" aria-labelledby="ipResultDetailsTitle">
+                <h2 id="ipResultDetailsTitle" class="result-section-title">详细信息</h2>
+                <dl class="result-list">
+                  <div><dt>国家</dt><dd id="resultCountry">-</dd></div>
+                  <div><dt>省份</dt><dd id="resultProvince">-</dd></div>
+                  <div><dt>城市</dt><dd id="resultCity">-</dd></div>
+                  <div><dt>区县</dt><dd id="resultDistrict">-</dd></div>
+                  <div class="result-full"><dt>反向 DNS</dt><dd id="resultReverseDns">-</dd></div>
+                  <div><dt>数据更新时间</dt><dd id="resultUpdatedAt">-</dd></div>
+                  <div><dt>参考来源</dt><dd id="resultSource">-</dd></div>
+                </dl>
+              </section>
+              <section id="resultExplanation" class="result-explanation" aria-labelledby="ipResultExplanationTitle" hidden>
+                <h2 id="ipResultExplanationTitle" class="result-section-title">结果说明</h2>
+                <p id="resultExplanationText"></p>
+              </section>
             </div>
             <p id="errorBox" class="error-box" hidden></p>
           </section>
@@ -126,18 +156,17 @@
         </div>
       </section>
 
-      <section id="faq" class="section faq-section"><div class="section-title"><p class="eyebrow">常见问题</p><h2>关于 IP 地址归属地查询</h2></div><div class="faq-list">
-        <details open><summary>IP 归属地查询准确吗？</summary><p>IP 归属地通常可以定位到国家、省份或城市，但区县级精度受地址分配和更新情况影响较大，结果适合作为大致参考。</p></details>
-        <details><summary>为什么查询结果不是我的真实位置？</summary><p>你访问互联网时可能经过运营商出口、公司网关、云服务节点、代理或 VPN，查询到的通常是网络出口位置，而不是设备的精确位置。</p></details>
-        <details><summary>打开页面显示的本机 IP 是什么？</summary><p>本机 IP 指当前网络访问本站时使用的公网出口 IP。切换 Wi-Fi、手机热点或代理后，这个地址可能会变化。</p></details>
-        <details><summary>内网 IP 可以查询归属地吗？</summary><p>内网 IP 只在局域网内使用，例如 10.x.x.x、192.168.x.x、172.16.x.x 到 172.31.x.x。它们不是公网出口地址，无法查询真实互联网归属地。</p></details>
-        <details><summary>为什么同一个 IP 查询结果会变化？</summary><p>IP 地址段可能被运营商重新分配，云服务商、CDN 和代理网络也可能动态调度节点，所以同一个 IP 在不同时间看到的结果可能出现差异。</p></details>
-        <details><summary>查询结果会保存吗？</summary><p>当前版本不提供用户账号，也不保存个人查询历史。</p></details>
+      <section id="faq" class="section faq-section"><div class="section-title"><p class="eyebrow">常见问题</p><h2>关于 IP 地址查询</h2></div><div class="faq-list">
+        <details open><summary>IP 归属地查询可以精确定位到个人吗？</summary><p>不能。IP 归属地通常只能作为国家、省市、运营商或网络出口参考，不能用于精确定位个人或设备。</p></details>
+        <details><summary>为什么 IP 归属地和实际位置不同？</summary><p>云服务器、代理、CDN、移动网络出口和运营商地址库更新都会导致归属地与实际使用位置不完全一致。</p></details>
+        <details><summary>打开页面显示的当前公网 IP 是什么？</summary><p>它是当前网络访问本站时使用的公网出口 IP。切换 Wi-Fi、手机热点或代理后，这个地址可能会变化。</p></details>
+        <details><summary>内网 IP 可以查询归属地吗？</summary><p>不能。内网 IP 只在局域网中使用，例如 10.x.x.x、192.168.x.x、172.16.x.x 到 172.31.x.x，不能代表真实互联网出口。</p></details>
+        <details><summary>Reverse DNS 反向解析结果代表什么？</summary><p>它是 IP 地址对应的 PTR 主机名参考，可能为空、由服务商维护或与实际业务域名不同，不能单独证明资产归属。</p></details>
       </div></section>
     </main>
     <footer class="site-footer"><span>© {{COPYRIGHT_YEAR}} {{SITE_NAME}}</span><a href="/privacy">隐私政策</a><a href="/disclaimer">免责声明</a><a href="/editorial-policy">内容方针</a><a href="/about">关于本站</a>{{ICP_BEIAN_HTML}}{{PUBLIC_SECURITY_BEIAN_HTML}}</footer>
-    <script src="/assets/ip-next-actions.js" defer></script>
-    <script src="/assets/app.js?v=20260711layerfix" defer></script>
+    <script src="/assets/ip-next-actions.js?v=20260911ip-p1" defer></script>
+    <script src="/assets/app.js?v=20260911ip-p1a" defer></script>
   {{ANALYTICS_SNIPPET}}</body>
 </html>
 

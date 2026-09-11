@@ -42,7 +42,7 @@ function checkDiagnosticLifecycle() {
 
 function checkAnonymousSecondToolTransition() {
   const storage = new Map();
-  const ipPage = bootRuntime("/tools/ip-lookup", storage);
+const ipPage = bootRuntime("/tools/ip-lookup", storage);
   ipPage.window.ToolsBar.initTool({ slug: "ip-lookup" }).trackQueryEvent("success", "ip_lookup");
 
   const domainPage = bootRuntime("/tools/domain-lookup", storage);
@@ -51,7 +51,12 @@ function checkAnonymousSecondToolTransition() {
   domainRuntime.trackQueryEvent("success", "domain_lookup");
   const transitions = events(domainPage, "second_tool_use");
   assert.equal(transitions.length, 1, "The second-tool transition must be emitted once per tab session.");
-  assert.equal(transitions[0].operation, "ip-lookup_to_domain-lookup");
+assert.equal(transitions[0].operation, "ip-lookup_to_domain-lookup");
+
+const ipSource = fs.readFileSync(path.join(root, "public", "assets", "app.js"), "utf8");
+for (const action of ["ip_page_view", "current_ip_loaded", "current_ip_error", "ip_query_submit", "ip_query_success", "ip_query_error", "ip_result_copy", "ip_next_action_click", "ip_to_domain_click", "ip_to_site_check_click", "ip_article_click"]) {
+  assert(ipSource.includes(`\"${action}\"`), `IP analytics action is missing: ${action}`);
+}
 }
 
 function checkPayloadPrivacy() {
@@ -75,6 +80,7 @@ function checkPayloadPrivacy() {
 
 function checkMetricDefinitions() {
   assert.deepEqual(Object.keys(ANALYTICS_METRICS), [
+    "ipCurrentIpLoadSuccessRate",
     "ipQuerySuccessRate",
     "ipNextActionRate",
     "domainToSiteCheckCtr",

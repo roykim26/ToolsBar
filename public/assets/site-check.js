@@ -24,6 +24,8 @@
   });
   document.getElementById("siteCheckSample").addEventListener("click", () => { input.value = "example.com"; input.focus(); });
   document.getElementById("siteCheckClear").addEventListener("click", () => { input.value = ""; result.hidden = true; status.hidden = true; markProgress(""); input.focus(); });
+  const presetTarget = new URLSearchParams(window.location.search).get("target")?.trim();
+  if (presetTarget) input.value = presetTarget;
 
   function render(data) {
     setText("siteCheckReportStatus", data.status === "complete" ? "完成" : "部分完成"); setText("siteCheckCheckedAt", data.checkedAt); setText("siteCheckDuration", `${data.durationMs} ms`); setText("siteCheckCache", data.cached ? "来自缓存" : "实时检测"); setText("siteCheckCounts", `${data.summary.normalCount} / ${data.summary.attentionCount}`);

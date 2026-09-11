@@ -597,12 +597,18 @@ const input = document.querySelector("#ipInput");
 const resultBox = document.querySelector("#resultBox");
 const resultPromotion = document.querySelector("#ipResultPromotion");
 const errorBox = document.querySelector("#errorBox");
+const resultExplanation = document.querySelector("#resultExplanation");
+const resultExplanationText = document.querySelector("#resultExplanationText");
 const button = form.querySelector("button");
 const myIpValue = document.querySelector("#myIpValue");
 const myIpLocation = document.querySelector("#myIpLocation");
+const myIpMeta = document.querySelector("#myIpMeta");
+const currentIpCopyButton = document.querySelector("#currentIpCopyButton");
 const useMyIpButton = document.querySelector("#useMyIpButton");
 
 let currentIp = "";
+
+trackToolEvent("ip_page_view", "ip_lookup");
 
 const fields = {
   ip: document.querySelector("#resultIp"),
@@ -630,6 +636,23 @@ useMyIpButton.addEventListener("click", async () => {
   await queryIp(currentIp);
 });
 
+currentIpCopyButton.addEventListener("click", async () => {
+  if (!currentIp) return;
+  try {
+    await navigator.clipboard.writeText(currentIp);
+    trackToolEvent("ip_result_copy", "current_ip");
+    currentIpCopyButton.textContent = "已复制";
+    window.setTimeout(() => {
+      currentIpCopyButton.textContent = "复制 IP";
+    }, 1600);
+  } catch (error) {
+    currentIpCopyButton.textContent = "复制失败";
+    window.setTimeout(() => {
+      currentIpCopyButton.textContent = "复制 IP";
+    }, 1600);
+  }
+});
+
 loadCurrentIp();
 loadIpFromQuery();
 
@@ -644,15 +667,29 @@ async function loadCurrentIp() {
     currentIp = payload.data.ip;
     myIpValue.textContent = currentIp;
     useMyIpButton.disabled = false;
+    currentIpCopyButton.disabled = false;
 
     if (payload.data.lookup) {
-      myIpLocation.textContent = payload.data.lookup.fullLocation;
+      const lookup = payload.data.lookup;
+      const location = [lookup.country, lookup.province, lookup.city]
+        .filter((value) => value && value !== "未知" && value !== "不可定位")
+        .join(" · ");
+      myIpLocation.textContent = location || "暂未查询到当前 IP 的归属地。";
+      const meta = [lookup.type, lookup.isp]
+        .filter((value) => value && value !== "未知")
+        .join(" · ");
+      myIpMeta.textContent = meta;
+      myIpMeta.hidden = !meta;
     } else {
       myIpLocation.textContent = "暂未查询到当前 IP 的归属地。";
+      myIpMeta.hidden = true;
     }
+    trackToolEvent("current_ip_loaded", "ip_lookup");
   } catch (error) {
     myIpValue.textContent = "获取失败";
     myIpLocation.textContent = "当前网络暂时无法识别本机 IP。";
+    myIpMeta.hidden = true;
+    trackToolEvent("current_ip_error", "ip_lookup");
   }
 }
 
@@ -677,6 +714,7 @@ async function queryIp(ip) {
   button.disabled = true;
   button.textContent = "查询中";
   trackToolEvent("tool_submit", "ip_lookup");
+  trackToolEvent("ip_query_submit", "ip_lookup");
 
   try {
     const response = await fetch(`/api/ip-lookup?ip=${encodeURIComponent(ip)}`);
@@ -685,14 +723,17 @@ async function queryIp(ip) {
     if (!payload.ok) {
       setError(payload.message || "查询失败，请稍后再试。");
       trackQueryEvent("error", "ip_lookup");
+      trackToolEvent("ip_query_error", response.status === 429 ? "rate_limited" : response.status >= 500 ? "service_error" : "invalid_input");
       return;
     }
 
     renderResult(payload.data);
     trackQueryEvent("success", "ip_lookup");
+    trackToolEvent("ip_query_success", "ip_lookup");
   } catch (error) {
     setError("网络异常或服务暂不可用，请稍后再试。");
     trackQueryEvent("error", "ip_lookup");
+    trackToolEvent("ip_query_error", "network_error");
   } finally {
     button.disabled = false;
     button.textContent = "查询";
@@ -712,19 +753,41 @@ function renderResult(data) {
   fields.reverseDns.textContent = renderReverseDns(data);
   fields.updatedAt.textContent = data.updatedAt || "未知";
   fields.source.textContent = data.source;
-  renderHighlightSummary(resultBox, {
-    label: "IP 归属地",
-    value: data.ip,
-    meta: data.fullLocation,
-    badge: data.isp
-  });
-  const nextActions = window.ToolsBarIpNextActions?.buildNextActions(
-    data,
-    window.ToolsBarIpNextActions.getNavigationContext(window.location.search)
-  ) || [];
-  renderResultNextActions(resultBox, nextActions);
   resultBox.hidden = false;
   if (resultPromotion) resultPromotion.hidden = false;
+
+  // The primary lookup result must remain available even if an optional
+  // explanation, summary, or follow-up module cannot render.
+  try {
+    renderIpResultExplanation(data);
+    renderHighlightSummary(resultBox, {
+      label: "IP 归属地",
+      value: data.ip,
+      meta: data.fullLocation,
+      badge: data.isp
+    });
+    const ipNextActions = window.ToolsBarIpNextActions;
+    const nextActions = ipNextActions
+      ? ipNextActions.buildNextActions(data, ipNextActions.getNavigationContext(window.location.search))
+      : [];
+    renderResultNextActions(resultBox, Array.isArray(nextActions) ? nextActions : []);
+  } catch (error) {
+    console.warn("IP lookup secondary result UI could not render.", error);
+  }
+}
+
+function renderIpResultExplanation(data) {
+  if (!resultExplanation || !resultExplanationText) return;
+
+  if (data.scope !== "public") {
+    resultExplanationText.textContent = "该地址属于内网或保留范围，不能代表当前网络的公网出口，也无法查询真实互联网归属地。";
+  } else if (data.type === "IPv6") {
+    resultExplanationText.textContent = "该地址是可在公网路由的 IPv6 地址。IP 归属地通常反映运营商或网络出口位置，不代表用户精确物理地址。";
+  } else {
+    resultExplanationText.textContent = "该地址是可在公网路由的 IPv4 地址。IP 归属地通常反映运营商或网络出口位置，不代表用户精确物理地址。";
+  }
+
+  resultExplanation.hidden = false;
 }
 
 function renderReverseDns(data) {
@@ -886,7 +949,7 @@ function renderHighlightSummary(container, { label, value, meta, badge }) {
   badgeNode.hidden = !badge;
 
   card.append(labelNode, valueNode, metaNode, badgeNode);
-  const anchor = container.querySelector(".result-list, .dns-table-wrap, .editor-shell, textarea");
+  const anchor = container.querySelector(":scope > .result-facts, :scope > .dns-table-wrap, :scope > .editor-shell, :scope > textarea, .dns-table-wrap, .editor-shell, textarea");
   container.insertBefore(card, anchor || null);
 }
 
@@ -916,6 +979,15 @@ function renderResultNextActions(container, actions) {
     const description = document.createElement("small");
     description.textContent = item.description || "打开相关工具";
     link.append(title, description);
+    if (window.location.pathname === "/tools/ip-lookup") {
+      link.addEventListener("click", () => {
+        const actionId = item.trackingId || "related";
+        trackToolEvent("ip_next_action_click", actionId);
+        if (item.href.startsWith("/tools/domain-lookup")) trackToolEvent("ip_to_domain_click", "domain_lookup");
+        if (item.href.startsWith("/tools/site-check")) trackToolEvent("ip_to_site_check_click", "site_check");
+        if (item.href.startsWith("/articles/")) trackToolEvent("ip_article_click", actionId);
+      });
+    }
     if (!item.trackingId) {
       link.addEventListener("click", () => trackToolEvent("next_action_click", item.href));
     }

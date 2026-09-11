@@ -27,6 +27,14 @@ const toolCatalog = {
   "/tools/case-converter": { label: "大小写转换工具", shortLabel: "大小写转换" }
 };
 
+const toolArticleSelections = {
+  "/tools/ip-lookup": [
+    "ip-address-lookup-results-guide",
+    "public-ip-vs-private-ip",
+    "reverse-dns-ptr-guide"
+  ]
+};
+
 const articles = [
   {
     slug: "json-format-error-guide",
@@ -1293,7 +1301,12 @@ function getArticleBySlug(slug) {
 }
 
 function getArticlesForTool(toolPath, limit = 3) {
-  return articles.filter((article) => article.relatedTools.includes(toolPath)).slice(0, limit);
+  const preferredSlugs = toolArticleSelections[toolPath] || [];
+  const preferred = preferredSlugs
+    .map((slug) => getArticleBySlug(slug))
+    .filter((article) => article?.relatedTools.includes(toolPath));
+  const remaining = articles.filter((article) => article.relatedTools.includes(toolPath) && !preferredSlugs.includes(article.slug));
+  return [...preferred, ...remaining].slice(0, limit);
 }
 
 function getCategoryById(categoryId) {

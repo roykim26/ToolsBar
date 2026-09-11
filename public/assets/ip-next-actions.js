@@ -60,6 +60,12 @@
           label: "检查域名 AAAA 记录",
           description: "从域名侧确认是否发布 IPv6 地址；此入口不代表地址当前一定可达。",
           trackingId: "dns-lookup"
+        },
+        {
+          href: buildSiteCheckHref(context),
+          label: "继续网站综合诊断",
+          description: buildSiteCheckDescription(context),
+          trackingId: "site-check"
         }
       );
       return actions;
@@ -87,9 +93,27 @@
         label: "查看域名 DNS 记录",
         description: "从域名侧检查 A、AAAA、CNAME、MX、TXT 等公开记录。",
         trackingId: "dns-lookup"
+      },
+      {
+        href: buildSiteCheckHref(context),
+        label: "继续网站综合诊断",
+        description: buildSiteCheckDescription(context),
+        trackingId: "site-check"
       }
     );
     return actions;
+  }
+
+  function buildSiteCheckHref(context) {
+    return context.fromDomain && context.domain
+      ? `/tools/site-check?target=${encodeURIComponent(context.domain)}`
+      : "/tools/site-check";
+  }
+
+  function buildSiteCheckDescription(context) {
+    return context.fromDomain && context.domain
+      ? `继续检查 ${context.domain} 的 DNS、HTTP/HTTPS 和 SSL。`
+      : "如需排查网站问题，可继续检查 DNS、HTTP/HTTPS 和 SSL。";
   }
 
   function reverseDnsDescription(status) {

@@ -66,16 +66,17 @@ async function checkIpLookup() {
 
 function checkIpNextActions() {
   const publicIpv4 = buildNextActions({ scope: "public", type: "IPv4", reverseDnsStatus: "ok" });
-  assertActionIds(publicIpv4, ["reverse-dns-guide", "domain-lookup", "dns-lookup"], "Public IPv4");
+  assertActionIds(publicIpv4, ["reverse-dns-guide", "domain-lookup", "dns-lookup", "site-check"], "Public IPv4");
   assert(publicIpv4.find((item) => item.trackingId === "reverse-dns-guide").description.includes("PTR"), "Public IPv4 Reverse DNS evidence is missing.");
 
   const domainContext = getNavigationContext("?ip=8.8.8.8&source=domain&domain=Example.COM");
   assert(domainContext.fromDomain && domainContext.domain === "example.com", "Domain-source context was not normalized.");
   const fromDomain = buildNextActions({ scope: "public", type: "IPv4", reverseDnsStatus: "not_found" }, domainContext);
   assert(fromDomain[0].trackingId === "return-domain-lookup" && fromDomain[0].href === "/tools/domain-lookup?domain=example.com", "Domain-source return path is missing.");
+  assert(fromDomain.at(-1).trackingId === "site-check" && fromDomain.at(-1).href === "/tools/site-check?target=example.com", "Domain-source Site Check path is missing.");
 
   const publicIpv6 = buildNextActions({ scope: "public", type: "IPv6" });
-  assertActionIds(publicIpv6, ["ipv6-reachability-guide", "dns-lookup"], "Public IPv6");
+  assertActionIds(publicIpv6, ["ipv6-reachability-guide", "dns-lookup", "site-check"], "Public IPv6");
   assert(publicIpv6.every((item) => !item.href.includes("cidr-calculator")), "IPv6 must not be sent to the IPv4-only CIDR calculator.");
 
   const privateIp = buildNextActions({ scope: "non-public", type: "IPv4" });
@@ -320,6 +321,7 @@ function checkIntegrationSources() {
   assert(!serverSource.includes("logError(error, { path: url.pathname, clientIp"), "API error logs must not include client IP or query values.");
   assert(serverSource.includes('url.pathname.startsWith("/ip/")') && serverSource.includes('sendRedirect(res, target)'), "Legacy IP result paths must redirect to the canonical tool.");
   assert(appSource.includes('new URLSearchParams(window.location.search).get("ip")'), "IP tool must load transferred IP values from the canonical query URL.");
+  assert(appSource.includes("const ipNextActions = window.ToolsBarIpNextActions") && appSource.includes("? ipNextActions.buildNextActions"), "IP result rendering must tolerate an unavailable next-action module.");
   assert(!appSource.includes('window.history.replaceState(null, "", `/ip/'), "IP queries must not rewrite the browser URL to a crawlable result path.");
   assert(!appSource.includes('href="/ip/'), "Internal links must not create legacy IP result paths.");
   assert(appSource.includes("source=domain&domain="), "Domain-to-IP links must retain their return context.");
