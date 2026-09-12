@@ -251,7 +251,7 @@ async function run() {
     throw new Error("百度站点验证标签检查失败");
   }
 
-  if (!home.body.includes('<meta name="shenma-site-verification" content="76e8043b1b59c14db458cd4818f40cc6_1789190221" />')) {
+  if (!home.body.includes('<meta name="shenma-site-verification" content="c93cd9b7b31820ca7766dc72bf9dcb1d_1789190573" />')) {
     throw new Error("神马站点验证标签检查失败");
   }
 
