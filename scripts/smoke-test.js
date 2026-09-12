@@ -251,6 +251,10 @@ async function run() {
     throw new Error("百度站点验证标签检查失败");
   }
 
+  if (!home.body.includes('<meta name="shenma-site-verification" content="76e8043b1b59c14db458cd4818f40cc6_1789189088" />')) {
+    throw new Error("神马站点验证标签检查失败");
+  }
+
   if (home.status !== 200 || !home.body.includes('/tools/json-format') || !home.body.includes("JSON格式化")) {
     throw new Error("首页 JSON 工具入口检查失败");
   }
