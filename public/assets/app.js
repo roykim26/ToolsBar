@@ -1,4 +1,4 @@
-﻿initIpTool();
+initIpTool();
 
 initAdSlots();
 
@@ -64,6 +64,7 @@ function initAdSlots() {
 
 initSiteNavigation();
 initBreadcrumbs();
+initReviewTocScroll();
 window.addEventListener("DOMContentLoaded", syncHomeCategoryFromLocation);
 initMobileActionToolbars();
 
@@ -424,6 +425,40 @@ function initBreadcrumbs() {
 
   nav.appendChild(list);
   header.insertAdjacentElement("afterend", nav);
+}
+
+function initReviewTocScroll() {
+  const toc = document.querySelector(".review-toc");
+  if (!toc || !toc.offsetParent) return;
+  const items = new Map();
+  Array.from(toc.querySelectorAll('a[href^="#"]')).forEach((link) => {
+    const id = decodeURIComponent(link.hash.slice(1));
+    const item = link.closest("li");
+    if (id && item && !items.has(id)) items.set(id, item);
+  });
+  const sections = Array.from(items.keys(), (id) => document.getElementById(id)).filter(Boolean);
+  if (!sections.length) return;
+
+  const pickActive = () => {
+    // 阅读线（视口上部 1/3）：当前正文小节越过此线即高亮；须大于锚点落地位 scroll-margin-top(96px)
+    let current = null;
+    for (const section of sections) {
+      if (section.getBoundingClientRect().top <= 260) current = section;
+      else break;
+    }
+    if (!current) current = sections[0];
+    items.forEach((item, id) => item.classList.toggle("is-active", id === current.id));
+  };
+  let ticking = false;
+  window.addEventListener("scroll", () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      ticking = false;
+      pickActive();
+    });
+  }, { passive: true });
+  pickActive();
 }
 
 function createNavLink(item, currentPath, currentCategory = "") {
