@@ -3098,6 +3098,8 @@ details p { font-size: 0.9375rem; }
 .review-trust-copy strong { display: block; color: #26334a; font-size: .84rem; font-weight: 800; }
 .review-trust-copy small { display: block; margin-top: 2px; color: #8b95a5; font-size: .76rem; }
 .review-trust-updated { margin: 0; color: #8b95a5; font-size: .78rem; white-space: nowrap; }
+.review-trust-meta { display: contents; }
+.review-trust-more { display: none; }
 .review-entry-link { color: var(--brand); font-size: .85rem; font-weight: 800; white-space: nowrap; }
 /* 测评详情页：顶部信息区 */
 .review-detail-header { padding: 46px 0 40px; background: #fff; border-bottom: 1px solid var(--line); }
@@ -3269,6 +3271,10 @@ details p { font-size: 0.9375rem; }
   .review-cta-button { width: 100%; justify-content: center; }
   .review-trust-inner { padding: 22px 0; }
   .review-trust-inner ul { grid-template-columns: 1fr; }
+  .review-trust-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: 1 1 100%; }
+  .review-trust-more { display: inline-flex; align-items: center; gap: 7px; color: var(--brand); font-size: .84rem; font-weight: 800; white-space: nowrap; }
+  .review-trust-more:hover { color: var(--brand-strong); }
+  .review-trust-more svg { width: 17px; height: 17px; }
   .review-detail-header { padding: 28px 0 26px; }
   .review-detail-headline h1 { font-size: 1.8rem; }
   .review-detail-lead { font-size: .92rem; }
@@ -3303,7 +3309,6 @@ details p { font-size: 0.9375rem; }
   .review-step-icon { width: 36px; height: 36px; flex-basis: 36px; }
   .review-step-num { position: absolute; left: -36px; top: 6px; width: 24px; height: 24px; min-height: 0; padding: 0; border-radius: 50%; }
   .review-step:not(:last-child)::after { content: ""; position: absolute; left: -24px; top: 34px; bottom: -18px; width: 1px; background: #dde5f0; }
-  .review-step-chips { display: none; }
   .review-card-button { width: 28px; min-height: 28px; justify-content: center; padding: 0; border: 0; background: none; font-size: 0; }
   .review-card-button::after { content: "→"; color: var(--brand); font-size: 1.4rem; line-height: 1; }
 }

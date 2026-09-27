@@ -115,7 +115,10 @@ function renderReviewIndex(reviews) {
         <section class="review-trust-band">
           <div class="section review-trust-inner">
             <ul>${trust}</ul>
-            ${lastUpdated ? `<p class="review-trust-updated">最后更新：${escapeHtml(lastUpdated)}</p>` : ""}
+            <div class="review-trust-meta">
+              ${lastUpdated ? `<p class="review-trust-updated">最后更新：${escapeHtml(lastUpdated)}</p>` : ""}
+              <a class="review-trust-more" href="${escapeHtml(reviewSection.route)}">${renderIcon("doc")}更多选型测评文章 <span aria-hidden="true">→</span></a>
+            </div>
           </div>
         </section>
       </main>
