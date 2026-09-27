@@ -1,0 +1,445 @@
+const {
+  REVIEWS_PUBLISHED,
+  reviewSection,
+  reviewHero,
+  reviewDetailCopy,
+  reviewConditionPanels,
+  reviewStepsIntro,
+  reviewCta,
+  reviewTrustPoints,
+  reviewScenarios,
+  reviewContentTypes,
+  reviewDisclosureStates,
+  reviewDecisionSteps
+} = require("../config/reviews");
+
+const { toolsSeo } = require("../config/toolsSeo");
+
+const seoToolCatalog = Object.fromEntries(toolsSeo.map((tool) => [
+  tool.route,
+  { label: tool.seo.h1, shortLabel: tool.name, description: tool.seo.description }
+]));
+
+const SITE_NAV = [
+  { href: "/", label: "首页" },
+  { href: "/articles", label: "文章指南" },
+  { href: reviewSection.route, label: reviewSection.navLabel }
+];
+
+function renderReviewIndex(reviews) {
+  const sorted = reviews.slice().sort((left, right) => right.updatedAt.localeCompare(left.updatedAt));
+  const lastUpdated = sorted.length ? formatDate(sorted[0].updatedAt) : "";
+  const scenarioCards = reviewScenarios.map((scenario) => `<article class="review-scenario-card${scenario.highlight ? " is-highlight" : ""}">
+      <span class="review-scenario-icon" aria-hidden="true">${renderIcon(scenario.icon)}</span>
+      <div class="review-scenario-body">
+        <h3>${escapeHtml(scenario.label)}</h3>
+        <p>${escapeHtml(scenario.description)}</p>
+        <small>${escapeHtml(scenario.tag)}</small>
+      </div>
+    </article>`).join("\n");
+  const progress = reviewDecisionSteps
+    .map((item, index) => `<li${index === 0 ? ' class="is-active"' : ""}>${index + 1}</li>`)
+    .join("");
+  const steps = reviewDecisionSteps.map((item) => `<li class="review-step">
+      <div class="review-step-head">
+        <span class="review-step-icon" aria-hidden="true">${renderIcon(item.icon)}</span>
+        <span class="review-step-num">${escapeHtml(item.step)}</span>
+        <strong>${escapeHtml(item.title)}</strong>
+      </div>
+      <p>${escapeHtml(item.description)}</p>
+      <div class="review-step-chips">
+        <span class="review-step-chips-label">${escapeHtml(item.chipsLabel)}</span>
+        <div class="review-step-chip-row">${item.chips.map((chip) => `<a href="${escapeHtml(chip.route)}">${escapeHtml(chip.label)}</a>`).join("")}<span class="review-step-chip-arrow" aria-hidden="true">→</span></div>
+      </div>
+    </li>`).join("\n");
+  const trust = reviewTrustPoints.map((point) => `<li>
+      <span class="review-trust-icon" aria-hidden="true">${renderIcon(point.icon)}</span>
+      <div class="review-trust-copy"><strong>${escapeHtml(point.title)}</strong><small>${escapeHtml(point.description)}</small></div>
+    </li>`).join("\n");
+  const cards = sorted.length
+    ? sorted.map(renderReviewCard).join("\n")
+    : `<p class="review-empty">首期建站云服务测评尚在准备中。在完成合作资源核对、统一测试环境和证据归档之前，本栏目不会发布任何没有实测依据的结论。</p>`;
+  const itemList = sorted.map((review, index) => ({
+    "@type": "ListItem",
+    position: index + 1,
+    url: `{{SITE_ORIGIN}}${reviewSection.route}/${review.slug}`,
+    name: review.title
+  }));
+
+  return renderShell({
+    title: `${reviewSection.navLabel} - 建站云服务选型与实测记录 | {{SITE_NAME}}`,
+    description: reviewSection.description,
+    canonical: `{{SITE_ORIGIN}}${reviewSection.route}`,
+    bodyClass: "reviews-page",
+    structuredData: itemList.length
+      ? { "@context": "https://schema.org", "@type": "ItemList", name: reviewSection.navLabel, itemListElement: itemList }
+      : { "@context": "https://schema.org", "@type": "WebPage", name: reviewSection.navLabel, description: reviewSection.description },
+    main: `
+      ${renderBreadcrumbs([{ label: "首页", href: "/" }, { label: reviewSection.navLabel }])}
+      <main>
+        <section class="review-hero">
+          <div class="section review-hero-inner">
+            <div class="review-hero-top">
+              <p class="review-hero-eyebrow">${escapeHtml(reviewHero.eyebrow)}</p>
+              <div class="review-hero-notice">
+                <span class="review-hero-notice-mark" aria-hidden="true">i</span>
+                <strong>${escapeHtml(reviewHero.notice)}</strong>
+                <a href="${escapeHtml(reviewSection.methodRoute)}">${escapeHtml(reviewHero.noticeLinkLabel)} →</a>
+              </div>
+            </div>
+            <h1><span class="review-hero-lead">${escapeHtml(reviewHero.titleLead)}</span><span class="review-hero-accent">${escapeHtml(reviewHero.titleAccent)}</span></h1>
+            <p class="review-hero-summary">${escapeHtml(reviewHero.summary)}</p>
+            <p class="review-hero-note">${escapeHtml(reviewHero.note)}</p>
+          </div>
+        </section>
+        <section class="section review-scenarios" aria-labelledby="reviewScenarioTitle">
+          <h2 class="review-visually-hidden" id="reviewScenarioTitle">按建站场景选择</h2>
+          <div class="review-scenario-grid">${scenarioCards}</div>
+        </section>
+        <section class="section review-steps" aria-labelledby="reviewStepTitle">
+          <div class="review-steps-head">
+            <div><h2 id="reviewStepTitle">三步找到合适的云服务</h2><p>${escapeHtml(reviewStepsIntro)}</p></div>
+            <ol class="review-steps-progress" aria-hidden="true">${progress}</ol>
+          </div>
+          <ol class="review-step-list">${steps}</ol>
+        </section>
+        <section class="section review-featured" id="review-featured" aria-labelledby="reviewFeaturedTitle">
+          <h2 class="review-visually-hidden" id="reviewFeaturedTitle">精选测评</h2>
+          <div class="review-card-grid">${cards}</div>
+          <!-- AD_SLOT:review-list-01 -->
+        </section>
+        <section class="section review-cta-band">
+          <a class="review-cta-button" href="#review-featured">${escapeHtml(reviewCta.label)} →</a>
+          <p>${escapeHtml(reviewCta.caption)}</p>
+        </section>
+        <section class="review-trust-band">
+          <div class="section review-trust-inner">
+            <ul>${trust}</ul>
+            ${lastUpdated ? `<p class="review-trust-updated">最后更新：${escapeHtml(lastUpdated)}</p>` : ""}
+          </div>
+        </section>
+      </main>
+    `
+  });
+}
+
+function renderIcon(name) {
+  const paths = {
+    person: '<circle cx="12" cy="8" r="3.6"/><path d="M4.8 20c0-3.6 3.2-5.6 7.2-5.6s7.2 2 7.2 5.6"/>',
+    building: '<path d="M5 20V5.6c0-.9.7-1.6 1.6-1.6h6.2c.9 0 1.6.7 1.6 1.6V20"/><path d="M14.4 10h3.9c.9 0 1.6.7 1.6 1.6V20"/><path d="M8.2 8.4h3M8.2 11.8h3M8.2 15.2h3M3.4 20h17.2"/>',
+    layers: '<path d="M12 3.6 3.8 7.8 12 12l8.2-4.2z"/><path d="m5.4 12.2-1.6.8L12 17.2l8.2-4.2-1.6-.8"/>',
+    migrate: '<path d="M7 15.6a4.2 4.2 0 0 1 .5-8.3 5.4 5.4 0 0 1 10.3 1 3.7 3.7 0 0 1-.6 7.3"/><path d="M12 20.4v-8.2"/><path d="m9.2 15 2.8-2.8 2.8 2.8"/>',
+    checklist: '<rect x="5" y="4.4" width="14" height="16" rx="2.4"/><path d="M9 4.4V3.2h6v1.2"/><path d="m9 11.4 1.6 1.6 3-3.2"/><path d="M9.4 16.6h5.2"/>',
+    chart: '<path d="M4.6 19.4h14.8"/><rect x="6.6" y="11" width="2.8" height="6.4" rx="1"/><rect x="11" y="7.4" width="2.8" height="10" rx="1"/><rect x="15.4" y="13" width="2.8" height="4.4" rx="1"/>',
+    calculator: '<rect x="5.4" y="3.6" width="13.2" height="16.8" rx="2.6"/><path d="M8.6 8.2h6.8"/><path d="M9.4 12.4h.01M12 12.4h.01M14.6 12.4h.01M9.4 16h.01M12 16h.01M14.6 16h.01"/>',
+    shield: '<path d="M12 3.6 5.4 6.2v5.1c0 4 2.7 7.6 6.6 9.1 3.9-1.5 6.6-5.1 6.6-9.1V6.2z"/><path d="m9.2 11.8 1.9 1.9 3.7-3.9"/>',
+    toolbox: '<rect x="3.8" y="8.6" width="16.4" height="10.2" rx="2.4"/><path d="M9 8.6V7a1.6 1.6 0 0 1 1.6-1.6h2.8A1.6 1.6 0 0 1 15 7v1.6"/><path d="M3.8 13h16.4"/>',
+    audience: '<circle cx="9.4" cy="9" r="3.1"/><path d="M3.6 19.4c0-3.1 2.6-4.8 5.8-4.8s5.8 1.7 5.8 4.8"/><path d="M16.2 6.4a2.9 2.9 0 0 1 0 5.6"/><path d="M17.6 14.9c1.8.5 3 1.8 3 4.5"/>',
+    bolt: '<path d="M13.2 3.4 5.6 13.6h5.2l-.8 7 7.6-10.2h-5.2z"/>',
+    package: '<path d="M12 3.6 4.2 7.6v8.8L12 20.4l7.8-4V7.6z"/><path d="m4.2 7.6 7.8 4 7.8-4"/><path d="M12 11.6v8.8"/>',
+    target: '<circle cx="12" cy="12" r="7.6"/><circle cx="12" cy="12" r="3.2"/><path d="M12 2.4v2.6M12 19v2.6M2.4 12h2.6M19 12h2.6"/>',
+    list: '<path d="M9.2 6.6h10.4M9.2 12h10.4M9.2 17.4h10.4"/><circle cx="4.9" cy="6.6" r="1.1"/><circle cx="4.9" cy="12" r="1.1"/><circle cx="4.9" cy="17.4" r="1.1"/>',
+    doc: '<path d="M14.2 3.6H7.6a1.8 1.8 0 0 0-1.8 1.8v13.2a1.8 1.8 0 0 0 1.8 1.8h8.8a1.8 1.8 0 0 0 1.8-1.8V7.6z"/><path d="M14.2 3.6v4h4"/><path d="M9.2 12.6h5.6M9.2 16.2h5.6"/>',
+    info: '<circle cx="12" cy="12" r="8.4"/><path d="M12 11.2v5.4"/><path d="M12 7.9h.01"/>',
+    alert: '<path d="M12 4.2 3.6 18.6h16.8z"/><path d="M12 10v3.6"/><path d="M12 16.5h.01"/>'
+  };
+  return `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || ""}</svg>`;
+}
+
+function renderReviewPage(review) {
+  const contentType = reviewContentTypes[review.contentType];
+  const disclosure = reviewDisclosureStates[review.disclosure];
+  const isCommercial = Boolean(disclosure?.isCommercial);
+  const outboundLinks = review.outboundLinks || [];
+  const scenarioItems = (review.scenarios || [])
+    .map((id) => reviewScenarios.find((scenario) => scenario.id === id))
+    .filter(Boolean);
+  const eyebrow = [scenarioItems[0]?.label, contentType.label].filter(Boolean).join(" · ");
+  const accent = review.titleAccent && review.title.endsWith(review.titleAccent) ? review.titleAccent : "";
+  const titleLead = accent ? review.title.slice(0, review.title.length - accent.length) : review.title;
+  const evidence = (review.evidence || []).map((item) => `<tr>
+      <th scope="row">${escapeHtml(item.dimension)}</th>
+      <td>${escapeHtml(item.value)}</td>
+      <td>${escapeHtml(item.source === "measured" ? "本站测得" : "官方宣称")}</td>
+      <td>${escapeHtml(item.note || "")}</td>
+    </tr>`).join("");
+  const outline = [
+    { id: "reviewKeyPoints", title: reviewDetailCopy.keyPointsTitle },
+    { id: "reviewAudience", title: reviewDetailCopy.audienceTitle },
+    ...(review.sections || []).map((section) => ({ id: section.id, title: section.title })),
+    { id: "reviewConditions", title: reviewDetailCopy.conditionsTitle },
+    { id: "reviewAlternatives", title: reviewDetailCopy.alternativesTitle },
+    { id: "reviewFaq", title: reviewDetailCopy.faqTitle }
+  ];
+  const toc = outline.map((item, index) => `<li${index === 0 ? ' class="is-active"' : ""}><span class="review-toc-num" aria-hidden="true">${index + 1}</span><a href="#${escapeHtml(item.id)}">${escapeHtml(item.title)}</a></li>`).join("");
+  const dates = [
+    `<div><dt>发布于</dt><dd><time datetime="${review.publishedAt}">${formatDate(review.publishedAt)}</time></dd></div>`,
+    `<div><dt>最后更新</dt><dd><time datetime="${review.updatedAt}">${formatDate(review.updatedAt)}</time></dd></div>`,
+    review.testedAt ? `<div><dt>测试日期</dt><dd><time datetime="${review.testedAt}">${formatDate(review.testedAt)}</time></dd></div>` : "",
+    review.priceCheckedAt ? `<div><dt>价格核对</dt><dd><time datetime="${review.priceCheckedAt}">${formatDate(review.priceCheckedAt)}</time></dd></div>` : ""
+  ].filter(Boolean).join("");
+  const sectionIcons = ["chart", "layers", "toolbox", "calculator", "shield", "checklist"];
+  const sections = (review.sections || []).map((section, index) => `<section id="${escapeHtml(section.id)}" class="review-block">
+        <div class="review-block-head">
+          <span class="review-block-icon" aria-hidden="true">${renderIcon(sectionIcons[index % sectionIcons.length])}</span>
+          <div><h2>${escapeHtml(section.title)}</h2></div>
+        </div>
+        <div class="review-block-body">
+          ${(section.paragraphs || []).map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join("\n")}
+          ${section.bullets?.length ? `<ul class="review-check-list">${section.bullets.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>` : ""}
+        </div>
+      </section>`).join("\n");
+  const faqs = (review.faqs || []).map((item, index) => `<details${index === 0 ? " open" : ""}><summary>${escapeHtml(item.question)}</summary><p>${escapeHtml(item.answer)}</p></details>`).join("");
+  const relatedTools = (review.relatedTools || []).map((toolPath) => {
+    const tool = seoToolCatalog[toolPath];
+    return `<li><a href="${escapeHtml(toolPath)}">${escapeHtml(tool.shortLabel)} <span aria-hidden="true">→</span></a></li>`;
+  }).join("");
+  const reviewUrl = `{{SITE_ORIGIN}}${reviewSection.route}/${review.slug}`;
+
+  return renderShell({
+    title: `${review.title} - ${reviewSection.navLabel} | {{SITE_NAME}}`,
+    description: review.description,
+    canonical: reviewUrl,
+    bodyClass: "review-detail-page",
+    structuredData: [
+      {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        headline: review.title,
+        description: review.description,
+        datePublished: review.publishedAt,
+        dateModified: review.updatedAt,
+        inLanguage: "zh-CN",
+        mainEntityOfPage: reviewUrl,
+        author: { "@type": "Organization", name: review.author },
+        publisher: { "@type": "Organization", name: "{{SITE_NAME}}" }
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "首页", item: "{{SITE_ORIGIN}}/" },
+          { "@type": "ListItem", position: 2, name: reviewSection.navLabel, item: `{{SITE_ORIGIN}}${reviewSection.route}` },
+          { "@type": "ListItem", position: 3, name: review.title, item: reviewUrl }
+        ]
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: (review.faqs || []).map((item) => ({
+          "@type": "Question",
+          name: item.question,
+          acceptedAnswer: { "@type": "Answer", text: item.answer }
+        }))
+      }
+    ],
+    main: `
+      ${renderBreadcrumbs([{ label: "首页", href: "/" }, { label: reviewSection.navLabel, href: reviewSection.route }, { label: review.title }])}
+      <main>
+        <article class="review-detail">
+          <header class="review-detail-header">
+            <div class="section review-detail-header-inner${isCommercial ? "" : " is-single"}">
+              <div class="review-detail-headline">
+                <p class="review-detail-eyebrow">${escapeHtml(eyebrow)}</p>
+                <h1>${escapeHtml(titleLead)}${accent ? `<span class="review-detail-title-accent">${escapeHtml(accent)}</span>` : ""}</h1>
+                <p class="review-detail-lead">${escapeHtml(review.summary)}</p>
+              </div>
+              ${isCommercial ? `<aside class="review-detail-notice">
+                <span class="review-detail-notice-icon" aria-hidden="true">${renderIcon("info")}</span>
+                <div class="review-detail-notice-body">
+                  <strong>${escapeHtml(disclosure.label)}</strong>
+                  <p>${escapeHtml(disclosure.notice)}</p>
+                  <a href="${escapeHtml(reviewSection.methodRoute)}">查看测试方法与商业合作说明 →</a>
+                </div>
+              </aside>` : ""}
+              <div class="review-detail-byline">
+                <span class="review-detail-avatar" aria-hidden="true">${escapeHtml(review.author.slice(0, 1))}</span>
+                <div class="review-detail-author"><strong>${escapeHtml(review.author)}</strong><small>编辑与测试团队</small></div>
+                <dl class="review-detail-dates">${dates}</dl>
+              </div>
+            </div>
+          </header>
+          <div class="section review-layout">
+            <div class="review-body">
+              <section id="reviewKeyPoints" class="review-block review-key-points">
+                <div class="review-block-head">
+                  <span class="review-block-icon" aria-hidden="true">${renderIcon("bolt")}</span>
+                  <div><h2>${escapeHtml(reviewDetailCopy.keyPointsTitle)}</h2><p class="review-block-sub">${escapeHtml(reviewDetailCopy.keyPointsSub)}</p></div>
+                </div>
+                <div class="review-block-body"><p>${escapeHtml(review.summary)}</p></div>
+              </section>
+              <section id="reviewAudience" class="review-block">
+                <div class="review-block-head">
+                  <span class="review-block-icon" aria-hidden="true">${renderIcon("audience")}</span>
+                  <div><h2>${escapeHtml(reviewDetailCopy.audienceTitle)}</h2><p class="review-block-sub">${escapeHtml(reviewDetailCopy.audienceSub)}</p></div>
+                </div>
+                <div class="review-block-body">
+                  <div class="review-audience-columns">
+                    <div class="review-audience-card is-suitable"><h3>${escapeHtml(reviewDetailCopy.suitableTitle)}</h3><ul class="review-check-list">${(review.suitableFor || []).map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul></div>
+                    <div class="review-audience-card"><h3>${escapeHtml(reviewDetailCopy.notSuitableTitle)}</h3><ul class="review-check-list">${(review.notSuitableFor || []).map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul></div>
+                  </div>
+                  ${scenarioItems.length ? `<div class="review-scenario-list"><h3>${escapeHtml(reviewDetailCopy.scenarioListTitle)}</h3><ul>${scenarioItems.map((scenario) => `<li><strong>${escapeHtml(scenario.label)}</strong><span>${escapeHtml(scenario.description)}</span></li>`).join("")}</ul></div>` : ""}
+                </div>
+              </section>
+              ${sections}
+              <section id="reviewConditions" class="review-block">
+                <div class="review-block-head">
+                  <span class="review-block-icon" aria-hidden="true">${renderIcon("package")}</span>
+                  <div><h2>${escapeHtml(reviewDetailCopy.conditionsTitle)}</h2><p class="review-block-sub">${escapeHtml(reviewDetailCopy.conditionsSub)}</p></div>
+                </div>
+                <div class="review-block-body">
+                  <div class="review-condition-panels">${reviewConditionPanels.map((panel) => `<details class="review-condition-panel" open><summary><span class="review-condition-icon" aria-hidden="true">${renderIcon(panel.icon)}</span><strong>${escapeHtml(panel.title)}</strong></summary><p>${escapeHtml(panel.description)}</p></details>`).join("")}</div>
+                  <ul class="review-check-list">${(review.testConditions || []).map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
+                  ${evidence ? `<div class="review-table-scroll"><table class="review-evidence-table"><caption>测试数据（区分本站测得与官方宣称）</caption><thead><tr><th scope="col">维度</th><th scope="col">结果</th><th scope="col">来源</th><th scope="col">说明</th></tr></thead><tbody>${evidence}</tbody></table></div>` : ""}
+                  ${review.priceCheckedAt ? `<p class="review-price-note">价格与条款核对时间：${escapeHtml(review.priceCheckedAt)}。价格可能随时变动，请以服务商页面为准。</p>` : ""}
+                </div>
+              </section>
+              <section id="reviewAlternatives" class="review-block">
+                <div class="review-block-head">
+                  <span class="review-block-icon" aria-hidden="true">${renderIcon("layers")}</span>
+                  <div><h2>${escapeHtml(reviewDetailCopy.alternativesTitle)}</h2><p class="review-block-sub">${escapeHtml(reviewDetailCopy.alternativesSub)}</p></div>
+                </div>
+                <div class="review-block-body"><ul class="review-check-list">${(review.alternatives || []).map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul></div>
+              </section>
+              <section id="reviewFaq" class="review-block review-faq">
+                <div class="review-block-head">
+                  <span class="review-block-icon" aria-hidden="true">${renderIcon("info")}</span>
+                  <div><h2>${escapeHtml(reviewDetailCopy.faqTitle)}</h2><p class="review-block-sub">${escapeHtml(reviewDetailCopy.faqSub)}</p></div>
+                </div>
+                <div class="review-block-body"><div class="review-faq-list">${faqs}</div></div>
+              </section>
+              <!-- AD_SLOT:review-end-01 -->
+            </div>
+            <aside class="review-sidebar">
+              <nav class="review-side-card review-toc" aria-label="文章目录">
+                <p class="review-side-title"><span class="review-side-icon" aria-hidden="true">${renderIcon("list")}</span>${escapeHtml(reviewDetailCopy.tocTitle)}</p>
+                <ol>${toc}</ol>
+              </nav>
+              ${scenarioItems.length ? `<section class="review-side-card">
+                <p class="review-side-title"><span class="review-side-icon" aria-hidden="true">${renderIcon("target")}</span>${escapeHtml(reviewDetailCopy.scenarioTitle)}</p>
+                <p class="review-side-sub">${escapeHtml(reviewDetailCopy.scenarioSub)}</p>
+                <ul class="review-side-scenarios">${scenarioItems.map((scenario) => `<li><span class="review-side-scenario-icon" aria-hidden="true">${renderIcon(scenario.icon)}</span><div><strong>${escapeHtml(scenario.label)}</strong><small>${escapeHtml(scenario.description)}</small></div></li>`).join("")}</ul>
+              </section>` : ""}
+              ${isCommercial && outboundLinks.length ? `<section class="review-side-card review-side-cta-block">
+                <a class="review-outbound-link" href="${escapeHtml(outboundLinks[0].url)}" rel="sponsored noopener" target="_blank">${escapeHtml(outboundLinks[0].label)}</a>
+                <p class="review-side-cta-caption">${escapeHtml(reviewDetailCopy.ctaCaption)}</p>
+                ${outboundLinks.length > 1 ? `<ul class="review-side-extra-links">${outboundLinks.slice(1).map((link) => `<li><a href="${escapeHtml(link.url)}" rel="sponsored noopener" target="_blank">${escapeHtml(link.label)} →</a></li>`).join("")}</ul>` : ""}
+                <p class="review-side-tip">${renderIcon("info")}<span>${escapeHtml(reviewDetailCopy.ctaTip)}</span></p>
+              </section>` : ""}
+              ${relatedTools ? `<section class="review-side-card">
+                <p class="review-side-title"><span class="review-side-icon" aria-hidden="true">${renderIcon("doc")}</span>${escapeHtml(reviewDetailCopy.relatedTitle)}</p>
+                <ul class="review-side-links">${relatedTools}</ul>
+              </section>` : ""}
+            </aside>
+          </div>
+        </article>
+        <section class="review-method-band"><div class="section"><p class="eyebrow">怎么读这篇测评</p><h2>${escapeHtml(reviewSection.methodTitle)}</h2><p>了解测试方法、证据归档规则和商业合作边界。</p><a class="review-entry-link" href="${escapeHtml(reviewSection.methodRoute)}">查看方法与商业合作说明 →</a></div></section>
+      </main>
+    `
+  });
+}
+
+function renderMethodPage() {
+  return renderShell({
+    title: `${reviewSection.methodTitle} - ${reviewSection.navLabel} | {{SITE_NAME}}`,
+    description: "说明实用工具吧选型测评栏目的测试方法、证据归档规则、商业合作披露方式与结论边界。",
+    canonical: `{{SITE_ORIGIN}}${reviewSection.methodRoute}`,
+    bodyClass: "review-method-page",
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      name: reviewSection.methodTitle,
+      inLanguage: "zh-CN",
+      mainEntityOfPage: `{{SITE_ORIGIN}}${reviewSection.methodRoute}`
+    },
+    main: `
+      ${renderBreadcrumbs([{ label: "首页", href: "/" }, { label: reviewSection.navLabel, href: reviewSection.route }, { label: reviewSection.methodTitle }])}
+      <main>
+        <article class="review-method">
+          <header class="review-method-header"><div class="section"><p class="eyebrow">阅读之前</p><h1>${escapeHtml(reviewSection.methodTitle)}</h1></div></header>
+          <div class="section review-method-body">
+            <section class="review-section"><h2>我们如何测试</h2><p>每篇实测稿都保留测试记录：测试账号与套餐、购买方式、测试地区与网络环境、测试日期、客户端、重复次数、原始截图或日志、费用口径与失败情况。</p><p>页面至少交代足以复现结论的条件，并明确说明没有测试到的范围。性能数据会区分「本站测得」与「官方宣称」。</p></section>
+            <section class="review-section"><h2>内容类型的区别</h2><ul>${Object.values(reviewContentTypes).map((type) => `<li><strong>${escapeHtml(type.label)}</strong>${type.canClaimTested ? "：基于可复现的测试记录。" : "：基于公开资料整理，不宣称实测，也不给出缺乏依据的性能排名。"}</li>`).join("")}</ul></section>
+            <section class="review-section"><h2>价格与时效</h2><p>价格会明确币种、税费、续费价与核对时间。服务条款或价格变化时，我们会更新文章并记录影响结论的改动。</p></section>
+            <section class="review-section"><h2>商业合作与广告标识</h2><p>栏目收入来自推荐计划、赞助内容和展示广告。含购买方式的页面会按《互联网广告管理办法》要求显著标示「广告」，出站链接使用 rel="sponsored noopener"。</p><p>赞助方可以核对事实，但不能以付费换取名次、删除缺点或指定结论。编辑保留最终结论权，合作文章与普通实测共用同一套测试标准。</p></section>
+            <section class="review-section"><h2>我们的结论边界</h2><p>我们不使用单一总分决定排名。每个品类只展示有明确定义的维度，并公开原始数据与测量环境。</p><p>如果你发现问题，欢迎通过「关于本站」页面反馈，我们会核对并更新。</p></section>
+          </div>
+        </article>
+      </main>
+    `
+  });
+}
+
+function renderReviewCard(review) {
+  const contentType = reviewContentTypes[review.contentType];
+  const disclosure = reviewDisclosureStates[review.disclosure];
+  const href = `${escapeHtml(reviewSection.route)}/${escapeHtml(review.slug)}`;
+  const title = escapeHtml(review.title);
+  return `<article class="review-card">
+    <span class="review-card-icon" aria-hidden="true">${renderIcon("checklist")}</span>
+    <div class="review-card-body">
+      <p class="review-card-eyebrow">${escapeHtml(contentType.label)}${disclosure.isCommercial ? `<span class="review-disclosure-label">${escapeHtml(disclosure.label)}</span>` : ""}<time datetime="${review.updatedAt}">更新于 ${formatDate(review.updatedAt)}</time></p>
+      <h3><a href="${href}">${title}</a></h3>
+      <p class="review-card-summary">${escapeHtml(review.description)}</p>
+    </div>
+    <a class="review-card-button" href="${href}" aria-label="阅读：${title}">阅读测评 →</a>
+  </article>`;
+}
+
+function renderShell({ title, description, canonical, bodyClass, structuredData, main }) {
+  const jsonLd = JSON.stringify(structuredData).replaceAll("<", "\\u003c");
+  const robots = REVIEWS_PUBLISHED ? "index,follow" : "noindex,follow";
+  return `<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="google-adsense-account" content="ca-pub-9280880914358196" />
+    <title>${escapeHtml(title)}</title>
+    <meta name="description" content="${escapeHtml(description)}" />
+    <meta name="robots" content="${robots}" />
+    <link rel="canonical" href="${escapeHtml(canonical)}" />
+    <link rel="stylesheet" href="/assets/styles.css?v=20260720articles1" />
+    <script type="application/ld+json">${jsonLd}</script>
+  </head>
+  <body class="${escapeHtml(bodyClass)}">
+    ${renderHeader()}
+    ${main}
+    ${renderFooter()}
+    <script src="/assets/app.js?v=20260716nav3"></script>
+  </body>
+</html>
+`;
+}
+
+function renderHeader() {
+  const links = SITE_NAV.map((item) => item.href === reviewSection.route
+    ? `<a class="active" href="${escapeHtml(item.href)}">${escapeHtml(item.label)}</a>`
+    : `<a href="${escapeHtml(item.href)}">${escapeHtml(item.label)}</a>`).join("");
+  return `<header class="site-header"><div class="header-inner"><a class="brand" href="/" aria-label="{{SITE_NAME}} 首页"><span class="brand-mark">{{SITE_BRAND_MARK}}</span><span class="brand-name">{{SITE_NAME}}</span></a><nav class="primary-nav" aria-label="主导航">${links}</nav><div class="header-actions"><details class="nav-menu"><summary>全部工具</summary><div class="menu-panel" aria-label="工具分类菜单"></div></details><a class="about-link" href="/about">关于本站</a></div></div></header>`;
+}
+
+function renderFooter() {
+  return `<footer class="site-footer"><span>© {{COPYRIGHT_YEAR}} {{SITE_NAME}}</span><a href="/privacy">隐私政策</a><a href="/disclaimer">免责声明</a><a href="/editorial-policy">内容方针</a><a href="/about">关于本站</a>{{ICP_BEIAN_HTML}}{{PUBLIC_SECURITY_BEIAN_HTML}}</footer>`;
+}
+
+function renderBreadcrumbs(items) {
+  const list = items.map((item, index) => `<li${index > 0 ? " class=\"has-separator\"" : ""}>${item.href ? `<a href="${escapeHtml(item.href)}">${escapeHtml(item.label)}</a>` : `<span aria-current="page">${escapeHtml(item.label)}</span>`}</li>`).join("");
+  return `<nav class="site-breadcrumbs" aria-label="面包屑"><ol class="section">${list}</ol></nav>`;
+}
+
+function formatDate(value) {
+  const [year, month, day] = String(value).split("-");
+  return `${year} 年 ${Number(month)} 月 ${Number(day)} 日`;
+}
+
+function escapeHtml(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+module.exports = { renderReviewIndex, renderReviewPage, renderMethodPage };

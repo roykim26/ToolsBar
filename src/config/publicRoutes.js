@@ -1,5 +1,6 @@
 const { articles } = require("../content/articles");
 const { toolDirectoryPages, toolsSeo } = require("./toolsSeo");
+const { getReviewRoutes } = require("./reviews");
 
 const publicRoutes = new Map([
   ["/", "index.html"],
@@ -23,6 +24,11 @@ for (const page of toolDirectoryPages) {
 
 for (const article of articles) {
   publicRoutes.set(`/articles/${article.slug}`, `articles/${article.slug}.html`);
+}
+
+// 仅当 REVIEWS_PUBLISHED 为 true 时才派生测评路由；骨架阶段保持公开路由与 sitemap 不变。
+for (const [route, page] of getReviewRoutes()) {
+  publicRoutes.set(route, page);
 }
 
 module.exports = { publicRoutes };

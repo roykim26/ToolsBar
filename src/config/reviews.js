@@ -1,0 +1,214 @@
+const { reviews } = require("../content/reviews");
+
+/**
+ * 骨架阶段发布开关。
+ *
+ * 关闭时：测评路由不会进入 publicRoutes，也就不会进入 sitemap，
+ * server.js 也不会对外提供这些页面；generate-reviews 只做渲染与校验，不写 public/。
+ * 开启前必须确保 A 阶段业务输入齐备、D 阶段有真实测试记录，并通过 scripts/check-reviews.js。
+ * 开启后需重新执行 npm run sitemap 与全部门禁。
+ */
+const REVIEWS_PUBLISHED = false;
+
+const reviewSection = {
+  navLabel: "选型测评",
+  route: "/reviews",
+  page: "reviews.html",
+  eyebrow: "选型测评",
+  h1: "按真实测试记录比较建站与网络服务",
+  summary: "围绕建站云服务，公开测试条件、测试日期、价格核对时间和合作披露，帮助读者自行判断是否适合。",
+  description: "实用工具吧选型测评栏目，围绕建站云服务公开测试条件、测试日期、价格核对时间与商业合作披露，提供选型指南、横向对比、单品实测和成本说明。",
+  methodRoute: "/reviews/method",
+  methodPage: "reviews/method.html",
+  methodTitle: "测评方法与商业合作说明"
+};
+
+/** 栏目页面路由占用的 slug，测评内容不得使用。 */
+const reservedReviewSlugs = ["method", "category"];
+
+/**
+ * 首期场景：建站云服务。label 与文案对齐设计稿。
+ * highlight 标记设计稿中带勾选的推荐场景（仅影响首页场景卡的强调样式）。
+ */
+const reviewScenarios = [
+  { id: "personal-blog", icon: "person", label: "个人博客", description: "记录与分享个人观点", tag: "适合轻量、低成本的建站需求", highlight: true },
+  { id: "business-site", icon: "building", label: "企业官网", description: "展示企业形象与业务", tag: "需要稳定、专业的服务" },
+  { id: "small-app", icon: "layers", label: "小型应用", description: "运行小程序、API 或轻量应用", tag: "需要一定的性能与扩展性" },
+  { id: "site-migration", icon: "migrate", label: "需要迁移的网站", description: "将现有网站迁移上云", tag: "需要兼容、稳定的迁移方案" }
+];
+
+/**
+ * 内容类型。
+ * canClaimTested 为 false 的类型不得在标题、摘要中出现「实测」或以性能排名作结论。
+ */
+const reviewContentTypes = {
+  "single-test": { label: "单品实测", canClaimTested: true },
+  comparison: { label: "横向对比", canClaimTested: true },
+  "selection-guide": { label: "选型指南", canClaimTested: false },
+  "cost-note": { label: "成本说明", canClaimTested: false }
+};
+
+/** 合作披露状态。含购买方式的页面必须使用带「广告」字样的披露文案。 */
+const reviewDisclosureStates = {
+  none: { label: "无商业合作", isCommercial: false, notice: "" },
+  affiliate: {
+    label: "含推广链接",
+    isCommercial: true,
+    notice: "广告：本文包含推广链接，我们可能因此获得佣金。结论不受佣金影响。"
+  },
+  sponsored: {
+    label: "赞助内容",
+    isCommercial: true,
+    notice: "广告：本文为赞助内容，赞助方不得修改结论或删除缺点。"
+  }
+};
+
+/** 公开测评维度，用于横向对比与单品实测的证据组织。 */
+const reviewDimensions = [
+  "部署难度",
+  "稳定性",
+  "网络条件",
+  "支持能力",
+  "首年成本",
+  "续费成本",
+  "迁移与退出成本"
+];
+
+/**
+ * 合作出站链接域名白名单。骨架阶段为空，任何商业链接都会导致校验失败。
+ * 必须在 A 阶段逐个核验合作方后再填入。
+ */
+const allowedOutboundHosts = [];
+
+/** 栏目首页首屏，文案取自设计稿。 */
+const reviewHero = {
+  eyebrow: "选型测评 · 建站云服务",
+  titleLead: "准备建站？",
+  titleAccent: "先找合适的云服务",
+  summary: "从你的建站场景出发，帮你快速找到合适的云服务方案，避免盲目选购，少走弯路。",
+  notice: "部分内容含推广链接／广告，测试标准公开。",
+  noticeLinkLabel: "了解详情",
+  note: "让建站更简单，从合适的云服务开始！"
+};
+
+/** 三步决策，用于栏目首页说明读者路径。chips 必须指向真实存在的工具路由。 */
+const reviewStepsIntro = "基于你的建站场景，从需求梳理到实际测评，再到成本评估，帮你做出更合适的选择。";
+
+const reviewDecisionSteps = [
+  {
+    step: "01",
+    icon: "checklist",
+    title: "明确需求",
+    description: "梳理你的网站规模、功能需求和预期访问量，确定适合的云服务类型。",
+    chipsLabel: "相关工具，快速了解建站基础",
+    chips: [
+      { label: "DNS 查询", route: "/tools/dns-lookup" },
+      { label: "HTTP 状态查询", route: "/tools/http-headers" },
+      { label: "SSL 证书查询", route: "/tools/ssl-certificate" }
+    ]
+  },
+  {
+    step: "02",
+    icon: "chart",
+    title: "实测对比",
+    description: "基于真实场景的测试，从网络、稳定性、易用性等维度进行对比分析。",
+    chipsLabel: "打好建站基础，先做好这些检测",
+    chips: [
+      { label: "网站综合诊断", route: "/tools/site-check" },
+      { label: "DNS 查询", route: "/tools/dns-lookup" },
+      { label: "HTTP 状态查询", route: "/tools/http-headers" }
+    ]
+  },
+  {
+    step: "03",
+    icon: "calculator",
+    title: "核算总成本",
+    description: "结合实例规格、流量、存储、带宽等费用，计算长期使用的总成本。",
+    chipsLabel: "上线前别忘了这些重要配置",
+    chips: [
+      { label: "SSL 证书查询", route: "/tools/ssl-certificate" },
+      { label: "域名查询", route: "/tools/domain-lookup" }
+    ]
+  }
+];
+
+/**
+ * 详情页固定文案。这些是不随文章变化的方法说明与区块标题，
+ * 与具体测评数据的商业结论无关，因此放在配置层。
+ */
+const reviewDetailCopy = {
+  keyPointsTitle: "30 秒结论",
+  keyPointsSub: "先看结论，再看详细分析。",
+  audienceTitle: "适用与不适用",
+  audienceSub: "先确认是否适合你的情况，再决定是否继续了解。",
+  suitableTitle: "适合谁",
+  notSuitableTitle: "可能不适合谁",
+  scenarioListTitle: "按场景建议",
+  conditionsTitle: "测试条件与限制",
+  conditionsSub: "以下为测试方法与评估范围说明，不涉及未经核实的结论。",
+  alternativesTitle: "替代方案",
+  alternativesSub: "如果上面的条件不符合，可以先了解这些方向。",
+  faqTitle: "常见问题",
+  faqSub: "关于这篇测评的来源、时效与结论边界。",
+  tocTitle: "本文目录",
+  scenarioTitle: "适合场景",
+  scenarioSub: "快速了解哪种场景更适合你的需求。",
+  relatedTitle: "相关内容",
+  ctaCaption: "打开官方页面，获取最新的配置与价格信息",
+  ctaTip: "提示：以上为中立的选型分析，含推广链接。我们只推荐经过实际体验且认为适合的产品，不会影响你的购买决策。"
+};
+
+/** 详情页「测试条件与限制」的四格方法说明，与设计稿一致。 */
+const reviewConditionPanels = [
+  { icon: "package", title: "测试场景", description: "典型的个人博客、企业官网与小型应用场景。" },
+  { icon: "chart", title: "对比维度", description: `${reviewDimensions.join("、")}。` },
+  { icon: "doc", title: "测试方式", description: "基于公开资料、产品文档与实际使用体验的对比分析。" },
+  { icon: "shield", title: "限制说明", description: "具体数据以页面记录的测试条件为准，实际体验可能因配置与使用场景而异。" }
+];
+
+/** 首页底部主行动入口。目标为栏目内的精选测评区，不新增路由。 */
+const reviewCta = {
+  label: "查看建站云服务测评",
+  caption: "从真实场景出发，帮你找到更合适的方案"
+};
+
+/** 首页底部信任说明，静态文案。 */
+const reviewTrustPoints = [
+  { icon: "shield", title: "基于真实场景的测试与经验总结", description: "不夸大宣传，关注实际问题与解决思路" },
+  { icon: "toolbox", title: "工具 + 测评 + 指南，一站式决策", description: "从需求到选购，路径清晰" },
+  { icon: "audience", title: "面向站长、开发者与企业用户", description: "适用于各类网站与业务场景" }
+];
+
+function getReviewRoutes() {
+  const routes = new Map();
+  if (!REVIEWS_PUBLISHED) {
+    return routes;
+  }
+
+  routes.set(reviewSection.route, reviewSection.page);
+  routes.set(reviewSection.methodRoute, reviewSection.methodPage);
+  for (const review of reviews) {
+    routes.set(`${reviewSection.route}/${review.slug}`, `reviews/${review.slug}.html`);
+  }
+
+  return routes;
+}
+
+module.exports = {
+  REVIEWS_PUBLISHED,
+  reviewSection,
+  reviewHero,
+  reviewDetailCopy,
+  reviewConditionPanels,
+  reviewStepsIntro,
+  reviewCta,
+  reviewTrustPoints,
+  reservedReviewSlugs,
+  reviewScenarios,
+  reviewContentTypes,
+  reviewDisclosureStates,
+  reviewDimensions,
+  allowedOutboundHosts,
+  reviewDecisionSteps,
+  getReviewRoutes
+};
