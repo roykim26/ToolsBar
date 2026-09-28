@@ -93,7 +93,7 @@ function renderReviewIndex(reviews) {
           </div>
         </section>
         <section class="section review-scenarios" aria-labelledby="reviewScenarioTitle">
-          <h2 class="review-visually-hidden" id="reviewScenarioTitle">按建站场景选择</h2>
+          <h2 class="review-visually-hidden" id="reviewScenarioTitle">按你遇到的问题选择</h2>
           <div class="review-scenario-grid">${scenarioCards}</div>
         </section>
         <section class="section review-steps" aria-labelledby="reviewStepTitle">
@@ -144,7 +144,8 @@ function renderIcon(name) {
     list: '<path d="M9.2 6.6h10.4M9.2 12h10.4M9.2 17.4h10.4"/><circle cx="4.9" cy="6.6" r="1.1"/><circle cx="4.9" cy="12" r="1.1"/><circle cx="4.9" cy="17.4" r="1.1"/>',
     doc: '<path d="M14.2 3.6H7.6a1.8 1.8 0 0 0-1.8 1.8v13.2a1.8 1.8 0 0 0 1.8 1.8h8.8a1.8 1.8 0 0 0 1.8-1.8V7.6z"/><path d="M14.2 3.6v4h4"/><path d="M9.2 12.6h5.6M9.2 16.2h5.6"/>',
     info: '<circle cx="12" cy="12" r="8.4"/><path d="M12 11.2v5.4"/><path d="M12 7.9h.01"/>',
-    alert: '<path d="M12 4.2 3.6 18.6h16.8z"/><path d="M12 10v3.6"/><path d="M12 16.5h.01"/>'
+    alert: '<path d="M12 4.2 3.6 18.6h16.8z"/><path d="M12 10v3.6"/><path d="M12 16.5h.01"/>',
+    globe: '<circle cx="12" cy="12" r="8.4"/><path d="M3.6 12h16.8"/><path d="M12 3.6c2.2 2.4 3.3 5.3 3.3 8.4s-1.1 6-3.3 8.4c-2.2-2.4-3.3-5.3-3.3-8.4s1.1-6 3.3-8.4z"/>'
   };
   return `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || ""}</svg>`;
 }
@@ -324,9 +325,9 @@ function renderReviewPage(review) {
                 <ul class="review-side-scenarios">${scenarioItems.map((scenario) => `<li><span class="review-side-scenario-icon" aria-hidden="true">${renderIcon(scenario.icon)}</span><div><strong>${escapeHtml(scenario.label)}</strong><small>${escapeHtml(scenario.description)}</small></div></li>`).join("")}</ul>
               </section>` : ""}
               ${isCommercial && outboundLinks.length ? `<section class="review-side-card review-side-cta-block">
-                <a class="review-outbound-link" href="${escapeHtml(outboundLinks[0].url)}" rel="sponsored noopener" target="_blank">${escapeHtml(outboundLinks[0].label)}</a>
+                <a class="review-outbound-link" href="/go/${escapeHtml(outboundLinks[0].key)}" rel="sponsored noopener" target="_blank">${escapeHtml(outboundLinks[0].label)}</a>
                 <p class="review-side-cta-caption">${escapeHtml(reviewDetailCopy.ctaCaption)}</p>
-                ${outboundLinks.length > 1 ? `<ul class="review-side-extra-links">${outboundLinks.slice(1).map((link) => `<li><a href="${escapeHtml(link.url)}" rel="sponsored noopener" target="_blank">${escapeHtml(link.label)} →</a></li>`).join("")}</ul>` : ""}
+                ${outboundLinks.length > 1 ? `<ul class="review-side-extra-links">${outboundLinks.slice(1).map((link) => `<li><a href="/go/${escapeHtml(link.key)}" rel="sponsored noopener" target="_blank">${escapeHtml(link.label)} →</a></li>`).join("")}</ul>` : ""}
                 <p class="review-side-tip">${renderIcon("info")}<span>${escapeHtml(reviewDetailCopy.ctaTip)}</span></p>
               </section>` : ""}
               ${relatedTools ? `<section class="review-side-card">

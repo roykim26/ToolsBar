@@ -13,6 +13,8 @@ const { enhancePageHtml } = require("./src/services/pageEnhancer");
 const { siteConfig, renderTemplate } = require("./src/config/siteConfig");
 const { publicRoutes } = require("./src/config/publicRoutes");
 const { vendorAssets } = require("./src/config/vendorAssets");
+const { REVIEWS_PUBLISHED, reviewSection } = require("./src/config/reviews");
+const { affiliateLinks } = require("./src/config/affiliateLinks");
 
 const PORT = siteConfig.port;
 const SITE_ORIGIN = siteConfig.origin;
@@ -303,6 +305,50 @@ function sendRedirect(res, location) {
     "Content-Type": "text/plain; charset=utf-8"
   });
   res.end("Moved Permanently");
+}
+
+/**
+ * 合作链接跳转中间页。
+ * 使用 302 而非 301：301 会被浏览器与 CDN 长期缓存，推广链接改链后无法纠正。
+ */
+function sendAffiliateRedirect(res, pathname) {
+  const key = pathname.replace(/^\/go\/?/, "").replace(/\/+$/, "");
+  const link = key ? affiliateLinks[key] : null;
+
+  if (link && link.status === "active") {
+    res.writeHead(302, {
+      ...securityHeaders(),
+      Location: link.url,
+      "Cache-Control": "no-store",
+      "Content-Type": "text/plain; charset=utf-8"
+    });
+    res.end("Found");
+    return;
+  }
+
+  // key 未登记或推广位维护中：给友好维护页而不是裸 404，但必须 noindex。
+  const body = `<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>推广位维护中 - ${siteConfig.name}</title>
+    <link rel="stylesheet" href="/assets/styles.css" />
+  </head>
+  <body>
+    <main class="section">
+      <h1>推广位维护中</h1>
+      <p>这个合作入口暂时不可用。你可以返回<a href="/">首页</a>，或先看<a href="${reviewSection.route}">${reviewSection.navLabel}</a>栏目的相关测评。</p>
+    </main>
+  </body>
+</html>`;
+  res.writeHead(200, {
+    ...securityHeaders(),
+    "Cache-Control": "no-store",
+    "Content-Type": "text/html; charset=utf-8"
+  });
+  res.end(body);
 }
 
 function getCanonicalRedirect(pathname, search) {
@@ -824,6 +870,12 @@ function createServer() {
   const canonicalRedirect = getCanonicalRedirect(url.pathname, url.search);
   if (canonicalRedirect) {
     sendRedirect(res, canonicalRedirect);
+    return;
+  }
+
+  // 合作链接跳转中间页。骨架阶段（未发布）不注册该路径，保持严格 404，也不提供本机旁路。
+  if (REVIEWS_PUBLISHED && (url.pathname === "/go" || url.pathname.startsWith("/go/"))) {
+    sendAffiliateRedirect(res, url.pathname);
     return;
   }
 

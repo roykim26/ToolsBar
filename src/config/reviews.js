@@ -24,17 +24,20 @@ const reviewSection = {
 };
 
 /** 栏目页面路由占用的 slug，测评内容不得使用。 */
-const reservedReviewSlugs = ["method", "category"];
+const reservedReviewSlugs = ["method", "category", "compare", "best"];
 
 /**
- * 首期场景：建站云服务。label 与文案对齐设计稿。
- * highlight 标记设计稿中带勾选的推荐场景（仅影响首页场景卡的强调样式）。
+ * 首期场景：建站云服务。按读者「遇到的问题」划分，而不是按站点身份划分。
+ *
+ * 原按身份划分的四个场景（个人博客、企业官网、小型应用、迁移网站）不再作为首页场景轴，
+ * 其含义改由文章内的 suitableFor / notSuitableFor 人群措辞承载。
+ * highlight 仅影响首页场景卡的强调样式，标在流量占比最高、最具代表性的场景上。
  */
 const reviewScenarios = [
-  { id: "personal-blog", icon: "person", label: "个人博客", description: "记录与分享个人观点", tag: "适合轻量、低成本的建站需求", highlight: true },
-  { id: "business-site", icon: "building", label: "企业官网", description: "展示企业形象与业务", tag: "需要稳定、专业的服务" },
-  { id: "small-app", icon: "layers", label: "小型应用", description: "运行小程序、API 或轻量应用", tag: "需要一定的性能与扩展性" },
-  { id: "site-migration", icon: "migrate", label: "需要迁移的网站", description: "将现有网站迁移上云", tag: "需要兼容、稳定的迁移方案" }
+  { id: "troubleshooting", icon: "alert", label: "网站排障", description: "打不开、变慢、报错", tag: "先定位原因，再决定要不要换服务", highlight: true },
+  { id: "migration", icon: "migrate", label: "迁移换机", description: "换服务商或升级配置", tag: "重点看续费价与迁移成本" },
+  { id: "config-check", icon: "chart", label: "配置核对", description: "给现有配置做一次体检", tag: "对比同类方案是否够用、是否划算" },
+  { id: "geo-decision", icon: "globe", label: "归属地判断", description: "服务器放国内还是海外", tag: "先看备案要求与访问速度" }
 ];
 
 /**
@@ -75,10 +78,36 @@ const reviewDimensions = [
 ];
 
 /**
- * 合作出站链接域名白名单。骨架阶段为空，任何商业链接都会导致校验失败。
- * 必须在 A 阶段逐个核验合作方后再填入。
+ * 合作出站链接域名白名单，取自 src/content/products.js 中 510 条推广产品的官方链接去重结果。
+ * 未命中白名单的商业链接会导致校验失败。
+ * 其中 fuwu.taobao.com、meoo.com 非阿里云/腾讯云主域，来自汇总表原始数据，已人工确认来源。
  */
-const allowedOutboundHosts = [];
+const allowedOutboundHosts = [
+  "agentone.console.aliyun.com",
+  "ai.aliyun.com",
+  "bailian.console.aliyun.com",
+  "cloud.tencent.com",
+  "common-buy.aliyun.com",
+  "dianjin.biz.aliyun.com",
+  "ecoa.console.aliyun.com",
+  "ecs-buy.aliyun.com",
+  "fuwu.taobao.com",
+  "ga.console.aliyun.com",
+  "gpdbnext.console.aliyun.com",
+  "hbr.console.aliyun.com",
+  "help.aliyun.com",
+  "market.aliyun.com",
+  "meoo.com",
+  "ots.console.aliyun.com",
+  "polardb-buy.aliyun.com",
+  "rdsnext.console.aliyun.com",
+  "starops.console.aliyun.com",
+  "tongyi.aliyun.com",
+  "wanwang.aliyun.com",
+  "www.aliyun.com",
+  "yundun.console.aliyun.com",
+  "yundunnext.console.aliyun.com"
+];
 
 /** 栏目首页首屏，文案取自设计稿。 */
 const reviewHero = {
@@ -92,15 +121,15 @@ const reviewHero = {
 };
 
 /** 三步决策，用于栏目首页说明读者路径。chips 必须指向真实存在的工具路由。 */
-const reviewStepsIntro = "基于你的建站场景，从需求梳理到实际测评，再到成本评估，帮你做出更合适的选择。";
+const reviewStepsIntro = "先从你遇到的问题入手，再看实测数据与总成本，帮你做出更合适的选择。";
 
 const reviewDecisionSteps = [
   {
     step: "01",
     icon: "checklist",
-    title: "明确需求",
-    description: "梳理你的网站规模、功能需求和预期访问量，确定适合的云服务类型。",
-    chipsLabel: "相关工具，快速了解建站基础",
+    title: "定位问题",
+    description: "判断属于排障、迁移、配置核对还是归属地问题，确定该看哪一类服务。",
+    chipsLabel: "先用免费工具把问题定位清楚",
     chips: [
       { label: "DNS 查询", route: "/tools/dns-lookup" },
       { label: "HTTP 状态查询", route: "/tools/http-headers" },
@@ -111,7 +140,7 @@ const reviewDecisionSteps = [
     step: "02",
     icon: "chart",
     title: "实测对比",
-    description: "基于真实场景的测试，从网络、稳定性、易用性等维度进行对比分析。",
+    description: "在统一条件下对比同类服务，重点看网络、稳定性与第二年的续费价。",
     chipsLabel: "打好建站基础，先做好这些检测",
     chips: [
       { label: "网站综合诊断", route: "/tools/site-check" },
@@ -123,7 +152,7 @@ const reviewDecisionSteps = [
     step: "03",
     icon: "calculator",
     title: "核算总成本",
-    description: "结合实例规格、流量、存储、带宽等费用，计算长期使用的总成本。",
+    description: "把首购价、续费价与迁移成本放在一起算，不要只看首年。",
     chipsLabel: "上线前别忘了这些重要配置",
     chips: [
       { label: "SSL 证书查询", route: "/tools/ssl-certificate" },

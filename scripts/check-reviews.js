@@ -11,7 +11,10 @@ const {
   allowedOutboundHosts
 } = require("../src/config/reviews");
 const { reviews } = require("../src/content/reviews");
+const { products } = require("../src/content/products");
 const { toolsSeo } = require("../src/config/toolsSeo");
+const { affiliateLinks } = require("../src/config/affiliateLinks");
+const { publicRoutes } = require("../src/config/publicRoutes");
 const { renderReviewIndex, renderReviewPage, renderMethodPage } = require("../src/services/reviewRenderer");
 
 const root = path.join(__dirname, "..");
@@ -23,6 +26,15 @@ const scenarioIds = new Set(reviewScenarios.map((scenario) => scenario.id));
 const toolRoutes = new Set(toolsSeo.map((tool) => tool.route));
 const errors = [];
 
+// 产品库条数来源：飞书《云厂商推广产品信息汇总表》453（阿里云·云大使）+ 47（腾讯云 CPS·国内站）+ 10（腾讯云 CPS·国际站）。
+const PRODUCT_LIBRARY_COUNT = 510;
+
+/** 广告法极限词禁用清单：测评页面可见文本命中即失败。 */
+const reviewBannedWords = ["最好", "最佳", "第一", "No.1", "最便宜", "最强", "顶级", "极致", "100%", "永久", "绝对", "唯一", "史上最"];
+
+/** 敏感数字关联词：仅当同一行同时出现百分比数字时才报错，避免误报。 */
+const sensitiveNumberKeywords = ["佣金", "返利", "封顶", "关联周期"];
+
 // preflight.js 会逐页比对这段标准页脚，生成页面必须与之一致。
 const standardFooter = '<footer class="site-footer"><span>© {{COPYRIGHT_YEAR}} {{SITE_NAME}}</span><a href="/privacy">隐私政策</a><a href="/disclaimer">免责声明</a><a href="/editorial-policy">内容方针</a><a href="/about">关于本站</a>{{ICP_BEIAN_HTML}}{{PUBLIC_SECURITY_BEIAN_HTML}}</footer>';
 
@@ -31,6 +43,8 @@ run();
 function run() {
   checkPublishGate();
   checkReviews();
+  checkRouteHygiene();
+  checkProductLibrary();
   checkRenderedOutput();
 
   if (errors.length > 0) {
@@ -170,6 +184,9 @@ function checkReviews() {
   }
 }
 
+// 商业链接数据契约：outboundLinks 每条只写 { key, label }，key 必须命中 affiliateLinks；
+// affiliateLinks[key].url 的域名须在白名单内，且 status 为 active 才允许出现在已发布内容里。
+// 旧的 outboundLinks[].url 写法已废弃，出现 url 字段即报错。
 function checkOutboundLinks(id, review, disclosure) {
   const links = review?.outboundLinks || [];
   if (links.length === 0) {
@@ -184,25 +201,86 @@ function checkOutboundLinks(id, review, disclosure) {
   }
 
   for (const link of links) {
-    if (!link?.url || !link?.label) {
-      errors.push(`${id} 的 outboundLinks 缺少 url 或 label。`);
+    if (link?.url !== undefined) {
+      errors.push(`${id} 的 outboundLinks 已废弃 url 字段，请改用 affiliateLinks 的 key：${link.url}`);
+    }
+    if (!link?.key) {
+      errors.push(`${id} 的 outboundLinks 缺少 key。`);
+      continue;
+    }
+    if (!link?.label) {
+      errors.push(`${id} 的 outboundLinks 缺少 label：${link.key}`);
+      continue;
+    }
+
+    const affiliate = affiliateLinks[link.key];
+    if (!affiliate) {
+      errors.push(`${id} 的合作链接 key 未在 affiliateLinks 中登记：${link.key}`);
       continue;
     }
 
     let host = "";
     try {
-      const parsed = new URL(link.url);
+      const parsed = new URL(affiliate.url);
       if (parsed.protocol !== "https:") {
-        errors.push(`${id} 的合作链接必须使用 https：${link.url}`);
+        errors.push(`${id} 的合作链接 ${link.key} 必须使用 https：${affiliate.url}`);
       }
       host = parsed.hostname;
     } catch {
-      errors.push(`${id} 的合作链接不是合法 URL：${link.url}`);
+      errors.push(`${id} 的合作链接 ${link.key} 不是合法 URL：${affiliate.url}`);
       continue;
     }
 
     if (!allowedOutboundHosts.includes(host)) {
-      errors.push(`${id} 的合作链接域名未在白名单内：${host}`);
+      errors.push(`${id} 的合作链接 ${link.key} 域名未在白名单内：${host}`);
+    }
+
+    if (affiliate.status !== "active") {
+      errors.push(`${id} 的合作链接 ${link.key} 状态为 ${affiliate.status}，paused 表示推广位维护中，不得出现在已发布内容里。`);
+    }
+  }
+}
+
+// /go/ 是动态跳转路由（由跳转中间页处理），绝不能进公开路由表与 sitemap。
+function checkRouteHygiene() {
+  for (const route of publicRoutes.keys()) {
+    if (route === "/go" || String(route).startsWith("/go/")) {
+      errors.push(`公开路由表不得包含 /go/ 动态跳转路由：${route}`);
+    }
+  }
+}
+
+// 产品库完整性：条数固定、key 全局唯一、officialUrl 为 https 且域名命中白名单。
+function checkProductLibrary() {
+  if (products.length !== PRODUCT_LIBRARY_COUNT) {
+    errors.push(`产品库条数应为 ${PRODUCT_LIBRARY_COUNT}，实际为 ${products.length}。`);
+  }
+
+  const keys = new Set();
+  for (const product of products) {
+    const id = product?.key || "(缺少 key)";
+
+    if (!product?.key) {
+      errors.push("产品库存在缺少 key 的条目。");
+    } else if (keys.has(product.key)) {
+      errors.push(`产品库 key 重复：${product.key}`);
+    }
+    keys.add(product?.key);
+
+    let host = "";
+    try {
+      const parsed = new URL(product?.officialUrl);
+      if (parsed.protocol !== "https:") {
+        errors.push(`产品库 ${id} 的 officialUrl 必须使用 https：${product?.officialUrl}`);
+      }
+      host = parsed.hostname;
+    } catch {
+      errors.push(`产品库 ${id} 的 officialUrl 不是合法 URL：${product?.officialUrl}`);
+      continue;
+    }
+
+    if (!allowedOutboundHosts.includes(host)) {
+      errors.push(`产品库 ${id} 的 officialUrl 域名未在白名单内：${host}`);
     }
   }
 }
@@ -231,6 +309,45 @@ function checkRenderedOutput() {
 
     if (page.html.includes('rel="sponsored noopener"') === false && page.html.includes("<a class=\"review-outbound-link\"")) {
       errors.push(`${page.name} 的商业链接缺少 rel="sponsored noopener"。`);
+    }
+
+    checkBannedWords(page);
+    checkSensitiveNumbers(page);
+  }
+}
+
+// 移除 script/style 内容与非可见部分，只保留页面可见文本，避免误报。
+function visibleText(html) {
+  return String(html)
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, " ")
+    .replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(/<[^>]+>/g, "");
+}
+
+// 广告法极限词扫描：命中即失败，并打印命中词与上下文。
+function checkBannedWords(page) {
+  const text = visibleText(page.html);
+  for (const word of reviewBannedWords) {
+    let index = text.indexOf(word);
+    while (index !== -1) {
+      const context = text.slice(Math.max(0, index - 20), index + word.length + 20).replace(/\s+/g, " ").trim();
+      errors.push(`${page.name} 命中禁用词「${word}」：…${context}…`);
+      index = text.indexOf(word, index + word.length);
+    }
+  }
+}
+
+// 敏感数字检测：仅当同一行同时出现百分比数字与佣金/返利/封顶/关联周期时才报错。
+function checkSensitiveNumbers(page) {
+  const lines = visibleText(page.html).split("\n");
+  for (const line of lines) {
+    if (!/\d+(?:\.\d+)?\s*[%％]/.test(line)) {
+      continue;
+    }
+    const keyword = sensitiveNumberKeywords.find((word) => line.includes(word));
+    if (keyword) {
+      errors.push(`${page.name} 渲染出疑似敏感数字（同一行出现百分比与「${keyword}」）：${line.replace(/\s+/g, " ").trim()}`);
     }
   }
 }
