@@ -587,7 +587,28 @@
    - 待登记时需同步放宽该文件注释，否则注释与实际契约不符。
    - 若希望产品库 key 也语义化（`aliyun_item6` → `aliyun_wanxiaozhi`、`aliyun_item130` → `aliyun_meoo`），应改 [productKeyOverrides.js](file:///e:/自建程序/Check_Tools_Hub_git/src/config/productKeyOverrides.js) 并重跑 `build-products.js`；**这是独立决策，本轮未做**。
 
-**待办**：腾讯云侧推广链接（原 §14.3 的 `tencent-cn_lighthouse` / `tencent-cn_cvm` / `tencent-cn_cos` / `tencent-cn_ssl`）尚未提供。补齐后按 §14.4.3 的命名方案一次性登记 12 条，逐条复测可达性后置 `status: "active"`。
+#### 14.4.4 推广链接整理清单（2026-09-28 更新）
+
+腾讯云返佣计划已申请通过，链接待整理。整理前先明确两个事实：
+
+**① 腾讯云 4 个目标产品的库内 key 已是语义 key，无需覆盖配置**：`tencent-cn_lighthouse` / `tencent-cn_cvm` / `tencent-cn_cos` / `tencent-cn_ssl`（产品名含 ASCII，未退化为 `itemN`）。库内 47 条腾讯云国内站条目的域名**全部是 `cloud.tencent.com`**，该域名已在 [`allowedOutboundHosts`](file:///e:/自建程序/Check_Tools_Hub_git/src/config/reviews.js#L86-L111) 白名单内。
+
+> ⚠️ **域名白名单风险**：若腾讯云后台生成的推广链接使用短链域名（如 `url.cn`）或独立推广域，将**不在白名单内**、门禁直接失败。届时需给 `allowedOutboundHosts` 加一行。请尽量使用 `cloud.tencent.com` 域下的链接。
+
+**② 已到手的 8 条阿里云链接里，没有「轻量应用服务器」**，而它正是 §14.3 设想的首发对比对锚点产品。若首发仍要做「轻量服务器对比」，**需补一条阿里云轻量应用服务器的推广链接**（库内为 `aliyun_lighthouse`，官方链接 `https://www.aliyun.com/product/swas`）。
+
+**可自然配对的 4 组对比对**（同品类跨厂商，是横向对比页的理想选题）：
+
+| 品类 | 阿里云 key | 腾讯云 key | 配对状态 |
+| --- | --- | --- | --- |
+| 轻量应用服务器 | `aliyun_lighthouse` | `tencent-cn_lighthouse` | ⚠️ **缺阿里云链接** |
+| 云服务器 | `aliyun_ecs` ✅ | `tencent-cn_cvm` | 待腾讯云链接 |
+| 对象存储 | `aliyun_oss` ✅ | `tencent-cn_cos` | 待腾讯云链接 |
+| SSL 证书 | `aliyun_ssl` ✅ | `tencent-cn_ssl` | 待腾讯云链接 |
+
+**可选扩展**：已到手的阿里云链接还含 CDN、短信服务、RDS、万小智3.0、秒悟 5 个品类。若腾讯云侧同步申请了 CDN / 短信 / 云数据库（MySQL），可一并整理，未来能多出 3 组对比对；不做也不阻塞。
+
+**待办**：整理腾讯云 4 个目标产品的推广链接（建议同时补阿里云轻量应用服务器链接）。链接到手后按 §14.4.3 命名方案一次性登记，逐条复测可达性后置 `status: "active"`。
 
 > **第 3 批交付后的状态（2026-09-28）**：对比页的双列 CTA 已就绪，其 `outboundLinks[].key` 引用本表 key。因此**填齐推广链接是收录真实对比页的前置条件**——在此之前对比页只能保持空内容数组。
 
