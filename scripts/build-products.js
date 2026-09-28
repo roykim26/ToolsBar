@@ -1,6 +1,8 @@
 const fs = require("node:fs");
 const path = require("node:path");
 
+const { productKeyOverrides } = require("../src/config/productKeyOverrides");
+
 // 把飞书电子表格《云厂商推广产品信息汇总表》的 4 个子表 dump 归一化为产品底库。
 // 用法：node scripts/build-products.js <dump 目录>
 // dump 目录需含 aliyun.json / tencent-cn.json / tencent-intl.json / overview.json，
@@ -112,6 +114,7 @@ function buildRecords() {
   const allocate = createKeyAllocator();
   const records = [];
   const fallbackNames = [];
+  const overrideHits = new Map();
 
   for (const sheet of PRODUCT_SHEETS) {
     const dump = readDump(sheet.file);
@@ -124,8 +127,12 @@ function buildRecords() {
       const officialUrl = cellText(row, cols.url).trim();
       const rebateRaw = cellText(row, cols.rebateRaw).trim();
       const seq = cellText(row, cols.seq).trim();
-      const slug = buildSlug(name, seq);
-      if (slug.startsWith("item")) fallbackNames.push(`${sheet.vendor}:${seq}:${name}`);
+      const overrideKey = `${sheet.vendor}|${name}|${officialUrl}`;
+      const override = productKeyOverrides[overrideKey];
+      if (override !== undefined) overrideHits.set(overrideKey, (overrideHits.get(overrideKey) || 0) + 1);
+
+      const slug = override !== undefined ? override : buildSlug(name, seq);
+      if (override === undefined && slug.startsWith("item")) fallbackNames.push(`${sheet.vendor}:${seq}:${name}`);
 
       const isAliyun = sheet.vendor === "aliyun";
       records.push({
@@ -147,7 +154,18 @@ function buildRecords() {
     }
   }
 
-  return { records, fallbackNames };
+  return { records, fallbackNames, overrideHits };
+}
+
+// 覆盖表失效检查：每条配置都必须命中至少一条产品。
+// 若产品名或官方链接被改动导致失配，key 会静默退回 itemN，因此在生成阶段直接失败。
+function assertOverrides(overrideHits) {
+  const missing = Object.keys(productKeyOverrides).filter((key) => !overrideHits.has(key));
+  if (missing.length > 0) {
+    console.error("生成失败，语义 key 覆盖表存在未命中的配置（产品名或链接已变）：");
+    for (const key of missing) console.error(`  - ${key}`);
+    process.exit(1);
+  }
 }
 
 function isValidHttpsUrl(value) {
@@ -200,7 +218,8 @@ function writeOutput(records) {
   fs.writeFileSync(OUTPUT_PATH, `${header}\nconst products = ${body};\n\nmodule.exports = { products };\n`, "utf8");
 }
 
-const { records, fallbackNames } = buildRecords();
+const { records, fallbackNames, overrideHits } = buildRecords();
+assertOverrides(overrideHits);
 assertRecords(records);
 writeOutput(records);
 
@@ -219,3 +238,4 @@ console.log(`官方链接 hostname 去重（${hosts.length}）：${hosts.join(",
 console.log(`rebateRate 为 null：${records.filter((record) => record.internal.rebateRate === null).length} 条`);
 console.log(`阿里云未映射到返利比例的类别：${unmappedAliyun.join("、") || "无"}`);
 console.log(`slug 回退为 itemN 的产品：${fallbackNames.length} 条`);
+console.log(`语义 key 覆盖：${overrideHits.size} 条配置，命中 ${[...overrideHits.values()].reduce((sum, count) => sum + count, 0)} 行产品`);

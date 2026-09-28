@@ -138,7 +138,7 @@ const products = [
     }
   },
   {
-    "key": "aliyun_item10",
+    "key": "aliyun_lighthouse",
     "vendor": "aliyun",
     "name": "轻量应用服务器",
     "category": "爆款产品推荐",
@@ -4380,7 +4380,7 @@ const products = [
     }
   },
   {
-    "key": "aliyun_item313",
+    "key": "aliyun_ssl",
     "vendor": "aliyun",
     "name": "数字证书管理服务",
     "category": "安全",
@@ -5094,7 +5094,7 @@ const products = [
     }
   },
   {
-    "key": "aliyun_item364",
+    "key": "aliyun_lighthouse-2",
     "vendor": "aliyun",
     "name": "轻量应用服务器",
     "category": "弹性计算",

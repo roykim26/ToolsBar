@@ -2,7 +2,7 @@
 
 状态：产品方向与栏目布局已定，待进入实现｜2026-09-23
 
-**2026-09-28 修订：**依据三份外部文档（云服务测评模块调研报告、实施方案、云厂商推广产品信息汇总表）对已开发页面做差距分析后形成升级方案，见 §11。被本次修订覆盖的既有条目已在原处就地标注。
+**2026-09-28 修订：**依据三份外部文档（云服务测评模块调研报告、实施方案、云厂商推广产品信息汇总表）对已开发页面做差距分析后形成升级方案，见 §11。被本次修订覆盖的既有条目已在原处就地标注。分批实施清单：「第 1 批」产品库与跳转地基（已完成）、§12 第 2 批证据分级与佣金声明（已完成）、§13 第 3 批横向对比页（规划中）、§14 语义化 key 映射（已完成，`affiliateLinks` 待填真实链接）。
 
 已确认：栏目名称「选型测评」；首期场景「建站云服务」；已有合作资源。稳定路由仍建议使用 `/reviews`，避免将来更名时改变公开 URL。
 
@@ -392,6 +392,149 @@
 2. **胶囊撞色**：三类胶囊（商业披露、分级、卡片内容类型）若颜色接近会削弱可信度传达，需目视确认。
 3. **文末声明位置**：放在 FAQ 之后会削弱可见性（读者可能已离开），但放在正文中间会打断阅读。取舍后选「正文尾部 + 侧栏 CTA 区」两处呼应，仍不打断正文。
 4. **改 `reviewConditionPanels` 为函数**——已核查：全仓仅 [1 个调用点](file:///e:/自建程序/Check_Tools_Hub_git/src/services/reviewRenderer.js#L295) + 1 个导出点，无外溢，改造安全。
+
+## 13. 第 3 批详细实施清单（2026-09-28）
+
+**目标**：新增横向对比页 `/reviews/compare/{pair}/`（方案 M2 目标），含对比表、人群分组、双列 CTA。
+**范围**：新增内容模型 + 渲染函数 + 路由派生 + 生成器 + 门禁 + 样式。本批**首次扩 `publicRoutes` 派生链**，会连带影响 sitemap。
+
+### 13.1 三个实现级发现（核对代码后得出）
+
+**① 路由接入点只有一处，sitemap 自动跟随。** [`getReviewRoutes()`](file:///e:/自建程序/Check_Tools_Hub_git/src/config/reviews.js#L242-L255) 是全站测评路由的唯一真源，内部已内建 `REVIEWS_PUBLISHED` 门控；[publicRoutes.js](file:///e:/自建程序/Check_Tools_Hub_git/src/config/publicRoutes.js#L29-L32) 与 [generate-sitemap.js](file:///e:/自建程序/Check_Tools_Hub_git/scripts/generate-sitemap.js) 都从它派生。**因此对比页只需在该函数内加 3 行，骨架期自动不注册、sitemap 自动不含**，无需改动 sitemap 生成逻辑。
+
+**② `preflight.js` 有受控文件清单需登记。** [requiredFiles](file:///e:/自建程序/Check_Tools_Hub_git/scripts/preflight.js#L10-L52) 是「必须存在」断言，新增源文件（如 `src/content/compare.js`）应登记入内，否则后续重构时文件被误删不会被发现。
+
+**③ 骨架期对比页无法产出可发布内容（关键约束）。** 门禁 [checkOutboundLinks](file:///e:/自建程序/Check_Tools_Hub_git/scripts/check-reviews.js#L201-L253) 要求每条 CTA 的 `key` 命中 `affiliateLinks`，而该表按第 1 批决策**当前为空**。因此本批只能交付「代码骨架 + 空内容数组」，真实对比页要等 `affiliateLinks` 填充后才能过门禁。
+
+> 注（2026-09-28 更新）：其中「语义化 key 不可读」一条已在 §14 解决（覆盖表 + 失效断言，`aliyun_lighthouse` / `aliyun_ssl` 等 8 个精选语义 key 已稳定）。**剩余唯一阻塞项是 `affiliateLinks` 尚无真实返佣链接**，见 §14.4。
+
+### 13.2 待决策
+
+| # | 决策项 | 推荐方案 | 理由 / 备选 |
+| --- | --- | --- | --- |
+| 1 | 人群分组的实现方式 | **不用 Tab**：表格行内加人群徽标 + 表头图例 | 方案原文是「3 人群 Tab，切换时高亮该人群最关心的行」。但 Tab 需 JS 且会隐藏内容，对 SEO 不利。改为徽标可让全部内容留在 HTML 中、零 JS 依赖，视觉上同样达成「突出该人群关心的行」。备选：新增 `public/assets/review-compare.js`（项目有 18 个独立工具脚本的先例，不引入框架） |
+| 2 | 对比页是否也带证据分级标识 | **带** | 对比页同样分「自购实测」与「资料整理」，复用第 2 批的 `isRealTest` 与 `reviewGrades`，保持整栏一致 |
+| 3 | 本批是否带入价格 90 天时效校验 | **不带，留第 4 批** | 骨架期无真实数据，过早加时效断言只会误报；第 4 批排行页会统一处理价格时效 |
+| 4 | 首发对比对 | **空数组** | 与第 1、2 批的骨架策略一致：不用示例文案填充。待 `affiliateLinks` 有真实 key 后再录 `aliyun-vs-tencent` |
+
+### 13.3 数据契约（新增 `src/content/compare.js`）
+
+```js
+{
+  pair: "aliyun-vs-tencent",       // 必填，小写连字符，唯一，不得占用 reservedReviewSlugs
+  title / titleAccent / description / summary,
+  isRealTest: false,               // 必填布尔值，复用第 2 批分级
+  author / publishedAt / updatedAt / priceCheckedAt,
+  vendors: [                       // 必填，恰好 2 个
+    { key: "aliyun", name: "阿里云" },
+    { key: "tencent-cn", name: "腾讯云" }
+  ],
+  rows: [                          // 必填，对比表行
+    { dimension: "首年价格", values: ["…", "…"], audiences: ["solo"], note: "…" },
+    { dimension: "第二年续费价", values: ["…", "…"], audiences: ["migration", "team"] },
+    { dimension: "CPU·内存·带宽", … }, { dimension: "备案时长", … },
+    { dimension: "客服响应", … }, { dimension: "CDN 附赠", … }, { dimension: "SLA", … }
+  ],
+  audienceGroups: [                // 必填，恰好 3 组
+    { id: "solo", label: "个人开发者", description: "…" },
+    { id: "team", label: "小团队", … }, { id: "newbie", label: "建站新手", … }
+  ],
+  recommendations: [ { audience: "solo", vendorKey: "aliyun", reason: "…" } ],
+  outboundLinks: [ { key, label } ],   // 复用第 1 批契约，key 必须命中 affiliateLinks
+  disclosure: "affiliate",
+  faqs: [ … ]                      // 至少 2 条，复用现有结构
+}
+```
+
+**约束**：`rows[].dimension` 必须包含「第二年续费价」——这是调研报告认定的核心痛点字段，门禁应强制存在，防止对比页退化成只比首购价。
+
+### 13.4 文件级改动
+
+| # | 文件 | 改动 |
+| --- | --- | --- |
+| 1 | 新增 `src/content/compare.js` | 按 §13.3 契约，初版 `compares = []` |
+| 2 | [src/config/reviews.js](file:///e:/自建程序/Check_Tools_Hub_git/src/config/reviews.js#L242-L255) | `getReviewRoutes()` 内新增 compare 路由派生；新增 `reviewCompareCopy` 配置（表头、图例、CTA 说明等文案） |
+| 3 | [src/services/reviewRenderer.js](file:///e:/自建程序/Check_Tools_Hub_git/src/services/reviewRenderer.js) | 新增 `renderComparePage(compare)` 并导出；页面结构=眉标+双色 h1+30 秒结论 → 分级胶囊 → 对比表（行内人群徽标）→ 人群图例 → 分人群建议 → 双列 CTA → FAQ → 文末声明（复用第 2 批 `review-tail-note`） |
+| 4 | [scripts/generate-reviews.js](file:///e:/自建程序/Check_Tools_Hub_git/scripts/generate-reviews.js#L12-L16) | `pages` 数组追加对比页产物 `reviews/compare/{pair}.html` |
+| 5 | [scripts/check-reviews.js](file:///e:/自建程序/Check_Tools_Hub_git/scripts/check-reviews.js) | 新增 `checkCompares()`：pair 唯一性、vendors 恰好 2 个、audienceGroups 恰好 3 组、rows 含「续费价」维度、CTA key 命中 affiliateLinks（复用 `checkOutboundLinks`）、禁用词扫描 |
+| 6 | [scripts/preflight.js](file:///e:/自建程序/Check_Tools_Hub_git/scripts/preflight.js#L19-L23) | requiredFiles 登记新增源文件 |
+| 7 | [public/assets/styles.css](file:///e:/自建程序/Check_Tools_Hub_git/public/assets/styles.css) | 对比表样式（含横向滚动容器、`th` 固定列）、人群徽标、双列 CTA；复用第 2 批 `.review-grade` / `.review-tail-note` |
+
+### 13.5 验收标准
+
+1. `getReviewRoutes()` 在 `REVIEWS_PUBLISHED=false` 时返回空（对比页不注册），置 `true` 且 `compares` 非空时正确派生 `/reviews/compare/{pair}`。
+2. sitemap 产物随 publicRoutes 自动包含对比页，**无需改 generate-sitemap.js**（需实测确认）。
+3. 6 条新增门禁断言逐条验证可触发（临时 fixture，验证后清理）。
+4. 对比表在桌面/手机端无横向溢出（手机端走横向滚动容器，用 CDP 量测）。
+5. 三连门禁全绿，`REVIEWS_PUBLISHED` 保持 `false`。
+
+### 13.6 风险
+
+1. **内容缺口是本批最大风险**：代码可完成，但无真实数据 → 对比页无法上线。语义化 key 已完成（§14），**剩余阻塞项为 `affiliateLinks` 真实返佣链接未提供**；建议先收到 8 条链接并核验，否则第 3 批交付的仍是空壳。
+2. **`/reviews/compare/` 目录本身无 index 页**，直接访问会 404。方案未要求该索引页，暂不处理，但需知晓。
+3. **手机端对比表是最难的排版**：两列对比 + 7 行维度，建议手机端改为「按维度分组的卡片堆叠」而非横向滚动，需目视复验后定。
+4. **`reviews` 与 `compares` 是两个内容源**，列表页是否需要展示对比页入口需一并决定，否则对比页会成为孤岛（无内链入口）。
+
+## 14. 语义化 key 映射与推广链接待填清单（2026-09-28）
+
+**目标**：解决第 1 批遗留的「213 条产品 key 回退为源表序号」问题，并把 `affiliateLinks` 从空表推进到「待填真实链接」状态。
+**范围**：新增覆盖表配置 + 改造生成器；`affiliateLinks` 仅建立清单，等待人工提供真实返佣链接后填入。
+
+### 14.1 问题与设计
+
+[build-products.js](file:///e:/自建程序/Check_Tools_Hub_git/scripts/build-products.js#L96-L100) 的 slug 从产品名的 ASCII 字符提取，纯中文产品名（如「轻量应用服务器」「数字证书管理服务」）不足 2 字符会回退为 `item{序号}`，产生 `aliyun_item10` 这类不可读且不稳定的 key。对比页 CTA、`affiliateLinks` 都需要稳定语义 key。
+
+**设计要点（三元组匹配）：** 覆盖表 [productKeyOverrides.js](file:///e:/自建程序/Check_Tools_Hub_git/src/config/productKeyOverrides.js) 的匹配键为 `vendor|name|officialUrl` 三元组。**必须含 URL**——汇总表存在 5 组「同名但官方链接不同」的产品（如「关系型数据库RDS(包月)」有 `/rds` 与 `/rds/mysql` 两个条目），仅用「厂商+产品名」会误配。
+
+**失效防呆：** 生成阶段执行 [assertOverrides()](file:///e:/自建程序/Check_Tools_Hub_git/scripts/build-products.js#L162-L169)。若产品名或官方链接被改动导致某条覆盖配置失配，脚本直接 `exit 1`，避免 key 静默退回 `itemN`——这样配置失效会在生成时暴露，而不是等到页面出问题。
+
+### 14.2 落地结果
+
+新增 4 条覆盖配置，实际重命名 3 行产品 key（其余命中行为同名重复行，走 `allocate()` 冲突后缀）：
+
+| 原 key | 现 key | 产品名 | 官方链接 |
+| --- | --- | --- | --- |
+| `aliyun_item10` | **`aliyun_lighthouse`** | 轻量应用服务器 | `https://www.aliyun.com/product/swas` |
+| `aliyun_item313` | **`aliyun_ssl`** | 数字证书管理服务 | `https://yundun.console.aliyun.com/?p=cas_buy…` |
+| `aliyun_item364` | `aliyun_lighthouse-2` | 轻量应用服务器（弹性计算分类，源表完全重复行） | `https://www.aliyun.com/product/swas` |
+
+验证：总条数仍为 **510**（阿里云 453 / 腾讯云国内站 47 / 腾讯云国际站 10），key 无重复，官方链接全部为合法 https，`scripts/check-reviews.js` 的 `PRODUCT_LIBRARY_COUNT = 510` 断言通过；相同输入两次运行输出字节级一致。`slug 回退为 itemN` 由 213 条降至 **210 条**，覆盖日志为「4 条配置，命中 6 行产品」。
+
+### 14.3 精选产品语义 key 清单（8 个）
+
+以下 8 个 key 是第 3 批对比页与后续详情页 CTA 的引用目标，均为稳定语义 key：
+
+| key | 厂商 | 产品名 | 官方链接 |
+| --- | --- | --- | --- |
+| `aliyun_lighthouse` | 阿里云 | 轻量应用服务器 | https://www.aliyun.com/product/swas |
+| `aliyun_ecs` | 阿里云 | 云服务器ECS(包月) | https://www.aliyun.com/product/ecs |
+| `aliyun_oss` | 阿里云 | 对象存储OSS资源包 | https://www.aliyun.com/product/oss |
+| `aliyun_ssl` | 阿里云 | 数字证书管理服务 | https://yundun.console.aliyun.com/?p=cas_buy… |
+| `tencent-cn_lighthouse` | 腾讯云 | 轻量应用服务器Lighthouse | https://cloud.tencent.com/product/lighthouse |
+| `tencent-cn_cvm` | 腾讯云 | 云服务器CVM | https://cloud.tencent.com/product/cvm |
+| `tencent-cn_cos` | 腾讯云 | COS资源包 | https://cloud.tencent.com/product/cos |
+| `tencent-cn_ssl` | 腾讯云 | SSL证书 | https://cloud.tencent.com/product/ssl |
+
+> 腾讯云侧 4 个 key 由产品名 ASCII（CVM / Lighthouse / COS / SSL）自然生成，无需覆盖配置，已核对现有产物确认可用。
+
+### 14.4 `affiliateLinks` 待填清单（阻塞项）
+
+[affiliateLinks.js](file:///e:/自建程序/Check_Tools_Hub_git/src/config/affiliateLinks.js) 当前为空表。**骨架期空表是刻意设计**：任何商业链接都会在 [checkOutboundLinks](file:///e:/自建程序/Check_Tools_Hub_git/scripts/check-reviews.js#L201-L253) 门禁失败，防止未核验就产生真实跳转。
+
+按已确认流程（用户提供链接 → 我方填入），需用户为上述 8 个 key 各提供一条**含返佣参数的推广链接**。缺少的 key 会导致对比页 CTA 无法通过门禁。
+
+填入时的字段规范：
+
+```js
+"aliyun_lighthouse": {
+  url: "<含返佣参数的真实推广链接>",   // 跳转目标
+  status: "active",                    // active 才跳转；paused 渲染「推广位维护中」页
+  lastCheckedAt: "2026-09-28",         // 人工核验可用性日期
+  note: "<内部备注，不渲染>"
+}
+```
+
+**待办**：8 条推广链接均为「用户提供」状态，当前一条未填。收到后逐条核验可达性，再置 `status: "active"`。
 
 ## 参考依据
 

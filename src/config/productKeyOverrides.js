@@ -1,0 +1,28 @@
+/**
+ * 产品语义 key 覆盖表。
+ *
+ * scripts/build-products.js 默认按产品名里的 ASCII 字母数字生成 key，
+ * 纯中文产品名（如「轻量应用服务器」）会回退成源表序号 key（aliyun_item10）：
+ * 既不可读，又依赖源表行序，源表中间插入一行就可能指向另一个产品。
+ * 本表为「会出现在页面上的精选产品」指定语义基名。
+ *
+ * 匹配键：`${vendor}|${name}|${officialUrl}`，三者完全一致才命中。
+ * 之所以带上链接：汇总表里有 5 组「同名但链接不同」的产品
+ * （例如「关系型数据库RDS(包月)」同时存在 /rds 与 /rds/mysql 两条），
+ * 只用名称会把两个不同产品错误同化。
+ * 同名同链接的重复行会共享同一基名，冲突后缀（-2、-3）仍由生成脚本的去重逻辑追加。
+ *
+ * 未列入本表的产品保持自动 key，不影响入库与门禁。
+ * 新增精选产品时，在下方加一行，重跑 `node scripts/build-products.js <dump 目录>` 即可。
+ */
+const productKeyOverrides = {
+  // 对比页「阿里云 vs 腾讯云」轻量服务器组的 CTA 目标
+  "aliyun|轻量应用服务器|https://www.aliyun.com/product/swas": "lighthouse",
+  // 对比页 SSL 证书组的 CTA 目标
+  "aliyun|数字证书管理服务|https://yundun.console.aliyun.com/?p=cas_buy&microFrontVersionName=newInstance#/buy/cn-hangzhou": "ssl",
+  // 以下两条当前已是语义 key，显式声明用于锁定：产品名将来若改为纯中文也不会退化
+  "aliyun|云服务器ECS(包月)|https://www.aliyun.com/product/ecs": "ecs",
+  "aliyun|对象存储OSS资源包|https://www.aliyun.com/product/oss": "oss"
+};
+
+module.exports = { productKeyOverrides };
