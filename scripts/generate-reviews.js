@@ -3,7 +3,8 @@ const path = require("node:path");
 
 const { REVIEWS_PUBLISHED, reviewSection } = require("../src/config/reviews");
 const { reviews } = require("../src/content/reviews");
-const { renderReviewIndex, renderReviewPage, renderMethodPage } = require("../src/services/reviewRenderer");
+const { compares } = require("../src/content/compare");
+const { renderReviewIndex, renderReviewPage, renderComparePage, renderMethodPage } = require("../src/services/reviewRenderer");
 
 const root = path.join(__dirname, "..");
 const publicDir = path.join(root, "public");
@@ -12,7 +13,8 @@ const reviewDir = path.join(publicDir, "reviews");
 const pages = [
   { name: reviewSection.page, html: renderReviewIndex(reviews) },
   { name: reviewSection.methodPage, html: renderMethodPage() },
-  ...reviews.map((review) => ({ name: `reviews/${review.slug}.html`, html: renderReviewPage(review) }))
+  ...reviews.map((review) => ({ name: `reviews/${review.slug}.html`, html: renderReviewPage(review) })),
+  ...compares.map((compare) => ({ name: `reviews/compare/${compare.pair}.html`, html: renderComparePage(compare) }))
 ].map((page) => ({ ...page, html: cleanGeneratedHtml(page.html) }));
 
 if (!REVIEWS_PUBLISHED) {
@@ -29,7 +31,7 @@ for (const page of pages) {
   fs.writeFileSync(target, page.html, "utf8");
 }
 
-console.log(`Generated review index, method page and ${reviews.length} review page(s).`);
+console.log(`Generated review index, method page, ${reviews.length} review page(s) and ${compares.length} compare page(s).`);
 console.log("Run npm run sitemap so public/sitemap.xml matches the new public routes.");
 
 function cleanGeneratedHtml(html) {

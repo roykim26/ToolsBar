@@ -18,6 +18,7 @@ const requiredFiles = [
   "scripts/generate-articles.js",
   "src/config/reviews.js",
   "src/content/reviews.js",
+  "src/content/compare.js",
   "src/services/reviewRenderer.js",
   "scripts/generate-reviews.js",
   "scripts/check-reviews.js",

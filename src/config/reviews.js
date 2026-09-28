@@ -1,4 +1,5 @@
 const { reviews } = require("../content/reviews");
+const { compares } = require("../content/compare");
 
 /**
  * 骨架阶段发布开关。
@@ -213,6 +214,22 @@ const reviewDetailCopy = {
   noLinkNote: "本文不包含任何推广链接，也不从文中提及的产品获得佣金。"
 };
 
+/**
+ * 横向对比页固定文案。与具体对比数据无关，因此放在配置层。
+ * 佣金声明、按钮说明、分级标题直接复用 reviewDetailCopy，避免同一句话维护两处。
+ */
+const reviewCompareCopy = {
+  eyebrow: "横向对比",
+  tableTitle: "逐项对比",
+  tableCaption: "统一条件下的逐项对比，维度下方的角标标示最关心该行的人群",
+  legendTitle: "人群图例",
+  recommendationTitle: "分人群建议",
+  recommendationSub: "同一组数据，不同人群的取舍不同。",
+  faqTitle: "常见问题",
+  faqSub: "关于这组对比的来源、时效与结论边界。",
+  priceNote: "价格与条款以服务商页面为准。"
+};
+
 /** 详情页「测试条件与限制」的四格方法说明。第 3 格按证据分级区分描述。 */
 function getReviewConditionPanels(isRealTest) {
   const testingMethod = isRealTest === true
@@ -250,6 +267,9 @@ function getReviewRoutes() {
   for (const review of reviews) {
     routes.set(`${reviewSection.route}/${review.slug}`, `reviews/${review.slug}.html`);
   }
+  for (const compare of compares) {
+    routes.set(`${reviewSection.route}/compare/${compare.pair}`, `reviews/compare/${compare.pair}.html`);
+  }
 
   return routes;
 }
@@ -259,6 +279,7 @@ module.exports = {
   reviewSection,
   reviewHero,
   reviewDetailCopy,
+  reviewCompareCopy,
   reviewGrades,
   getReviewGrade,
   getReviewConditionPanels,

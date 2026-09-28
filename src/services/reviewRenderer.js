@@ -3,6 +3,7 @@ const {
   reviewSection,
   reviewHero,
   reviewDetailCopy,
+  reviewCompareCopy,
   getReviewGrade,
   getReviewConditionPanels,
   reviewStepsIntro,
@@ -356,6 +357,175 @@ function renderReviewPage(review) {
   });
 }
 
+function renderComparePage(compare) {
+  const disclosure = reviewDisclosureStates[compare.disclosure];
+  const isCommercial = Boolean(disclosure?.isCommercial);
+  const outboundLinks = compare.outboundLinks || [];
+  const vendors = compare.vendors || [];
+  const groups = compare.audienceGroups || [];
+  const groupById = new Map(groups.map((group) => [group.id, group]));
+  const vendorNameByKey = new Map(vendors.map((vendor) => [vendor.key, vendor.name]));
+  const grade = getReviewGrade(compare.isRealTest);
+  const gradeBadge = (extraClass = "") => `<span class="review-grade is-${grade.id}${extraClass ? ` ${extraClass}` : ""}">${escapeHtml(grade.label)}</span>`;
+  const audienceBadge = (id) => {
+    const group = groupById.get(id);
+    return group ? `<span class="review-audience-badge">${escapeHtml(group.label)}</span>` : "";
+  };
+  const accent = compare.titleAccent && compare.title.endsWith(compare.titleAccent) ? compare.titleAccent : "";
+  const titleLead = accent ? compare.title.slice(0, compare.title.length - accent.length) : compare.title;
+  const eyebrow = [reviewCompareCopy.eyebrow, vendors.map((vendor) => vendor.name).join(" vs ")].filter(Boolean).join(" · ");
+  const tableHead = vendors.map((vendor) => `<th scope="col">${escapeHtml(vendor.name)}</th>`).join("");
+  const rows = (compare.rows || []).map((row) => `<tr>
+      <th scope="row">
+        <span class="review-compare-dim">${escapeHtml(row.dimension)}</span>
+        ${(row.audiences || []).length ? `<span class="review-compare-audiences">${row.audiences.map(audienceBadge).join("")}</span>` : ""}
+        ${row.note ? `<span class="review-compare-note">${escapeHtml(row.note)}</span>` : ""}
+      </th>
+      ${(row.values || []).map((value) => `<td>${escapeHtml(value)}</td>`).join("")}
+    </tr>`).join("");
+  const legend = groups.map((group) => `<li>${audienceBadge(group.id)}<span>${escapeHtml(group.description)}</span></li>`).join("");
+  const recommendations = (compare.recommendations || []).map((item) => `<li>
+      ${audienceBadge(item.audience)}
+      <div><strong>推荐 ${escapeHtml(vendorNameByKey.get(item.vendorKey) || item.vendorKey)}</strong><p>${escapeHtml(item.reason)}</p></div>
+    </li>`).join("");
+  const faqs = (compare.faqs || []).map((item, index) => `<details${index === 0 ? " open" : ""}><summary>${escapeHtml(item.question)}</summary><p>${escapeHtml(item.answer)}</p></details>`).join("");
+  const dates = [
+    `<div><dt>发布于</dt><dd><time datetime="${compare.publishedAt}">${formatDate(compare.publishedAt)}</time></dd></div>`,
+    `<div><dt>最后更新</dt><dd><time datetime="${compare.updatedAt}">${formatDate(compare.updatedAt)}</time></dd></div>`,
+    compare.testedAt ? `<div><dt>测试日期</dt><dd><time datetime="${compare.testedAt}">${formatDate(compare.testedAt)}</time></dd></div>` : "",
+    compare.priceCheckedAt ? `<div><dt>价格核对</dt><dd><time datetime="${compare.priceCheckedAt}">${formatDate(compare.priceCheckedAt)}</time></dd></div>` : ""
+  ].filter(Boolean).join("");
+  const compareUrl = `{{SITE_ORIGIN}}${reviewSection.route}/compare/${compare.pair}`;
+
+  return renderShell({
+    title: `${compare.title} - ${reviewSection.navLabel} | {{SITE_NAME}}`,
+    description: compare.description,
+    canonical: compareUrl,
+    bodyClass: "review-compare-page",
+    structuredData: [
+      {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        headline: compare.title,
+        description: compare.description,
+        datePublished: compare.publishedAt,
+        dateModified: compare.updatedAt,
+        inLanguage: "zh-CN",
+        mainEntityOfPage: compareUrl,
+        author: { "@type": "Organization", name: compare.author },
+        publisher: { "@type": "Organization", name: "{{SITE_NAME}}" },
+        reviewGrade: {
+          "@type": "DefinedTerm",
+          name: grade.label,
+          description: grade.description
+        }
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "首页", item: "{{SITE_ORIGIN}}/" },
+          { "@type": "ListItem", position: 2, name: reviewSection.navLabel, item: `{{SITE_ORIGIN}}${reviewSection.route}` },
+          { "@type": "ListItem", position: 3, name: compare.title, item: compareUrl }
+        ]
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: (compare.faqs || []).map((item) => ({
+          "@type": "Question",
+          name: item.question,
+          acceptedAnswer: { "@type": "Answer", text: item.answer }
+        }))
+      }
+    ],
+    main: `
+      ${renderBreadcrumbs([{ label: "首页", href: "/" }, { label: reviewSection.navLabel, href: reviewSection.route }, { label: compare.title }])}
+      <main>
+        <article class="review-compare">
+          <header class="review-detail-header">
+            <div class="section review-detail-header-inner${isCommercial ? "" : " is-single"}">
+              <div class="review-detail-headline">
+                <p class="review-detail-eyebrow">${escapeHtml(eyebrow)}</p>
+                <h1>${escapeHtml(titleLead)}${accent ? `<span class="review-detail-title-accent">${escapeHtml(accent)}</span>` : ""}</h1>
+                <p class="review-detail-lead">${escapeHtml(compare.summary)}</p>
+              </div>
+              ${isCommercial ? `<aside class="review-detail-notice">
+                <span class="review-detail-notice-icon" aria-hidden="true">${renderIcon("info")}</span>
+                <div class="review-detail-notice-body">
+                  <strong>${escapeHtml(disclosure.label)}</strong>
+                  <p>${escapeHtml(disclosure.notice)}</p>
+                  <a href="${escapeHtml(reviewSection.methodRoute)}">查看测试方法与商业合作说明 →</a>
+                </div>
+              </aside>` : ""}
+              <div class="review-detail-byline">
+                <span class="review-detail-avatar" aria-hidden="true">${escapeHtml(compare.author.slice(0, 1))}</span>
+                <div class="review-detail-author"><strong>${escapeHtml(compare.author)}</strong><small>编辑与测试团队</small></div>
+                ${gradeBadge("review-detail-grade")}
+                <dl class="review-detail-dates">${dates}</dl>
+              </div>
+            </div>
+          </header>
+          <div class="section review-compare-body">
+            <section id="compareKeyPoints" class="review-block review-key-points">
+              <div class="review-block-head">
+                <span class="review-block-icon" aria-hidden="true">${renderIcon("bolt")}</span>
+                <div><h2>${escapeHtml(reviewDetailCopy.keyPointsTitle)}</h2><p class="review-block-sub">${escapeHtml(reviewDetailCopy.keyPointsSub)}</p></div>
+              </div>
+              <div class="review-block-body"><p>${escapeHtml(compare.summary)}</p></div>
+            </section>
+            <section id="compareTable" class="review-block">
+              <div class="review-block-head">
+                <span class="review-block-icon" aria-hidden="true">${renderIcon("chart")}</span>
+                <div><h2>${escapeHtml(reviewCompareCopy.tableTitle)}</h2><p class="review-block-sub">${escapeHtml(reviewCompareCopy.tableCaption)}</p></div>
+              </div>
+              <div class="review-block-body">
+                <div class="review-compare-legend-block">
+                  <p class="review-compare-legend-title">${escapeHtml(reviewCompareCopy.legendTitle)}</p>
+                  <ul class="review-compare-legend">${legend}</ul>
+                </div>
+                <div class="review-table-scroll">
+                  <table class="review-compare-table">
+                    <caption>${escapeHtml(compare.title)}</caption>
+                    <thead><tr><th scope="col">对比维度</th>${tableHead}</tr></thead>
+                    <tbody>${rows}</tbody>
+                  </table>
+                </div>
+                ${compare.priceCheckedAt ? `<p class="review-price-note">价格与条款核对时间：${escapeHtml(compare.priceCheckedAt)}。${escapeHtml(reviewCompareCopy.priceNote)}</p>` : ""}
+              </div>
+            </section>
+            <section id="compareRecommendations" class="review-block">
+              <div class="review-block-head">
+                <span class="review-block-icon" aria-hidden="true">${renderIcon("target")}</span>
+                <div><h2>${escapeHtml(reviewCompareCopy.recommendationTitle)}</h2><p class="review-block-sub">${escapeHtml(reviewCompareCopy.recommendationSub)}</p></div>
+              </div>
+              <div class="review-block-body"><ul class="review-compare-recommendations">${recommendations}</ul></div>
+            </section>
+            ${isCommercial && outboundLinks.length ? `<section class="review-compare-cta">
+              <div class="review-compare-cta-grid">${outboundLinks.map((link) => `<a class="review-outbound-link" href="/go/${escapeHtml(link.key)}" rel="sponsored noopener" target="_blank">${escapeHtml(link.label)}</a>`).join("")}</div>
+              <p class="review-compare-cta-caption">${escapeHtml(reviewDetailCopy.ctaCaption)}</p>
+              <p class="review-side-tip">${renderIcon("info")}<span>${escapeHtml(reviewDetailCopy.ctaTip)}</span></p>
+            </section>` : ""}
+            <section id="compareFaq" class="review-block review-faq">
+              <div class="review-block-head">
+                <span class="review-block-icon" aria-hidden="true">${renderIcon("info")}</span>
+                <div><h2>${escapeHtml(reviewCompareCopy.faqTitle)}</h2><p class="review-block-sub">${escapeHtml(reviewCompareCopy.faqSub)}</p></div>
+              </div>
+              <div class="review-block-body"><div class="review-faq-list">${faqs}</div></div>
+            </section>
+            <section class="review-tail-note" aria-label="${escapeHtml(reviewDetailCopy.gradeTitle)}">
+              <p><strong>${escapeHtml(grade.label)}</strong>${escapeHtml(grade.description)}</p>
+              <p>${escapeHtml(isCommercial ? reviewDetailCopy.commissionNote : reviewDetailCopy.noLinkNote)}</p>
+            </section>
+            <!-- AD_SLOT:review-compare-end-01 -->
+          </div>
+        </article>
+        <section class="review-method-band"><div class="section"><p class="eyebrow">怎么读这组对比</p><h2>${escapeHtml(reviewSection.methodTitle)}</h2><p>了解测试方法、证据归档规则和商业合作边界。</p><a class="review-entry-link" href="${escapeHtml(reviewSection.methodRoute)}">查看方法与商业合作说明 →</a></div></section>
+      </main>
+    `
+  });
+}
+
 function renderMethodPage() {
   return renderShell({
     title: `${reviewSection.methodTitle} - ${reviewSection.navLabel} | {{SITE_NAME}}`,
@@ -460,4 +630,4 @@ function escapeHtml(value) {
     .replaceAll("'", "&#39;");
 }
 
-module.exports = { renderReviewIndex, renderReviewPage, renderMethodPage };
+module.exports = { renderReviewIndex, renderReviewPage, renderComparePage, renderMethodPage };

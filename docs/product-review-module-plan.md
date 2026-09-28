@@ -395,6 +395,22 @@
 
 ## 13. 第 3 批详细实施清单（2026-09-28）
 
+> **第 3 批实施状态（2026-09-28）：** 代码骨架已全部落地并通过验证。4 个决策点均按推荐方案执行（不用 Tab 改行内人群徽标、对比页带证据分级、价格 90 天校验留第 4 批、首发对比对为空数组）。验收 5 条中 1/2/3/5 已实测通过，第 4 条（横向溢出）修复后已复测通过，详见下方「实施记录」。改动文件：`src/content/compare.js`（新增）、`src/config/reviews.js`、`src/services/reviewRenderer.js`、`scripts/generate-reviews.js`、`scripts/check-reviews.js`、`scripts/preflight.js`、`public/assets/styles.css`。
+>
+> **实施记录（2026-09-28）**
+>
+> | 验收项 | 结果 | 证据 |
+> | --- | --- | --- |
+> | ① 路由派生 | 通过 | 关闭态 `/reviews*` 路由为空；置 `REVIEWS_PUBLISHED=true` 且 `compares` 非空时派生 `/reviews/compare/aliyun-vs-tencent`（临时 fixture 实测 12/12 通过，验证后已还原并清理） |
+> | ② sitemap 自动跟随 | 通过 | 未改 `generate-sitemap.js`，生成器输出 `Generated public/sitemap.xml with 98 URLs.` 且含 `{{SITE_ORIGIN}}/reviews/compare/aliyun-vs-tencent`；验证后 `sitemap.xml` 已还原 |
+> | ③ 门禁断言可触发 | 通过 | `checkCompares()` 24 条断言逐条验证可触发；含渲染断言共 37/37 通过 |
+> | ④ 无横向溢出 | 通过（修复后） | 552px 视口实测 `documentElement.scrollWidth === clientWidth === 537`；`.review-table-scroll` 宽 473px、`scrollWidth` 620px，表格在容器内横向滚动 |
+> | ⑤ 三连门禁全绿 | 通过 | `reviews:check` / `preflight` 全绿，`REVIEWS_PUBLISHED` 保持 `false` |
+>
+> **④ 的排障结论（重要，勿回退）**：`.review-compare-body` 单列**隐式 `auto` 轨道**的下限会取项目 `min-content`（对比表 `min-width: 620px`），从而撑破轨道导致整页横向溢出；只加 `min-width: 0` 不足以修复，必须显式写 `grid-template-columns: minmax(0, 1fr)`。另注：`public/assets/*.css` 响应头为 `max-age=86400` 且版本号不含内容哈希，本地复测必须用带唯一查询串的 URL，否则浏览器会命中旧样式、误判修复无效。
+>
+> **遗留（不阻塞本批提交）**：`.review-body`（单品详情页）是同构的单列 grid，同样缺少 `minmax(0, 1fr)`，其证据表 `min-width: 520px` 在手机端有同类溢出风险。因 `reviews = []` 暂时无页面可复验，未在本批改动，留待录入真实测评内容时一并验证修复。
+
 **目标**：新增横向对比页 `/reviews/compare/{pair}/`（方案 M2 目标），含对比表、人群分组、双列 CTA。
 **范围**：新增内容模型 + 渲染函数 + 路由派生 + 生成器 + 门禁 + 样式。本批**首次扩 `publicRoutes` 派生链**，会连带影响 sitemap。
 
@@ -446,7 +462,7 @@
 }
 ```
 
-**约束**：`rows[].dimension` 必须包含「第二年续费价」——这是调研报告认定的核心痛点字段，门禁应强制存在，防止对比页退化成只比首购价。
+**约束**：`rows[].dimension` 必须包含「续费价」——这是调研报告认定的核心痛点字段，门禁强制至少有一行的维度名含「续费价」，防止对比页退化成只比首购价。
 
 ### 13.4 文件级改动
 
@@ -464,7 +480,7 @@
 
 1. `getReviewRoutes()` 在 `REVIEWS_PUBLISHED=false` 时返回空（对比页不注册），置 `true` 且 `compares` 非空时正确派生 `/reviews/compare/{pair}`。
 2. sitemap 产物随 publicRoutes 自动包含对比页，**无需改 generate-sitemap.js**（需实测确认）。
-3. 6 条新增门禁断言逐条验证可触发（临时 fixture，验证后清理）。
+3. `checkCompares()` 的 24 条新增门禁断言逐条验证可触发（临时 fixture，验证后清理）。
 4. 对比表在桌面/手机端无横向溢出（手机端走横向滚动容器，用 CDP 量测）。
 5. 三连门禁全绿，`REVIEWS_PUBLISHED` 保持 `false`。
 
@@ -535,6 +551,8 @@
 ```
 
 **待办**：8 条推广链接均为「用户提供」状态，当前一条未填。收到后逐条核验可达性，再置 `status: "active"`。
+
+> **第 3 批交付后的状态（2026-09-28）**：对比页的双列 CTA 已就绪，其 `outboundLinks[].key` 直接复用上述 8 个语义 key。因此**填入 8 条链接是收录首发对比对 `aliyun-vs-tencent` 的唯一前置条件**——在此之前对比页只能保持空内容数组。
 
 ## 参考依据
 

@@ -11,11 +11,12 @@ const {
   allowedOutboundHosts
 } = require("../src/config/reviews");
 const { reviews } = require("../src/content/reviews");
+const { compares } = require("../src/content/compare");
 const { products } = require("../src/content/products");
 const { toolsSeo } = require("../src/config/toolsSeo");
 const { affiliateLinks } = require("../src/config/affiliateLinks");
 const { publicRoutes } = require("../src/config/publicRoutes");
-const { renderReviewIndex, renderReviewPage, renderMethodPage } = require("../src/services/reviewRenderer");
+const { renderReviewIndex, renderReviewPage, renderComparePage, renderMethodPage } = require("../src/services/reviewRenderer");
 
 const root = path.join(__dirname, "..");
 const publicDir = path.join(root, "public");
@@ -43,6 +44,7 @@ run();
 function run() {
   checkPublishGate();
   checkReviews();
+  checkCompares();
   checkRouteHygiene();
   checkProductLibrary();
   checkRenderedOutput();
@@ -195,6 +197,134 @@ function checkReviews() {
   }
 }
 
+// 横向对比页契约：两个厂商、三组人群、必须含续费价维度、商业链接复用同一套校验。
+function checkCompares() {
+  const pairs = new Set();
+
+  for (const compare of compares) {
+    const id = compare?.pair || "(缺少 pair)";
+
+    if (!slugPattern.test(String(compare?.pair || ""))) {
+      errors.push(`对比页 pair 非法：${id}`);
+    }
+    if (pairs.has(compare?.pair)) {
+      errors.push(`对比页 pair 重复：${id}`);
+    }
+    pairs.add(compare?.pair);
+
+    for (const field of ["title", "description", "summary", "author", "publishedAt", "updatedAt"]) {
+      if (!compare?.[field]) {
+        errors.push(`对比页 ${id} 缺少必填字段：${field}`);
+      }
+    }
+
+    // 证据分级：与详情页共用 isRealTest 语义，testedAt 的必填条件据此判定。
+    if (typeof compare?.isRealTest !== "boolean") {
+      errors.push(`对比页 ${id} 的 isRealTest 必须是布尔值（证据分级的唯一真源）。`);
+    } else if (compare.isRealTest) {
+      if (!compare.testedAt) {
+        errors.push(`对比页 ${id} 标记为自购实测（isRealTest=true），必须提供 testedAt 测试日期。`);
+      }
+    } else if (compare.testedAt) {
+      errors.push(`对比页 ${id} 未标记为自购实测（isRealTest=false），不得提供 testedAt 测试日期。`);
+    }
+
+    for (const field of ["publishedAt", "updatedAt", "testedAt", "priceCheckedAt"]) {
+      const value = compare?.[field];
+      if (value !== undefined && value !== null && !datePattern.test(String(value))) {
+        errors.push(`对比页 ${id} 的 ${field} 必须是 YYYY-MM-DD：${value}`);
+      }
+    }
+
+    if (datePattern.test(String(compare?.updatedAt || "")) && datePattern.test(String(compare?.publishedAt || ""))
+      && compare.updatedAt < compare.publishedAt) {
+      errors.push(`对比页 ${id} 的 updatedAt 早于 publishedAt。`);
+    }
+    if (datePattern.test(String(compare?.testedAt || "")) && datePattern.test(String(compare?.publishedAt || ""))
+      && compare.testedAt > compare.publishedAt) {
+      errors.push(`对比页 ${id} 的 testedAt 晚于 publishedAt。`);
+    }
+
+    const disclosure = reviewDisclosureStates[compare?.disclosure];
+    if (!disclosure) {
+      errors.push(`对比页 ${id} 的 disclosure 非法：${compare?.disclosure}`);
+    }
+
+    const vendors = compare?.vendors;
+    if (!Array.isArray(vendors) || vendors.length !== 2) {
+      errors.push(`对比页 ${id} 的 vendors 必须恰好 2 个。`);
+    } else {
+      for (const vendor of vendors) {
+        if (!vendor?.key || !vendor?.name) {
+          errors.push(`对比页 ${id} 的 vendors 每项必须有 key 与 name。`);
+        }
+      }
+    }
+    const vendorKeys = new Set((vendors || []).map((vendor) => vendor?.key));
+
+    const groups = compare?.audienceGroups;
+    if (!Array.isArray(groups) || groups.length !== 3) {
+      errors.push(`对比页 ${id} 的 audienceGroups 必须恰好 3 组。`);
+    }
+    const groupIds = new Set();
+    for (const group of groups || []) {
+      if (!group?.id || !group?.label || !group?.description) {
+        errors.push(`对比页 ${id} 的 audienceGroups 每项必须有 id、label 与 description。`);
+      }
+      if (groupIds.has(group?.id)) {
+        errors.push(`对比页 ${id} 的人群 id 重复：${group?.id}`);
+      }
+      groupIds.add(group?.id);
+    }
+
+    const rows = compare?.rows;
+    if (!Array.isArray(rows) || rows.length === 0) {
+      errors.push(`对比页 ${id} 缺少 rows 对比行。`);
+    } else {
+      for (const row of rows) {
+        if (!row?.dimension) {
+          errors.push(`对比页 ${id} 的 rows 存在缺少 dimension 的行。`);
+        }
+        if (!Array.isArray(row?.values) || row.values.length !== 2) {
+          errors.push(`对比页 ${id} 的行「${row?.dimension}」values 必须恰好 2 个。`);
+        }
+        for (const audience of row?.audiences || []) {
+          if (!groupIds.has(audience)) {
+            errors.push(`对比页 ${id} 的行「${row?.dimension}」引用了不存在的人群：${audience}`);
+          }
+        }
+      }
+      // 续费价是本栏目认定的核心决策字段，缺失即退化为只比首购价。
+      if (!rows.some((row) => String(row?.dimension || "").includes("续费价"))) {
+        errors.push(`对比页 ${id} 的对比行必须包含「第二年续费价」维度。`);
+      }
+    }
+
+    const recommendations = compare?.recommendations;
+    if (!Array.isArray(recommendations) || recommendations.length === 0) {
+      errors.push(`对比页 ${id} 缺少 recommendations 分人群建议。`);
+    } else {
+      for (const item of recommendations) {
+        if (!groupIds.has(item?.audience)) {
+          errors.push(`对比页 ${id} 的建议引用了不存在的人群：${item?.audience}`);
+        }
+        if (!vendorKeys.has(item?.vendorKey)) {
+          errors.push(`对比页 ${id} 的建议引用了不存在的厂商：${item?.vendorKey}`);
+        }
+        if (!item?.reason) {
+          errors.push(`对比页 ${id} 的建议缺少 reason 说明。`);
+        }
+      }
+    }
+
+    if (!Array.isArray(compare?.faqs) || compare.faqs.length < 2) {
+      errors.push(`对比页 ${id} 至少需要两条常见问题。`);
+    }
+
+    checkOutboundLinks(`对比页 ${id}`, compare, disclosure);
+  }
+}
+
 // 商业链接数据契约：outboundLinks 每条只写 { key, label }，key 必须命中 affiliateLinks；
 // affiliateLinks[key].url 的域名须在白名单内，且 status 为 active 才允许出现在已发布内容里。
 // 旧的 outboundLinks[].url 写法已废弃，出现 url 字段即报错。
@@ -300,7 +430,8 @@ function checkRenderedOutput() {
   const pages = [
     { name: reviewSection.page, html: renderReviewIndex(reviews) },
     { name: reviewSection.methodPage, html: renderMethodPage() },
-    ...reviews.map((review) => ({ name: `reviews/${review.slug}.html`, html: renderReviewPage(review) }))
+    ...reviews.map((review) => ({ name: `reviews/${review.slug}.html`, html: renderReviewPage(review) })),
+    ...compares.map((compare) => ({ name: `reviews/compare/${compare.pair}.html`, html: renderComparePage(compare) }))
   ];
 
   for (const page of pages) {
