@@ -532,12 +532,12 @@
 | `tencent-cn_ssl` | 腾讯云 | SSL证书 | https://cloud.tencent.com/product/ssl |
 
 > 腾讯云侧 4 个 key 由产品名 ASCII（CVM / Lighthouse / COS / SSL）自然生成，无需覆盖配置，已核对现有产物确认可用。
+>
+> **⚠️ 本清单已被实际输入推翻（2026-09-28）**：用户实际提供的 8 条推广链接**全部为阿里云**（CDN、短信服务、万小智3.0、OSS、数字证书、RDS、秒悟、ECS），**不含任何腾讯云链接**，产品集也与上表不同。请以 §14.4.1 的实际链接与 §14.4.3 的命名方案为准，本表仅保留作为「对比对选题」的历史设想。
 
 ### 14.4 `affiliateLinks` 待填清单（阻塞项）
 
-[affiliateLinks.js](file:///e:/自建程序/Check_Tools_Hub_git/src/config/affiliateLinks.js) 当前为空表。**骨架期空表是刻意设计**：任何商业链接都会在 [checkOutboundLinks](file:///e:/自建程序/Check_Tools_Hub_git/scripts/check-reviews.js#L201-L253) 门禁失败，防止未核验就产生真实跳转。
-
-按已确认流程（用户提供链接 → 我方填入），需用户为上述 8 个 key 各提供一条**含返佣参数的推广链接**。缺少的 key 会导致对比页 CTA 无法通过门禁。
+[affiliateLinks.js](file:///e:/自建程序/Check_Tools_Hub_git/src/config/affiliateLinks.js) 当前为空表。**骨架期空表是刻意设计**：任何商业链接都会在 [checkOutboundLinks](file:///e:/自建程序/Check_Tools_Hub_git/scripts/check-reviews.js#L331-L383) 门禁失败，防止未核验就产生真实跳转。
 
 填入时的字段规范：
 
@@ -550,9 +550,46 @@
 }
 ```
 
-**待办**：8 条推广链接均为「用户提供」状态，当前一条未填。收到后逐条核验可达性，再置 `status: "active"`。
+#### 14.4.1 已收到的推广链接（2026-09-28，待登记）
 
-> **第 3 批交付后的状态（2026-09-28）**：对比页的双列 CTA 已就绪，其 `outboundLinks[].key` 直接复用上述 8 个语义 key。因此**填入 8 条链接是收录首发对比对 `aliyun-vs-tencent` 的唯一前置条件**——在此之前对比页只能保持空内容数组。
+用户于 2026-09-28 提供 8 条阿里云推广链接，均为 `?userCode=zzo5y1mb` 返佣参数。**已逐条实测可达性：全部 HTTP 200，最终域名命中 `allowedOutboundHosts`**（`www.aliyun.com` / `wanwang.aliyun.com`），技术上可登记。
+
+| 序号 | 产品 | 推广链接 | 拟用语义 key |
+| --- | --- | --- | --- |
+| 1 | 内容分发网络 CDN | `https://www.aliyun.com/product/cdn?userCode=zzo5y1mb` | `aliyun_cdn` |
+| 2 | 短信服务 | `https://www.aliyun.com/product/sms?userCode=zzo5y1mb` | `aliyun_sms` |
+| 3 | AI建站万小智3.0 | `https://wanwang.aliyun.com/website/index?userCode=zzo5y1mb` | `aliyun_wanxiaozhi` |
+| 4 | 对象存储 OSS | `https://www.aliyun.com/product/oss?userCode=zzo5y1mb` | `aliyun_oss` |
+| 5 | 数字证书管理服务 | `https://www.aliyun.com/product/cas?userCode=zzo5y1mb` | `aliyun_ssl` |
+| 6 | RDS 存储包 | `https://www.aliyun.com/product/rds?userCode=zzo5y1mb` | `aliyun_rds` |
+| 7 | 秒悟 | `https://www.aliyun.com/benefit/scene/meoo?userCode=zzo5y1mb` | `aliyun_meoo` |
+| 8 | 云服务器（按量付费） | `https://www.aliyun.com/product/ecs?userCode=zzo5y1mb` | `aliyun_ecs` |
+
+#### 14.4.2 与 §14.3 原假设的两处偏差（重要）
+
+**① 本批 8 条全为阿里云，腾讯云侧 0 条。** §14.3 设想的首发对比对是 `aliyun-vs-tencent`（4 阿里云 + 4 腾讯云），**该选题在当前输入下无法落地**。要在第 3 批骨架之上产出真实对比页，需先补齐腾讯云侧链接，或另行确定选题。
+
+**② 产品集与 510 条产品库并非一一对应**，登记前须知晓以下映射差异：
+
+| 推广链接 | 产品库现状 | 差异说明 |
+| --- | --- | --- |
+| CDN `/product/cdn` | **库内无此条目** | 名称与链接均未命中，库中 0 条 CDN |
+| 短信服务 `/product/sms` | **库内无此条目** | 名称与链接均未命中，库中 0 条短信服务 |
+| 万小智3.0 `/website/index` | `aliyun_item6`（万小智）<br>`https://wanwang.aliyun.com/website/xiaozhi` | **链接不同**（`/website/index` vs `/website/xiaozhi`），且 key 因产品名为纯中文退化为 `aliyun_item6` |
+| 秒悟 `/benefit/scene/meoo` | `aliyun_item130`（秒悟）<br>`aliyun_meoo`（秒悟Meoo积分充值包） | 链接一致，但同名条目 key 退化为 `aliyun_item130` |
+| 数字证书 `/product/cas` | `aliyun_ssl`<br>`yundun.console…cas_buy` | **链接不同**：库内是控制台购买页，推广入口是产品介绍页 |
+| OSS / RDS / ECS | `aliyun_oss` / `aliyun_rds` / `aliyun_ecs` | 完全对得上 |
+
+#### 14.4.3 已确认决策（2026-09-28）
+
+1. **登记时机**：本轮**不登记**任何链接，待腾讯云侧链接补齐后一次性填入，避免表被改两次、也避免用未齐备的输入去猜对比页选题。
+2. **key 命名**：采用**独立语义 key 词表**（即上表「拟用语义 key」列）。这放宽了 [affiliateLinks.js](file:///e:/自建程序/Check_Tools_Hub_git/src/config/affiliateLinks.js) 现行注释「key 与 products.js 的条目 key 同名」「url 须与 products.js 同名条目一致」的约束——精选产品的推广入口与产品库 `officialUrl` **允许不同**，产品库仅作回溯参考。
+   - 待登记时需同步放宽该文件注释，否则注释与实际契约不符。
+   - 若希望产品库 key 也语义化（`aliyun_item6` → `aliyun_wanxiaozhi`、`aliyun_item130` → `aliyun_meoo`），应改 [productKeyOverrides.js](file:///e:/自建程序/Check_Tools_Hub_git/src/config/productKeyOverrides.js) 并重跑 `build-products.js`；**这是独立决策，本轮未做**。
+
+**待办**：腾讯云侧推广链接（原 §14.3 的 `tencent-cn_lighthouse` / `tencent-cn_cvm` / `tencent-cn_cos` / `tencent-cn_ssl`）尚未提供。补齐后按 §14.4.3 的命名方案一次性登记 12 条，逐条复测可达性后置 `status: "active"`。
+
+> **第 3 批交付后的状态（2026-09-28）**：对比页的双列 CTA 已就绪，其 `outboundLinks[].key` 引用本表 key。因此**填齐推广链接是收录真实对比页的前置条件**——在此之前对比页只能保持空内容数组。
 
 ## 参考依据
 
