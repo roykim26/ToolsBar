@@ -115,6 +115,20 @@ function checkReviews() {
       errors.push(`${id} 的 disclosure 非法：${review?.disclosure}`);
     }
 
+    // 证据分级：isRealTest 是唯一真源，testedAt 的必填条件据此判定。
+    if (typeof review?.isRealTest !== "boolean") {
+      errors.push(`${id} 的 isRealTest 必须是布尔值（证据分级的唯一真源）。`);
+    } else if (review.isRealTest) {
+      if (!review.testedAt) {
+        errors.push(`${id} 标记为自购实测（isRealTest=true），必须提供 testedAt 测试日期。`);
+      }
+      if (!contentType.canClaimTested) {
+        errors.push(`${id} 标记为自购实测，但内容类型「${contentType.label}」不允许宣称实测。`);
+      }
+    } else if (review.testedAt) {
+      errors.push(`${id} 未标记为自购实测（isRealTest=false），不得提供 testedAt 测试日期。`);
+    }
+
     for (const field of ["publishedAt", "updatedAt", "testedAt", "priceCheckedAt"]) {
       const value = review?.[field];
       if (value !== undefined && value !== null && !datePattern.test(String(value))) {
@@ -131,9 +145,6 @@ function checkReviews() {
       errors.push(`${id} 的 testedAt 晚于 publishedAt。`);
     }
 
-    if (contentType.canClaimTested && !review?.testedAt) {
-      errors.push(`${id} 为「${contentType.label}」，必须提供 testedAt 测试日期。`);
-    }
     if (!contentType.canClaimTested) {
       const claimable = ["title", "description", "summary"]
         .filter((field) => String(review?.[field] || "").includes("实测"));

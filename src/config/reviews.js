@@ -162,6 +162,29 @@ const reviewDecisionSteps = [
 ];
 
 /**
+ * 证据分级。isRealTest 是唯一真源，驱动详情页与列表页的分级标识。
+ * 分级属于编辑可信度说明，与商业披露（reviewDisclosureStates）互相独立：
+ * 无论文章是否含推广链接，分级标识都必须显示。
+ */
+const reviewGrades = {
+  realTest: {
+    id: "real-test",
+    label: "自购实例实测",
+    description: "本文结论来自我们自购实例的实际测试记录。"
+  },
+  curated: {
+    id: "curated",
+    label: "基于公开资料整理",
+    description: "本文基于官方文档与公开资料整理，未做自购实测，不宣称实测结论。"
+  }
+};
+
+/** 按 isRealTest 取分级配置，取不到时按 curated 处理，避免渲染出空标识。 */
+function getReviewGrade(isRealTest) {
+  return isRealTest === true ? reviewGrades.realTest : reviewGrades.curated;
+}
+
+/**
  * 详情页固定文案。这些是不随文章变化的方法说明与区块标题，
  * 与具体测评数据的商业结论无关，因此放在配置层。
  */
@@ -184,16 +207,24 @@ const reviewDetailCopy = {
   scenarioSub: "快速了解哪种场景更适合你的需求。",
   relatedTitle: "相关内容",
   ctaCaption: "打开官方页面，获取最新的配置与价格信息",
-  ctaTip: "提示：以上为中立的选型分析，含推广链接。我们只推荐经过实际体验且认为适合的产品，不会影响你的购买决策。"
+  ctaTip: "提示：以上为中立的选型分析，含推广链接。我们只推荐经过实际体验且认为适合的产品，不会影响你的购买决策。",
+  gradeTitle: "内容来源说明",
+  commissionNote: "通过本文链接购买，我们可能获得佣金。佣金不会影响结论，你的购买价格不变。返佣规则以各厂商官方后台最新规则为准。",
+  noLinkNote: "本文不包含任何推广链接，也不从文中提及的产品获得佣金。"
 };
 
-/** 详情页「测试条件与限制」的四格方法说明，与设计稿一致。 */
-const reviewConditionPanels = [
-  { icon: "package", title: "测试场景", description: "典型的个人博客、企业官网与小型应用场景。" },
-  { icon: "chart", title: "对比维度", description: `${reviewDimensions.join("、")}。` },
-  { icon: "doc", title: "测试方式", description: "基于公开资料、产品文档与实际使用体验的对比分析。" },
-  { icon: "shield", title: "限制说明", description: "具体数据以页面记录的测试条件为准，实际体验可能因配置与使用场景而异。" }
-];
+/** 详情页「测试条件与限制」的四格方法说明。第 3 格按证据分级区分描述。 */
+function getReviewConditionPanels(isRealTest) {
+  const testingMethod = isRealTest === true
+    ? "基于自购实例的实际测试记录、产品文档与实际使用体验的对比分析。"
+    : "基于官方文档与公开资料的对比分析，不宣称实测，也不给出缺乏依据的性能排名。";
+  return [
+    { icon: "package", title: "测试场景", description: "典型的个人博客、企业官网与小型应用场景。" },
+    { icon: "chart", title: "对比维度", description: `${reviewDimensions.join("、")}。` },
+    { icon: "doc", title: "测试方式", description: testingMethod },
+    { icon: "shield", title: "限制说明", description: "具体数据以页面记录的测试条件为准，实际体验可能因配置与使用场景而异。" }
+  ];
+}
 
 /** 首页底部主行动入口。目标为栏目内的精选测评区，不新增路由。 */
 const reviewCta = {
@@ -228,7 +259,9 @@ module.exports = {
   reviewSection,
   reviewHero,
   reviewDetailCopy,
-  reviewConditionPanels,
+  reviewGrades,
+  getReviewGrade,
+  getReviewConditionPanels,
   reviewStepsIntro,
   reviewCta,
   reviewTrustPoints,

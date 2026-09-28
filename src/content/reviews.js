@@ -14,11 +14,12 @@
  *   contentType     必填，取值见 reviewContentTypes
  *   scenarios       必填，至少一个，填用户意图 id，取值见 reviewScenarios
  *   intentTag       选填，细分标识（a–e），用于域名解析结果页的推荐匹配与列表分栏
- *   isRealTest      必填，true 为自购实例实测（P0），false 为基于公开资料整理（P1），驱动详情页两级披露文案
+ *   isRealTest      必填布尔值（门禁强制），true 为自购实例实测（P0），false 为基于公开资料整理（P1），
+ *                   驱动详情页与列表页的分级标识及两套来源声明文案
  *   author          必填，作者或编辑署名
  *   publishedAt     必填，发布日期 YYYY-MM-DD
  *   updatedAt       必填，更新时间 YYYY-MM-DD
- *   testedAt        当 isRealTest 为 true 时必填，测试日期 YYYY-MM-DD
+ *   testedAt        当 isRealTest 为 true 时必填、为 false 时禁止出现，测试日期 YYYY-MM-DD
  *   priceCheckedAt  含商业链接时必填，价格核对日期 YYYY-MM-DD
  *   disclosure      必填，取值见 reviewDisclosureStates
  *   outboundLinks   合作或购买链接，每条必填 key，key 必须命中 affiliateLinks；

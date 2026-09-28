@@ -188,7 +188,7 @@
 
 本节依据三份外部文档，对已开发的「选型测评」模块（栏目首页、详情页、方法页）做差距分析后形成升级方案。**本轮只出方案，未改动任何代码。**
 
-> **第 1 批实施状态（2026-09-28）：** 意图卡改造（§11.4）、产品库 510 条入库、`allowedOutboundHosts` 白名单填充、`affiliateLinks` 占位符表已落地；`/go/` 中间页与门禁扩容进行中。本章「现状」按已落地状态理解。
+> **第 1 批实施状态（2026-09-28）：** 意图卡改造（§11.4）、产品库 510 条入库、`allowedOutboundHosts` 白名单填充、`affiliateLinks` 占位符表、`/go/` 中间页、门禁 5 条断言扩容已全部落地并通过整站回归；已提交为 commit `4ffa992`。本章「现状」按已落地状态理解。
 
 ### 11.1 输入来源
 
@@ -317,6 +317,81 @@
 1. 域名解析结果页分支化推荐的交互稿（第 5 批的前置产物）。
 2. 原身份卡信息迁移为 `suitableFor` 措辞的逐条清单。
 3. 调研报告与汇总表的关联周期口径不一致，页面层已模糊化为「以官方为准」，内部数据以汇总表为准。
+
+## 12. 第 2 批详细实施清单（2026-09-28）
+
+> **第 2 批实施状态（2026-09-28）：** 已全部落地并通过验证。4 个决策点均按推荐方案执行（分级标识放作者行、列表页卡片同步显示、文末声明区分商业与否、分级写入 JSON-LD）。渲染验证 11/11 通过，门禁 4 条断言逐条验证可触发，`reviews:check` / `check` / `preflight` 三连全绿。改动文件：`src/config/reviews.js`、`src/services/reviewRenderer.js`、`public/assets/styles.css`、`scripts/check-reviews.js`、`src/content/reviews.js`。
+
+**目标**：详情页与列表页的「证据分级」标识、佣金透明声明、方法页口径对齐。
+**范围**：`reviewRenderer.js` + `reviews.js` 配置层 + CSS + 门禁；**不碰 `server.js`**，不新增路由。
+
+### 12.1 待决策（实施前需确认）
+
+| # | 决策项 | 推荐方案 | 理由 / 备选 |
+| --- | --- | --- | --- |
+| 1 | 分级标识放哪 | **作者行（byline）内加胶囊**，始终可见 | 分级是编辑可信度标识，与商业披露是两件事。方案原文说「放在头部披露区」，但该区域 [仅在 isCommercial 时渲染](file:///e:/自建程序/Check_Tools_Hub_git/src/services/reviewRenderer.js#L251-L258)，非商业文章会看不到标识。备选：把头部右栏改为「分级卡 + 商业卡」两层堆叠（视觉更强，但需改现有 grid 的 `is-single` 布局） |
+| 2 | 列表页卡片是否也显示分级 | **显示** | 让读者在列表阶段就能区分实测与资料整理，提升整栏可信度；改动小（复用同一胶囊样式） |
+| 3 | 文末声明是否区分商业与否 | **仅商业文章显示**佣金声明；非商业文章显示「本文无推广链接」一句 | 信任对称：读者在两类文章都能确认商业关系；代价是多一套文案 |
+| 4 | 分级是否写入 JSON-LD | **写入** | 详情页已有 `structuredData`，加一个自定义字段成本低，且对合规审计有利；但非 schema.org 标准字段，搜索引擎未必采纳 |
+
+### 12.2 分级模型（`isRealTest` 为唯一真源）
+
+| 分级 | `isRealTest` | 标识文案 | 颜色 | 必备字段 |
+| --- | --- | --- | --- | --- |
+| P0 | `true` | 自购实例实测 | 绿 | `testedAt` |
+| P1 | `false` | 基于公开资料整理 | 灰 | 禁止 `testedAt` |
+
+**门禁规则改动（重要）**：`testedAt` 的必填条件由「内容类型 `canClaimTested`」迁移到「`isRealTest`」。理由是方案允许 P1「资料整理」型的横向对比文章存在，而现有 [L134-L136](file:///e:/自建程序/Check_Tools_Hub_git/scripts/check-reviews.js#L134-L136) 会让所有 `comparison` 类型强制带测试日期，二者冲突。第 1 批的契约注释已按新规则写好，本批落实为代码。
+
+### 12.3 文件级改动
+
+**1. [src/config/reviews.js](file:///e:/自建程序/Check_Tools_Hub_git/src/config/reviews.js)** — 配置层新增
+
+- 新增 `reviewGrades` 配置：`{ realTest: { label, description }, curated: { label, description } }`，两套文案由配置驱动，渲染层不写死中文字符串。
+- `reviewDetailCopy` 新增字段：`gradeTitle`、`commissionNote`（无比例数字）、`noLinkNote`。
+- `reviewConditionPanels` 由常量数组改为函数 `getReviewConditionPanels(isRealTest)`：第 3 格「测试方式」按分级返回不同描述，其余 3 格不变。现行文案「基于公开资料、产品文档与实际使用体验的对比分析」对两个分级都含糊，需拆开。
+- 方法页文案调整（[渲染在 L368](file:///e:/自建程序/Check_Tools_Hub_git/src/services/reviewRenderer.js#L368) 的「商业合作与广告标识」段）：补「佣金不影响结论，我们不公开具体返佣比例，返佣规则以各厂商官方后台最新规则为准」（落实决策 3、5）。
+
+**2. [src/services/reviewRenderer.js](file:///e:/自建程序/Check_Tools_Hub_git/src/services/reviewRenderer.js)** — 渲染层
+
+- `renderReviewPage`：作者行加入分级胶囊（插在 [L259-L263](file:///e:/自建程序/Check_Tools_Hub_git/src/services/reviewRenderer.js#L259-L263) 的 byline 内），按 `isRealTest` 取 `reviewGrades` 文案。
+- `renderReviewPage`：正文尾部（FAQ 之后、侧栏之前）插入声明块 —— 商业文章用 `commissionNote`，非商业用 `noLinkNote`。
+- `renderReviewPage`：`reviewConditionPanels` 调用改走 `getReviewConditionPanels(review.isRealTest)`。
+- `renderReviewCard`：卡片眉标行（[L385](file:///e:/自建程序/Check_Tools_Hub_git/src/services/reviewRenderer.js#L385-L385)）追加分级胶囊（对应决策 2）。
+
+**3. [public/assets/styles.css](file:///e:/自建程序/Check_Tools_Hub_git/public/assets/styles.css)** — 样式
+
+- 新增 `.review-grade`（胶囊基类）+ `.is-real-test`（绿）/ `.is-curated`（灰）两个变体。可参照现有 [.review-disclosure-label L3086](file:///e:/自建程序/Check_Tools_Hub_git/public/assets/styles.css#L3086-L3086) 的胶囊写法，但**颜色必须与它区分**：现有披露胶囊是琥珀色，分级胶囊不能与之撞色，避免读者混淆「商业披露」与「编辑分级」。
+- 新增 `.review-tail-note`：文末声明小字，可复用 [.review-price-note L3221](file:///e:/自建程序/Check_Tools_Hub_git/public/assets/styles.css#L3221-L3221) 的排版参数。
+- 响应式：确认作者行加胶囊后无横向溢出（沿用既有断点）。
+
+**4. [scripts/check-reviews.js](file:///e:/自建程序/Check_Tools_Hub_git/scripts/check-reviews.js)** — 门禁
+
+| 断言 | 说明 |
+| --- | --- |
+| `isRealTest` 必填且为布尔值 | 新增强制字段 |
+| `isRealTest=true` → `testedAt` 必填 | 取代原 `canClaimTested` 规则 |
+| `isRealTest=false` → 禁止出现 `testedAt` | 防止分级与日期互相矛盾 |
+| `isRealTest=true` → `contentType.canClaimTested` 必须为 `true` | 不允许在「不宣称实测」的类型上标 P0 |
+| 复检禁用词 | 两套分级文案 + 文末声明须过 [checkBannedWords](file:///e:/自建程序/Check_Tools_Hub_git/scripts/check-reviews.js#L328-L338) |
+| 复检敏感数字 | 佣金声明不得带任何比例（同一行「百分比 + 佣金/返利」即报错） |
+
+**5. [src/content/reviews.js](file:///e:/自建程序/Check_Tools_Hub_git/src/content/reviews.js)** — 契约注释微调，标注 `isRealTest` 已由门禁强制。
+
+### 12.4 验收标准
+
+1. 分级胶囊在商业与非商业文章上**都可见**，绿/灰两态正确，与琥珀色商业披露胶囊不混淆。
+2. 非商业文章显示「无推广链接」声明；商业文章显示佣金声明且**不含任何比例数字**。
+3. 门禁新增 4 条 `isRealTest` 断言，且逐条验证可触发（用临时 fixture，验证后清理）。
+4. `npm run reviews:check`、`npm run check`、`npm run preflight` 全绿，`REVIEWS_PUBLISHED` 保持 `false`。
+5. 桌面与手机端作者行、文末声明无横向溢出（用 CDP 量测，沿用第 1 批的验证方式）。
+
+### 12.5 风险
+
+1. **门禁规则迁移会放松约束**：`testedAt` 从「内容类型强制」改为「分级强制」，意味着原先 `comparison` 类型必须有测试日期的约束消失。这是有意为之（支持 P1 对比文），但需确认没有现成内容依赖旧约束——当前 `reviews` 为空数组，**无影响**。
+2. **胶囊撞色**：三类胶囊（商业披露、分级、卡片内容类型）若颜色接近会削弱可信度传达，需目视确认。
+3. **文末声明位置**：放在 FAQ 之后会削弱可见性（读者可能已离开），但放在正文中间会打断阅读。取舍后选「正文尾部 + 侧栏 CTA 区」两处呼应，仍不打断正文。
+4. **改 `reviewConditionPanels` 为函数**——已核查：全仓仅 [1 个调用点](file:///e:/自建程序/Check_Tools_Hub_git/src/services/reviewRenderer.js#L295) + 1 个导出点，无外溢，改造安全。
 
 ## 参考依据
 

@@ -3085,6 +3085,18 @@ details p { font-size: 0.9375rem; }
 .review-empty { margin: 0; padding: 40px 24px; color: #6a7689; background: #f7f9fd; border: 1px dashed #cfdaea; border-radius: 14px; font-size: .9rem; line-height: 1.8; text-align: center; }
 .review-disclosure-label { display: inline-flex; min-height: 22px; align-items: center; padding: 0 9px; color: #7a4a12; background: #fdf3e3; border: 1px solid #f0dcb8; border-radius: 999px; font-size: .7rem; font-weight: 800; white-space: nowrap; }
 
+/* 证据分级胶囊。与琥珀色的商业披露胶囊刻意区分配色：分级说明内容来源，与是否有推广链接无关。 */
+.review-grade { display: inline-flex; min-height: 22px; align-items: center; padding: 0 9px; border: 1px solid; border-radius: 999px; font-size: .7rem; font-weight: 800; white-space: nowrap; }
+.review-grade.is-real-test { color: #1c6b3f; background: #eef8f1; border-color: #cfe8d8; }
+.review-grade.is-curated { color: #55606f; background: #f4f5f7; border-color: #e0e3e8; }
+.review-detail-grade { margin-left: 2px; }
+
+/* 详情页文末：内容来源与商业关系声明 */
+.review-tail-note { margin: 20px 0 0; padding: 14px 16px; background: #f7f8fa; border: 1px solid #e6e9ee; border-radius: 12px; }
+.review-tail-note p { margin: 0; color: #5b6a80; font-size: .8rem; line-height: 1.72; }
+.review-tail-note p + p { margin-top: 8px; }
+.review-tail-note strong { margin-right: 6px; color: #33404f; }
+
 /* 栏目首页：底部行动与信任条 */
 .review-cta-band { display: grid; justify-items: center; gap: 12px; padding-top: 30px; padding-bottom: 34px; text-align: center; }
 .review-cta-button { display: inline-flex; align-items: center; min-height: 50px; padding: 0 34px; color: #fff; background: var(--brand); border-radius: 12px; box-shadow: 0 12px 26px rgba(37, 99, 235, .26); font-size: 1rem; font-weight: 850; }
