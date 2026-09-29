@@ -913,6 +913,55 @@
 2. **内容仍偏薄**：发布态下仅 1 篇详情页 + 2 组对比页 + 3 个排行分类；建议按 §16.7 第 3–4 条继续补内容。
 3. **`tencent-cn_wdc` 仍为 `active`**：对应产品已停售，未被任何内容引用，但建议清理（§16.6 第 5 条）。
 4. **回滚方式**：把 `REVIEWS_PUBLISHED` 改回 `false` 并重跑 `npm run reviews`，同时**必须删除 `public/reviews.html` 与 `public/reviews/`**，否则 `checkPublishGate` 会按「未发布态残留产物」报错（第 5 批已验证过该断言可触发）。
+5. **线上仍是旧版本，且自动部署通道不可用（2026-09-29 抽查结论）**：
+   - `https://toolsbar.cn/healthz` 返回 `version: 6ec4023`（2026-09-12 的 `fix: adjust homepage and smoke test`），**落后当前 21 个提交**；`/reviews`、`/reviews/tencent-cloud-lighthouse`、`/go/tencent-cn_lighthouse` 线上均为 **404**。即本批内容**尚未上线**。
+   - [.github/workflows/deploy.yml](file:///e:/自建程序/Check_Tools_Hub_git/.github/workflows/deploy.yml) 为**手动触发**（`workflow_dispatch`），推送不会部署；且该 workflow 历史上仅运行 2 次（2026-07-20 / 2026-08-12），**两次均失败**，最近一次卡在 `Prepare SSH` 步骤——即 `DEPLOY_SSH_KEY` / `DEPLOY_KNOWN_HOSTS` 等 secrets 未配置。**点击 Run workflow 也不会成功**，需先补齐 secrets（另需 `DEPLOY_HOST` / `DEPLOY_USER` 与 `production` environment）。
+   - 生产环境是 Node 服务（`/healthz` 返回 JSON 与 version），因此 `/go/{key}` 动态路由上线后可用——已在本地 `node server.js` 验证：`/go/tencent-cn_lighthouse`（含/不含尾斜杠）302 到带 `cps_key` 的正确链接，未登记 key 返回 200 维护页而非 404，`/reviews` 三个路由 200。**不存在「静态托管导致推广链接 404」的风险。**
+
+## 18. 发布链路诊断（2026-09-29）
+
+**仓库里写明的预期流程**（见 [deploy/README.md](file:///e:/自建程序/Check_Tools_Hub_git/deploy/README.md) 与 [scripts/ship.ps1](file:///e:/自建程序/Check_Tools_Hub_git/scripts/ship.ps1)）：
+`npm run release "msg"` → 跑 preflight + check → commit → `git push origin main` → GitHub Actions `Test and deploy production`（SSH 上传 + PM2 原子发布）→ 轮询 `/healthz` 直到 `version` 等于本次 SHA。
+
+**关于上面这套自动流程的实际状态：它从未被启用过（下表为证据），因此不能作为发布依据。** 四条证据如下：
+
+| # | 事实 | 影响 |
+| --- | --- | --- |
+| 1 | [deploy.yml](file:///e:/自建程序/Check_Tools_Hub_git/.github/workflows/deploy.yml#L3-L4) 只有 `workflow_dispatch`，**没有 `push` 触发** | `ship.ps1` 推送到 main 后不会启动部署，脚本会等到 900 秒超时抛错 |
+| 2 | `production` environment 与仓库级 secrets / variables **全部为空**（`gh secret list` / `gh variable list` 均无输出） | 即使手动 Run workflow 也会卡在 `Prepare SSH`（`test -n "$DEPLOY_SSH_KEY"` 判空失败），其后 6 步全部 skipped |
+| 3 | [ship.ps1](file:///e:/自建程序/Check_Tools_Hub_git/scripts/ship.ps1#L48-L59) 要求当前分支必须是 `main`（`DEPLOY_BRANCH` 默认 main） | 当前分支 `codex/tool-platform` 会被直接拒绝；且 `main` 停在 `d1895d3`（2026-07-26），**落后本分支 57 个提交**，完全没有测评模块 |
+| 4 | 线上 `/healthz` 报 `6ec4023`（2026-09-12），但该 workflow 历史上只有 2 次运行（2026-07-20 / 2026-08-12，**均失败**） | 该版本**不是通过 Actions 上线的**，说明 9 月那次是手动部署，具体路径未记录在仓库中 |
+
+### 18.1 实际发布通道（2026-09-29 用户确认）
+
+本项目的真实做法**不是**上面那套自动流程，而是：
+
+1. 本地把代码 `git push` 到 `codex/tool-platform`；
+2. 登录**宝塔面板终端**，在线上目录手动执行部署命令（拉取代码 → 安装依赖 → 跑门禁 → 重启 PM2），并自行验证结果。
+
+因此 Actions workflow、`scripts/ship.ps1`、`deploy/deploy.sh`（`/srv/toolsbar` 原子发布）属于**未启用的另一套方案**，本项目中可视为冗余；§18 表格里的四条「断点」只是它从未被启用的表现，**不代表发布能力缺失**。
+
+线上真实结构以 [README.md 的大陆服务器部署流程](file:///e:/自建程序/Check_Tools_Hub_git/README.md#L105-L179) 为准：目录 `/www/wwwroot/toolsbar` + PM2（[ecosystem.config.cjs](file:///e:/自建程序/Check_Tools_Hub_git/ecosystem.config.cjs)，进程名 `toolsbar`，绑定端口 3000）。`server.js` 在 `APP_VERSION` 为空时会回退到发布目录的 SHA，因此 `/healthz` 返回的 `version` 就等于线上目录的 git HEAD——这正是校验「有没有真正上线」的可靠依据。
+
+**已固化（2026-09-29）**：宝塔终端那条部署命令已落成仓库脚本 [deploy/release.sh](file:///e:/自建程序/Check_Tools_Hub_git/deploy/release.sh)，安装与用法见 [deploy/README.md](file:///e:/自建程序/Check_Tools_Hub_git/deploy/README.md) 的「实际发布方式（宝塔终端，手动一行）」。安装 `install -m 755 /www/wwwroot/toolsbar/deploy/release.sh /root/deploy-toolsbar.sh`，日常发布 `bash /root/deploy-toolsbar.sh`。固化时修正了原命令的三处问题：① `set -e` 原先放在门禁之后，门禁失败仍会切换软链上线——脚本改为开头即 `set -euo pipefail`；② 三条 `curl -I` 的反引号在 bash 中是命令替换、会导致校验静默失败——脚本改为双引号；③ 新增旧 release/backup 清理（默认保留最近 3 个，`--keep` 可调）与 healthz 的 commit SHA 断言，并在结尾打印回滚命令。日常发布仍为手动一行，稳定一段时间后再评估转为自动发布（服务器侧 cron 轮询为推荐路线）。
+
+**结论**：本批内容已于 2026-09-29 上线（release 目录 `/www/wwwroot/toolsbar_release_20260929_211913`），线上 `/healthz` 的 `version` 为 `43abcd0`。上线只需在宝塔终端手动执行部署命令，**不需要任何 GitHub secrets**。
+
+### 18.2 上线验收（2026-09-29）
+
+部署完成后从本机对生产站抽查，全部通过：
+
+| 检查 | 结果 |
+| --- | --- |
+| `/healthz` | `version: 43abcd07fac70fae78085be36a5343c75699b797`（= 本次 HEAD `43abcd0`） |
+| `/reviews`、`/reviews/best`、`/reviews/method`、详情页、2 组对比页 | 全部 **200**（部署前均为 404） |
+| `/go/tencent-cn_lighthouse` | **302** → 腾讯云 CPS 链接（含 `cps_key`） |
+| `sitemap.xml` | 含 6 条 `/reviews` URL |
+| 详情页内容 | `rel="sponsored noopener"` 1 处、`/go/` 链接 1 条、证据表来源为「官方宣称」、4 处「基于公开资料整理」分级说明 |
+| 禁用词扫描 | **去脚本后无命中**（注意事项见下） |
+| 首页测评区 | 8 条 `/reviews` 链接（导航 + 卡片），0 条 `/go/` 链接 |
+
+**验收注意事项（重要）**：直接对整页 HTML 做禁用词子串匹配会**误报**。页面内联了全站工具搜索索引 JSON，其中 UUID 生成器的关键词含「唯一标识符」，会命中禁用词清单里的「唯一」——这是站点级的既有文案（所有页面都有），**不是测评内容引入的问题**，无需处理。正确做法是先剥离 `<script>...</script>` 再扫描，剥离后本页无命中。日后编写自动校验时需注意这一点。
 
 ## 参考依据
 

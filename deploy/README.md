@@ -1,18 +1,64 @@
-# ToolsBar 自动发布配置
+# ToolsBar 部署与发布
 
-完成一次服务器初始化和 GitHub 配置后，日常发布只需在 Windows 项目目录运行：
+## 实际发布方式（宝塔终端，手动一行）
+
+当前线上使用宝塔面板 + PM2 部署，目录结构是 `/www/wwwroot/toolsbar`（软链 → `/www/wwwroot/toolsbar_release_<时间戳>`）。发布流程为：本地 `git push` 到 `codex/tool-platform`，然后在**宝塔面板终端**执行下面这一行。
+
+首次安装（只需执行一次，把仓库脚本装成固定入口）：
+
+```bash
+install -m 755 /www/wwwroot/toolsbar/deploy/release.sh /root/deploy-toolsbar.sh
+```
+
+日常发布（每次 push 之后执行一行）：
+
+```bash
+bash /root/deploy-toolsbar.sh
+```
+
+脚本会依次执行：克隆 `codex/tool-platform` 最新提交到独立目录 → 复制 `.env` → `npm install --omit=dev` → 跑 `preflight` / `check` 门禁 → 切换软链 → 重启 PM2 → 健康检查并核对 commit SHA → 记录当前 release → 清理旧版本。脚本开头即启用 `set -euo pipefail`，**门禁在切换软链之前**，任何一步失败都会中止，线上版本保持不变。
+
+可选参数：
+
+```bash
+bash /root/deploy-toolsbar.sh --keep 5          # 保留最近 5 个 release/backup（默认 3）
+bash /root/deploy-toolsbar.sh --branch main     # 临时部署其他分支
+bash /root/deploy-toolsbar.sh --help            # 查看用法
+```
+
+回滚到上一个版本（脚本结尾也会打印这条命令）：
+
+```bash
+rm /www/wwwroot/toolsbar
+ln -s /www/wwwroot/toolsbar_backup_<时间戳> /www/wwwroot/toolsbar
+pm2 delete toolsbar
+cd /www/wwwroot/toolsbar_backup_<时间戳>
+pm2 start ecosystem.config.cjs --only toolsbar --update-env
+pm2 save
+```
+
+发布后验证：
+
+```bash
+curl -s https://toolsbar.cn/healthz      # version 应等于刚推送的 commit SHA
+pm2 status
+pm2 logs toolsbar --lines 50
+cat /root/toolsbar_current_release.txt   # 当前 release 目录
+```
+
+脚本本身随仓库更新。若脚本结尾提示「仓库里的部署脚本已更新」，重新执行一次上面的 `install` 命令即可。
+
+## 附：GitHub Actions 自动发布方案（未启用，供参照）
+
+下面这套流程（`scripts/ship.ps1` + GitHub Actions + `/srv/toolsbar` 原子发布）是早期设计的全自动方案，目前**尚未启用**：workflow 只有 `workflow_dispatch` 手动触发且 Secrets 未配置，`ship.ps1` 还要求当前分支必须是 `main`。实际发布请使用上面的「宝塔终端」方式。以下内容保留作为日后转自动发布时的参照。
+
+该方案的日常入口是：
 
 ```powershell
 .\scripts\ship.ps1 "feat: 本次修改说明"
 ```
 
-也可以运行：
-
-```powershell
-npm run release -- "feat: 本次修改说明"
-```
-
-脚本会执行 preflight、冒烟测试、提交、推送，并等待正式站点的 `/healthz` 返回本次 commit SHA。仅提交但不等待线上结果时，可以增加 `-SkipWait`。
+或 `npm run release -- "feat: 本次修改说明"`。脚本会执行 preflight、冒烟测试、提交、推送，并等待正式站点的 `/healthz` 返回本次 commit SHA；仅提交但不等待线上结果时加 `-SkipWait`。
 
 ## 一、准备服务器
 
