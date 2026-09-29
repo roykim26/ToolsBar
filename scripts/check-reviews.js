@@ -3,20 +3,26 @@ const path = require("node:path");
 
 const {
   REVIEWS_PUBLISHED,
+  PRICE_FRESHNESS_DAYS,
   reviewSection,
   reservedReviewSlugs,
   reviewScenarios,
   reviewContentTypes,
   reviewDisclosureStates,
-  allowedOutboundHosts
+  allowedOutboundHosts,
+  getToday,
+  getDateAgeInDays,
+  isPriceCheckStale
 } = require("../src/config/reviews");
 const { reviews } = require("../src/content/reviews");
 const { compares } = require("../src/content/compare");
+const { rankings } = require("../src/content/rankings");
+const { promos } = require("../src/content/promos");
 const { products } = require("../src/content/products");
 const { toolsSeo } = require("../src/config/toolsSeo");
 const { affiliateLinks } = require("../src/config/affiliateLinks");
 const { publicRoutes } = require("../src/config/publicRoutes");
-const { renderReviewIndex, renderReviewPage, renderComparePage, renderMethodPage } = require("../src/services/reviewRenderer");
+const { renderReviewIndex, renderReviewPage, renderComparePage, renderBestPage, renderMethodPage } = require("../src/services/reviewRenderer");
 
 const root = path.join(__dirname, "..");
 const publicDir = path.join(root, "public");
@@ -45,6 +51,10 @@ function run() {
   checkPublishGate();
   checkReviews();
   checkCompares();
+  checkRankings();
+  checkPromos();
+  checkPriceFreshness();
+  checkHomeReviewSection();
   checkRouteHygiene();
   checkProductLibrary();
   checkRenderedOutput();
@@ -58,7 +68,7 @@ function run() {
   }
 
   const state = REVIEWS_PUBLISHED ? "已发布" : "未发布（骨架阶段）";
-  console.log(`Review module check passed: ${reviews.length} review(s), ${state}.`);
+  console.log(`Review module check passed: ${reviews.length} review(s), ${compares.length} compare pair(s), ${rankings.length} ranking category(ies), ${promos.length} promo(s), ${state}.`);
 }
 
 function checkPublishGate() {
@@ -79,6 +89,12 @@ function checkPublishGate() {
 
     if (publishedArtifacts.length > 0) {
       errors.push(`REVIEWS_PUBLISHED 为 false，但 public/ 中已存在测评产物：${publishedArtifacts.map((file) => path.relative(root, file)).join(", ")}`);
+    }
+
+    // 未发布时公开路由表也不得出现任何测评路由：否则 sitemap 会收录尚未上线的页面。
+    const leakedRoutes = [...publicRoutes.keys()].filter((route) => route === reviewSection.route || route.startsWith(`${reviewSection.route}/`));
+    if (leakedRoutes.length > 0) {
+      errors.push(`REVIEWS_PUBLISHED 为 false，但公开路由表已注册测评路由：${leakedRoutes.join(", ")}`);
     }
   }
 }
@@ -325,6 +341,168 @@ function checkCompares() {
   }
 }
 
+// 分类排行页契约：每类恰好 3 款、评选维度显式公开、条目一律含推广入口。
+// 排行页最容易被写成绝对化导购，因此维度公开与条目数量都做成硬约束，而不是编辑自觉。
+function checkRankings() {
+  const slugs = new Set();
+  const productKeys = new Set(products.map((product) => product.key));
+
+  for (const ranking of rankings) {
+    const id = ranking?.slug || "(缺少 slug)";
+
+    if (!slugPattern.test(String(ranking?.slug || ""))) {
+      errors.push(`排行分类 slug 非法：${id}`);
+    }
+    if (reservedReviewSlugs.includes(ranking?.slug)) {
+      errors.push(`排行分类 slug 占用了栏目保留路径：${id}`);
+    }
+    if (slugs.has(ranking?.slug)) {
+      errors.push(`排行分类 slug 重复：${id}`);
+    }
+    slugs.add(ranking?.slug);
+
+    for (const field of ["label", "intro", "updatedAt", "priceCheckedAt"]) {
+      if (!ranking?.[field]) {
+        errors.push(`排行分类 ${id} 缺少必填字段：${field}`);
+      }
+    }
+    for (const field of ["updatedAt", "priceCheckedAt"]) {
+      const value = ranking?.[field];
+      if (value && !datePattern.test(String(value))) {
+        errors.push(`排行分类 ${id} 的 ${field} 必须是 YYYY-MM-DD：${value}`);
+      }
+    }
+
+    if (!Array.isArray(ranking?.criteria) || ranking.criteria.length < 2) {
+      errors.push(`排行分类 ${id} 至少需要两个公开的评选维度（criteria），否则退化为没有依据的推荐。`);
+    }
+
+    const items = ranking?.items;
+    if (!Array.isArray(items) || items.length !== 3) {
+      errors.push(`排行分类 ${id} 的 items 必须恰好 3 条，实际为 ${Array.isArray(items) ? items.length : "(非数组)"}。`);
+      continue;
+    }
+
+    const usedKeys = new Set();
+    for (const item of items) {
+      const itemId = item?.productKey || "(缺少 productKey)";
+      if (!item?.reason || !item?.priceNote) {
+        errors.push(`排行分类 ${id} 的条目 ${itemId} 缺少 reason 或 priceNote。`);
+      }
+      if (!productKeys.has(item?.productKey)) {
+        errors.push(`排行分类 ${id} 的 productKey 不在产品库中：${itemId}`);
+      }
+      if (usedKeys.has(item?.productKey)) {
+        errors.push(`排行分类 ${id} 的 productKey 重复：${itemId}`);
+      }
+      usedKeys.add(item?.productKey);
+
+      if (!item?.linkKey) {
+        errors.push(`排行分类 ${id} 的条目 ${itemId} 缺少 linkKey（条目必须给出可核对的推广入口）。`);
+        continue;
+      }
+      checkAffiliateLink(`排行分类 ${id} 的条目 ${itemId}`, item.linkKey);
+    }
+  }
+}
+
+// 大促专题位契约：有明确有效期、含购买方式、链接同样必须命中已登记的推广链接。
+function checkPromos() {
+  const ids = new Set();
+
+  for (const promo of promos) {
+    const id = promo?.id || "(缺少 id)";
+
+    if (!slugPattern.test(String(promo?.id || ""))) {
+      errors.push(`大促 id 非法：${id}`);
+    }
+    if (ids.has(promo?.id)) {
+      errors.push(`大促 id 重复：${id}`);
+    }
+    ids.add(promo?.id);
+
+    for (const field of ["title", "description", "startsAt", "endsAt", "priceCheckedAt"]) {
+      if (!promo?.[field]) {
+        errors.push(`大促 ${id} 缺少必填字段：${field}`);
+      }
+    }
+    for (const field of ["startsAt", "endsAt", "priceCheckedAt"]) {
+      const value = promo?.[field];
+      if (value && !datePattern.test(String(value))) {
+        errors.push(`大促 ${id} 的 ${field} 必须是 YYYY-MM-DD：${value}`);
+      }
+    }
+
+    // 有效期必须是个正向区间，否则渲染层要么永不渲染，要么渲染出反直觉的时段。
+    if (datePattern.test(String(promo?.startsAt || "")) && datePattern.test(String(promo?.endsAt || ""))
+      && promo.endsAt < promo.startsAt) {
+      errors.push(`大促 ${id} 的 endsAt 早于 startsAt。`);
+    }
+
+    const disclosure = reviewDisclosureStates[promo?.disclosure];
+    if (!disclosure) {
+      errors.push(`大促 ${id} 的 disclosure 非法：${promo?.disclosure}`);
+    } else if (!disclosure.isCommercial) {
+      errors.push(`大促 ${id} 含购买方式，disclosure 必须是 affiliate 或 sponsored。`);
+    }
+
+    const items = promo?.items;
+    if (!Array.isArray(items) || items.length === 0) {
+      errors.push(`大促 ${id} 至少需要一条 items。`);
+      continue;
+    }
+    for (const item of items) {
+      if (!item?.text || !item?.linkKey) {
+        errors.push(`大促 ${id} 的 items 每项必须有 text 与 linkKey。`);
+        continue;
+      }
+      checkAffiliateLink(`大促 ${id}`, item.linkKey);
+    }
+  }
+}
+
+/**
+ * 价格时效：任何带 priceCheckedAt 的内容超过 PRICE_FRESHNESS_DAYS 即门禁失败。
+ *
+ * 静态产物不会自己过期，门禁是唯一能强制人工复核的机制；页面同时常显「价格与条款核对时间」，
+ * 让读者能看到数字的保鲜期。getToday 是唯一真源，校验脚本不得各自取系统时间。
+ */
+function checkPriceFreshness() {
+  const today = getToday();
+  const sources = [
+    ...reviews.map((item) => ({ id: `测评 ${item?.slug || "(缺少 slug)"}`, priceCheckedAt: item?.priceCheckedAt })),
+    ...compares.map((item) => ({ id: `对比页 ${item?.pair || "(缺少 pair)"}`, priceCheckedAt: item?.priceCheckedAt })),
+    ...rankings.map((item) => ({ id: `排行分类 ${item?.slug || "(缺少 slug)"}`, priceCheckedAt: item?.priceCheckedAt })),
+    ...promos.map((item) => ({ id: `大促 ${item?.id || "(缺少 id)"}`, priceCheckedAt: item?.priceCheckedAt }))
+  ];
+
+  for (const source of sources) {
+    if (!source.priceCheckedAt || !isPriceCheckStale(source.priceCheckedAt, today)) {
+      continue;
+    }
+    const age = getDateAgeInDays(source.priceCheckedAt, today);
+    errors.push(`${source.id} 的价格核对时间 ${source.priceCheckedAt} 距今 ${age} 天，已超过 ${PRICE_FRESHNESS_DAYS} 天上限：请复核价格与条款后更新 priceCheckedAt。`);
+  }
+}
+
+// 首页标记区：标记必须存在；未发布时整页不得出现任何 /reviews 链接（骨架期它们全是死链）。
+function checkHomeReviewSection() {
+  const home = fs.readFileSync(path.join(publicDir, "index.html"), "utf8");
+
+  for (const marker of ["<!-- HOME_REVIEWS_START -->", "<!-- HOME_REVIEWS_END -->"]) {
+    if (!home.includes(marker)) {
+      errors.push(`首页缺少测评标记：${marker}`);
+    }
+  }
+
+  if (!REVIEWS_PUBLISHED) {
+    const links = [...new Set([...home.matchAll(/href="(\/reviews[^"]*)"/g)].map((match) => match[1]))];
+    if (links.length > 0) {
+      errors.push(`REVIEWS_PUBLISHED 为 false，但首页出现了测评链接（骨架期是死链）：${links.join(", ")}`);
+    }
+  }
+}
+
 // 商业链接数据契约：outboundLinks 每条只写 { key, label }，key 必须命中 affiliateLinks；
 // affiliateLinks[key].url 的域名须在白名单内，且 status 为 active 才允许出现在已发布内容里。
 // 旧的 outboundLinks[].url 写法已废弃，出现 url 字段即报错。
@@ -354,31 +532,37 @@ function checkOutboundLinks(id, review, disclosure) {
       continue;
     }
 
-    const affiliate = affiliateLinks[link.key];
-    if (!affiliate) {
-      errors.push(`${id} 的合作链接 key 未在 affiliateLinks 中登记：${link.key}`);
-      continue;
-    }
+    checkAffiliateLink(id, link.key);
+  }
+}
 
-    let host = "";
-    try {
-      const parsed = new URL(affiliate.url);
-      if (parsed.protocol !== "https:") {
-        errors.push(`${id} 的合作链接 ${link.key} 必须使用 https：${affiliate.url}`);
-      }
-      host = parsed.hostname;
-    } catch {
-      errors.push(`${id} 的合作链接 ${link.key} 不是合法 URL：${affiliate.url}`);
-      continue;
-    }
+// 单个商业链接的校验：key 必须已登记、https、域名命中白名单、且状态为 active。
+// 排行条目与大促条目没有 label 语义，直接复用这一段，避免同一套规则维护三份。
+function checkAffiliateLink(id, key) {
+  const affiliate = affiliateLinks[key];
+  if (!affiliate) {
+    errors.push(`${id} 的合作链接 key 未在 affiliateLinks 中登记：${key}`);
+    return;
+  }
 
-    if (!allowedOutboundHosts.includes(host)) {
-      errors.push(`${id} 的合作链接 ${link.key} 域名未在白名单内：${host}`);
+  let host = "";
+  try {
+    const parsed = new URL(affiliate.url);
+    if (parsed.protocol !== "https:") {
+      errors.push(`${id} 的合作链接 ${key} 必须使用 https：${affiliate.url}`);
     }
+    host = parsed.hostname;
+  } catch {
+    errors.push(`${id} 的合作链接 ${key} 不是合法 URL：${affiliate.url}`);
+    return;
+  }
 
-    if (affiliate.status !== "active") {
-      errors.push(`${id} 的合作链接 ${link.key} 状态为 ${affiliate.status}，paused 表示推广位维护中，不得出现在已发布内容里。`);
-    }
+  if (!allowedOutboundHosts.includes(host)) {
+    errors.push(`${id} 的合作链接 ${key} 域名未在白名单内：${host}`);
+  }
+
+  if (affiliate.status !== "active") {
+    errors.push(`${id} 的合作链接 ${key} 状态为 ${affiliate.status}，paused 表示推广位维护中，不得出现在已发布内容里。`);
   }
 }
 
@@ -427,10 +611,11 @@ function checkProductLibrary() {
 }
 
 function checkRenderedOutput() {
-  const indexHtml = renderReviewIndex(reviews, compares);
+  const indexHtml = renderReviewIndex(reviews, compares, rankings);
   const pages = [
     { name: reviewSection.page, html: indexHtml },
     { name: reviewSection.methodPage, html: renderMethodPage() },
+    { name: reviewSection.bestPage, html: renderBestPage(rankings) },
     ...reviews.map((review) => ({ name: `reviews/${review.slug}.html`, html: renderReviewPage(review) })),
     ...compares.map((compare) => ({ name: `reviews/compare/${compare.pair}.html`, html: renderComparePage(compare) }))
   ];
@@ -441,6 +626,11 @@ function checkRenderedOutput() {
     if (!indexHtml.includes(href)) {
       errors.push(`对比页 ${compare.pair} 没有从栏目首页获得内链入口（缺少 ${href}）。`);
     }
+  }
+
+  // 排行页同理：有分类内容时，栏目首页必须给出入口。
+  if (rankings.length > 0 && !indexHtml.includes(`href="${reviewSection.bestRoute}"`)) {
+    errors.push(`排行页没有从栏目首页获得内链入口（缺少 href="${reviewSection.bestRoute}"）。`);
   }
 
   for (const page of pages) {

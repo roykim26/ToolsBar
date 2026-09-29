@@ -11,6 +11,54 @@ const { compares } = require("../content/compare");
  */
 const REVIEWS_PUBLISHED = false;
 
+/**
+ * 「今天」唯一真源：价格时效与大促有效期的共同基准。
+ *
+ * 全仓原本没有任何可变的今天来源，日期字段全是静态 YYYY-MM-DD，门禁只校验格式与先后关系。
+ * 价格 90 天时效与大促有效期都需要「距今 N 天 / 是否在有效期内」的判断，因此在这里统一收口，
+ * 不允许校验脚本各自取一次系统时间。
+ *
+ * 注意：取真实当前日期意味着 npm run check 是时间相关的——今天绿不代表三个月后绿，
+ * 这是刻意的：价格与活动都有保鲜期，过期必须由人来复核并更新 priceCheckedAt。
+ * TOOLSBAR_TODAY 只用于测试时注入固定基准日，生产与日常检查不要设置。
+ */
+function getToday() {
+  const override = process.env.TOOLSBAR_TODAY;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(override || "")) {
+    return override;
+  }
+  const now = new Date();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${now.getFullYear()}-${month}-${day}`;
+}
+
+/** 价格与条款核对结果的时效上限（天）。超过即门禁失败，强制人工复核后更新 priceCheckedAt。 */
+const PRICE_FRESHNESS_DAYS = 90;
+
+/** 距基准日已过多少天；日期非法时返回 null，由调用方按格式错误处理。 */
+function getDateAgeInDays(dateString, today = getToday()) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(dateString || ""))) {
+    return null;
+  }
+  const from = Date.parse(`${dateString}T00:00:00Z`);
+  const to = Date.parse(`${today}T00:00:00Z`);
+  return Math.round((to - from) / 86400000);
+}
+
+/** 价格核对是否已超期。返回 true 即门禁失败。 */
+function isPriceCheckStale(dateString, today = getToday()) {
+  const age = getDateAgeInDays(dateString, today);
+  return age !== null && age > PRICE_FRESHNESS_DAYS;
+}
+
+/** 大促是否在有效期内（含首尾当天）。过期或未开始都不渲染，避免上线后留下失效入口。 */
+function isPromoActive(promo, today = getToday()) {
+  const startsAt = String(promo?.startsAt || "");
+  const endsAt = String(promo?.endsAt || "");
+  return startsAt <= today && today <= endsAt;
+}
+
 const reviewSection = {
   navLabel: "选型测评",
   route: "/reviews",
@@ -21,7 +69,9 @@ const reviewSection = {
   description: "实用工具吧选型测评栏目，围绕建站云服务公开测试条件、测试日期、价格核对时间与商业合作披露，提供选型指南、横向对比、单品实测和成本说明。",
   methodRoute: "/reviews/method",
   methodPage: "reviews/method.html",
-  methodTitle: "测评方法与商业合作说明"
+  methodTitle: "测评方法与商业合作说明",
+  bestRoute: "/reviews/best",
+  bestPage: "reviews/best.html"
 };
 
 /** 栏目页面路由占用的 slug，测评内容不得使用。 */
@@ -49,7 +99,8 @@ const reviewContentTypes = {
   "single-test": { label: "单品实测", canClaimTested: true },
   comparison: { label: "横向对比", canClaimTested: true },
   "selection-guide": { label: "选型指南", canClaimTested: false },
-  "cost-note": { label: "成本说明", canClaimTested: false }
+  "cost-note": { label: "成本说明", canClaimTested: false },
+  "promo-special": { label: "大促专题", canClaimTested: false }
 };
 
 /** 合作披露状态。含购买方式的页面必须使用带「广告」字样的披露文案。 */
@@ -233,6 +284,41 @@ const reviewCompareCopy = {
   priceNote: "价格与条款以服务商页面为准。"
 };
 
+/**
+ * 分类排行页固定文案。
+ *
+ * 排行页的「客观感」风险最高：Top 3 天然带比较暗示，而我们的证据可能只是资料整理级。
+ * 因此口径固定为「本类精选 N 款 + 显式公开评选维度」，禁用词清单里的「第一 / 最佳 / 最强」不得出现。
+ */
+const reviewBestCopy = {
+  eyebrow: "分类精选",
+  titleLead: "按分类看",
+  titleAccent: "本类精选的云服务",
+  summary: "每个分类只列 3 款，并公开我们据以取舍的维度。入选是编辑判断，不是自动排序，也不代表同类里没有更合适的产品。",
+  listTitle: "本类精选",
+  criteriaTitle: "本类评选维度",
+  criteriaSub: "以下维度全部公开，取舍依据可以逐条核对。",
+  itemLinkCaption: "打开官方页面，获取最新的配置与价格信息",
+  priceNote: "价格与条款以服务商页面为准。",
+  methodEntryLabel: "查看评选标准与商业合作说明 →",
+  indexEntryLabel: "查看分类精选 →",
+  emptyNote: "分类精选尚在准备中。在完成合作资源核对与价格复核之前，本页不会列出任何条目。"
+};
+
+/**
+ * 首页选型测评区固定文案。
+ * REVIEWS_PUBLISHED 为 false 时该区渲染为空字符串，不产生任何 /reviews 链接。
+ */
+const reviewHomeCopy = {
+  eyebrow: "选型测评",
+  title: "建站云服务怎么选",
+  summary: "从建站场景出发，公开测试条件、价格核对时间与合作披露，帮你判断哪一类方案更合适。",
+  moreLabel: "查看全部选型测评 →",
+  bestLinkLabel: "分类精选 →",
+  promoLabel: "广告",
+  promoMoreLabel: "查看活动说明 →"
+};
+
 /** 详情页「测试条件与限制」的四格方法说明。第 3 格按证据分级区分描述。 */
 function getReviewConditionPanels(isRealTest) {
   const testingMethod = isRealTest === true
@@ -267,6 +353,7 @@ function getReviewRoutes() {
 
   routes.set(reviewSection.route, reviewSection.page);
   routes.set(reviewSection.methodRoute, reviewSection.methodPage);
+  routes.set(reviewSection.bestRoute, reviewSection.bestPage);
   for (const review of reviews) {
     routes.set(`${reviewSection.route}/${review.slug}`, `reviews/${review.slug}.html`);
   }
@@ -279,10 +366,17 @@ function getReviewRoutes() {
 
 module.exports = {
   REVIEWS_PUBLISHED,
+  PRICE_FRESHNESS_DAYS,
+  getToday,
+  getDateAgeInDays,
+  isPriceCheckStale,
+  isPromoActive,
   reviewSection,
   reviewHero,
   reviewDetailCopy,
   reviewCompareCopy,
+  reviewBestCopy,
+  reviewHomeCopy,
   reviewGrades,
   getReviewGrade,
   getReviewConditionPanels,

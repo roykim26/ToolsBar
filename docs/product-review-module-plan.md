@@ -666,7 +666,7 @@
 ## 15. 第 4 批详细实施清单（2026-09-29 规划）
 
 **范围**：`/reviews/best/` 分类排行页 → 首页「最新更新」区 + 大促专题位 → 价格 90 天时效校验 → 埋点钩子。
-**状态**：**仅规划，未动代码**。§11.8 把本批列为第 4 批；§13.2 决策 3 把「价格 90 天时效校验」显式推迟到本批统一处理。
+**状态**：**已完成（2026-09-29）**。§11.8 把本批列为第 4 批；§13.2 决策 3 把「价格 90 天时效校验」显式推迟到本批统一处理。§15.2 的 5 个决策项均按推荐方案落地，实施记录与验收结果见 §15.7。
 
 ### 15.1 四个实现级发现（核对代码后得出）
 
@@ -676,6 +676,8 @@
 4. **全仓没有「今天」的唯一真源。** 现有日期字段全是静态 `YYYY-MM-DD`，门禁只校验格式与先后关系（如 `updatedAt >= publishedAt`），没有任何「距今 N 天」判断。→ 90 天价格时效与大促有效期都需要它，本批必须**先定一个 today 来源**，避免两个功能各写一套。
 
 ### 15.2 待决策（实施前需确认）
+
+> **已确认（2026-09-29）**：5 项全部采纳「推荐方案」列，实施严格按该口径，不做替代方案。
 
 | # | 决策项 | 推荐方案 | 理由 / 备选 |
 | --- | --- | --- | --- |
@@ -725,7 +727,7 @@
 | 4 | [public/index.html](file:///e:/自建程序/Check_Tools_Hub_git/public/index.html) | 新增 `<!-- HOME_REVIEWS_START/END -->` 标记对，位置在 `HOME_ARTICLES` 之前待定 |
 | 5 | [scripts/generate-reviews.js](file:///e:/自建程序/Check_Tools_Hub_git/scripts/generate-reviews.js#L20-L25) | 增加首页标记注入；需把「未发布就提前 return」的结构改成「未发布时注入空区，但测评页仍不落盘」 |
 | 6 | [scripts/check-reviews.js](file:///e:/自建程序/Check_Tools_Hub_git/scripts/check-reviews.js) | 新增 `checkRankings()`、`checkPromos()`、`checkPriceFreshness()`，以及「未发布时首页无 `/reviews` 链接」断言 |
-| 7 | [scripts/check-home-priority.js](file:///e:/自建程序/Check_Tools_Hub_git/scripts/check-home-priority.js#L56) | 同步更新硬编码的首页 sitemap lastmod 断言 |
+| 7 | [scripts/check-home-priority.js](file:///e:/自建程序/Check_Tools_Hub_git/scripts/check-home-priority.js#L56) | **本批确认无需改动**：未发布态首页可见内容与 sitemap 完全不变（只多出空标记对），首页 lastmod 维持 `2026-08-31`，硬断言原样通过 |
 | 8 | [scripts/preflight.js](file:///e:/自建程序/Check_Tools_Hub_git/scripts/preflight.js#L19-L31) | requiredFiles 登记新增源文件 |
 | 9 | [public/assets/styles.css](file:///e:/自建程序/Check_Tools_Hub_git/public/assets/styles.css) | 排行页与首页测评区样式 |
 | 10 | 埋点 | 渲染层补 `data-event` 钩子（栏目曝光、排行条目点击、大促位点击） |
@@ -744,6 +746,37 @@
 2. **排行页的「客观感」风险**：Top 3 天然带比较暗示，而我们的证据是「资料整理」级（`isRealTest: false`）。必须显式公开评选维度，并写清哪些是官方公开事实、哪些是编辑判断，否则与 §5「不做泛品类导购」冲突。
 3. **大促时效与静态站天然矛盾**：静态产物不会自己失效，没有门禁兜底，过期活动位会一直在线。
 4. **today 真源一旦引入，`npm run check` 变成时间相关**：今天绿不代表三个月后绿。这是刻意的（强制复核），但必须在文档与交接说明里写清楚，否则会被当成偶发失败排查。
+
+### 15.7 实施记录与验收结果（2026-09-29）
+
+**落地清单**（§15.4 的 10 项全部完成，其中第 7 项按确认口径「无需改动」）：
+
+1. 新增 [src/content/rankings.js](file:///e:/自建程序/Check_Tools_Hub_git/src/content/rankings.js) 与 [src/content/promos.js](file:///e:/自建程序/Check_Tools_Hub_git/src/content/promos.js)：空数组骨架 + 完整契约注释（字段、日期格式、`items.length === 3`、linkKey/productKey 归属）。
+2. [src/config/reviews.js](file:///e:/自建程序/Check_Tools_Hub_git/src/config/reviews.js)：`reviewContentTypes` 增 `promo-special`（`canClaimTested: false`）；新增 `getToday()`（`TOOLSBAR_TODAY` 可注入固定基准日，供测试）、`PRICE_FRESHNESS_DAYS = 90`、`getDateAgeInDays`、`isPriceCheckStale`、`isPromoActive`；新增 `reviewBestCopy` 与 `reviewHomeCopy` 两套固定文案；`getReviewRoutes()` 增 `/reviews/best` → `reviews/best.html`（仍在发布开关之内）。
+3. [src/services/reviewRenderer.js](file:///e:/自建程序/Check_Tools_Hub_git/src/services/reviewRenderer.js)：新增 `renderBestPage(rankings)`（页内按分类分区块、`review-best-count`「本类精选 N 款」、`.review-best-criteria` 显式公开评选维度、`/go/{linkKey}` + `rel="sponsored noopener"` + `data-event="review_ranking_click"`、常显 `.review-price-note` 价格核对时间；空数据时 `.review-empty`）；新增 `renderHomeReviewSection({ reviews, compares, rankings, promos })`（`REVIEWS_PUBLISHED=false` 直接返回 `""`；合并 reviews+compares 按 `updatedAt` 倒序取 3 卡；`isPromoActive` 命中时渲染 `.home-review-promo` 大促卡，披露标签「广告」、`data-event="review_promo_click"`；区曝光 `data-event="review_home_impression"`）；`renderReviewIndex()` 在精选区头注入 `/reviews/best` 入口（`rankings` 非空时才渲染）。
+4. [public/index.html](file:///e:/自建程序/Check_Tools_Hub_git/public/index.html)：在 `HOME_ARTICLES` 之前插入 `<!-- HOME_REVIEWS_START -->` / `<!-- HOME_REVIEWS_END -->`（最终 diff 仅 3 行）。
+5. [scripts/generate-reviews.js](file:///e:/自建程序/Check_Tools_Hub_git/scripts/generate-reviews.js)：结构由「未发布即 return」改为「先注入首页标记区，再 return 不落盘」；新增 `updateHomeReviewSection()` 就地替换标记（幂等，无变化不写盘）；pages 增 `reviews/best.html`。
+6. [scripts/check-reviews.js](file:///e:/自建程序/Check_Tools_Hub_git/scripts/check-reviews.js)：新增 `checkRankings()`（slug 唯一/不占保留路径、必填字段、`criteria.length >= 2`、`items.length === 3`、productKey 在产品库且不重复、reason/priceNote/linkKey 必填）、`checkPromos()`（id 唯一、`endsAt >= startsAt`、disclosure 命中且 `isCommercial`、items 非空、linkKey 校验）、`checkPriceFreshness()`（汇总 reviews/compares/rankings/promos 的 `priceCheckedAt`，超 90 天即失败）、`checkHomeReviewSection()`（两标记存在；`!REVIEWS_PUBLISHED` 时首页不得出现任何 `href="/reviews..."`）；重构 `checkAffiliateLink()` 统一 https + 白名单 + active + 已登记校验。
+7. [scripts/check-home-priority.js](file:///e:/自建程序/Check_Tools_Hub_git/scripts/check-home-priority.js)：**未改动**（见 §15.4 第 7 行确认口径）。
+8. [scripts/preflight.js](file:///e:/自建程序/Check_Tools_Hub_git/scripts/preflight.js)：requiredFiles 增 `src/content/rankings.js`、`src/content/promos.js`。
+9. [public/assets/styles.css](file:///e:/自建程序/Check_Tools_Hub_git/public/assets/styles.css)：新增 `.review-best-*` 排行页全套与 `.home-reviews`、`.home-review-promo`、`.home-review-promo-actions`，含 760px 断点响应式（best item 按钮换行满宽）；沿用第 3 批「版本号不随本批改动」的做法。
+10. 埋点：`review_home_impression`（首页测评区曝光）、`review_ranking_click`（排行条目点击）、`review_promo_click`（大促位点击）。
+
+**验收结果**（对应 §15.5 五条标准）：
+
+1. ✅ 未发布态：`npm run reviews:check` 全绿，通过日志「0 review(s), 2 compare pair(s), 0 ranking category(ies), 0 promo(s), 未发布（骨架阶段）」；`npm run reviews` 输出「Homepage review section is empty」且不落盘，index.html 幂等不变（3 行标记 diff）；`npm run check` 14 连跑全绿；`npm run preflight` 全绿；`npm run home:priority` 原样通过。
+2. ✅ 发布态正向（临时 fixture 验证后清理）：置 `REVIEWS_PUBLISHED=true` + fixture 排行分类/大促条目后，`tmp-verify-batch4` 13 项断言全 true（含 `rel="sponsored noopener"`、`/go/` 链接、本类评选维度、「本类精选 3 款」、价格核对时间、首页两区渲染与三个 data-event、栏目首页 `/reviews/best` 入口）。
+3. ✅ 价格时效门禁可触发：`TOOLSBAR_TODAY=2027-03-01` 时对 2 组对比页 + 排行分类 + 大促各报 153 天超 90 天，`reviews:check` 失败；验后 fixture 已清理，时效归零。
+4. ✅ 大促过期不渲染：`TOOLSBAR_TODAY=2026-12-01`（fixture `endsAt=2026-10-31`）时大促卡不渲染，`/go` 链接数为 0，无死链。
+5. ✅ 无横向溢出：无头 Chrome + CDP（视口 1425×900 与 390×844）量 `/` 与 `/reviews/best`，`scrollWidth <= innerWidth`；promo 卡宽 1160/362，best item 宽 1106/326、手机高 254（按钮换行满宽）。另以 `/articles`（本批未改动的既有页）作对照，确认既有整站 `menu-panel` 溢出清单与改动前完全一致，非本批引入。
+
+**负向验证回放**（未发布态新断言确实可触发，验后已清理）：
+
+- 把 `REVIEWS_PUBLISHED` 改回 `false` 但保留 published 态残留产物（`public/reviews.html`、`public/reviews/`、首页已注入内容）时，`npm run reviews:check` 如期失败，两条新断言均命中：
+  - `REVIEWS_PUBLISHED 为 false，但 public/ 中已存在测评产物：public\reviews.html, public\reviews\method.html, ...`
+  - `REVIEWS_PUBLISHED 为 false，但首页出现了测评链接（骨架期是死链）：/reviews, /reviews/best, ...`
+
+**清理后 git 状态**：仅预期文件变更——7 个修改文件（styles.css、index.html、check-reviews.js、generate-reviews.js、preflight.js、reviews.js、reviewRenderer.js）+ 2 个新增（rankings.js、promos.js 骨架）。临时产物（`public/reviews.html`、`public/reviews/`、两个 `scripts/tmp-*.js`）已全部删除，无残留。
 
 ## 参考依据
 

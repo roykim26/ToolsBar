@@ -4,8 +4,11 @@ const {
   reviewHero,
   reviewDetailCopy,
   reviewCompareCopy,
+  reviewBestCopy,
+  reviewHomeCopy,
   getReviewGrade,
   getReviewConditionPanels,
+  isPromoActive,
   reviewStepsIntro,
   reviewCta,
   reviewTrustPoints,
@@ -16,6 +19,9 @@ const {
 } = require("../config/reviews");
 
 const { toolsSeo } = require("../config/toolsSeo");
+const { products } = require("../content/products");
+
+const productNameByKey = new Map(products.map((product) => [product.key, product.name]));
 
 const seoToolCatalog = Object.fromEntries(toolsSeo.map((tool) => [
   tool.route,
@@ -28,7 +34,7 @@ const SITE_NAV = [
   { href: reviewSection.route, label: reviewSection.navLabel }
 ];
 
-function renderReviewIndex(reviews, compares = []) {
+function renderReviewIndex(reviews, compares = [], rankings = []) {
   const sorted = reviews.slice().sort((left, right) => right.updatedAt.localeCompare(left.updatedAt));
   const sortedCompares = compares.slice().sort((left, right) => right.updatedAt.localeCompare(left.updatedAt));
   const latest = sortedCompares[0] && (!sorted[0] || sortedCompares[0].updatedAt > sorted[0].updatedAt) ? sortedCompares[0] : sorted[0];
@@ -118,7 +124,10 @@ function renderReviewIndex(reviews, compares = []) {
           <div class="review-card-grid">${compareCards}</div>
         </section>
         ` : ""}<section class="section review-featured" id="review-featured" aria-labelledby="reviewFeaturedTitle">
-          <h2 class="review-visually-hidden" id="reviewFeaturedTitle">精选测评</h2>
+          <div class="review-steps-head">
+            <h2 class="review-visually-hidden" id="reviewFeaturedTitle">精选测评</h2>
+            ${rankings.length ? `<a class="review-entry-link" href="${escapeHtml(reviewSection.bestRoute)}">${escapeHtml(reviewBestCopy.indexEntryLabel)}</a>` : ""}
+          </div>
           <div class="review-card-grid">${cards}</div>
           <!-- AD_SLOT:review-list-01 -->
         </section>
@@ -538,6 +547,131 @@ function renderComparePage(compare) {
   });
 }
 
+// 分类排行页：每类只列 3 款，评选维度显式公开。条目按编辑给定的顺序渲染，不做任何自动排序。
+function renderBestPage(rankings = []) {
+  const disclosure = reviewDisclosureStates.affiliate;
+  const blocks = rankings.map((ranking) => {
+    const items = ranking.items || [];
+    const criteria = (ranking.criteria || []).map((item) => `<li>${escapeHtml(item)}</li>`).join("");
+    const entries = items.map((item, index) => `<li class="review-best-item">
+        <span class="review-best-rank" aria-hidden="true">${String(index + 1).padStart(2, "0")}</span>
+        <div class="review-best-item-body">
+          <h3>${escapeHtml(productNameByKey.get(item.productKey) || item.productKey)}</h3>
+          <p class="review-best-reason">${escapeHtml(item.reason)}</p>
+          <p class="review-best-price">${escapeHtml(item.priceNote)}</p>
+        </div>
+        <a class="review-outbound-link" href="/go/${escapeHtml(item.linkKey)}" rel="sponsored noopener" target="_blank" data-event="review_ranking_click">${escapeHtml(reviewBestCopy.itemLinkCaption)}</a>
+      </li>`).join("");
+    return `<section id="${escapeHtml(ranking.slug)}" class="review-block review-best-block">
+        <div class="review-block-head">
+          <span class="review-block-icon" aria-hidden="true">${renderIcon("target")}</span>
+          <div><h2>${escapeHtml(ranking.label)}</h2><p class="review-block-sub">${escapeHtml(ranking.intro)}</p></div>
+        </div>
+        <div class="review-block-body">
+          <div class="review-best-criteria">
+            <p class="review-best-criteria-title">${escapeHtml(reviewBestCopy.criteriaTitle)}</p>
+            <ul class="review-best-criteria-list">${criteria}</ul>
+            <p class="review-best-criteria-sub">${escapeHtml(reviewBestCopy.criteriaSub)}</p>
+          </div>
+          <p class="review-best-count">${escapeHtml(reviewBestCopy.listTitle)} ${items.length} 款</p>
+          <ol class="review-best-items">${entries}</ol>
+          <p class="review-price-note">价格与条款核对时间：${escapeHtml(ranking.priceCheckedAt || "")}。${escapeHtml(reviewBestCopy.priceNote)}</p>
+        </div>
+      </section>`;
+  }).join("\n");
+  const body = blocks || `<p class="review-empty">${escapeHtml(reviewBestCopy.emptyNote)}</p>`;
+
+  return renderShell({
+    title: `${reviewBestCopy.eyebrow} - ${reviewSection.navLabel} | {{SITE_NAME}}`,
+    description: "按入门轻量服务器、对象存储、SSL 证书等分类各精选 3 款云服务，公开评选维度、价格核对时间与商业合作披露。",
+    canonical: `{{SITE_ORIGIN}}${reviewSection.bestRoute}`,
+    bodyClass: "review-best-page",
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      name: `${reviewSection.navLabel} · ${reviewBestCopy.eyebrow}`,
+      inLanguage: "zh-CN",
+      mainEntityOfPage: `{{SITE_ORIGIN}}${reviewSection.bestRoute}`
+    },
+    main: `
+      ${renderBreadcrumbs([{ label: "首页", href: "/" }, { label: reviewSection.navLabel, href: reviewSection.route }, { label: reviewBestCopy.eyebrow }])}
+      <main>
+        <article class="review-best">
+          <header class="review-detail-header">
+            <div class="section review-detail-header-inner">
+              <div class="review-detail-headline">
+                <p class="review-detail-eyebrow">${escapeHtml(reviewBestCopy.eyebrow)}</p>
+                <h1>${escapeHtml(reviewBestCopy.titleLead)}<span class="review-detail-title-accent">${escapeHtml(reviewBestCopy.titleAccent)}</span></h1>
+                <p class="review-detail-lead">${escapeHtml(reviewBestCopy.summary)}</p>
+              </div>
+              <aside class="review-detail-notice">
+                <span class="review-detail-notice-icon" aria-hidden="true">${renderIcon("info")}</span>
+                <div class="review-detail-notice-body">
+                  <strong>${escapeHtml(disclosure.label)}</strong>
+                  <p>${escapeHtml(disclosure.notice)}</p>
+                  <a href="${escapeHtml(reviewSection.methodRoute)}">${escapeHtml(reviewBestCopy.methodEntryLabel)}</a>
+                </div>
+              </aside>
+            </div>
+          </header>
+          <div class="section review-best-body">${body}</div>
+        </article>
+        <section class="review-method-band"><div class="section"><p class="eyebrow">怎么读这份精选</p><h2>${escapeHtml(reviewSection.methodTitle)}</h2><p>了解评选维度、价格核对规则和商业合作边界。</p><a class="review-entry-link" href="${escapeHtml(reviewSection.methodRoute)}">${escapeHtml(reviewBestCopy.methodEntryLabel)}</a></div></section>
+      </main>
+    `
+  });
+}
+
+/**
+ * 首页选型测评区。
+ *
+ * 返回标记区内的 HTML；未发布（REVIEWS_PUBLISHED=false）时返回空字符串——
+ * 骨架期首页出现任何 /reviews 链接都是死链，门禁也会对此断言。
+ * 已发布但没有可渲染内容时同样返回空字符串，避免留下空壳区块。
+ */
+function renderHomeReviewSection({ reviews = [], compares = [], rankings = [], promos = [] } = {}) {
+  if (!REVIEWS_PUBLISHED) {
+    return "";
+  }
+
+  const cards = [
+    ...reviews.map((review) => ({ updatedAt: review.updatedAt, html: renderReviewCard(review) })),
+    ...compares.map((compare) => ({ updatedAt: compare.updatedAt, html: renderCompareCard(compare) }))
+  ].sort((left, right) => right.updatedAt.localeCompare(left.updatedAt)).slice(0, 3).map((item) => item.html).join("\n");
+
+  const promo = promos.find((item) => isPromoActive(item));
+  const promoHtml = promo ? `<article class="review-card home-review-promo">
+          <span class="review-card-icon" aria-hidden="true">${renderIcon("bolt")}</span>
+          <div class="review-card-body">
+            <p class="review-card-eyebrow"><span class="review-disclosure-label">${escapeHtml(reviewHomeCopy.promoLabel)}</span><time datetime="${escapeHtml(promo.endsAt)}">至 ${escapeHtml(formatDate(promo.endsAt))}</time></p>
+            <h3>${escapeHtml(promo.title)}</h3>
+            <p class="review-card-summary">${escapeHtml(promo.description)}</p>
+            <p class="review-best-price">价格与规则核对时间：${escapeHtml(promo.priceCheckedAt)}</p>
+          </div>
+          <div class="home-review-promo-actions">${(promo.items || []).map((item) => `<a class="review-card-button" href="/go/${escapeHtml(item.linkKey)}" rel="sponsored noopener" target="_blank" data-event="review_promo_click">${escapeHtml(item.text)}</a>`).join("")}</div>
+        </article>` : "";
+
+  if (!cards && !promoHtml) {
+    return "";
+  }
+
+  const links = [
+    `<a class="text-link" href="${escapeHtml(reviewSection.route)}">${escapeHtml(reviewHomeCopy.moreLabel)}</a>`,
+    rankings.length ? `<a class="text-link" href="${escapeHtml(reviewSection.bestRoute)}">${escapeHtml(reviewHomeCopy.bestLinkLabel)}</a>` : ""
+  ].filter(Boolean).join(" ");
+
+  return `<section class="home-seo-section home-reviews" aria-labelledby="homeReviewsTitle" data-event="review_home_impression">
+        <div class="section">
+          <div class="home-content-head compact">
+            <div><p class="eyebrow">${escapeHtml(reviewHomeCopy.eyebrow)}</p><h2 id="homeReviewsTitle">${escapeHtml(reviewHomeCopy.title)}</h2></div>
+            <p>${escapeHtml(reviewHomeCopy.summary)} ${links}</p>
+          </div>
+          ${promoHtml}
+          ${cards ? `<div class="review-card-grid">${cards}</div>` : ""}
+        </div>
+      </section>`;
+}
+
 function renderMethodPage() {
   return renderShell({
     title: `${reviewSection.methodTitle} - ${reviewSection.navLabel} | {{SITE_NAME}}`,
@@ -660,4 +794,4 @@ function escapeHtml(value) {
     .replaceAll("'", "&#39;");
 }
 
-module.exports = { renderReviewIndex, renderReviewPage, renderComparePage, renderMethodPage };
+module.exports = { renderReviewIndex, renderReviewPage, renderComparePage, renderBestPage, renderHomeReviewSection, renderMethodPage };
