@@ -220,6 +220,9 @@ const reviewDetailCopy = {
  */
 const reviewCompareCopy = {
   eyebrow: "横向对比",
+  listTitle: "横向对比",
+  listSub: "两个厂商、同一套维度逐项比，重点看首年价与续费价的差异。",
+  cardButton: "查看逐项对比 →",
   tableTitle: "逐项对比",
   tableCaption: "统一条件下的逐项对比，维度下方的角标标示最关心该行的人群",
   legendTitle: "人群图例",

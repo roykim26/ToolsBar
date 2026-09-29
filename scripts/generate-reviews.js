@@ -11,7 +11,7 @@ const publicDir = path.join(root, "public");
 const reviewDir = path.join(publicDir, "reviews");
 
 const pages = [
-  { name: reviewSection.page, html: renderReviewIndex(reviews) },
+  { name: reviewSection.page, html: renderReviewIndex(reviews, compares) },
   { name: reviewSection.methodPage, html: renderMethodPage() },
   ...reviews.map((review) => ({ name: `reviews/${review.slug}.html`, html: renderReviewPage(review) })),
   ...compares.map((compare) => ({ name: `reviews/compare/${compare.pair}.html`, html: renderComparePage(compare) }))

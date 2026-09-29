@@ -28,9 +28,11 @@ const SITE_NAV = [
   { href: reviewSection.route, label: reviewSection.navLabel }
 ];
 
-function renderReviewIndex(reviews) {
+function renderReviewIndex(reviews, compares = []) {
   const sorted = reviews.slice().sort((left, right) => right.updatedAt.localeCompare(left.updatedAt));
-  const lastUpdated = sorted.length ? formatDate(sorted[0].updatedAt) : "";
+  const sortedCompares = compares.slice().sort((left, right) => right.updatedAt.localeCompare(left.updatedAt));
+  const latest = sortedCompares[0] && (!sorted[0] || sortedCompares[0].updatedAt > sorted[0].updatedAt) ? sortedCompares[0] : sorted[0];
+  const lastUpdated = latest ? formatDate(latest.updatedAt) : "";
   const scenarioCards = reviewScenarios.map((scenario) => `<article class="review-scenario-card${scenario.highlight ? " is-highlight" : ""}">
       <span class="review-scenario-icon" aria-hidden="true">${renderIcon(scenario.icon)}</span>
       <div class="review-scenario-body">
@@ -61,11 +63,15 @@ function renderReviewIndex(reviews) {
   const cards = sorted.length
     ? sorted.map(renderReviewCard).join("\n")
     : `<p class="review-empty">首期建站云服务测评尚在准备中。在完成合作资源核对、统一测试环境和证据归档之前，本栏目不会发布任何没有实测依据的结论。</p>`;
-  const itemList = sorted.map((review, index) => ({
+  const compareCards = sortedCompares.map(renderCompareCard).join("\n");
+  const itemList = [
+    ...sorted.map((review) => ({ url: `${reviewSection.route}/${review.slug}`, name: review.title })),
+    ...sortedCompares.map((compare) => ({ url: `${reviewSection.route}/compare/${compare.pair}`, name: compare.title }))
+  ].map((item, index) => ({
     "@type": "ListItem",
     position: index + 1,
-    url: `{{SITE_ORIGIN}}${reviewSection.route}/${review.slug}`,
-    name: review.title
+    url: `{{SITE_ORIGIN}}${item.url}`,
+    name: item.name
   }));
 
   return renderShell({
@@ -105,7 +111,13 @@ function renderReviewIndex(reviews) {
           </div>
           <ol class="review-step-list">${steps}</ol>
         </section>
-        <section class="section review-featured" id="review-featured" aria-labelledby="reviewFeaturedTitle">
+        ${compareCards ? `<section class="section review-featured" id="review-compares" aria-labelledby="reviewCompareListTitle">
+          <div class="review-steps-head">
+            <div><h2 id="reviewCompareListTitle">${escapeHtml(reviewCompareCopy.listTitle)}</h2><p>${escapeHtml(reviewCompareCopy.listSub)}</p></div>
+          </div>
+          <div class="review-card-grid">${compareCards}</div>
+        </section>
+        ` : ""}<section class="section review-featured" id="review-featured" aria-labelledby="reviewFeaturedTitle">
           <h2 class="review-visually-hidden" id="reviewFeaturedTitle">精选测评</h2>
           <div class="review-card-grid">${cards}</div>
           <!-- AD_SLOT:review-list-01 -->
@@ -571,6 +583,24 @@ function renderReviewCard(review) {
       <p class="review-card-summary">${escapeHtml(review.description)}</p>
     </div>
     <a class="review-card-button" href="${href}" aria-label="阅读：${title}">阅读测评 →</a>
+  </article>`;
+}
+
+// 对比页在栏目首页的入口卡片：字段取自 compare 自身，样式复用测评卡片，避免为同一视觉再写一套 CSS。
+function renderCompareCard(compare) {
+  const disclosure = reviewDisclosureStates[compare.disclosure];
+  const grade = getReviewGrade(compare.isRealTest);
+  const href = `${escapeHtml(reviewSection.route)}/compare/${escapeHtml(compare.pair)}`;
+  const title = escapeHtml(compare.title);
+  const vendors = (compare.vendors || []).map((vendor) => vendor.name).join(" vs ");
+  return `<article class="review-card">
+    <span class="review-card-icon" aria-hidden="true">${renderIcon("chart")}</span>
+    <div class="review-card-body">
+      <p class="review-card-eyebrow">${escapeHtml(vendors)}<span class="review-grade is-${grade.id}">${escapeHtml(grade.label)}</span>${disclosure.isCommercial ? `<span class="review-disclosure-label">${escapeHtml(disclosure.label)}</span>` : ""}<time datetime="${compare.updatedAt}">更新于 ${formatDate(compare.updatedAt)}</time></p>
+      <h3><a href="${href}">${title}</a></h3>
+      <p class="review-card-summary">${escapeHtml(compare.description)}</p>
+    </div>
+    <a class="review-card-button" href="${href}" aria-label="查看逐项对比：${title}">${escapeHtml(reviewCompareCopy.cardButton)}</a>
   </article>`;
 }
 

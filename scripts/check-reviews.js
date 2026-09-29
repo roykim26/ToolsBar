@@ -427,12 +427,21 @@ function checkProductLibrary() {
 }
 
 function checkRenderedOutput() {
+  const indexHtml = renderReviewIndex(reviews, compares);
   const pages = [
-    { name: reviewSection.page, html: renderReviewIndex(reviews) },
+    { name: reviewSection.page, html: indexHtml },
     { name: reviewSection.methodPage, html: renderMethodPage() },
     ...reviews.map((review) => ({ name: `reviews/${review.slug}.html`, html: renderReviewPage(review) })),
     ...compares.map((compare) => ({ name: `reviews/compare/${compare.pair}.html`, html: renderComparePage(compare) }))
   ];
+
+  // 对比页不得成为孤岛：栏目首页必须给出每一组对比的内链入口，否则它们只能靠 sitemap 被发现。
+  for (const compare of compares) {
+    const href = `href="${reviewSection.route}/compare/${compare.pair}"`;
+    if (!indexHtml.includes(href)) {
+      errors.push(`对比页 ${compare.pair} 没有从栏目首页获得内链入口（缺少 ${href}）。`);
+    }
+  }
 
   for (const page of pages) {
     if (!page.html.includes(standardFooter)) {
