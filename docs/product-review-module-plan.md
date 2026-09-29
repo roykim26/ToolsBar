@@ -309,12 +309,16 @@
 第 2 批：详情页实测分级标识 + 佣金声明（无比例） → 方法页口径改「以官方为准」
 第 3 批：/reviews/compare/:pair/ 横向对比页（核心字段：第二年续费价）
 第 4 批：/reviews/best/ 排行页 → 首页「最新更新」区 + 大促专题位 → 禁用词门禁 + 埋点钩子
-第 5 批：域名解析结果页分支化推荐（跨模块，改动最敏感，单独评估后实施）
+第 5 批：分类精选内容填充（已完成 2026-09-29，见 §16；编号口径见下方说明）
+第 6 批：域名解析结果页分支化推荐（跨模块，改动最敏感，单独评估后实施）
+第 7 批：发布批（REVIEWS_PUBLISHED 切换 + sitemap 重算 + 首页注入复核 + 全站预检；建议，见 §16.7）
 ```
+
+> **编号口径（2026-09-29 确认，见 §16.2 决策 4）**：本节原把「第 5 批」列为「域名解析结果页分支化推荐」。因第 4 批只建了空骨架、内容为零，实际先插入了一个内容批次，故**本节的域名解析分支顺延为第 6 批**，「第 5 批」指 §16 的分类精选内容填充。
 
 ### 11.9 未决事项
 
-1. 域名解析结果页分支化推荐的交互稿（第 5 批的前置产物）。
+1. 域名解析结果页分支化推荐的交互稿（第 6 批的前置产物）。
 2. 原身份卡信息迁移为 `suitableFor` 措辞的逐条清单。
 3. 调研报告与汇总表的关联周期口径不一致，页面层已模糊化为「以官方为准」，内部数据以汇总表为准。
 
@@ -777,6 +781,96 @@
   - `REVIEWS_PUBLISHED 为 false，但首页出现了测评链接（骨架期是死链）：/reviews, /reviews/best, ...`
 
 **清理后 git 状态**：仅预期文件变更——7 个修改文件（styles.css、index.html、check-reviews.js、generate-reviews.js、preflight.js、reviews.js、reviewRenderer.js）+ 2 个新增（rankings.js、promos.js 骨架）。临时产物（`public/reviews.html`、`public/reviews/`、两个 `scripts/tmp-*.js`）已全部删除，无残留。
+
+## 16. 第 5 批详细实施清单（2026-09-29 规划）：分类精选内容填充
+
+**范围**：把 `/reviews/best` 的 3 个分类从空骨架填成真实内容（[src/content/rankings.js](file:///e:/自建程序/Check_Tools_Hub_git/src/content/rankings.js)），并按需补登记返佣链接、调整「每类款数」口径。
+**状态**：**已完成并验收（2026-09-29）**。三分类共录入 7 条内容（入门轻量服务器 3 / 对象存储 2 / 自助建站与页面生成 2），门禁三连全绿，目视复验通过；`REVIEWS_PUBLISHED` 仍为 `false`，对外不可见。本批是 §15 的能力落地批——§15 只建了空骨架，内容为零。
+
+### 16.1 五个实现级发现（核对已登记链接与代码后得出）
+
+1. **已登记返佣 key 覆盖不住「3 类 × 3 款」。** 按 §14.5 的 13 条 key 逐类点数，与三类相关的只有：**入门轻量服务器 3 条**（`aliyun_lighthouse` / `tencent-cn_lighthouse` / `aliyun_ecs`）、**对象存储 2 条**（`aliyun_oss` / `tencent-cn_cos`）、**SSL 证书 1 条**（`aliyun_ssl`）。→ 对象存储差 1 条、SSL 差 2 条，「3 类 × 3 款」在现有链接下不成立。
+2. **门禁与页面文案双重写死「3」。** [checkRankings](file:///e:/自建程序/Check_Tools_Hub_git/scripts/check-reviews.js#L381) 要求 `items.length !== 3` 即失败；页面固定文案 [reviewBestCopy.summary](file:///e:/自建程序/Check_Tools_Hub_git/src/config/reviews.js#L297) 写「每个分类只列 3 款」。→ 不补链接就必须同时改门禁与文案，属契约变更，不能悄悄放宽。
+3. **产品库里的同产品多条目不是可用链接。** [products.js](file:///e:/自建程序/Check_Tools_Hub_git/src/content/products.js#L4607) 存在 `aliyun_oss-2/3/4`、`aliyun_lighthouse-2` 等条目，它们是推广信息表的原始行，**不是 `affiliateLinks` 条目**；而 `linkKey` 必须命中 `affiliateLinks` 且 `status: "active"`，所以不能拿这些条目凑第三款。
+4. **编号口径与 §11.8 冲突。** §11.8 把「第 5 批」定义为「域名解析结果页分支化推荐（跨模块、最敏感）」；本次是内容批次。需要一个明确的编号口径，否则文档日后对不上。
+5. **内容落盘 ≠ 内容可见。** `REVIEWS_PUBLISHED=false` 时 `getReviewRoutes()` 返回空、`/reviews/best` 不注册路由、首页不注入测评区。→ 只填 `rankings.js` 不改开关，线上与浏览器里完全看不到变化。
+
+### 16.2 待决策（实施前需确认）
+
+> **已确认（2026-09-29）**：决策 1–7 全部采纳「推荐方案」列，实施严格按该口径执行：
+> 1. 款数放宽为 **2–3 款**，三分类照做；
+> 2. 门禁与页面文案**同步放宽**；
+> 3. 本批**保持 `REVIEWS_PUBLISHED=false`**，只落内容，发布单独作为下一批；
+> 4. 本批命名为**「第 5 批（内容批）」**，§11.8 原第 5 批顺延为第 6 批；
+> 5. 价格数字**沿用 §13.7 对比页口径**（只写已核对的公开数字 + `priceCheckedAt`）；
+> 6. **第 3 类由「SSL 证书」改为「自助建站与页面生成」**（`slug: site-building`）；
+> 7. 建站类**先落 2 款**（阿里云万小智3.0 + 秒悟），腾讯云款因停售剔除；日后若取得「云官网 AI 建站」推广链接再补第 3 款。
+>
+> **两次追加决策（实施中触发，均已确认，记录在案）**：
+> - **否决「用产品页裸链代替返佣链接」**。用户提问「腾讯云 CPS 没有找到关于 SSL 的推广，可以用产品页裸链 `https://cloud.tencent.com/product/ssl` 代替吗」。结论是**不能**：`affiliateLinks` 是合作链接表，渲染层固定输出 `/go/{key}/` 并带 `rel="sponsored noopener"` 与「本文包含推广链接」披露文案，把非返佣的产品页登记进去会造成**披露不实**，`/go/` 的跳转语义也随之失真。→ 改为换第 3 类内容。
+> - **腾讯云网站建设已停售**。官方购买指南标注「网站建设已于 2024-01-31 停止新购」，产品页 `https://cloud.tencent.com/product/wdc` 抓取返回 **404**；腾讯云当前在售的同类产品是「云官网 AI 建站」（`https://cloud.tencent.com/act/pro/imageweb`，抓取正常），但**没有对应的已登记返佣链接**。按「不推荐已停售产品」处理，建站类**剔除腾讯云款**，先落 2 款。
+> - **残留待办（本批不动）**：`tencent-cn_wdc`（CPS `redirect=2497`）登记的是「网站建设」推广位，而该产品已停售（跳转链接抓取失败，未能确认落地页）。是否将其改为 `status: "paused"` 需另行决策；本批未改动 `affiliateLinks.js`。
+
+| # | 决策项 | 推荐方案 | 理由 / 备选 |
+| --- | --- | --- | --- |
+| 1 | 每类款数口径 | **放宽为「2–3 款」**：入门轻量服务器 3 款、对象存储 2 款、SSL 证书 2 款（需补 1 条腾讯云 SSL 返佣链接） | 「精选」的本质是公开维度 + 编辑取舍，不是凑满 3 个；2 款仍可横向比较。备选：首期只做 2 类（轻量 3 + 对象存储 2），SSL 暂缓到有第二条链接 |
+| 2 | 门禁与文案同步 | **同步放宽**：`checkRankings` 的 `items.length` 由「恰好 3」改为「2–3」；`reviewBestCopy.summary` 由「每个分类只列 3 款」改为「每个分类只列 2–3 款」 | 门禁与页面文案必须与数据口径一致，否则要么门禁拦死内容、要么页面写错数字。备选：维持严格 3 款，等链接补齐再一次性上 |
+| 3 | 是否本批开启发布 | **保持 `REVIEWS_PUBLISHED=false`**，本批只落内容并过门禁；发布单独作为下一批（含 sitemap 重算、首页注入复核、全站预演） | 发布是不可逆的对外动作，且 §11.6/§12 要求发布前 A/D 阶段输入齐备（我们仍无自购实测记录，全部为「基于公开资料整理」级）；把「落内容」与「对线上可见」拆开，风险可控。备选：本批一并开启 |
+| 4 | 编号口径 | **本批命名为「第 5 批（内容批）」**，§11.8 原列的第 5 批（域名解析结果页分支化推荐）顺延为第 6 批，并在 §11.8 就地注明 | 让文档顺序与实施顺序一致，避免「第 5 批」指代两个不同工作。备选：保持 §11.8 编号，本批记为「第 4.1 批」 |
+| 5 | 价格数字口径 | **沿用 §13.7 对比页口径**：只写已与官方页面核对过的公开数字（如腾讯云轻量产品页标注的 45 元/月、459 元/年），并保留 `priceCheckedAt`；核对不到的一律写「以官方页面为准」 | 与已上线对比页的表述保持一致，读者不会看到两套口径。备选：排行页一律不写数字，只给维度 |
+
+> 注：上表是**决策前**记录的原始推荐口径，其中第 1 行的「SSL 证书 2 款」在执行时已按上述追加决策改为「自助建站与页面生成 2 款」。**最终录入款数：入门轻量服务器 3 / 对象存储 2 / 自助建站与页面生成 2。**
+
+### 16.3 内容口径（增量，沿用 §13.7 已确立的录入口径）
+
+- `isRealTest` 语义在此不适用（排行分类没有该字段），但**结论必须与「资料整理级」一致**：不得宣称实测、不得给性能排名。
+- `reason` 与 `intro` 不得出现绝对化用语（门禁扫描 `最好/最佳/第一/No.1/最强/顶级/极致/…`）；「第一年」必须写「首年」。
+- `criteria` 至少 2 条且全部公开；`priceNote` 只描述计费口径，不写返佣比例（门禁扫描「百分比 + 佣金/返利/封顶/关联周期」同行）。
+- `linkKey` 必须命中 `affiliateLinks` 且 `status: "active"`；新增链接须实测可达（HTTP 200、最终域名命中 `allowedOutboundHosts`）后才可置 active。
+- `priceCheckedAt` 用实际核对日；一经录入即开始 90 天倒计时，`getToday()` 是唯一基准。
+
+### 16.4 文件级改动（实际）
+
+实际改动 **4 个文件**（第 4 批只落了空骨架与能力层，款数口径的放宽随本批一并落地）：
+
+| # | 文件 | 改动 | 状态 |
+| --- | --- | --- | --- |
+| 1 | [src/content/rankings.js](file:///e:/自建程序/Check_Tools_Hub_git/src/content/rankings.js) | 由空骨架填充为 3 分类 7 条真实内容（本批主体），并更新文件顶部契约与内容口径注释 | 已改 |
+| 2 | [scripts/check-reviews.js](file:///e:/自建程序/Check_Tools_Hub_git/scripts/check-reviews.js#L380-L386) | `items.length !== 3` 放宽为「2–3」，并补款数口径注释 | 已改（本批） |
+| 3 | [src/config/reviews.js](file:///e:/自建程序/Check_Tools_Hub_git/src/config/reviews.js#L297) | `reviewBestCopy.summary` 由「每个分类只列 3 款」改为「每个分类只列 2–3 款」 | 已改（本批） |
+| 4 | [docs/product-review-module-plan.md](file:///e:/自建程序/Check_Tools_Hub_git/docs/product-review-module-plan.md) | §11.8 编号注明 + §16 规划与结果回填 | 已改 |
+| — | [src/config/affiliateLinks.js](file:///e:/自建程序/Check_Tools_Hub_git/src/config/affiliateLinks.js) | **未改动**：换类后不再需要 SSL 的第二条链接；7 条 `linkKey` 全部命中既有 13 条已登记 key | 只读 |
+| — | [public/assets/styles.css](file:///e:/自建程序/Check_Tools_Hub_git/public/assets/styles.css) | **未改动**：目视复验确认 2 款分类的卡片宽度与 3 款分类一致（均 754px 桌面 / 296px 窄屏），无需处理 | 只读 |
+
+### 16.5 验收标准与结果
+
+| # | 验收标准 | 结果 |
+| --- | --- | --- |
+| 1 | `npm run reviews:check` / `npm run check` / `npm run preflight` 三连全绿（新内容通过 `checkRankings` 与 `checkPriceFreshness`） | ✅ `reviews:check` 输出 `0 review(s), 2 compare pair(s), 3 ranking category(ies), 0 promo(s), 未发布`；`check` 14 项全过；`preflight` 通过 |
+| 2 | 临时置 `REVIEWS_PUBLISHED=true` 渲染，目视复验排行页各分类区块与移动端排版（`scrollWidth <= innerWidth`）；验后还原开关与产物 | ✅ 三分类区块、导语、`criteria`、条目卡（入选理由 + 价格口径）均正常；款数文案实测为「本类精选 3 款 / 2 款 / 2 款」；2 款分类卡片桌面 754px、窄屏 296px，与 3 款分类一致，无塌陷/拉伸/文字溢出；窄屏 `scrollWidth 848 <= innerWidth 863`，无横向溢出 |
+| 3 | 所有 `/go/` 链接命中已登记 key，渲染含 `rel="sponsored noopener"` | ✅ 7 条 `linkKey` 全部命中 `affiliateLinks` 且 `status: "active"`，渲染层固定输出 `/go/{key}/` + `rel="sponsored noopener"` |
+| 4 | 禁用词扫描与敏感数字扫描不报错；`TOOLSBAR_TODAY` 注入下 90 天时效对新增 `priceCheckedAt` 行为正确 | ✅ 无禁用词/敏感数字命中；`priceCheckedAt` 全部为 `2026-09-29`，在 90 天内 |
+
+**未发布态回归**：复验把开关还原为 `false` 后，`REVIEWS_PUBLISHED 为 false 但 public/ 中存在测评产物` 断言如期命中（残留 `public/reviews.html`、`public/reviews/`），清理后恢复全绿；首页无任何 `/reviews` 链接（`grep` 零命中），`git status` 仅 4 个预期文件变更。
+
+**遗留**：本批未开启发布。`/reviews/best` 的内容目前只在内存渲染中可见，浏览器与线上仍不可访问，需由发布批处理（见 §16.6 第 4 条）。
+
+### 16.6 风险
+
+1. **入选理由的主观性**：排行页的「客观感」依赖公开维度是否真的可核对（§15.6 第 2 条）；本批每条 `reason` 都要能追到官方页面或已上线对比页的对应行。
+2. **90 天倒计时即刻生效**：`priceCheckedAt` 一录入，`npm run check` 就变成时间相关（§15.6 第 4 条）；三分类的 `priceCheckedAt` 均为 `2026-09-29`，**约 2026-12-28 后门禁将转红**，需在此之前复核价格并更新该字段。
+3. **2 款分类的说服力偏弱**（对象存储、自助建站）：已在各自 `intro` 里写明选取范围，避免读者误读为全市场结论；后续若补到可用返佣链接，再扩到 3 款。
+4. **内容已落但对外不可见**：`REVIEWS_PUBLISHED=false` 下这批内容没有任何线上效果。发布批需要一并处理：开关切换、`npm run sitemap` 重算、首页注入复核、`public/reviews*` 产物生成与预检。
+5. **`tencent-cn_wdc` 指向已停售产品**：该 key 目前仍是 `active`，虽未被本批内容引用，但其他位置若引用会导向停售产品；建议在发布批或单独一批中确认是否置 `paused`。
+
+### 16.7 下一步（建议）
+
+按优先级：
+
+1. **发布批（推荐）**：把 `REVIEWS_PUBLISHED` 切到 `true`，重算 sitemap、复核首页注入与全站预检——本批内容才有对外价值。前置条件是确认「无自购实测」的披露口径在发布态仍成立（本批全部为「基于公开资料整理」级）。
+2. **补建站类第 3 款**：从腾讯云 CPS 后台取「云官网 AI 建站」推广链接，实测可达后登记；建站类即从 2 款扩到 3 款（跨厂商）。
+3. **扩分类**：运维/数据库等品类若已有可用链接，可新增第 4 个分类。
+4. **`tencent-cn_wdc` 状态清理**：确认停售后置 `paused`。
 
 ## 参考依据
 

@@ -377,9 +377,11 @@ function checkRankings() {
       errors.push(`排行分类 ${id} 至少需要两个公开的评选维度（criteria），否则退化为没有依据的推荐。`);
     }
 
+    // 款数口径（2026-09-29 确认，见方案文档 §16.2 决策 1）：2–3 款。
+    // 下限 2 是因为「精选」需要可比对象，1 款不成排行；上限 3 是为了不让分类退化成清单。
     const items = ranking?.items;
-    if (!Array.isArray(items) || items.length !== 3) {
-      errors.push(`排行分类 ${id} 的 items 必须恰好 3 条，实际为 ${Array.isArray(items) ? items.length : "(非数组)"}。`);
+    if (!Array.isArray(items) || items.length < 2 || items.length > 3) {
+      errors.push(`排行分类 ${id} 的 items 必须为 2–3 条，实际为 ${Array.isArray(items) ? items.length : "(非数组)"}。`);
       continue;
     }
 

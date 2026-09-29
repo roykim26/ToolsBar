@@ -294,7 +294,7 @@ const reviewBestCopy = {
   eyebrow: "分类精选",
   titleLead: "按分类看",
   titleAccent: "本类精选的云服务",
-  summary: "每个分类只列 3 款，并公开我们据以取舍的维度。入选是编辑判断，不是自动排序，也不代表同类里没有更合适的产品。",
+  summary: "每个分类列 2–3 款，并公开我们据以取舍的维度。入选是编辑判断，不是自动排序，也不代表同类里没有更合适的产品。",
   listTitle: "本类精选",
   criteriaTitle: "本类评选维度",
   criteriaSub: "以下维度全部公开，取舍依据可以逐条核对。",
