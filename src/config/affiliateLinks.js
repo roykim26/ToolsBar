@@ -4,17 +4,105 @@
  * 测评文章的 outboundLinks 只写 key，渲染时统一输出 /go/{key}/，
  * 由跳转中间页完成 302 跳转，文章正文里不再出现厂商真实 URL。
  *
- * 骨架阶段（REVIEWS_PUBLISHED=false）不注册 /go/ 路由，因此本表保持为空：
- * 空表意味着任何商业链接都会在门禁阶段失败，避免未核验前产生真实跳转。
+ * key 命名：采用**独立语义 key 词表**（`{厂商}_{产品短名}`），不要求与
+ * src/content/products.js 的条目 key 同名——精选产品的推广入口与产品库
+ * officialUrl 允许不同（如数字证书：库内是控制台购买页，推广入口是产品介绍页），
+ * 产品库仅作回溯参考。可回溯时优先复用库内同名 key（如 aliyun_oss、tencent-cn_cos）。
+ *
  * 每条记录的字段：
  *
- *   url            跳转目标，须与 src/content/products.js 的同名条目一致
+ *   url            跳转目标，域名必须在 reviews.js 的 allowedOutboundHosts 白名单内
  *   status         active 才跳转；paused 渲染「推广位维护中」页，不跳转也不报 404
  *   lastCheckedAt  最近一次人工核验链接可用性的日期 YYYY-MM-DD
  *   note           内部备注，不渲染
  *
- * key 与 src/content/products.js 的条目 key 同名，便于从产品库回溯官方链接。
+ * 安全约束：checkOutboundLinks 门禁要求任何出现在内容里的商业链接都命中本表、
+ * 域名在白名单、且 status 为 active。表为空时所有商业链接都会失败，这是刻意设计。
+ * 新增链接必须实测可达（HTTP 200、最终域名命中白名单）后才可置 active。
  */
-const affiliateLinks = {};
+const affiliateLinks = {
+  // ---- 阿里云·云大使（返佣参数 userCode=zzo5y1mb）----
+  aliyun_lighthouse: {
+    url: "https://www.aliyun.com/product/swas?source=5176.29345612&userCode=zzo5y1mb",
+    status: "active",
+    lastCheckedAt: "2026-09-29",
+    note: "轻量应用服务器；产品库同名条目 aliyun_lighthouse"
+  },
+  aliyun_ecs: {
+    url: "https://www.aliyun.com/product/ecs?userCode=zzo5y1mb",
+    status: "active",
+    lastCheckedAt: "2026-09-29",
+    note: "云服务器ECS（按量付费）；产品库同名条目 aliyun_ecs"
+  },
+  aliyun_oss: {
+    url: "https://www.aliyun.com/product/oss?userCode=zzo5y1mb",
+    status: "active",
+    lastCheckedAt: "2026-09-29",
+    note: "对象存储OSS资源包；产品库同名条目 aliyun_oss"
+  },
+  aliyun_rds: {
+    url: "https://www.aliyun.com/product/rds?userCode=zzo5y1mb",
+    status: "active",
+    lastCheckedAt: "2026-09-29",
+    note: "RDS存储包；产品库同名条目 aliyun_rds"
+  },
+  aliyun_ssl: {
+    url: "https://www.aliyun.com/product/cas?userCode=zzo5y1mb",
+    status: "active",
+    lastCheckedAt: "2026-09-29",
+    note: "数字证书管理服务；库内 aliyun_ssl 指向控制台购买页，链接不同"
+  },
+  aliyun_cdn: {
+    url: "https://www.aliyun.com/product/cdn?userCode=zzo5y1mb",
+    status: "active",
+    lastCheckedAt: "2026-09-29",
+    note: "内容分发网络CDN；产品库无对应条目"
+  },
+  aliyun_sms: {
+    url: "https://www.aliyun.com/product/sms?userCode=zzo5y1mb",
+    status: "active",
+    lastCheckedAt: "2026-09-29",
+    note: "短信服务；产品库无对应条目"
+  },
+  aliyun_wanxiaozhi: {
+    url: "https://wanwang.aliyun.com/website/index?userCode=zzo5y1mb",
+    status: "active",
+    lastCheckedAt: "2026-09-29",
+    note: "AI建站万小智3.0；库内 aliyun_item6 指向 /website/xiaozhi，链接不同"
+  },
+  aliyun_meoo: {
+    url: "https://www.aliyun.com/benefit/scene/meoo?userCode=zzo5y1mb",
+    status: "active",
+    lastCheckedAt: "2026-09-29",
+    note: "秒悟；库内 aliyun_meoo / aliyun_item130 链接一致"
+  },
+
+  // ---- 腾讯云 CPS（返佣参数 cps_key=d9f58dd80ce97b538864779dbc22ef47）----
+  // key 含连字符（对齐产品库 vendor 前缀），必须加引号。
+  "tencent-cn_lighthouse": {
+    url: "https://cloud.tencent.com/act/cps/redirect?redirect=1079&cps_key=d9f58dd80ce97b538864779dbc22ef47&from=console",
+    status: "active",
+    lastCheckedAt: "2026-09-29",
+    note: "轻量应用服务器；产品库同名条目 tencent-cn_lighthouse"
+  },
+  "tencent-cn_cos": {
+    url: "https://cloud.tencent.com/act/cps/redirect?redirect=1020&cps_key=d9f58dd80ce97b538864779dbc22ef47&from=console",
+    status: "active",
+    lastCheckedAt: "2026-09-29",
+    note: "对象存储COS资源包；产品库同名条目 tencent-cn_cos"
+  },
+  "tencent-cn_css": {
+    url: "https://cloud.tencent.com/act/cps/redirect?redirect=1038&cps_key=d9f58dd80ce97b538864779dbc22ef47&from=console",
+    status: "active",
+    lastCheckedAt: "2026-09-29",
+    note: "云直播；库内 tencent-cn_item15（产品名为纯中文，key 已退化）"
+  },
+  "tencent-cn_wdc": {
+    url: "https://cloud.tencent.com/act/cps/redirect?redirect=2497&cps_key=d9f58dd80ce97b538864779dbc22ef47&from=console",
+    status: "active",
+    lastCheckedAt: "2026-09-29",
+    note: "网站建设；库内 tencent-cn_item34（产品名为纯中文，key 已退化）"
+  }
+};
 
 module.exports = { affiliateLinks };

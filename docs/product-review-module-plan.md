@@ -2,7 +2,7 @@
 
 状态：产品方向与栏目布局已定，待进入实现｜2026-09-23
 
-**2026-09-28 修订：**依据三份外部文档（云服务测评模块调研报告、实施方案、云厂商推广产品信息汇总表）对已开发页面做差距分析后形成升级方案，见 §11。被本次修订覆盖的既有条目已在原处就地标注。分批实施清单：「第 1 批」产品库与跳转地基（已完成）、§12 第 2 批证据分级与佣金声明（已完成）、§13 第 3 批横向对比页（规划中）、§14 语义化 key 映射（已完成，`affiliateLinks` 待填真实链接）。
+**2026-09-28 修订：**依据三份外部文档（云服务测评模块调研报告、实施方案、云厂商推广产品信息汇总表）对已开发页面做差距分析后形成升级方案，见 §11。被本次修订覆盖的既有条目已在原处就地标注。分批实施清单：「第 1 批」产品库与跳转地基（已完成）、§12 第 2 批证据分级与佣金声明（已完成）、§13 第 3 批横向对比页（规划中）、§14 语义化 key 映射与推广链接登记（**已完成**，13 条链接已于 2026-09-29 登记，见 §14.5）。
 
 已确认：栏目名称「选型测评」；首期场景「建站云服务」；已有合作资源。稳定路由仍建议使用 `/reviews`，避免将来更名时改变公开 URL。
 
@@ -422,7 +422,7 @@
 
 **③ 骨架期对比页无法产出可发布内容（关键约束）。** 门禁 [checkOutboundLinks](file:///e:/自建程序/Check_Tools_Hub_git/scripts/check-reviews.js#L201-L253) 要求每条 CTA 的 `key` 命中 `affiliateLinks`，而该表按第 1 批决策**当前为空**。因此本批只能交付「代码骨架 + 空内容数组」，真实对比页要等 `affiliateLinks` 填充后才能过门禁。
 
-> 注（2026-09-28 更新）：其中「语义化 key 不可读」一条已在 §14 解决（覆盖表 + 失效断言，`aliyun_lighthouse` / `aliyun_ssl` 等 8 个精选语义 key 已稳定）。**剩余唯一阻塞项是 `affiliateLinks` 尚无真实返佣链接**，见 §14.4。
+> 注（2026-09-28 更新）：其中「语义化 key 不可读」一条已在 §14 解决（覆盖表 + 失效断言，`aliyun_lighthouse` / `aliyun_ssl` 等 8 个精选语义 key 已稳定）。**剩余唯一阻塞项是 `affiliateLinks` 尚无真实返佣链接**，见 §14.4。（2026-09-29 已解除：13 条链接登记完毕，见 §14.5。）
 
 ### 13.2 待决策
 
@@ -537,7 +537,9 @@
 
 ### 14.4 `affiliateLinks` 待填清单（阻塞项）
 
-[affiliateLinks.js](file:///e:/自建程序/Check_Tools_Hub_git/src/config/affiliateLinks.js) 当前为空表。**骨架期空表是刻意设计**：任何商业链接都会在 [checkOutboundLinks](file:///e:/自建程序/Check_Tools_Hub_git/scripts/check-reviews.js#L331-L383) 门禁失败，防止未核验就产生真实跳转。
+> **状态（2026-09-29）：阻塞已解除。** 13 条链接已登记，本节以下内容保留作为执行过程记录，现行事实见 §14.5。
+
+[affiliateLinks.js](file:///e:/自建程序/Check_Tools_Hub_git/src/config/affiliateLinks.js) 当时为空表。**骨架期空表是刻意设计**：任何商业链接都会在 [checkOutboundLinks](file:///e:/自建程序/Check_Tools_Hub_git/scripts/check-reviews.js#L331-L383) 门禁失败，防止未核验就产生真实跳转。
 
 填入时的字段规范：
 
@@ -550,7 +552,7 @@
 }
 ```
 
-#### 14.4.1 已收到的推广链接（2026-09-28，待登记）
+#### 14.4.1 已收到的推广链接（2026-09-28 首次提供，2026-09-29 已登记，见 §14.5）
 
 用户于 2026-09-28 提供 8 条阿里云推广链接，均为 `?userCode=zzo5y1mb` 返佣参数。**已逐条实测可达性：全部 HTTP 200，最终域名命中 `allowedOutboundHosts`**（`www.aliyun.com` / `wanwang.aliyun.com`），技术上可登记。
 
@@ -583,6 +585,7 @@
 #### 14.4.3 已确认决策（2026-09-28）
 
 1. **登记时机**：本轮**不登记**任何链接，待腾讯云侧链接补齐后一次性填入，避免表被改两次、也避免用未齐备的输入去猜对比页选题。
+   - ✅ **2026-09-29 已执行**：腾讯云侧 4 条 CPS 链接到手，连同阿里云侧 9 条（原 8 条 + 补上的轻量应用服务器）共 **13 条一次性登记**进 [affiliateLinks.js](file:///e:/自建程序/Check_Tools_Hub_git/src/config/affiliateLinks.js)，详见 §14.5。
 2. **key 命名**：采用**独立语义 key 词表**（即上表「拟用语义 key」列）。这放宽了 [affiliateLinks.js](file:///e:/自建程序/Check_Tools_Hub_git/src/config/affiliateLinks.js) 现行注释「key 与 products.js 的条目 key 同名」「url 须与 products.js 同名条目一致」的约束——精选产品的推广入口与产品库 `officialUrl` **允许不同**，产品库仅作回溯参考。
    - 待登记时需同步放宽该文件注释，否则注释与实际契约不符。
    - 若希望产品库 key 也语义化（`aliyun_item6` → `aliyun_wanxiaozhi`、`aliyun_item130` → `aliyun_meoo`），应改 [productKeyOverrides.js](file:///e:/自建程序/Check_Tools_Hub_git/src/config/productKeyOverrides.js) 并重跑 `build-products.js`；**这是独立决策，本轮未做**。
@@ -601,16 +604,45 @@
 
 | 品类 | 阿里云 key | 腾讯云 key | 配对状态 |
 | --- | --- | --- | --- |
-| 轻量应用服务器 | `aliyun_lighthouse` | `tencent-cn_lighthouse` | ⚠️ **缺阿里云链接** |
-| 云服务器 | `aliyun_ecs` ✅ | `tencent-cn_cvm` | 待腾讯云链接 |
-| 对象存储 | `aliyun_oss` ✅ | `tencent-cn_cos` | 待腾讯云链接 |
-| SSL 证书 | `aliyun_ssl` ✅ | `tencent-cn_ssl` | 待腾讯云链接 |
+| 轻量应用服务器 | `aliyun_lighthouse` ✅ | `tencent-cn_lighthouse` ✅ | ✅ **两侧齐备** |
+| 对象存储 | `aliyun_oss` ✅ | `tencent-cn_cos` ✅ | ✅ **两侧齐备** |
+| 云服务器 | `aliyun_ecs` ✅ | `tencent-cn_cvm` | 腾讯云侧未申请 |
+| SSL 证书 | `aliyun_ssl` ✅ | `tencent-cn_ssl` | 腾讯云侧未申请 |
 
-**可选扩展**：已到手的阿里云链接还含 CDN、短信服务、RDS、万小智3.0、秒悟 5 个品类。若腾讯云侧同步申请了 CDN / 短信 / 云数据库（MySQL），可一并整理，未来能多出 3 组对比对；不做也不阻塞。
+**可选扩展**：已到手的阿里云链接还含 CDN、短信服务、RDS、万小智3.0、秒悟 5 个品类；腾讯云实际申请的 4 条是轻量应用服务器、COS、云直播、网站建设，**未覆盖 CDN / 短信 / 云数据库**，因此该 3 组扩展对比对暂无法配对。
 
-**待办**：整理腾讯云 4 个目标产品的推广链接（建议同时补阿里云轻量应用服务器链接）。链接到手后按 §14.4.3 命名方案一次性登记，逐条复测可达性后置 `status: "active"`。
+**待办状态**：腾讯云 4 条链接已于 2026-09-29 到手并登记（另补阿里云轻量应用服务器 1 条），§14.4 阻塞项**已解除**。
 
 > **第 3 批交付后的状态（2026-09-28）**：对比页的双列 CTA 已就绪，其 `outboundLinks[].key` 引用本表 key。因此**填齐推广链接是收录真实对比页的前置条件**——在此之前对比页只能保持空内容数组。
+
+### 14.5 已登记推广链接（2026-09-29）
+
+13 条链接已一次性登记进 [affiliateLinks.js](file:///e:/自建程序/Check_Tools_Hub_git/src/config/affiliateLinks.js)，全部 `status: "active"`、`lastCheckedAt: "2026-09-29"`。
+
+**登记前逐条实测**：全部 HTTP 200。腾讯云 CPS 链接最终域名仍为 `cloud.tencent.com`（**未跳到短链域**），阿里云为 `www.aliyun.com` / `wanwang.aliyun.com`——全部命中 `allowedOutboundHosts`，**无需扩充白名单**。`npm run reviews:check` 通过。
+
+| key | 产品 | 链接 |
+| --- | --- | --- |
+| `aliyun_lighthouse` | 轻量应用服务器 | `https://www.aliyun.com/product/swas?source=5176.29345612&userCode=zzo5y1mb` |
+| `aliyun_ecs` | 云服务器（按量付费） | `https://www.aliyun.com/product/ecs?userCode=zzo5y1mb` |
+| `aliyun_oss` | 对象存储 OSS | `https://www.aliyun.com/product/oss?userCode=zzo5y1mb` |
+| `aliyun_rds` | RDS 存储包 | `https://www.aliyun.com/product/rds?userCode=zzo5y1mb` |
+| `aliyun_ssl` | 数字证书管理服务 | `https://www.aliyun.com/product/cas?userCode=zzo5y1mb` |
+| `aliyun_cdn` | 内容分发网络 CDN | `https://www.aliyun.com/product/cdn?userCode=zzo5y1mb` |
+| `aliyun_sms` | 短信服务 | `https://www.aliyun.com/product/sms?userCode=zzo5y1mb` |
+| `aliyun_wanxiaozhi` | AI建站万小智3.0 | `https://wanwang.aliyun.com/website/index?userCode=zzo5y1mb` |
+| `aliyun_meoo` | 秒悟 | `https://www.aliyun.com/benefit/scene/meoo?userCode=zzo5y1mb` |
+| `tencent-cn_lighthouse` | 轻量应用服务器 | `https://cloud.tencent.com/act/cps/redirect?redirect=1079&cps_key=d9f58dd80ce97b538864779dbc22ef47&from=console` |
+| `tencent-cn_cos` | 对象存储 COS 资源包 | `https://cloud.tencent.com/act/cps/redirect?redirect=1020&cps_key=d9f58dd80ce97b538864779dbc22ef47&from=console` |
+| `tencent-cn_css` | 云直播 | `https://cloud.tencent.com/act/cps/redirect?redirect=1038&cps_key=d9f58dd80ce97b538864779dbc22ef47&from=console` |
+| `tencent-cn_wdc` | 网站建设 | `https://cloud.tencent.com/act/cps/redirect?redirect=2497&cps_key=d9f58dd80ce97b538864779dbc22ef47&from=console` |
+
+**两点实现细节：**
+
+1. **key 含连字符必须加引号。** 腾讯云 4 条沿用产品库的 `tencent-cn_` 前缀，写成对象字面量的裸键会触发 `SyntaxError: Unexpected token '-'`，已统一加引号。
+2. **腾讯云两条纯中文产品的库内 key 已退化**（云直播 → `tencent-cn_item15`、网站建设 → `tencent-cn_item34`），本表按 §14.4.3 的独立语义 key 词表取 `tencent-cn_css` / `tencent-cn_wdc`（后缀取自官方链接 `/product/css`、`/product/wdc`）。若要让产品库 key 也语义化，需改 [productKeyOverrides.js](file:///e:/自建程序/Check_Tools_Hub_git/src/config/productKeyOverrides.js) 并重跑生成器——**仍属独立决策，本轮未做**。
+
+> **注意：登记 ≠ 上线。** 骨架期 `REVIEWS_PUBLISHED = false`，[server.js](file:///e:/自建程序/Check_Tools_Hub_git/server.js#L876-L880) 不注册 `/go/` 路由，保持严格 404。链接要真正可跳转，仍需在发布开关打开后随内容一起上线。
 
 ## 参考依据
 
