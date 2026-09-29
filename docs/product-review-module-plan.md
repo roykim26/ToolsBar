@@ -2,7 +2,7 @@
 
 状态：产品方向与栏目布局已定，待进入实现｜2026-09-23
 
-**2026-09-28 修订：**依据三份外部文档（云服务测评模块调研报告、实施方案、云厂商推广产品信息汇总表）对已开发页面做差距分析后形成升级方案，见 §11。被本次修订覆盖的既有条目已在原处就地标注。分批实施清单：「第 1 批」产品库与跳转地基（已完成）、§12 第 2 批证据分级与佣金声明（已完成）、§13 第 3 批横向对比页（**已完成**，骨架于 2026-09-28 验收通过，首批两组对比内容已于 2026-09-29 录入，见 §13.7）、§14 语义化 key 映射与推广链接登记（**已完成**，13 条链接已于 2026-09-29 登记，见 §14.5）。
+**2026-09-28 修订：**依据三份外部文档（云服务测评模块调研报告、实施方案、云厂商推广产品信息汇总表）对已开发页面做差距分析后形成升级方案，见 §11。被本次修订覆盖的既有条目已在原处就地标注。分批实施清单：「第 1 批」产品库与跳转地基（已完成）、§12 第 2 批证据分级与佣金声明（已完成）、§13 第 3 批横向对比页（**已完成**，骨架于 2026-09-28 验收通过，首批两组对比内容已于 2026-09-29 录入，见 §13.7）、§14 语义化 key 映射与推广链接登记（**已完成**，13 条链接已于 2026-09-29 登记，见 §14.5）、§15 第 4 批分类排行页与首页大促专题位（**规划中**，2026-09-29 出方案待确认）。
 
 已确认：栏目名称「选型测评」；首期场景「建站云服务」；已有合作资源。稳定路由仍建议使用 `/reviews`，避免将来更名时改变公开 URL。
 
@@ -662,6 +662,88 @@
 2. **腾讯云两条纯中文产品的库内 key 已退化**（云直播 → `tencent-cn_item15`、网站建设 → `tencent-cn_item34`），本表按 §14.4.3 的独立语义 key 词表取 `tencent-cn_css` / `tencent-cn_wdc`（后缀取自官方链接 `/product/css`、`/product/wdc`）。若要让产品库 key 也语义化，需改 [productKeyOverrides.js](file:///e:/自建程序/Check_Tools_Hub_git/src/config/productKeyOverrides.js) 并重跑生成器——**仍属独立决策，本轮未做**。
 
 > **注意：登记 ≠ 上线。** 骨架期 `REVIEWS_PUBLISHED = false`，[server.js](file:///e:/自建程序/Check_Tools_Hub_git/server.js#L876-L880) 不注册 `/go/` 路由，保持严格 404。链接要真正可跳转，仍需在发布开关打开后随内容一起上线。
+
+## 15. 第 4 批详细实施清单（2026-09-29 规划）
+
+**范围**：`/reviews/best/` 分类排行页 → 首页「最新更新」区 + 大促专题位 → 价格 90 天时效校验 → 埋点钩子。
+**状态**：**仅规划，未动代码**。§11.8 把本批列为第 4 批；§13.2 决策 3 把「价格 90 天时效校验」显式推迟到本批统一处理。
+
+### 15.1 四个实现级发现（核对代码后得出）
+
+1. **首页是「手写 HTML + 标记注入」，不是整体生成。** [public/index.html](file:///e:/自建程序/Check_Tools_Hub_git/public/index.html#L256-L269) 用 `<!-- HOME_ARTICLES_START -->` / `<!-- HOME_ARTICLES_END -->` 圈出文章区，由 [generate-articles.js](file:///e:/自建程序/Check_Tools_Hub_git/scripts/generate-articles.js#L299-L328) 的 `updateHomeArticleSection()` 每次运行就地替换标记之间的内容。→ 首页的「最新更新」区与大促专题位应**复用同一模式**（新增一对标记），不要另造生成器整体重写 `index.html`。
+2. **首页门禁对现有内容有硬编码耦合。** [check-home-priority.js](file:///e:/自建程序/Check_Tools_Hub_git/scripts/check-home-priority.js#L50-L57) 断言了六卡顺序与主 CTA、统一文案「先用综合诊断建立全貌，再用 IP 与 Domain 确认目标」、`.featured-grid-network .featured-card { grid-column: span 4; }` 与响应式规则的先后顺序，以及 **sitemap 首页 lastmod 恰为 `2026-08-31`**。→ 本批任何首页改动都要同步更新这条 lastmod 断言，否则 `npm run check` 直接失败。
+3. **`promo-special` 内容类型目前并不存在。** §11.6 规划过它，但 [reviews.js](file:///e:/自建程序/Check_Tools_Hub_git/src/config/reviews.js#L48-L53) 的 `reviewContentTypes` 只有 single-test / comparison / selection-guide / cost-note。→ 本批需新增 `promo-special`（`canClaimTested: false`）。`reservedReviewSlugs` 已预留 `best` / `category` / `compare`，路由命名不必再讨论。
+4. **全仓没有「今天」的唯一真源。** 现有日期字段全是静态 `YYYY-MM-DD`，门禁只校验格式与先后关系（如 `updatedAt >= publishedAt`），没有任何「距今 N 天」判断。→ 90 天价格时效与大促有效期都需要它，本批必须**先定一个 today 来源**，避免两个功能各写一套。
+
+### 15.2 待决策（实施前需确认）
+
+| # | 决策项 | 推荐方案 | 理由 / 备选 |
+| --- | --- | --- | --- |
+| 1 | 排行页粒度 | **单页 `/reviews/best/`，页内分 3–6 个分类区块** | 内容量不足时，`/reviews/best/{category}` 会产出多个薄页，对 SEO 不利，且栏目首页只需一个入口。备选：分类多了（≥6 类且每类有独立内容）再拆成子页 |
+| 2 | 首期做几个分类 | **3 类**：入门轻量服务器、对象存储、SSL 证书 | 这三类同时满足「有已登记返佣链接」+「有可核对的官方公开事实」；免备案主机、CDN、建站 SaaS 目前缺链接或缺可比口径，硬做只能编数字，违反证据分级。备选：先做 2 类（轻量 + 对象存储，与已上线的两组对比页同源） |
+| 3 | 价格时效到期后的行为 | **门禁失败**，页面同时常显「价格与条款核对时间」 | 静态产物不会自己过期，门禁失败是唯一能强制人工复核的机制。备选：页面降级为「价格待复核」提示（更平滑，但等于允许过期数字静默在线） |
+| 4 | 未发布 / 非活动期时首页两区的行为 | **标记区内渲染空字符串**，并新增门禁断言「`REVIEWS_PUBLISHED=false` 时首页不得出现任何 `/reviews` 链接」 | 骨架期首页若出现 `/reviews/...` 就是死链；空区比空壳更干净 |
+| 5 | 排行页用语口径 | **「本类精选 3 款」+ 显式公开评选维度**，不写「第一 / 最佳 / 最强」 | 现有禁用词扫描把「第一」列为极限词，排行页的标题与理由最容易踩到。备选：用英文「Top 3」（不在禁用词表内，但仍属绝对化暗示，不建议） |
+
+### 15.3 数据契约（两个新增内容源）
+
+```js
+// src/content/rankings.js —— 排行页。编辑推荐，不采信任何自动排序。
+{
+  slug: "lightweight-vps",        // 必填，小写连字符，页内锚点为 /reviews/best#{slug}
+  label: "入门轻量服务器",
+  intro: "…",                     // 一句话说明本类为什么这么排
+  criteria: ["首年价与续费价", "带宽与月流量", "升级与退出成本"],  // 评选维度，必须显式公开
+  items: [                        // 恰好 3 条
+    { productKey: "aliyun_lighthouse", reason: "…", priceNote: "…", linkKey: "aliyun_lighthouse" }
+  ],
+  updatedAt: "YYYY-MM-DD",
+  priceCheckedAt: "YYYY-MM-DD"
+}
+```
+
+```js
+// src/content/promos.js —— 大促专题位（首页区块 + 专题入口）
+{
+  id: "…", title: "…", description: "…",
+  startsAt: "YYYY-MM-DD", endsAt: "YYYY-MM-DD",   // 活动有效期，渲染与门禁都据此判断
+  items: [{ text: "…", linkKey: "…" }],
+  disclosure: "affiliate",
+  priceCheckedAt: "YYYY-MM-DD"
+}
+```
+
+约定：`linkKey` 一律取 §14.5 已登记的 `affiliateLinks` key；`productKey` 必须存在于 `products.js`；`reason` 与 `intro` 不得使用绝对化用语；`items.length` 必须恰好 3。
+
+### 15.4 文件级改动（预估）
+
+| # | 文件 | 改动 |
+| --- | --- | --- |
+| 1 | 新增 `src/content/rankings.js`、`src/content/promos.js` | 内容源，初版空数组（与第 1、3 批骨架策略一致） |
+| 2 | [src/config/reviews.js](file:///e:/自建程序/Check_Tools_Hub_git/src/config/reviews.js) | `reviewContentTypes` 增 `promo-special`；新增价格时效常量与 today 真源 |
+| 3 | [src/services/reviewRenderer.js](file:///e:/自建程序/Check_Tools_Hub_git/src/services/reviewRenderer.js) | 新增 `renderBestPage(rankings)` 与首页区渲染（复用 `.review-card` / `.review-grade` 等既有样式） |
+| 4 | [public/index.html](file:///e:/自建程序/Check_Tools_Hub_git/public/index.html) | 新增 `<!-- HOME_REVIEWS_START/END -->` 标记对，位置在 `HOME_ARTICLES` 之前待定 |
+| 5 | [scripts/generate-reviews.js](file:///e:/自建程序/Check_Tools_Hub_git/scripts/generate-reviews.js#L20-L25) | 增加首页标记注入；需把「未发布就提前 return」的结构改成「未发布时注入空区，但测评页仍不落盘」 |
+| 6 | [scripts/check-reviews.js](file:///e:/自建程序/Check_Tools_Hub_git/scripts/check-reviews.js) | 新增 `checkRankings()`、`checkPromos()`、`checkPriceFreshness()`，以及「未发布时首页无 `/reviews` 链接」断言 |
+| 7 | [scripts/check-home-priority.js](file:///e:/自建程序/Check_Tools_Hub_git/scripts/check-home-priority.js#L56) | 同步更新硬编码的首页 sitemap lastmod 断言 |
+| 8 | [scripts/preflight.js](file:///e:/自建程序/Check_Tools_Hub_git/scripts/preflight.js#L19-L31) | requiredFiles 登记新增源文件 |
+| 9 | [public/assets/styles.css](file:///e:/自建程序/Check_Tools_Hub_git/public/assets/styles.css) | 排行页与首页测评区样式 |
+| 10 | 埋点 | 渲染层补 `data-event` 钩子（栏目曝光、排行条目点击、大促位点击） |
+
+### 15.5 验收标准
+
+1. `REVIEWS_PUBLISHED=false` 时：`/reviews/best/` 不注册路由；首页标记区为空且整页不含任何 `/reviews` 链接；`reviews:check`、`npm run check`、`preflight` 三连全绿。
+2. 置 `true` 且内容非空时：排行页与首页两区正确渲染，所有链接可解析到已登记 key。
+3. 价格核对日期超过 90 天时门禁失败（用临时 fixture 验证可触发，验后清理）。
+4. 大促专题在 `endsAt` 之后不再渲染，不残留死链。
+5. 桌面与手机端无横向溢出（沿用第 3 批的无头 Chrome + CDP 量测方法，见 §13.5 第 4 条）。
+
+### 15.6 风险
+
+1. **首页是最敏感的页面**：`check-home-priority.js` 有 6 项硬断言，且首页是 SEO 主入口。任何注入都应先跑 `home:priority` 与 `preflight`，再动 sitemap。
+2. **排行页的「客观感」风险**：Top 3 天然带比较暗示，而我们的证据是「资料整理」级（`isRealTest: false`）。必须显式公开评选维度，并写清哪些是官方公开事实、哪些是编辑判断，否则与 §5「不做泛品类导购」冲突。
+3. **大促时效与静态站天然矛盾**：静态产物不会自己失效，没有门禁兜底，过期活动位会一直在线。
+4. **today 真源一旦引入，`npm run check` 变成时间相关**：今天绿不代表三个月后绿。这是刻意的（强制复核），但必须在文档与交接说明里写清楚，否则会被当成偶发失败排查。
 
 ## 参考依据
 
