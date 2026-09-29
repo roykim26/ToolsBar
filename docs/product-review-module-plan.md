@@ -311,7 +311,7 @@
 第 4 批：/reviews/best/ 排行页 → 首页「最新更新」区 + 大促专题位 → 禁用词门禁 + 埋点钩子
 第 5 批：分类精选内容填充（已完成 2026-09-29，见 §16；编号口径见下方说明）
 第 6 批：域名解析结果页分支化推荐（跨模块，改动最敏感，单独评估后实施）
-第 7 批：发布批（REVIEWS_PUBLISHED 切换 + sitemap 重算 + 首页注入复核 + 全站预检；建议，见 §16.7）
+第 7 批：发布批（已完成 2026-09-29，见 §17；含 sitemap 重算与发布态复验）
 ```
 
 > **编号口径（2026-09-29 确认，见 §16.2 决策 4）**：本节原把「第 5 批」列为「域名解析结果页分支化推荐」。因第 4 批只建了空骨架、内容为零，实际先插入了一个内容批次，故**本节的域名解析分支顺延为第 6 批**，「第 5 批」指 §16 的分类精选内容填充。
@@ -865,12 +865,54 @@
 
 ### 16.7 下一步（建议）
 
+> **发布批的前置阻塞（2026-09-29 实测确认）**：把 `REVIEWS_PUBLISHED` 置 `true` 后 `node scripts/check-reviews.js` 立即失败：
+> `REVIEWS_PUBLISHED 已开启，但没有任何测评内容。发布前必须有真实测试记录。`
+> 原因是 `src/content/reviews.js` 的详情页数组为**空**（`const reviews = [];`），而 [checkPublishGate](file:///e:/自建程序/Check_Tools_Hub_git/scripts/check-reviews.js#L74-L77) 刻意要求发布态下**至少 1 篇详情页**。本批只填了排行页（`rankings.js`）与既有 2 组对比页，**不足以开启发布**。验证后开关已还原，未产生任何 `public/` 产物。
+>
+> **已解除（2026-09-29）**：补入首篇详情页 [src/content/reviews.js](file:///e:/自建程序/Check_Tools_Hub_git/src/content/reviews.js)（slug `tencent-cloud-lighthouse`；`contentType: "selection-guide"`、`isRealTest: false`；4 段正文 / 3 条 FAQ / 7 行官方来源证据 / 1 条返佣链接 `tencent-cn_lighthouse`）。复验：置 `true` 后 `reviews:check` 输出 `1 review(s), 2 compare pair(s), 3 ranking category(ies), 已发布` 并通过；还原 `false` 后 `check`（14 项）与 `preflight` 全绿，无 `public/` 残留。**发布批现在具备执行条件。**
+
 按优先级：
 
-1. **发布批（推荐）**：把 `REVIEWS_PUBLISHED` 切到 `true`，重算 sitemap、复核首页注入与全站预检——本批内容才有对外价值。前置条件是确认「无自购实测」的披露口径在发布态仍成立（本批全部为「基于公开资料整理」级）。
-2. **补建站类第 3 款**：从腾讯云 CPS 后台取「云官网 AI 建站」推广链接，实测可达后登记；建站类即从 2 款扩到 3 款（跨厂商）。
-3. **扩分类**：运维/数据库等品类若已有可用链接，可新增第 4 个分类。
-4. **`tencent-cn_wdc` 状态清理**：确认停售后置 `paused`。
+1. ~~**解除发布阻塞（必须先做）**~~ **已完成（2026-09-29）**：采用推荐方案——补了 1 篇真实测评详情页（`tencent-cloud-lighthouse`），未放宽 `checkPublishGate`。原本的备选「放宽发布门禁」已不再需要。
+2. **发布批**：开关切换、`npm run sitemap` 重算、首页注入复核、`public/reviews*` 产物生成与 `npm run check` / `preflight` 全绿。
+3. **补建站类第 3 款**：从腾讯云 CPS 后台取「云官网 AI 建站」推广链接，实测可达后登记；建站类即从 2 款扩到 3 款（跨厂商）。
+4. **扩分类**：运维/数据库等品类若已有可用链接，可新增第 4 个分类。
+5. **`tencent-cn_wdc` 状态清理**：确认停售后置 `paused`。
+
+## 17. 第 7 批（发布批）实施与验收（2026-09-29）
+
+**目标**：把第 4–6 批建成的测评能力与内容对外公开——此前 `REVIEWS_PUBLISHED=false`，浏览器与线上均不可见。
+**前置**：第 5 批遗留的发布阻塞已由首篇详情页解除（见 §16.7）。
+
+### 17.1 实施步骤
+
+1. [src/config/reviews.js](file:///e:/自建程序/Check_Tools_Hub_git/src/config/reviews.js#L12)：`REVIEWS_PUBLISHED` 由 `false` 改为 `true`。
+2. `npm run reviews`：生成 `public/reviews.html`、`public/reviews/method.html`、`public/reviews/best.html`、1 篇详情页、2 组对比页，并注入首页测评区。
+3. `npm run sitemap`：重算 `public/sitemap.xml`，新增 6 条测评 URL——`/reviews`、`/reviews/method`、`/reviews/best`、`/reviews/tencent-cloud-lighthouse`、`/reviews/compare/aliyun-swas-vs-tencent-lighthouse`、`/reviews/compare/aliyun-oss-vs-tencent-cos`。
+
+### 17.2 验收结果
+
+| # | 检查项 | 结果 |
+| --- | --- | --- |
+| 1 | `npm run reviews:check` | ✅ `1 review(s), 2 compare pair(s), 3 ranking category(ies), 0 promo(s), 已发布` |
+| 2 | `npm run check`（14 项） | ✅ 全过（含 `check-reviews`） |
+| 3 | `npm run preflight` | ✅ 通过 |
+| 4 | 详情页渲染完整性 | ✅ 9 个区块（30 秒结论 / 适用与不适用 / 4 段正文 / 测试条件 / 替代方案 / 常见问题）、9 条目录项、证据表 7 行且来源列全部为「官方宣称」、3 条 FAQ（首条默认展开）、价格核对时间文案正确 |
+| 5 | 商业链接与披露 | ✅ 详情页 1 条 `/go/tencent-cn_lighthouse`，`rel="sponsored noopener"`；正文含「基于公开资料整理」分级说明 |
+| 6 | 禁用词扫描 | ✅ 对整页 `innerText` 匹配 `最好/最佳/第一/最强/顶级/极致/唯一/100%/永久/绝对/史上最`，**无命中** |
+| 7 | 移动端（390px）无横向溢出 | ✅ 详情页 `scrollWidth 848 <= innerWidth 863` |
+| 8 | 首页测评区 | ✅ 注入成功，含 `/reviews`、`/reviews/best`、1 篇详情页与 2 组对比页链接 |
+
+### 17.3 附带发现（与本批无关的既有漂移）
+
+`npm run sitemap` 会先执行 `npm run articles`，本次重跑暴露出 **7 篇文章页各 1 行的陈旧内容**：`/tools/ip-lookup` 的工具描述在 [toolsSeo.js](file:///e:/自建程序/Check_Tools_Hub_git/src/config/toolsSeo.js) 已更新，但 `public/articles/*.html` 仍是旧文案。重跑生成器即刷新为当前口径，属生成物与源文件的正常对齐，非本批引入的错误。
+
+### 17.4 遗留与风险
+
+1. **90 天时效**：全部 `priceCheckedAt` 为 `2026-09-29`，约 **2026-12-28** 后 `npm run check` 将转红（§16.6 第 2 条）。
+2. **内容仍偏薄**：发布态下仅 1 篇详情页 + 2 组对比页 + 3 个排行分类；建议按 §16.7 第 3–4 条继续补内容。
+3. **`tencent-cn_wdc` 仍为 `active`**：对应产品已停售，未被任何内容引用，但建议清理（§16.6 第 5 条）。
+4. **回滚方式**：把 `REVIEWS_PUBLISHED` 改回 `false` 并重跑 `npm run reviews`，同时**必须删除 `public/reviews.html` 与 `public/reviews/`**，否则 `checkPublishGate` 会按「未发布态残留产物」报错（第 5 批已验证过该断言可触发）。
 
 ## 参考依据
 

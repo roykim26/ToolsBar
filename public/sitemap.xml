@@ -380,4 +380,28 @@
     <loc>{{SITE_ORIGIN}}/articles/website-unreachable-layered-diagnostic-workflow</loc>
     <lastmod>2026-08-28</lastmod>
   </url>
+  <url>
+    <loc>{{SITE_ORIGIN}}/reviews</loc>
+    <lastmod>2026-08-14</lastmod>
+  </url>
+  <url>
+    <loc>{{SITE_ORIGIN}}/reviews/method</loc>
+    <lastmod>2026-08-14</lastmod>
+  </url>
+  <url>
+    <loc>{{SITE_ORIGIN}}/reviews/best</loc>
+    <lastmod>2026-08-14</lastmod>
+  </url>
+  <url>
+    <loc>{{SITE_ORIGIN}}/reviews/tencent-cloud-lighthouse</loc>
+    <lastmod>2026-08-14</lastmod>
+  </url>
+  <url>
+    <loc>{{SITE_ORIGIN}}/reviews/compare/aliyun-swas-vs-tencent-lighthouse</loc>
+    <lastmod>2026-08-14</lastmod>
+  </url>
+  <url>
+    <loc>{{SITE_ORIGIN}}/reviews/compare/aliyun-oss-vs-tencent-cos</loc>
+    <lastmod>2026-08-14</lastmod>
+  </url>
 </urlset>

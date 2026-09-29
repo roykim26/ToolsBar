@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="google-adsense-account" content="ca-pub-9280880914358196" />
+    <title>阿里云 OSS 与腾讯云 COS 资源包对比：折扣怎么算、续费价怎么看 - 选型测评 | {{SITE_NAME}}</title>
+    <meta name="description" content="对比阿里云 OSS 与腾讯云 COS 资源包的类型覆盖、冗余细分、折扣影响因素、适用地域与到期规则，说明两家资源包在续费与超量场景下的计费口径。" />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="{{SITE_ORIGIN}}/reviews/compare/aliyun-oss-vs-tencent-cos" />
+    <link rel="stylesheet" href="/assets/styles.css?v=20260720articles1" />
+    <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Article","headline":"阿里云 OSS 与腾讯云 COS 资源包对比：折扣怎么算、续费价怎么看","description":"对比阿里云 OSS 与腾讯云 COS 资源包的类型覆盖、冗余细分、折扣影响因素、适用地域与到期规则，说明两家资源包在续费与超量场景下的计费口径。","datePublished":"2026-09-29","dateModified":"2026-09-29","inLanguage":"zh-CN","mainEntityOfPage":"{{SITE_ORIGIN}}/reviews/compare/aliyun-oss-vs-tencent-cos","author":{"@type":"Organization","name":"实用工具吧编辑部"},"publisher":{"@type":"Organization","name":"{{SITE_NAME}}"},"reviewGrade":{"@type":"DefinedTerm","name":"基于公开资料整理","description":"本文基于官方文档与公开资料整理，未做自购实测，不宣称实测结论。"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"{{SITE_ORIGIN}}/"},{"@type":"ListItem","position":2,"name":"选型测评","item":"{{SITE_ORIGIN}}/reviews"},{"@type":"ListItem","position":3,"name":"阿里云 OSS 与腾讯云 COS 资源包对比：折扣怎么算、续费价怎么看","item":"{{SITE_ORIGIN}}/reviews/compare/aliyun-oss-vs-tencent-cos"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"资源包到期后会自动续费吗？","acceptedAnswer":{"@type":"Answer","text":"两家的资源包到期后都是自动转为按量付费，不会以原折扣自动续期。需要在到期前重新评估规格并再次购买，否则超出的用量会按按量单价结算。"}},{"@type":"Question","name":"为什么这篇对比没有列出资源包单价？","acceptedAnswer":{"@type":"Answer","text":"两家的资源包定价页都是按规格、时长与地域动态计价的表格，我们无法取得可复核的固定单价。与其给出可能已经失效的数字，不如明确指向官方定价页，并标注核对时间为 2026-09-29。"}},{"@type":"Question","name":"只买存储包够用吗？","acceptedAnswer":{"@type":"Answer","text":"取决于你的访问方式。用户直接通过公网访问对象存储会产生外网下行流量，走 CDN 则产生回源流量，这两部分通常不在存储包里。建议先看账单里的费用构成，再决定补充哪种流量包。"}}]}]</script>
+  </head>
+  <body class="review-compare-page">
+    <header class="site-header"><div class="header-inner"><a class="brand" href="/" aria-label="{{SITE_NAME}} 首页"><span class="brand-mark">{{SITE_BRAND_MARK}}</span><span class="brand-name">{{SITE_NAME}}</span></a><nav class="primary-nav" aria-label="主导航"><a href="/">首页</a><a href="/articles">文章指南</a><a class="active" href="/reviews">选型测评</a></nav><div class="header-actions"><details class="nav-menu"><summary>全部工具</summary><div class="menu-panel" aria-label="工具分类菜单"></div></details><a class="about-link" href="/about">关于本站</a></div></div></header>
+
+      <nav class="site-breadcrumbs" aria-label="面包屑"><ol class="section"><li><a href="/">首页</a></li><li class="has-separator"><a href="/reviews">选型测评</a></li><li class="has-separator"><span aria-current="page">阿里云 OSS 与腾讯云 COS 资源包对比：折扣怎么算、续费价怎么看</span></li></ol></nav>
+      <main>
+        <article class="review-compare">
+          <header class="review-detail-header">
+            <div class="section review-detail-header-inner">
+              <div class="review-detail-headline">
+                <p class="review-detail-eyebrow">横向对比 · 阿里云 OSS 资源包 vs 腾讯云 COS 资源包</p>
+                <h1>阿里云 OSS 与腾讯云 COS 资源包对比：<span class="review-detail-title-accent">折扣怎么算、续费价怎么看</span></h1>
+                <p class="review-detail-lead">两家的资源包逻辑一致：预付费包抵扣存储、请求与流量费用，折扣与规格、时长、地域挂钩；不同点在覆盖范围——OSS 按同城冗余与本地冗余分别出包且可抵扣 ECS 快照存储费，COS 额外提供智能分层与深度归档包、以及全球加速与跨地域复制流量包，但存储容量包不抵扣多 AZ 存储类型。两家的到期与超量都自动转按量付费，没有「续费同价」承诺。</p>
+              </div>
+              <aside class="review-detail-notice">
+                <span class="review-detail-notice-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M12 11.2v5.4"/><path d="M12 7.9h.01"/></svg></span>
+                <div class="review-detail-notice-body">
+                  <strong>含推广链接</strong>
+                  <p>广告：本文包含推广链接，我们可能因此获得佣金。结论不受佣金影响。</p>
+                  <a href="/reviews/method">查看测试方法与商业合作说明 →</a>
+                </div>
+              </aside>
+              <div class="review-detail-byline">
+                <span class="review-detail-avatar" aria-hidden="true">实</span>
+                <div class="review-detail-author"><strong>实用工具吧编辑部</strong><small>编辑与测试团队</small></div>
+                <span class="review-grade is-curated review-detail-grade">基于公开资料整理</span>
+                <dl class="review-detail-dates"><div><dt>发布于</dt><dd><time datetime="2026-09-29">2026 年 9 月 29 日</time></dd></div><div><dt>最后更新</dt><dd><time datetime="2026-09-29">2026 年 9 月 29 日</time></dd></div><div><dt>价格核对</dt><dd><time datetime="2026-09-29">2026 年 9 月 29 日</time></dd></div></dl>
+              </div>
+            </div>
+          </header>
+          <div class="section review-compare-body">
+            <section id="compareKeyPoints" class="review-block review-key-points">
+              <div class="review-block-head">
+                <span class="review-block-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.2 3.4 5.6 13.6h5.2l-.8 7 7.6-10.2h-5.2z"/></svg></span>
+                <div><h2>30 秒结论</h2><p class="review-block-sub">先看结论，再看详细分析。</p></div>
+              </div>
+              <div class="review-block-body"><p>两家的资源包逻辑一致：预付费包抵扣存储、请求与流量费用，折扣与规格、时长、地域挂钩；不同点在覆盖范围——OSS 按同城冗余与本地冗余分别出包且可抵扣 ECS 快照存储费，COS 额外提供智能分层与深度归档包、以及全球加速与跨地域复制流量包，但存储容量包不抵扣多 AZ 存储类型。两家的到期与超量都自动转按量付费，没有「续费同价」承诺。</p></div>
+            </section>
+            <section id="compareTable" class="review-block">
+              <div class="review-block-head">
+                <span class="review-block-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.6 19.4h14.8"/><rect x="6.6" y="11" width="2.8" height="6.4" rx="1"/><rect x="11" y="7.4" width="2.8" height="10" rx="1"/><rect x="15.4" y="13" width="2.8" height="4.4" rx="1"/></svg></span>
+                <div><h2>逐项对比</h2><p class="review-block-sub">统一条件下的逐项对比，维度下方的角标标示最关心该行的人群</p></div>
+              </div>
+              <div class="review-block-body">
+                <div class="review-compare-legend-block">
+                  <p class="review-compare-legend-title">人群图例</p>
+                  <ul class="review-compare-legend"><li><span class="review-audience-badge">个人开发者</span><span>放图片、备份和静态站资源，用量小，主要在意起购门槛与免费额度。</span></li><li><span class="review-audience-badge">小团队</span><span>图片视频量大或走 CDN，需要按存储类型和流量分别买包做成本控制。</span></li><li><span class="review-audience-badge">建站新手</span><span>只想先把静态资源放上云，不希望被计费项绕晕。</span></li></ul>
+                </div>
+                <div class="review-table-scroll">
+                  <table class="review-compare-table">
+                    <caption>阿里云 OSS 与腾讯云 COS 资源包对比：折扣怎么算、续费价怎么看</caption>
+                    <thead><tr><th scope="col">对比维度</th><th scope="col">阿里云 OSS 资源包</th><th scope="col">腾讯云 COS 资源包</th></tr></thead>
+                    <tbody><tr>
+      <th scope="row">
+        <span class="review-compare-dim">资源包类型覆盖</span>
+        <span class="review-compare-audiences"><span class="review-audience-badge">小团队</span></span>
+        <span class="review-compare-note">COS 把请求与加速类流量单独出包；OSS 的存储包按冗余类型细分。选包前先确认自己的计费项落在哪种包里。</span>
+      </th>
+      <td>存储包、标准/低频/归档的同城冗余与本地冗余存储包、冷归档存储包；另有流量包、下行流量包、回源流量包与传输加速包</td><td>标准/低频/智能分层/归档/深度归档存储容量包、标准与低频请求包、外网下行流量包、CDN 回源流量包、全球加速流量包、跨地域复制流量包</td>
+    </tr><tr>
+      <th scope="row">
+        <span class="review-compare-dim">冗余与存储类型细分</span>
+        <span class="review-compare-audiences"><span class="review-audience-badge">小团队</span></span>
+        <span class="review-compare-note">开了多 AZ 存储的场景，COS 侧的资源包无法覆盖，只能走按量计费。</span>
+      </th>
+      <td>标准、低频、归档均按同城冗余与本地冗余分别出包，另设冷归档-本地冗余存储包</td><td>按标准、低频、智能分层、归档、深度归档划分存储容量包；存储容量包不抵扣多 AZ 存储类型的用量</td>
+    </tr><tr>
+      <th scope="row">
+        <span class="review-compare-dim">资源包续费价（到期与超量）</span>
+        <span class="review-compare-audiences"><span class="review-audience-badge">个人开发者</span><span class="review-audience-badge">小团队</span></span>
+        <span class="review-compare-note">两家都没有自动续费的优惠价，所谓续费等价于重新评估规格后再买一包；本节不列具体金额，因为官方定价页是动态计价，我们未取得可复核的固定单价。</span>
+      </th>
+      <td>资源包到期或额度抵扣完后自动转为按量付费，按量单价见官方定价页与账单明细</td><td>资源包到期后自动转为按量付费，超出规格的部分按量计费</td>
+    </tr><tr>
+      <th scope="row">
+        <span class="review-compare-dim">折扣影响因素</span>
+        <span class="review-compare-audiences"><span class="review-audience-badge">小团队</span></span>
+        <span class="review-compare-note">买长时长通常单价更低，但会锁死用量；用量不稳定时建议先买短周期包。</span>
+      </th>
+      <td>折扣与资源包类型、规格、购买时长及地域有关，具体折扣见资源包定价页</td><td>折扣与资源包规格、有效时长及生效地域（中国大陆通用、中国香港和海外通用）有关</td>
+    </tr><tr>
+      <th scope="row">
+        <span class="review-compare-dim">免费额度与试用</span>
+        <span class="review-compare-audiences"><span class="review-audience-badge">个人开发者</span><span class="review-audience-badge">建站新手</span></span>
+        <span class="review-compare-note">个人项目可以先领试用包验证用量模型，再决定买多大规格。</span>
+      </th>
+      <td>提供部分功能的免费试用资源包，可在免费试用入口领取</td><td>设有免费额度，具体口径见计费概述</td>
+    </tr><tr>
+      <th scope="row">
+        <span class="review-compare-dim">适用地域限制</span>
+        <span class="review-compare-audiences"><span class="review-audience-badge">小团队</span></span>
+        <span class="review-compare-note">多地域部署时要分别核对资源包的生效范围，避免买了包却抵扣不到。</span>
+      </th>
+      <td>已购买某地域预留空间后，不再支持购买中国内地通用或同地域的标准-本地冗余存储包</td><td>资源包仅适用于公有云地域，不适用于金融云地域</td>
+    </tr><tr>
+      <th scope="row">
+        <span class="review-compare-dim">与计算及加速服务的抵扣联动</span>
+        <span class="review-compare-audiences"><span class="review-audience-badge">小团队</span></span>
+        <span class="review-compare-note">如果同时用 ECS 快照或 CDN，先算清哪部分用量能被资源包抵扣，再决定买存储包还是流量包。</span>
+      </th>
+      <td>标准-本地冗余存储包可同时抵扣 OSS 文件与 ECS 快照的存储费用</td><td>可单独购买 CDN 回源流量包与全球加速流量包，对应 CDN 回源与全球加速的按量费用</td>
+    </tr></tbody>
+                  </table>
+                </div>
+                <p class="review-price-note">价格与条款核对时间：2026-09-29。价格与条款以服务商页面为准。</p>
+              </div>
+            </section>
+            <section id="compareRecommendations" class="review-block">
+              <div class="review-block-head">
+                <span class="review-block-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7.6"/><circle cx="12" cy="12" r="3.2"/><path d="M12 2.4v2.6M12 19v2.6M2.4 12h2.6M19 12h2.6"/></svg></span>
+                <div><h2>分人群建议</h2><p class="review-block-sub">同一组数据，不同人群的取舍不同。</p></div>
+              </div>
+              <div class="review-block-body"><ul class="review-compare-recommendations"><li>
+      <span class="review-audience-badge">个人开发者</span>
+      <div><strong>推荐 阿里云 OSS 资源包</strong><p>个人用量小，先领 OSS 的免费试用资源包验证用量模型，再决定是否购买正式包，试错成本更低。</p></div>
+    </li><li>
+      <span class="review-audience-badge">小团队</span>
+      <div><strong>推荐 腾讯云 COS 资源包</strong><p>团队若已在使用 CDN 或需要跨地域复制，COS 把回源流量、全球加速与跨地域复制单独出包，成本归集更细。</p></div>
+    </li><li>
+      <span class="review-audience-badge">建站新手</span>
+      <div><strong>推荐 阿里云 OSS 资源包</strong><p>建站新手通常只需要放静态资源，OSS 的存储包与流量包划分直观，也方便和同账号的 ECS 快照费用合并抵扣。</p></div>
+    </li></ul></div>
+            </section>
+            <section class="review-compare-cta">
+              <div class="review-compare-cta-grid"><a class="review-outbound-link" href="/go/aliyun_oss" rel="sponsored noopener" target="_blank">查看阿里云 OSS 资源包</a><a class="review-outbound-link" href="/go/tencent-cn_cos" rel="sponsored noopener" target="_blank">查看腾讯云 COS 资源包</a></div>
+              <p class="review-compare-cta-caption">打开官方页面，获取最新的配置与价格信息</p>
+              <p class="review-side-tip"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M12 11.2v5.4"/><path d="M12 7.9h.01"/></svg><span>提示：以上为中立的选型分析，含推广链接。我们只推荐经过实际体验且认为适合的产品，不会影响你的购买决策。</span></p>
+            </section>
+            <section id="compareFaq" class="review-block review-faq">
+              <div class="review-block-head">
+                <span class="review-block-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M12 11.2v5.4"/><path d="M12 7.9h.01"/></svg></span>
+                <div><h2>常见问题</h2><p class="review-block-sub">关于这组对比的来源、时效与结论边界。</p></div>
+              </div>
+              <div class="review-block-body"><div class="review-faq-list"><details open><summary>资源包到期后会自动续费吗？</summary><p>两家的资源包到期后都是自动转为按量付费，不会以原折扣自动续期。需要在到期前重新评估规格并再次购买，否则超出的用量会按按量单价结算。</p></details><details><summary>为什么这篇对比没有列出资源包单价？</summary><p>两家的资源包定价页都是按规格、时长与地域动态计价的表格，我们无法取得可复核的固定单价。与其给出可能已经失效的数字，不如明确指向官方定价页，并标注核对时间为 2026-09-29。</p></details><details><summary>只买存储包够用吗？</summary><p>取决于你的访问方式。用户直接通过公网访问对象存储会产生外网下行流量，走 CDN 则产生回源流量，这两部分通常不在存储包里。建议先看账单里的费用构成，再决定补充哪种流量包。</p></details></div></div>
+            </section>
+            <section class="review-tail-note" aria-label="内容来源说明">
+              <p><strong>基于公开资料整理</strong>本文基于官方文档与公开资料整理，未做自购实测，不宣称实测结论。</p>
+              <p>通过本文链接购买，我们可能获得佣金。佣金不会影响结论，你的购买价格不变。返佣规则以各厂商官方后台最新规则为准。</p>
+            </section>
+            <!-- AD_SLOT:review-compare-end-01 -->
+          </div>
+        </article>
+        <section class="review-method-band"><div class="section"><p class="eyebrow">怎么读这组对比</p><h2>测评方法与商业合作说明</h2><p>了解测试方法、证据归档规则和商业合作边界。</p><a class="review-entry-link" href="/reviews/method">查看方法与商业合作说明 →</a></div></section>
+      </main>
+
+    <footer class="site-footer"><span>© {{COPYRIGHT_YEAR}} {{SITE_NAME}}</span><a href="/privacy">隐私政策</a><a href="/disclaimer">免责声明</a><a href="/editorial-policy">内容方针</a><a href="/about">关于本站</a>{{ICP_BEIAN_HTML}}{{PUBLIC_SECURITY_BEIAN_HTML}}</footer>
+    <script src="/assets/app.js?v=20260716nav3"></script>
+  </body>
+</html>

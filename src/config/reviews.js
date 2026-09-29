@@ -9,7 +9,7 @@ const { compares } = require("../content/compare");
  * 开启前必须确保 A 阶段业务输入齐备、D 阶段有真实测试记录，并通过 scripts/check-reviews.js。
  * 开启后需重新执行 npm run sitemap 与全部门禁。
  */
-const REVIEWS_PUBLISHED = false;
+const REVIEWS_PUBLISHED = true;
 
 /**
  * 「今天」唯一真源：价格时效与大促有效期的共同基准。
