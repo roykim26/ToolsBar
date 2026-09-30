@@ -10,7 +10,8 @@ const PRIMARY_NAV_ITEMS = [
     href: group.href || `/tools/${group.id}`,
     category: group.id
   })),
-  { label: "文章指南", href: "/articles", match: ["/articles", "/articles/"] }
+  { label: "文章指南", href: "/articles", match: ["/articles", "/articles/"] },
+  { label: "选型测评", href: "/reviews", match: ["/reviews", "/reviews/"] }
 ];
 window.TOOL_GROUPS = TOOL_GROUPS;
 
