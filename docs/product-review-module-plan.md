@@ -945,6 +945,8 @@
 
 **已固化（2026-09-29）**：宝塔终端那条部署命令已落成仓库脚本 [deploy/release.sh](file:///e:/自建程序/Check_Tools_Hub_git/deploy/release.sh)，安装与用法见 [deploy/README.md](file:///e:/自建程序/Check_Tools_Hub_git/deploy/README.md) 的「实际发布方式（宝塔终端，手动一行）」。安装 `install -m 755 /www/wwwroot/toolsbar/deploy/release.sh /root/deploy-toolsbar.sh`，日常发布 `bash /root/deploy-toolsbar.sh`。固化时修正了原命令的三处问题：① `set -e` 原先放在门禁之后，门禁失败仍会切换软链上线——脚本改为开头即 `set -euo pipefail`；② 三条 `curl -I` 的反引号在 bash 中是命令替换、会导致校验静默失败——脚本改为双引号；③ 新增旧 release/backup 清理（默认保留最近 3 个，`--keep` 可调）与 healthz 的 commit SHA 断言，并在结尾打印回滚命令。日常发布仍为手动一行，稳定一段时间后再评估转为自动发布（服务器侧 cron 轮询为推荐路线）。
 
+**首次实机验证（2026-09-30）**：用该脚本完成第一次发布，8 步全部通过——克隆 `6bf87c0` 到 `toolsbar_release_20260930_101231` → 复制 `.env` 与预建 `logs/` → 装依赖 → 门禁 `preflight` / `check`（含 `Smoke test passed` 与 `Review module check passed: 1 review(s), 2 compare pair(s), 3 ranking category(ies), 0 promo(s), 已发布`）→ 切换软链并重启 PM2（`toolsbar` online，同机 `zjz-api` 不受影响）→ healthz 断言通过 → 清理历史 release/backup、保留最近 3 个。线上 `/healthz` 的 `version` 为 `6bf87c0184778ac701c6d3b1311ea6a90114d5a2`，与本机、远端 HEAD 完全一致；`/`、`/articles`、`/sitemap.xml`、`/reviews`、`/ads.txt` 均 200；脚本结尾未提示「脚本已更新」，说明新 release 内脚本与 `/root` 版本一致。引导安装时若提交尚未 push，`install` 会报 `cannot stat ... deploy/release.sh`，需先 push 再用临时克隆取出脚本（步骤见 [deploy/README.md](file:///e:/自建程序/Check_Tools_Hub_git/deploy/README.md)）。
+
 **结论**：本批内容已于 2026-09-29 上线（release 目录 `/www/wwwroot/toolsbar_release_20260929_211913`），线上 `/healthz` 的 `version` 为 `43abcd0`。上线只需在宝塔终端手动执行部署命令，**不需要任何 GitHub secrets**。
 
 ### 18.2 上线验收（2026-09-29）
