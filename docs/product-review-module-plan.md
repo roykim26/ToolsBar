@@ -658,7 +658,7 @@
 | `tencent-cn_lighthouse` | 轻量应用服务器 | `https://cloud.tencent.com/act/cps/redirect?redirect=1079&cps_key=d9f58dd80ce97b538864779dbc22ef47&from=console` |
 | `tencent-cn_cos` | 对象存储 COS 资源包 | `https://cloud.tencent.com/act/cps/redirect?redirect=1020&cps_key=d9f58dd80ce97b538864779dbc22ef47&from=console` |
 | `tencent-cn_css` | 云直播 | `https://cloud.tencent.com/act/cps/redirect?redirect=1038&cps_key=d9f58dd80ce97b538864779dbc22ef47&from=console` |
-| `tencent-cn_wdc` | 网站建设 | `https://cloud.tencent.com/act/cps/redirect?redirect=2497&cps_key=d9f58dd80ce97b538864779dbc22ef47&from=console` |
+| `tencent-cn_wdc` | 网站建设（**产品已停售 → 已置 `paused`**，见 §19） | `https://cloud.tencent.com/act/cps/redirect?redirect=2497&cps_key=d9f58dd80ce97b538864779dbc22ef47&from=console` |
 
 **两点实现细节：**
 
@@ -809,7 +809,7 @@
 > **两次追加决策（实施中触发，均已确认，记录在案）**：
 > - **否决「用产品页裸链代替返佣链接」**。用户提问「腾讯云 CPS 没有找到关于 SSL 的推广，可以用产品页裸链 `https://cloud.tencent.com/product/ssl` 代替吗」。结论是**不能**：`affiliateLinks` 是合作链接表，渲染层固定输出 `/go/{key}/` 并带 `rel="sponsored noopener"` 与「本文包含推广链接」披露文案，把非返佣的产品页登记进去会造成**披露不实**，`/go/` 的跳转语义也随之失真。→ 改为换第 3 类内容。
 > - **腾讯云网站建设已停售**。官方购买指南标注「网站建设已于 2024-01-31 停止新购」，产品页 `https://cloud.tencent.com/product/wdc` 抓取返回 **404**；腾讯云当前在售的同类产品是「云官网 AI 建站」（`https://cloud.tencent.com/act/pro/imageweb`，抓取正常），但**没有对应的已登记返佣链接**。按「不推荐已停售产品」处理，建站类**剔除腾讯云款**，先落 2 款。
-> - **残留待办（本批不动）**：`tencent-cn_wdc`（CPS `redirect=2497`）登记的是「网站建设」推广位，而该产品已停售（跳转链接抓取失败，未能确认落地页）。是否将其改为 `status: "paused"` 需另行决策；本批未改动 `affiliateLinks.js`。
+> - ~~**残留待办（本批不动）**：`tencent-cn_wdc`（CPS `redirect=2497`）登记的是「网站建设」推广位，而该产品已停售（跳转链接抓取失败，未能确认落地页）。是否将其改为 `status: "paused"` 需另行决策；本批未改动 `affiliateLinks.js`。~~ **已处理（2026-09-30）**：该 key 已置 `status: "paused"`，详见 §19。
 
 | # | 决策项 | 推荐方案 | 理由 / 备选 |
 | --- | --- | --- | --- |
@@ -861,7 +861,7 @@
 2. **90 天倒计时即刻生效**：`priceCheckedAt` 一录入，`npm run check` 就变成时间相关（§15.6 第 4 条）；三分类的 `priceCheckedAt` 均为 `2026-09-29`，**约 2026-12-28 后门禁将转红**，需在此之前复核价格并更新该字段。
 3. **2 款分类的说服力偏弱**（对象存储、自助建站）：已在各自 `intro` 里写明选取范围，避免读者误读为全市场结论；后续若补到可用返佣链接，再扩到 3 款。
 4. **内容已落但对外不可见**：`REVIEWS_PUBLISHED=false` 下这批内容没有任何线上效果。发布批需要一并处理：开关切换、`npm run sitemap` 重算、首页注入复核、`public/reviews*` 产物生成与预检。
-5. **`tencent-cn_wdc` 指向已停售产品**：该 key 目前仍是 `active`，虽未被本批内容引用，但其他位置若引用会导向停售产品；建议在发布批或单独一批中确认是否置 `paused`。
+5. ~~**`tencent-cn_wdc` 指向已停售产品**：该 key 目前仍是 `active`，虽未被本批内容引用，但其他位置若引用会导向停售产品；建议在发布批或单独一批中确认是否置 `paused`。~~ **已处理（2026-09-30）**：置 `paused`，`/go/tencent-cn_wdc` 改为渲染「推广位维护中」页，不再 302 到停售产品（§19）。
 
 ### 16.7 下一步（建议）
 
@@ -877,7 +877,7 @@
 2. **发布批**：开关切换、`npm run sitemap` 重算、首页注入复核、`public/reviews*` 产物生成与 `npm run check` / `preflight` 全绿。
 3. **补建站类第 3 款**：从腾讯云 CPS 后台取「云官网 AI 建站」推广链接，实测可达后登记；建站类即从 2 款扩到 3 款（跨厂商）。
 4. **扩分类**：运维/数据库等品类若已有可用链接，可新增第 4 个分类。
-5. **`tencent-cn_wdc` 状态清理**：确认停售后置 `paused`。
+5. ~~**`tencent-cn_wdc` 状态清理**：确认停售后置 `paused`。~~ **已完成（2026-09-30）**：见 §19。
 
 ## 17. 第 7 批（发布批）实施与验收（2026-09-29）
 
@@ -911,7 +911,7 @@
 
 1. **90 天时效**：全部 `priceCheckedAt` 为 `2026-09-29`，约 **2026-12-28** 后 `npm run check` 将转红（§16.6 第 2 条）。
 2. **内容仍偏薄**：发布态下仅 1 篇详情页 + 2 组对比页 + 3 个排行分类；建议按 §16.7 第 3–4 条继续补内容。
-3. **`tencent-cn_wdc` 仍为 `active`**：对应产品已停售，未被任何内容引用，但建议清理（§16.6 第 5 条）。
+3. ~~**`tencent-cn_wdc` 仍为 `active`**：对应产品已停售，未被任何内容引用，但建议清理（§16.6 第 5 条）。~~ **已处理（2026-09-30）**：置 `paused`，见 §19。
 4. **回滚方式**：把 `REVIEWS_PUBLISHED` 改回 `false` 并重跑 `npm run reviews`，同时**必须删除 `public/reviews.html` 与 `public/reviews/`**，否则 `checkPublishGate` 会按「未发布态残留产物」报错（第 5 批已验证过该断言可触发）。
 5. **线上仍是旧版本，且自动部署通道不可用（2026-09-29 抽查结论）**：
    - `https://toolsbar.cn/healthz` 返回 `version: 6ec4023`（2026-09-12 的 `fix: adjust homepage and smoke test`），**落后当前 21 个提交**；`/reviews`、`/reviews/tencent-cloud-lighthouse`、`/go/tencent-cn_lighthouse` 线上均为 **404**。即本批内容**尚未上线**。
@@ -964,6 +964,16 @@
 | 首页测评区 | 8 条 `/reviews` 链接（导航 + 卡片），0 条 `/go/` 链接 |
 
 **验收注意事项（重要）**：直接对整页 HTML 做禁用词子串匹配会**误报**。页面内联了全站工具搜索索引 JSON，其中 UUID 生成器的关键词含「唯一标识符」，会命中禁用词清单里的「唯一」——这是站点级的既有文案（所有页面都有），**不是测评内容引入的问题**，无需处理。正确做法是先剥离 `<script>...</script>` 再扫描，剥离后本页无命中。日后编写自动校验时需注意这一点。
+
+## 19. 无效返佣 key 下架（2026-09-30）
+
+**背景**：`tencent-cn_wdc` 登记的是腾讯云「网站建设」推广位，该产品已于 2024-01-31 停止新购、产品页 404、跳转链接抓取失败无法确认落地页（§16.2 追加决策）。该 key 未被任何已发布内容引用，但保持 `active` 意味着一旦被引用就会导向停售产品，是 §16.6 第 5 条的遗留项。
+
+**改动**：[affiliateLinks.js](file:///e:/自建程序/Check_Tools_Hub_git/src/config/affiliateLinks.js#L100-L105) 中该条 `status` 由 `active` 改为 `paused`，`lastCheckedAt` 更新为 `2026-09-30`，`note` 记录停售事实与决策日期。未新增或删除任何 key，其他条目未动。
+
+**效果**：`/go/tencent-cn_wdc` 由 302 改为渲染「推广位维护中」页（不跳转、也不 404）。因该 key 未被任何内容引用，重跑 `npm run reviews` / `npm run sitemap` 后 `public/` 产物**零差异**——`git status` 仅 `affiliateLinks.js` 一处改动。
+
+**验收**：`npm run reviews`、`npm run sitemap`（101 URLs）、`npm run check`（14 项，含 `Review module check passed: 1 review(s), 2 compare pair(s), 3 ranking category(ies), 0 promo(s), 已发布`）全部通过。
 
 ## 参考依据
 

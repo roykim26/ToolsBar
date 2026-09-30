@@ -672,8 +672,9 @@
 | 轻量应用服务器 | https://cloud.tencent.com/act/cps/redirect?redirect=1079&cps_key=d9f58dd80ce97b538864779dbc22ef47&from=console | tencent-cn_lighthouse | tencent-cn_lighthouse ✅ |
 | 对象存储 COS 资源包 | https://cloud.tencent.com/act/cps/redirect?redirect=1020&cps_key=d9f58dd80ce97b538864779dbc22ef47&from=console | tencent-cn_cos | tencent-cn_cos ✅ |
 | 云直播 | https://cloud.tencent.com/act/cps/redirect?redirect=1038&cps_key=d9f58dd80ce97b538864779dbc22ef47&from=console | tencent-cn_css | tencent-cn_item15（key 已退化） |
-| 网站建设 | https://cloud.tencent.com/act/cps/redirect?redirect=2497&cps_key=d9f58dd80ce97b538864779dbc22ef47&from=console | tencent-cn_wdc | tencent-cn_item34（key 已退化） |
+| 网站建设（**已停售**） | https://cloud.tencent.com/act/cps/redirect?redirect=2497&cps_key=d9f58dd80ce97b538864779dbc22ef47&from=console | tencent-cn_wdc | tencent-cn_item34（key 已退化） |
 
 > 腾讯云 CPS 链接最终域名仍为 `cloud.tencent.com`，未跳短链域，白名单无需扩充。
-> 至此 13 条链接已全部登记进 affiliateLinks.js（`status: active`）；登记 ≠ 上线，骨架期 `REVIEWS_PUBLISHED=false`，`/go/` 路由仍未注册。
+> 至此 13 条链接已全部登记进 affiliateLinks.js；登记 ≠ 上线，骨架期 `REVIEWS_PUBLISHED=false`，`/go/` 路由仍未注册。
+> **2026-09-30 更新**：`tencent-cn_wdc`（网站建设）对应产品已停售、链接落地页无法确认，`status` 已由 `active` 改为 `paused`（详见 [产品评审模块方案 §19](./product-review-module-plan.md)）。现表内为 **12 条 `active` + 1 条 `paused`**。
 

@@ -99,9 +99,9 @@ const affiliateLinks = {
   },
   "tencent-cn_wdc": {
     url: "https://cloud.tencent.com/act/cps/redirect?redirect=2497&cps_key=d9f58dd80ce97b538864779dbc22ef47&from=console",
-    status: "active",
-    lastCheckedAt: "2026-09-29",
-    note: "网站建设；库内 tencent-cn_item34（产品名为纯中文，key 已退化）"
+    status: "paused",
+    lastCheckedAt: "2026-09-30",
+    note: "网站建设；对应产品已停售，跳转链接抓取失败、无法确认落地页，故置 paused 不跳转（2026-09-30 决策）。库内 tencent-cn_item34（产品名为纯中文，key 已退化）"
   }
 };
 
