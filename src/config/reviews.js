@@ -133,6 +133,8 @@ const reviewDimensions = [
  * 合作出站链接域名白名单，取自 src/content/products.js 中 513 条推广产品的官方链接去重结果。
  * 未命中白名单的商业链接会导致校验失败。
  * 其中 fuwu.taobao.com、meoo.com 非阿里云/腾讯云主域，来自汇总表原始数据，已人工确认来源。
+ * www.tencentcloud.com 为腾讯云国际站域名：产品库的 tencent-intl_* 条目官方链接仍写主站
+ * cloud.tencent.com，但国际站的推广链接落在国际站域名上，2026-09-30 人工确认后加入。
  */
 const allowedOutboundHosts = [
   "agentone.console.aliyun.com",
@@ -157,6 +159,7 @@ const allowedOutboundHosts = [
   "tongyi.aliyun.com",
   "wanwang.aliyun.com",
   "www.aliyun.com",
+  "www.tencentcloud.com",
   "yundun.console.aliyun.com",
   "yundunnext.console.aliyun.com"
 ];

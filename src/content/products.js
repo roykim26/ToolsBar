@@ -7126,7 +7126,7 @@ const products = [
   {
     "key": "tencent-intl_cosnew",
     "vendor": "tencent-intl",
-    "name": "COS标准存储容量包new",
+    "name": "COS标准存储容量包",
     "category": "未分类",
     "officialUrl": "https://cloud.tencent.com/product/cos",
     "internal": {

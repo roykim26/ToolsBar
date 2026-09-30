@@ -25,6 +25,11 @@ const productKeyOverrides = {
   "aliyun|对象存储OSS资源包|https://www.aliyun.com/product/oss": "oss",
   // 排行页「自助建站与页面生成」腾讯云侧条目；自动 slug 只会取到「AI」→ ai，语义过弱
   "tencent-cn|云官网AI建站|https://cloud.tencent.com/act/pro/imageweb": "imageweb",
+  // 排行页「对象存储」腾讯云国际站侧条目。源表该行原名末尾带「new」，
+  // 页面标题直取产品名会渲染出「COS标准存储容量包new」，故 2026-09-30 将源表名称
+  // 改为「COS标准存储容量包」；改名后自动 slug 只剩 cos（与同表「COS标准存储请求包」撞车），
+  // 必须在此显式锁定 cosnew，否则 key 会漂移。
+  "tencent-intl|COS标准存储容量包|https://cloud.tencent.com/product/cos": "cosnew",
   // 源表 2026-09-30 新增的补充行（无序号/类别），显式锁定语义 key：
   // CDN 自动 slug 恰好也是 cdn，此处锁定；短信服务为纯中文名，不覆盖会退化成 aliyun_item0
   "aliyun|内容分发网络 CDN|https://www.aliyun.com/product/cdn": "cdn",

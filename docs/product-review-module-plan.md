@@ -1066,6 +1066,57 @@
 
 **遗留**：D 列产品大类仍为空；若日后从云大使后台或返利订单取得产品级比例，再回填并重跑生成器。
 
+## 21. 对象存储类扩款：国际站第 3 款（2026-09-30）
+
+**目标**：落地 §16.7 交接项——对象存储类从 2 款扩到 3 款。
+
+**选型**：三候选中选定**腾讯云国际站 COS**（`tencent-intl_cosnew`，库内名称「COS标准存储容量包new」）。否决其余两项：`aliyun_oss-2`（对象存储 OSS 预留空间）与现有 `aliyun_oss` 同厂商同产品、仅计费形态不同，区分度弱；新厂商（华为云 OBS / 七牛 Kodo 等）库内无条目、也不在现有两家推广体系内，需先扩源表并开通推广通道。
+
+**链接来源**：国际站后台「推广素材 → 自定义生成推广链接」生成的**产品级**跳转（`redirect=38668`），而非素材页仅有的两张**通用落地页**（「国际站-热门返佣产品专属页」`/act/pro/cps`、「国际站-全量产品大促页」`/act/pro/promo`）。
+
+**一处判断更正**：国际站链接的**参数名为 `intl_cps_key`、域名为 `www.tencentcloud.com`，但 key 值与国内站同串**——此前「国内站 key 大概率不能复用」的判断不成立，实际是同一 key、换参数名与域名。
+
+**佐证（未回写任何字段）**：国际站推广概览显示「全新客户 / 激活客户当月总返佣比 30%」，与库内 `tencent-intl_cosnew` 的 `internal.rebateRate: 30` 数量级一致。但该数字是**账号级当月总返佣比**，不是产品级返佣比例，故仅作交叉印证，未据此修改源表或产品库。
+
+**源表改名（2026-09-30，方案①）**：排行条目标题直接渲染产品库 `name`（＝源表原值），原名「COS标准存储容量包**new**」会把 `new` 残留渲染到页面上。故将国际站子表 `2HONxk` 的 `B7` 由「COS标准存储容量包new」改为「COS标准存储容量包」（只改名称，未动序号 / 返佣条件 / 佣金比例 / 官方链接，写后回读校验）。
+
+改名带来一处 key 漂移风险：`buildSlug()` 只取产品名中的 ASCII 字母数字，改名后 `COS标准存储容量包` 的 slug 只剩 `cos`，与同表「COS标准存储请求包」（原 key `tencent-intl_cos`）撞车，会连带改掉两条记录的行序 key。故在 `productKeyOverrides` 显式锁定 `cosnew`，使 `tencent-intl_cosnew` 保持不变、其余 9 条国际站记录 key 零漂移。
+
+### 21.1 文件级改动
+
+| # | 文件 | 改动 |
+| --- | --- | --- |
+| 1 | 飞书源表「腾讯云CPS·国际站返佣产品」`2HONxk!B7` | 「COS标准存储容量包new」→「COS标准存储容量包」 |
+| 2 | [src/config/affiliateLinks.js](file:///e:/自建程序/Check_Tools_Hub_git/src/config/affiliateLinks.js#L113-L120) | 新增 `tencent-intl_cosnew`（`active`，`lastCheckedAt: "2026-09-30"`），并新增国际站分区注释（说明 `intl_cps_key` 参数名差异） |
+| 3 | [src/config/reviews.js](file:///e:/自建程序/Check_Tools_Hub_git/src/config/reviews.js#L132-L165) | `allowedOutboundHosts` 新增 `www.tencentcloud.com`；白名单注释补该域名的加入理由 |
+| 4 | [src/config/productKeyOverrides.js](file:///e:/自建程序/Check_Tools_Hub_git/src/config/productKeyOverrides.js#L28-L32) | 新增国际站 COS 覆盖项（锁定 `cosnew`），7 条配置 → 8 条 |
+| 5 | [src/content/products.js](file:///e:/自建程序/Check_Tools_Hub_git/src/content/products.js#L7126-L7139) | 重跑生成器：**仅 1 行变更**（`tencent-intl_cosnew` 的 `name`），513 条不变 |
+| 6 | [src/content/rankings.js](file:///e:/自建程序/Check_Tools_Hub_git/src/content/rankings.js#L49-L76) | `object-storage` 补第 3 条（`tencent-intl_cosnew`）；`intro` 由「两家」改为「两款国内站 + 一款国际站」；`criteria` 新增「计价站点与币种」；`updatedAt` / `priceCheckedAt` → `2026-09-30` |
+| 7 | `public/reviews/best.html` | `npm run reviews` 重跑产物 |
+
+**未改**：`build-products.js` 的 `EXPECTED_TOTAL`（仍 513）、`check-reviews.js` 的 `PRODUCT_LIBRARY_COUNT`（仍 513），以及同表其余两条 COS 记录（`tencent-intl_cosnew-2`、`tencent-intl_cos`）——它们的名称与 key 均未动。
+
+### 21.2 内容口径
+
+- `intro` 显式区分「国内站两款 / 国际站一款」，并新增评选维度「计价站点与币种」——深因是把独立结算的国际站产品与国内两款并列比较时，原有三维度（计费项覆盖、到期规则、同账号合并抵扣）全部隐含「国内同账号」前提，不补这一维会误导。
+- 第 3 条 `reason` / `priceNote` 遵守 §16.3：不宣称实测、无绝对化用语、不写返佣比例；未取到可复核的固定单价，一律写「以官方定价页为准」；未断言计价币种（只写「按独立站点与币种结算」），未引用落地页促销语。
+- 条目标题 `new` 后缀瑕疵已按方案①修复（见上）。
+
+### 21.3 验收结果
+
+| # | 检查项 | 结果 |
+| --- | --- | --- |
+| 1 | 链接可达性 | ✅ `curl -L` 实测 **HTTP 200**、`num_redirects=0`，最终域名 `www.tencentcloud.com` |
+| 2 | 源表回读 | ✅ `A6:E9` 回读：`B7` = 「COS标准存储容量包」，同行序号 / 条件 / 比例 / 链接未变；`B8` 仍为「COS外网下行流量包new」 |
+| 3 | 生成器 | ✅ `已生成 513 条`（阿里云 455 / 腾讯云国内站 48 / 国际站 10）、`语义 key 覆盖：8 条配置，命中 10 行产品`；`products.js` diff **仅 1 行**（`name`），key 未漂移 |
+| 4 | `npm run reviews` | ✅ 生成 `best.html`，对象存储类显示「本类精选 3 款」，第 3 条标题 = 「COS标准存储容量包」 |
+| 5 | `npm run check`（14 项） | ✅ 全过（`Review module check passed: 1 review(s), 2 compare pair(s), 3 ranking category(ies), 0 promo(s), 已发布`） |
+| 6 | `npm run sitemap` | ✅ 101 URLs（无新增路由，产物不变） |
+| 7 | `npm run preflight` | ✅ 通过 |
+| 8 | `/reviews/best` 渲染 | ✅ 第 3 条输出 `/go/tencent-intl_cosnew` + `rel="sponsored noopener"` |
+
+**遗留**：同表 `B8`「COS外网下行流量包new」仍有 `new` 后缀（该行未被任何页面引用，未改）；对象存储类 `priceCheckedAt` 由 `2026-09-29` 改为 `2026-09-30`，90 天倒计时顺延至约 2026-12-29，与自助建站类一致。
+
 ## 参考依据
 
 - [ToolsBar 产品范围](./product-scope.md)

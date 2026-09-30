@@ -108,6 +108,15 @@ const affiliateLinks = {
     status: "paused",
     lastCheckedAt: "2026-09-30",
     note: "网站建设；对应产品已停售，跳转链接抓取失败、无法确认落地页，故置 paused 不跳转（2026-09-30 决策）。库内 tencent-cn_item34（产品名为纯中文，key 已退化）"
+  },
+
+  // ---- 腾讯云 CPS·国际站（**参数名不同**：intl_cps_key，域名 www.tencentcloud.com）----
+  // 国际站的 key 值与国内站同串，仅参数名与域名不同，故不能用国内站 key 代填。
+  "tencent-intl_cosnew": {
+    url: "https://www.tencentcloud.com/act/cps/redirect?redirect=38668&intl_cps_key=d9f58dd80ce97b538864779dbc22ef47",
+    status: "active",
+    lastCheckedAt: "2026-09-30",
+    note: "对象存储 COS 标准存储容量包（国际站）；产品库同名条目 tencent-intl_cosnew（源自「腾讯云CPS·国际站返佣产品」子表）。由国际站后台「推广素材 → 自定义生成推广链接」生成的产品级跳转，2026-09-30 实测 HTTP 200、无二次跳转"
   }
 };
 
