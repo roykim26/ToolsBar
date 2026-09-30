@@ -147,7 +147,7 @@
 - [ ] 开发 `/reviews` 首页，按已选版式提供建站场景选择、三步决策、精选测评和内容入口。
 - [ ] 开发 `/reviews/{slug}` 详情模板，支持单品实测、横向对比、选型指南和成本说明四类内容。
 - [ ] 开发“测试方法与商业合作说明”页面，并从首页、详情页和内容方针页互相链接。
-- [ ] 在主导航添加“选型测评”，在首页、相关教程和相关工具页增加合适入口。
+- [ ] 在主导航添加“选型测评”，在首页、相关教程和相关工具页增加合适入口。（**主导航与首页入口已于 2026-09-30 上线，见 §22.5**；文章指南交叉入口仍未做，见 §22.6。）
 - [ ] 复用现有页头、页脚、样式版本、静态路由、canonical、sitemap 与 SEO 模板。
 - [ ] 按设计稿实现桌面与手机端：首页手机场景两列展示；详情页手机端取消侧栏，正文与商业入口按阅读顺序纵向排列。
 - [ ] 将商业购买入口放在结论和证据之后，并使用“前往服务商查看当前价格”文案。
@@ -1116,6 +1116,55 @@
 | 8 | `/reviews/best` 渲染 | ✅ 第 3 条输出 `/go/tencent-intl_cosnew` + `rel="sponsored noopener"` |
 
 **遗留**：同表 `B8`「COS外网下行流量包new」仍有 `new` 后缀（该行未被任何页面引用，未改）；对象存储类 `priceCheckedAt` 由 `2026-09-29` 改为 `2026-09-30`，90 天倒计时顺延至约 2026-12-29，与自助建站类一致。
+
+## 22. AI 建站测评批与导航入口收尾（2026-09-30）
+
+### 22.1 背景与触发
+
+生产环境 `/reviews` 底部按钮「查看建站云服务测评」点击无反应。定位结果：`src/services/reviewRenderer.js` 里 CTA 写死 `href="#review-featured"`，而该锚点就是按钮正上方的「精选测评」区块——同页自锚点不产生可见跳转（用户截图地址即 `https://toolsbar.cn/reviews#review-featured`）。
+
+本批同时把内容扩成 AI 建站测评批：为已入选「自助建站与页面生成」分类的 3 款各补一篇选型指南详情页，CTA 一并改为指向新测评。
+
+### 22.2 实现级发现
+
+| # | 事实 | 影响 |
+| --- | --- | --- |
+| 1 | CTA 的 `href="#review-featured"` 目标就在按钮上方 | 点击后画面不变，被读成「按钮坏了」；改为指向具体页面才有可见反馈 |
+| 2 | `checkRenderedOutput` 要求 rankings 非空时栏目首页必须含 `href="/reviews/best"` | 该链接由精选区标题右侧的「查看分类精选 →」提供，与 CTA 目标互不冲突，因此 CTA 可以安全改指详情页 |
+| 3 | 三款的 `linkKey`（`aliyun_wanxiaozhi` / `aliyun_meoo` / `tencent-cn_imageweb`）均已登记且 `status: active`，域名 wanwang.aliyun.com、www.aliyun.com、cloud.tencent.com 均命中 `allowedOutboundHosts` | 本批**不需要**改动 `affiliateLinks.js` 与白名单 |
+| 4 | 3 篇均为 `selection-guide` + `isRealTest: false`（无自购实例实测） | 标题/描述/摘要不得出现「实测」，证据表逐行标注 `official` |
+| 5 | 秒悟与云官网AI建站的套餐价格随活动变化，未取得可复核的固定金额 | 沿用既有口径写「以官方页面为准」，不编造金额；万小智四档年费与灵感值单价是公开值，可写 |
+
+### 22.3 文件级改动
+
+| 文件 | 改动 |
+| --- | --- |
+| `src/content/reviews.js` | 新增 3 篇详情页：`aliyun-wanxiaozhi-site-builder`、`aliyun-meoo-app-builder`、`tencent-cloud-imageweb-site-builder` |
+| `src/services/reviewRenderer.js` | 新增 `ctaHref`：取 `sorted[0].slug` 拼 `/reviews/{slug}`，无内容时回退 `/reviews/best`；CTA 的 `href` 由 `#review-featured` 改为 `ctaHref` |
+| `public/reviews.html`、`public/reviews/*`、`public/sitemap.xml` | 由 `npm run reviews` 与 `npm run sitemap` 重新生成 |
+
+### 22.4 验收结果
+
+| # | 检查项 | 结果 |
+| --- | --- | --- |
+| 1 | `npm run reviews` | ✅ 生成 4 篇详情页 + 2 组对比页 + 方法页 + 分类精选页 |
+| 2 | `npm run sitemap` | ✅ 104 URLs（较上批 101 新增 3 条测评路由） |
+| 3 | `npm run check`（14 项） | ✅ 全过（`Review module check passed: 4 review(s), 2 compare pair(s), 3 ranking category(ies), 0 promo(s), 已发布`） |
+| 4 | `npm run preflight` | ✅ 通过 |
+| 5 | CTA 渲染 | ✅ `public/reviews.html` 输出 `href="/reviews/aliyun-wanxiaozhi-site-builder"`，不再是 `#review-featured` |
+| 6 | 禁用词 / 敏感数字扫描 | ✅ 通过（新页面标题与摘要无「实测」表述、无「百分比 + 佣金/返利」同行） |
+
+### 22.5 导航入口上线（commit `6a6a89b`）
+
+- **改动**：`public/assets/app.js` 的 `PRIMARY_NAV_ITEMS` 在「文章指南」后新增 `{ label: "选型测评", href: "/reviews", match: ["/reviews", "/reviews/"] }`。根因是主导航由客户端脚本重建，服务端已渲染的 `/reviews` 入口不在其数据源里，所以线上看不到。
+- **上线**：已推送并部署，线上 `/healthz` 的 `version` = `6a6a89b`；浏览器核对 8 项导航含「选型测评」，且在 `/reviews` 上带 `active` 与 `aria-current`。
+- **注意**：`/tools/reviews` 不是合法路由，正确地址只有 `/reviews` 与 `/reviews/best`。
+
+### 22.6 遗留
+
+- 文章指南页到 `/reviews` 的交叉入口仍未做（对应「接入现有站点」条文里的交叉入口条目）。
+- 源表产品「建站CloudPages」`tencent-cn_cloudpages` 仍未配推广链接、未入选精选，处理方式待定。
+- 3 篇新内容与自助建站类排行的 `priceCheckedAt` = `2026-09-30`，90 天倒计时至约 2026-12-29。
 
 ## 参考依据
 

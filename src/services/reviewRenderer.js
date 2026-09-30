@@ -39,6 +39,9 @@ function renderReviewIndex(reviews, compares = [], rankings = []) {
   const sortedCompares = compares.slice().sort((left, right) => right.updatedAt.localeCompare(left.updatedAt));
   const latest = sortedCompares[0] && (!sorted[0] || sortedCompares[0].updatedAt > sorted[0].updatedAt) ? sortedCompares[0] : sorted[0];
   const lastUpdated = latest ? formatDate(latest.updatedAt) : "";
+  // 底部主行动入口：指向精选区最新一篇详情页；没有内容时回退分类精选页。
+  // 不能再用 #review-featured 同页锚点——目标区块就在按钮正上方，点击后画面不会变化。
+  const ctaHref = sorted[0] ? `${reviewSection.route}/${sorted[0].slug}` : reviewSection.bestRoute;
   const scenarioCards = reviewScenarios.map((scenario) => `<article class="review-scenario-card${scenario.highlight ? " is-highlight" : ""}">
       <span class="review-scenario-icon" aria-hidden="true">${renderIcon(scenario.icon)}</span>
       <div class="review-scenario-body">
@@ -132,7 +135,7 @@ function renderReviewIndex(reviews, compares = [], rankings = []) {
           <!-- AD_SLOT:review-list-01 -->
         </section>
         <section class="section review-cta-band">
-          <a class="review-cta-button" href="#review-featured">${escapeHtml(reviewCta.label)} →</a>
+          <a class="review-cta-button" href="${escapeHtml(ctaHref)}">${escapeHtml(reviewCta.label)} →</a>
           <p>${escapeHtml(reviewCta.caption)}</p>
         </section>
         <section class="review-trust-band">
