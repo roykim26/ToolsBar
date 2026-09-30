@@ -50,19 +50,19 @@ const affiliateLinks = {
     url: "https://www.aliyun.com/product/cas?userCode=zzo5y1mb",
     status: "active",
     lastCheckedAt: "2026-09-29",
-    note: "数字证书管理服务；库内 aliyun_ssl 指向控制台购买页，链接不同"
+    note: "数字证书管理服务；库内 aliyun_ssl 官方链接为产品页 /product/ssl-certificate，链接不同"
   },
   aliyun_cdn: {
     url: "https://www.aliyun.com/product/cdn?userCode=zzo5y1mb",
     status: "active",
     lastCheckedAt: "2026-09-29",
-    note: "内容分发网络CDN；产品库无对应条目"
+    note: "内容分发网络CDN；产品库同名条目 aliyun_cdn（源表 2026-09-30 补充行）"
   },
   aliyun_sms: {
     url: "https://www.aliyun.com/product/sms?userCode=zzo5y1mb",
     status: "active",
     lastCheckedAt: "2026-09-29",
-    note: "短信服务；产品库无对应条目"
+    note: "短信服务；产品库同名条目 aliyun_sms（源表 2026-09-30 补充行）"
   },
   aliyun_wanxiaozhi: {
     url: "https://wanwang.aliyun.com/website/index?userCode=zzo5y1mb",
@@ -96,6 +96,12 @@ const affiliateLinks = {
     status: "active",
     lastCheckedAt: "2026-09-29",
     note: "云直播；库内 tencent-cn_item15（产品名为纯中文，key 已退化）"
+  },
+  "tencent-cn_imageweb": {
+    url: "https://cloud.tencent.com/act/pro/imageweb?from=20421&from_column=20421&cps_key=d9f58dd80ce97b538864779dbc22ef47",
+    status: "active",
+    lastCheckedAt: "2026-09-30",
+    note: "云官网AI建站；产品库对应 tencent-cn_imageweb（源表 2026-09-30 新增第 48 行），2026-09-30 实测 HTTP 200、无跳转"
   },
   "tencent-cn_wdc": {
     url: "https://cloud.tencent.com/act/cps/redirect?redirect=2497&cps_key=d9f58dd80ce97b538864779dbc22ef47&from=console",

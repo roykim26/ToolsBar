@@ -3,18 +3,19 @@
 > 整理日期：2026-09-28
 > 数据源：飞书电子表格《云厂商推广产品信息汇总表》（返利规则总览 + 阿里云·云大使返利产品 + 腾讯云 CPS·国内站/国际站返佣产品）
 > https://my.feishu.cn/sheets/EsOWsLLm3hhxcntO12zcso25nSf
-> 本文件由 src/content/products.js（510 条）派生，仅作选品与申请链接的索引使用。
+> 本文件由 src/content/products.js（513 条）派生，仅作选品与申请链接的索引使用。
+> 2026-09-30 更新：源表新增腾讯云国内站「云官网AI建站」、阿里云补充行「内容分发网络 CDN」「短信服务」共 3 条，总数由 510 条增至 513 条（详见 [产品评审模块方案 §20](./product-review-module-plan.md)）。
 
 ## 口径说明
 
 - 下表的「链接」是产品库 officialUrl，即厂商官方产品页，**不含返佣参数**。
 - 真实推广链接需在对应后台（腾讯云 CPS 后台 / 阿里云云大使后台）生成后填入 affiliateLinks.js，逐条实测可达并置 status: active 才会上线。
-- 域名白名单见 reviews.js 的 allowedOutboundHosts。腾讯云 57 条链接域名全部是 cloud.tencent.com（已在白名单）；阿里云主要落在 www.aliyun.com / wanwang.aliyun.com（已在白名单）。
+- 域名白名单见 reviews.js 的 allowedOutboundHosts。腾讯云 58 条链接域名全部是 cloud.tencent.com（已在白名单）；阿里云主要落在 www.aliyun.com / wanwang.aliyun.com（已在白名单）。
 - 若后台给出的是短链（如 url.cn）或独立推广域，会因不在白名单而被门禁拦下，需先给 allowedOutboundHosts 增加域名。
 
-## 一、腾讯云 CPS 可推广产品（57 条）
+## 一、腾讯云 CPS 可推广产品（58 条）
 
-### 1.1 国内站（47 条）
+### 1.1 国内站（48 条）
 
 返佣：新客 20%–35%（含星级奖励）。
 
@@ -67,6 +68,7 @@
 | 45 | 轻量优选流量包 | https://cloud.tencent.com/product/lighthouse | 客户首购/沉睡客户新购返佣 |
 | 46 | 腾讯云代码助手WorkBuddy（旗舰版、专享版） | https://cloud.tencent.com/act/pro/workbuddy | 客户首购/沉睡客户新购返佣 |
 | 47 | 智能体开发平台ADP（专业版、企业版） | https://cloud.tencent.com/product/adp | 客户首购/沉睡客户新购返佣 |
+| 48 | 云官网AI建站 | https://cloud.tencent.com/act/pro/imageweb | 客户首购/沉睡客户新购返佣 |
 
 ### 1.2 国际站（10 条）
 
@@ -105,7 +107,7 @@
 | 云数据库 | 数据库（MySQL、Redis、SQL Server、MongoDB、PostgreSQL、CynosDB、MariaDB、TDSQL） | https://cloud.tencent.com/product/cdb |
 | 轻量数据库 | 轻量数据库（复用 Lighthouse 链接） | https://cloud.tencent.com/product/lighthouse |
 
-## 二、阿里云云大使可推广产品（453 条）
+## 二、阿里云云大使可推广产品（455 条）
 
 ### 2.1 返利规则总览
 
@@ -651,21 +653,30 @@
 | --- | --- | --- | --- |
 | 1 | Qoder CN企业VPC订阅 | 开发工具 | https://common-buy.aliyun.com/?commodityCode=lingma_CNenterpriseVPC_public_cn |
 
+#### 补充行（2 条，源表 2026-09-30 追加，未填写返利类别/产品分类）
+
+| # | 产品 | 产品分类 | 官方链接 |
+| --- | --- | --- | --- |
+| 1 | 内容分发网络 CDN | 未填写 | https://www.aliyun.com/product/cdn |
+| 2 | 短信服务 | 未填写 | https://www.aliyun.com/product/sms |
+
+> 这两行在源表中只填了产品名称、付费类型、官方链接与推广链接，序号/返利类别/返佣比例/产品大类均为空，因此不计入 §2.1 总览的类别分档。库内 key 由覆盖表锁定为 `aliyun_cdn` / `aliyun_sms`（`短信服务` 为纯中文名，不加覆盖会退化成 `aliyun_item0`）。
+
 ### 2.4 已到手的阿里云推广链接（9 条，?userCode=zzo5y1mb，2026-09-29 已登记）
 
 | 产品 | 推广链接 | 拟用语义 key | 库内对应 |
 | --- | --- | --- | --- |
-| 内容分发网络 CDN | https://www.aliyun.com/product/cdn?userCode=zzo5y1mb | aliyun_cdn | 库内无此条目 |
-| 短信服务 | https://www.aliyun.com/product/sms?userCode=zzo5y1mb | aliyun_sms | 库内无此条目 |
+| 内容分发网络 CDN | https://www.aliyun.com/product/cdn?userCode=zzo5y1mb | aliyun_cdn | aliyun_cdn ✅（2026-09-30 起库内有同名条目） |
+| 短信服务 | https://www.aliyun.com/product/sms?userCode=zzo5y1mb | aliyun_sms | aliyun_sms ✅（2026-09-30 起库内有同名条目） |
 | AI建站万小智3.0 | https://wanwang.aliyun.com/website/index?userCode=zzo5y1mb | aliyun_wanxiaozhi | aliyun_item6（万小智，链接不同） |
 | 对象存储 OSS | https://www.aliyun.com/product/oss?userCode=zzo5y1mb | aliyun_oss | aliyun_oss ✅ |
-| 数字证书管理服务 | https://www.aliyun.com/product/cas?userCode=zzo5y1mb | aliyun_ssl | aliyun_ssl（库内是控制台购买页，链接不同） |
+| 数字证书管理服务 | https://www.aliyun.com/product/cas?userCode=zzo5y1mb | aliyun_ssl | aliyun_ssl（库内官方链接为产品页 `/product/ssl-certificate`，链接不同） |
 | RDS 存储包 | https://www.aliyun.com/product/rds?userCode=zzo5y1mb | aliyun_rds | aliyun_rds ✅ |
 | 秒悟 | https://www.aliyun.com/benefit/scene/meoo?userCode=zzo5y1mb | aliyun_meoo | aliyun_meoo / aliyun_item130 |
 | 云服务器（按量付费） | https://www.aliyun.com/product/ecs?userCode=zzo5y1mb | aliyun_ecs | aliyun_ecs ✅ |
 | 轻量应用服务器 | https://www.aliyun.com/product/swas?source=5176.29345612&userCode=zzo5y1mb | aliyun_lighthouse | aliyun_lighthouse ✅ |
 
-### 2.5 已到手的腾讯云 CPS 推广链接（4 条，2026-09-29 已登记）
+### 2.5 已到手的腾讯云 CPS 推广链接（5 条）
 
 | 产品 | 推广链接 | 语义 key | 库内对应 |
 | --- | --- | --- | --- |
@@ -673,8 +684,9 @@
 | 对象存储 COS 资源包 | https://cloud.tencent.com/act/cps/redirect?redirect=1020&cps_key=d9f58dd80ce97b538864779dbc22ef47&from=console | tencent-cn_cos | tencent-cn_cos ✅ |
 | 云直播 | https://cloud.tencent.com/act/cps/redirect?redirect=1038&cps_key=d9f58dd80ce97b538864779dbc22ef47&from=console | tencent-cn_css | tencent-cn_item15（key 已退化） |
 | 网站建设（**已停售**） | https://cloud.tencent.com/act/cps/redirect?redirect=2497&cps_key=d9f58dd80ce97b538864779dbc22ef47&from=console | tencent-cn_wdc | tencent-cn_item34（key 已退化） |
+| 云官网AI建站 | https://cloud.tencent.com/act/pro/imageweb?from=20421&from_column=20421&cps_key=d9f58dd80ce97b538864779dbc22ef47 | tencent-cn_imageweb | tencent-cn_imageweb ✅（2026-09-30 新增） |
 
 > 腾讯云 CPS 链接最终域名仍为 `cloud.tencent.com`，未跳短链域，白名单无需扩充。
 > 至此 13 条链接已全部登记进 affiliateLinks.js；登记 ≠ 上线，骨架期 `REVIEWS_PUBLISHED=false`，`/go/` 路由仍未注册。
-> **2026-09-30 更新**：`tencent-cn_wdc`（网站建设）对应产品已停售、链接落地页无法确认，`status` 已由 `active` 改为 `paused`（详见 [产品评审模块方案 §19](./product-review-module-plan.md)）。现表内为 **12 条 `active` + 1 条 `paused`**。
+> **2026-09-30 更新**：`tencent-cn_wdc`（网站建设）对应产品已停售、链接落地页无法确认，`status` 已由 `active` 改为 `paused`（详见 [产品评审模块方案 §19](./product-review-module-plan.md)）。`tencent-cn_imageweb`（云官网AI建站）同日实测 HTTP 200、无跳转后登记为 `active`（详见 §20）。现表内为 **13 条 `active` + 1 条 `paused`**。
 

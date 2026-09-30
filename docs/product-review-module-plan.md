@@ -196,7 +196,7 @@
 | --- | --- | --- |
 | 云服务测评模块调研报告（二次修订版） | 飞书云文档 | 用户画像由「新站长建站」修订为存量站长的四类意图；主流量入口是域名解析结果页的分支化推荐；续费价是最核心的对比与决策字段；接入优先级 P0 阿里云+腾讯云、P1 RackNerd/Vultr，华为云暂停 |
 | 云服务测评模块实施方案 | 飞书云文档 | 页面矩阵（列表 / 详情 / 对比 / 排行）；详情页固定六段结构；`/go/{key}/` 跳转中间页；内容分 P0 真实实测 / P1 资料整理两级；大促专题；三张数据表 |
-| 云厂商推广产品信息汇总表 | 飞书电子表格（4 个子表） | 返利规则总览；阿里云·云大使返利产品 453 条；腾讯云 CPS·国内站返佣产品 47 条；腾讯云 CPS·国际站返佣产品 10 条。合计 510 条官方推广产品与链接 |
+| 云厂商推广产品信息汇总表 | 飞书电子表格（4 个子表） | 返利规则总览；阿里云·云大使返利产品 455 条；腾讯云 CPS·国内站返佣产品 48 条；腾讯云 CPS·国际站返佣产品 10 条。合计 513 条官方推广产品与链接（2026-09-30 更新，原 453/47/10 合计 510） |
 
 原始链接：飞书目录 `https://my.feishu.cn/drive/folder/Y3wPfz7HwlqVGSdXPSPcnzpAnOe`；汇总表 `https://my.feishu.cn/sheets/EsOWsLLm3hhxcntO12zcso25nSf`。
 
@@ -297,7 +297,7 @@
 1. 禁用词正则扫描：最好、最佳、第一、No.1、最便宜、最强、顶级、极致、100%、永久、绝对、唯一、史上最；命中即失败。
 2. 商业链接 `key` 必须存在于 `affiliateLinks`。
 3. `/go/` 前缀不得出现在 sitemap。
-4. 产品库完整性断言：条数为 510、`key` 无重复、每条 `officialUrl` 域名命中 `allowedOutboundHosts`。
+4. 产品库完整性断言：条数为 513、`key` 无重复、每条 `officialUrl` 域名命中 `allowedOutboundHosts`。
 5. 敏感数字检测：页面输出中不得出现佣金比例、返利周期、封顶金额（决策 3、5）。
 
 埋点在现有事件基础上补充 `data-event` 钩子：栏目曝光、场景卡点击（带 branch 与 slug）、商业 CTA 点击（带 key 与位置）、跳转中间页记录（服务端日志）。
@@ -594,15 +594,15 @@
 
 **① 本批 8 条全为阿里云，腾讯云侧 0 条。** §14.3 设想的首发对比对是 `aliyun-vs-tencent`（4 阿里云 + 4 腾讯云），**该选题在当前输入下无法落地**。要在第 3 批骨架之上产出真实对比页，需先补齐腾讯云侧链接，或另行确定选题。
 
-**② 产品集与 510 条产品库并非一一对应**，登记前须知晓以下映射差异：
+**② 产品集与产品库并非一一对应**（当时 510 条，2026-09-30 起 513 条），登记前须知晓以下映射差异：
 
 | 推广链接 | 产品库现状 | 差异说明 |
 | --- | --- | --- |
-| CDN `/product/cdn` | **库内无此条目** | 名称与链接均未命中，库中 0 条 CDN |
-| 短信服务 `/product/sms` | **库内无此条目** | 名称与链接均未命中，库中 0 条短信服务 |
+| CDN `/product/cdn` | `aliyun_cdn`（2026-09-30 起） | 2026-09-30 前库内 0 条 CDN；源表补充行入库后已有同名条目「内容分发网络 CDN」 |
+| 短信服务 `/product/sms` | `aliyun_sms`（2026-09-30 起） | 2026-09-30 前库内 0 条短信服务；源表补充行入库后已有同名条目，key 由覆盖表锁定（纯中文名不覆盖会退化成 `aliyun_item0`） |
 | 万小智3.0 `/website/index` | `aliyun_item6`（万小智）<br>`https://wanwang.aliyun.com/website/xiaozhi` | **链接不同**（`/website/index` vs `/website/xiaozhi`），且 key 因产品名为纯中文退化为 `aliyun_item6` |
 | 秒悟 `/benefit/scene/meoo` | `aliyun_item130`（秒悟）<br>`aliyun_meoo`（秒悟Meoo积分充值包） | 链接一致，但同名条目 key 退化为 `aliyun_item130` |
-| 数字证书 `/product/cas` | `aliyun_ssl`<br>`yundun.console…cas_buy` | **链接不同**：库内是控制台购买页，推广入口是产品介绍页 |
+| 数字证书 `/product/cas` | `aliyun_ssl`<br>`https://www.aliyun.com/product/ssl-certificate` | **链接不同**：推广入口是 `/product/cas`，库内为产品页 `/product/ssl-certificate`（源表 2026-09-30 起已由控制台购买页改为该产品页） |
 | OSS / RDS / ECS | `aliyun_oss` / `aliyun_rds` / `aliyun_ecs` | 完全对得上 |
 
 #### 14.4.3 已确认决策（2026-09-28）
@@ -640,7 +640,7 @@
 
 ### 14.5 已登记推广链接（2026-09-29）
 
-13 条链接已一次性登记进 [affiliateLinks.js](file:///e:/自建程序/Check_Tools_Hub_git/src/config/affiliateLinks.js)，全部 `status: "active"`、`lastCheckedAt: "2026-09-29"`。
+13 条链接已一次性登记进 [affiliateLinks.js](file:///e:/自建程序/Check_Tools_Hub_git/src/config/affiliateLinks.js)，全部 `status: "active"`、`lastCheckedAt: "2026-09-29"`。（第 14 条 `tencent-cn_imageweb` 于 2026-09-30 追加，见 §20；`tencent-cn_wdc` 于同日置 `paused`，见 §19。）
 
 **登记前逐条实测**：全部 HTTP 200。腾讯云 CPS 链接最终域名仍为 `cloud.tencent.com`（**未跳到短链域**），阿里云为 `www.aliyun.com` / `wanwang.aliyun.com`——全部命中 `allowedOutboundHosts`，**无需扩充白名单**。`npm run reviews:check` 通过。
 
@@ -659,6 +659,7 @@
 | `tencent-cn_cos` | 对象存储 COS 资源包 | `https://cloud.tencent.com/act/cps/redirect?redirect=1020&cps_key=d9f58dd80ce97b538864779dbc22ef47&from=console` |
 | `tencent-cn_css` | 云直播 | `https://cloud.tencent.com/act/cps/redirect?redirect=1038&cps_key=d9f58dd80ce97b538864779dbc22ef47&from=console` |
 | `tencent-cn_wdc` | 网站建设（**产品已停售 → 已置 `paused`**，见 §19） | `https://cloud.tencent.com/act/cps/redirect?redirect=2497&cps_key=d9f58dd80ce97b538864779dbc22ef47&from=console` |
+| `tencent-cn_imageweb` | 云官网AI建站（2026-09-30 新增，见 §20） | `https://cloud.tencent.com/act/pro/imageweb?from=20421&from_column=20421&cps_key=d9f58dd80ce97b538864779dbc22ef47` |
 
 **两点实现细节：**
 
@@ -859,7 +860,7 @@
 
 1. **入选理由的主观性**：排行页的「客观感」依赖公开维度是否真的可核对（§15.6 第 2 条）；本批每条 `reason` 都要能追到官方页面或已上线对比页的对应行。
 2. **90 天倒计时即刻生效**：`priceCheckedAt` 一录入，`npm run check` 就变成时间相关（§15.6 第 4 条）；三分类的 `priceCheckedAt` 均为 `2026-09-29`，**约 2026-12-28 后门禁将转红**，需在此之前复核价格并更新该字段。
-3. **2 款分类的说服力偏弱**（对象存储、自助建站）：已在各自 `intro` 里写明选取范围，避免读者误读为全市场结论；后续若补到可用返佣链接，再扩到 3 款。
+3. ~~**2 款分类的说服力偏弱**（对象存储、自助建站）：已在各自 `intro` 里写明选取范围，避免读者误读为全市场结论；后续若补到可用返佣链接，再扩到 3 款。~~ **部分已处理（2026-09-30）**：自助建站类已扩到 3 款（补腾讯云 `tencent-cn_imageweb`，见 §20）；对象存储类仍为 2 款。
 4. **内容已落但对外不可见**：`REVIEWS_PUBLISHED=false` 下这批内容没有任何线上效果。发布批需要一并处理：开关切换、`npm run sitemap` 重算、首页注入复核、`public/reviews*` 产物生成与预检。
 5. ~~**`tencent-cn_wdc` 指向已停售产品**：该 key 目前仍是 `active`，虽未被本批内容引用，但其他位置若引用会导向停售产品；建议在发布批或单独一批中确认是否置 `paused`。~~ **已处理（2026-09-30）**：置 `paused`，`/go/tencent-cn_wdc` 改为渲染「推广位维护中」页，不再 302 到停售产品（§19）。
 
@@ -875,7 +876,7 @@
 
 1. ~~**解除发布阻塞（必须先做）**~~ **已完成（2026-09-29）**：采用推荐方案——补了 1 篇真实测评详情页（`tencent-cloud-lighthouse`），未放宽 `checkPublishGate`。原本的备选「放宽发布门禁」已不再需要。
 2. **发布批**：开关切换、`npm run sitemap` 重算、首页注入复核、`public/reviews*` 产物生成与 `npm run check` / `preflight` 全绿。
-3. **补建站类第 3 款**：从腾讯云 CPS 后台取「云官网 AI 建站」推广链接，实测可达后登记；建站类即从 2 款扩到 3 款（跨厂商）。
+3. ~~**补建站类第 3 款**：从腾讯云 CPS 后台取「云官网 AI 建站」推广链接，实测可达后登记；建站类即从 2 款扩到 3 款（跨厂商）。~~ **已完成（2026-09-30）**：见 §20。
 4. **扩分类**：运维/数据库等品类若已有可用链接，可新增第 4 个分类。
 5. ~~**`tencent-cn_wdc` 状态清理**：确认停售后置 `paused`。~~ **已完成（2026-09-30）**：见 §19。
 
@@ -974,6 +975,66 @@
 **效果**：`/go/tencent-cn_wdc` 由 302 改为渲染「推广位维护中」页（不跳转、也不 404）。因该 key 未被任何内容引用，重跑 `npm run reviews` / `npm run sitemap` 后 `public/` 产物**零差异**——`git status` 仅 `affiliateLinks.js` 一处改动。
 
 **验收**：`npm run reviews`、`npm run sitemap`（101 URLs）、`npm run check`（14 项，含 `Review module check passed: 1 review(s), 2 compare pair(s), 3 ranking category(ies), 0 promo(s), 已发布`）全部通过。
+
+## 20. 建站类扩款与产品库同步（2026-09-30）
+
+**目标**：落地 §16.7 第 3 条——自助建站类从 2 款扩到 3 款（跨厂商），顺带把产品库与飞书源表的漂移对齐。
+
+**前置事实**：目标产品「云官网AI建站」（`https://cloud.tencent.com/act/pro/imageweb`）此前**不在产品库**——全库 `imageweb` / `云官网` 零命中，而 `rankings.js` 的 `productKey` 与 `tencent-cn_*` 前缀契约都要求命中产品库。已明确否决「复用 `tencent-cn_cloudpages`」与「手工追加 `products.js` + 改断言」两条旁路，采用**改飞书源表 + 重跑生成器**。
+
+### 20.1 源表改动
+
+在飞书表格《云厂商推广产品信息汇总表》的「腾讯云CPS·国内站返佣产品」子表（`sheet_id 1muOtG`）第 49 行追加：
+
+| 列 | 值 |
+| --- | --- |
+| 序号 | 48 |
+| 产品名称 | 云官网AI建站 |
+| 返佣条件/说明 | 客户首购/沉睡客户新购返佣 |
+| 佣金比例 | 新客20%-35%（含星级奖励） |
+| 官方链接 | `https://cloud.tencent.com/act/pro/imageweb` |
+
+样式与超链接沿用相邻行（微软雅黑 13px、`#BFBFBF` 细边框、左对齐、官方链接列为 `type: link` 富文本），已回读校验。
+
+### 20.2 顺带发现的源表漂移（本次一并吸收）
+
+重跑生成器时 [assertOverrides()](file:///e:/自建程序/Check_Tools_Hub_git/scripts/build-products.js) 与条数断言先后报错，暴露出源表在上次生成之后已被改过三处：
+
+| # | 漂移 | 处理 |
+| --- | --- | --- |
+| 1 | 阿里云子表**新增「推广链接」第 8 列** | 不参与生成（生成器只读第 7 列 `官方链接`），无影响 |
+| 2 | 「数字证书管理服务」官方链接由控制台购买页 `yundun.console…cas_buy` 改为产品页 `/product/ssl-certificate` | 更新 `productKeyOverrides` 的匹配键（三元组含 URL，不改会失配退出）；`aliyun_ssl` key 不变，`products.js` 该行 `officialUrl` 随之更新 |
+| 3 | 阿里云子表末尾追加 2 行（「内容分发网络 CDN」「短信服务」，仅填名称/付费类型/官方链接/推广链接，序号与返利类别为空） | 计入产品库；`CDN` 自动 slug 恰为 `cdn`（仍显式锁定），`短信服务` 为纯中文名必须覆盖，否则退化成 `aliyun_item0` |
+
+**产品库条数由 510 增至 513**（阿里云 455 + 腾讯云国内站 48 + 国际站 10）。该结论已向用户确认后按「全量吸收源表现状」执行，未在生成器里加过滤白名单（保持生成器对源表的忠实映射）。
+
+### 20.3 文件级改动
+
+| # | 文件 | 改动 |
+| --- | --- | --- |
+| 1 | `src/content/products.js` | 重跑生成器：513 条。diff 为 1 行变更（`aliyun_ssl` 链接）+ 3 条新增记录 |
+| 2 | [scripts/build-products.js](file:///e:/自建程序/Check_Tools_Hub_git/scripts/build-products.js#L12) | `EXPECTED_TOTAL` 510 → 513 |
+| 3 | [scripts/check-reviews.js](file:///e:/自建程序/Check_Tools_Hub_git/scripts/check-reviews.js#L36-L37) | `PRODUCT_LIBRARY_COUNT` 510 → 513，注释同步为 455/48/10 |
+| 4 | [src/config/productKeyOverrides.js](file:///e:/自建程序/Check_Tools_Hub_git/src/config/productKeyOverrides.js) | 更新 SSL 匹配键；新增 `tencent-cn\|云官网AI建站\|…/act/pro/imageweb` → `imageweb`、`aliyun\|内容分发网络 CDN\|…` → `cdn`、`aliyun\|短信服务\|…` → `sms`（共 7 条配置，命中 9 行产品） |
+| 5 | [src/config/affiliateLinks.js](file:///e:/自建程序/Check_Tools_Hub_git/src/config/affiliateLinks.js) | 新增 `tencent-cn_imageweb`（`active`，`lastCheckedAt: "2026-09-30"`）；同步 `aliyun_ssl` / `aliyun_cdn` / `aliyun_sms` 的 `note`（原先写「产品库无对应条目」已过时） |
+| 6 | [src/content/rankings.js](file:///e:/自建程序/Check_Tools_Hub_git/src/content/rankings.js#L72-L98) | `site-building` 补第 3 条（`tencent-cn_imageweb`）；`intro` 「两款」→「三款」并补第三种交付形态；`updatedAt` / `priceCheckedAt` → `2026-09-30` |
+
+### 20.4 内容口径
+
+第 3 条 `reason` / `priceNote` 遵守 §16.3：不宣称实测（`contentType` 语义同「资料整理级」）、无绝对化用语、不写返佣比例；未取到可复核的固定套餐价，故写「以官方页面为准」，仅引用产品页可核对的资源配置（300 万 Token 额度、500 个页面、各 10000 条产品/文章容量、2 核 2G 3M 起可升配、可绑定 5 个域名）。页面中「AI建站快10倍」等宣传语未被引用。
+
+### 20.5 验收结果
+
+| # | 检查项 | 结果 |
+| --- | --- | --- |
+| 1 | `npm run reviews` / `npm run sitemap` | ✅ 生成 1 篇详情页、2 组对比页、`best.html`；sitemap 101 URLs |
+| 2 | `npm run reviews:check` | ✅ `1 review(s), 2 compare pair(s), 3 ranking category(ies), 0 promo(s), 已发布` |
+| 3 | `npm run check`（14 项） | ✅ 全过 |
+| 4 | `npm run preflight` | ✅ 通过 |
+| 5 | `/reviews/best` 渲染 | ✅ 自助建站类含 3 条；新条目输出 `/go/tencent-cn_imageweb` + `rel="sponsored noopener"` |
+| 6 | `/go/tencent-cn_imageweb` 跳转 | ✅ 本地起服务实测 **302**，`Location` 为登记的原 CPS 链接（含 `cps_key`） |
+
+**遗留**：`priceCheckedAt` 由 `2026-09-29` 改为 `2026-09-30`，自助建站类的 90 天倒计时顺延至约 2026-12-29；对象存储类仍为 `2026-09-29`（约 2026-12-28）。
 
 ## 参考依据
 

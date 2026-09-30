@@ -130,7 +130,7 @@ const reviewDimensions = [
 ];
 
 /**
- * 合作出站链接域名白名单，取自 src/content/products.js 中 510 条推广产品的官方链接去重结果。
+ * 合作出站链接域名白名单，取自 src/content/products.js 中 513 条推广产品的官方链接去重结果。
  * 未命中白名单的商业链接会导致校验失败。
  * 其中 fuwu.taobao.com、meoo.com 非阿里云/腾讯云主域，来自汇总表原始数据，已人工确认来源。
  */

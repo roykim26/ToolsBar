@@ -33,8 +33,8 @@ const scenarioIds = new Set(reviewScenarios.map((scenario) => scenario.id));
 const toolRoutes = new Set(toolsSeo.map((tool) => tool.route));
 const errors = [];
 
-// 产品库条数来源：飞书《云厂商推广产品信息汇总表》453（阿里云·云大使）+ 47（腾讯云 CPS·国内站）+ 10（腾讯云 CPS·国际站）。
-const PRODUCT_LIBRARY_COUNT = 510;
+// 产品库条数来源：飞书《云厂商推广产品信息汇总表》455（阿里云·云大使）+ 48（腾讯云 CPS·国内站）+ 10（腾讯云 CPS·国际站）。
+const PRODUCT_LIBRARY_COUNT = 513;
 
 /** 广告法极限词禁用清单：测评页面可见文本命中即失败。 */
 const reviewBannedWords = ["最好", "最佳", "第一", "No.1", "最便宜", "最强", "顶级", "极致", "100%", "永久", "绝对", "唯一", "史上最"];

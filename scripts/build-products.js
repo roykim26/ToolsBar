@@ -9,7 +9,7 @@ const { productKeyOverrides } = require("../src/config/productKeyOverrides");
 // 均由 `lark-cli sheets +cells-get ... --output-path` 落盘。
 
 const SOURCE_URL = "https://my.feishu.cn/sheets/EsOWsLLm3hhxcntO12zcso25nSf";
-const EXPECTED_TOTAL = 510;
+const EXPECTED_TOTAL = 513;
 const OUTPUT_PATH = path.join(__dirname, "..", "src", "content", "products.js");
 
 // 每个产品表的列位（0 基下标）与来源子表名。

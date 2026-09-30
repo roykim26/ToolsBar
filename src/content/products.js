@@ -4384,7 +4384,7 @@ const products = [
     "vendor": "aliyun",
     "name": "数字证书管理服务",
     "category": "安全",
-    "officialUrl": "https://yundun.console.aliyun.com/?p=cas_buy&microFrontVersionName=newInstance#/buy/cn-hangzhou",
+    "officialUrl": "https://www.aliyun.com/product/ssl-certificate",
     "internal": {
       "rebateRate": 25,
       "rebateRaw": "25%",
@@ -6354,6 +6354,34 @@ const products = [
     }
   },
   {
+    "key": "aliyun_cdn",
+    "vendor": "aliyun",
+    "name": "内容分发网络 CDN",
+    "category": "",
+    "officialUrl": "https://www.aliyun.com/product/cdn",
+    "internal": {
+      "rebateRate": null,
+      "rebateRaw": "",
+      "rebateType": "",
+      "condition": null,
+      "sourceSheet": "阿里云·云大使返利产品"
+    }
+  },
+  {
+    "key": "aliyun_sms",
+    "vendor": "aliyun",
+    "name": "短信服务",
+    "category": "",
+    "officialUrl": "https://www.aliyun.com/product/sms",
+    "internal": {
+      "rebateRate": null,
+      "rebateRaw": "",
+      "rebateType": "",
+      "condition": null,
+      "sourceSheet": "阿里云·云大使返利产品"
+    }
+  },
+  {
     "key": "tencent-cn_cvm",
     "vendor": "tencent-cn",
     "name": "云服务器CVM",
@@ -7003,6 +7031,20 @@ const products = [
     "name": "智能体开发平台ADP（专业版、企业版）",
     "category": "未分类",
     "officialUrl": "https://cloud.tencent.com/product/adp",
+    "internal": {
+      "rebateRate": null,
+      "rebateRaw": "新客20%-35%（含星级奖励）",
+      "rebateType": null,
+      "condition": "客户首购/沉睡客户新购返佣",
+      "sourceSheet": "腾讯云CPS·国内站返佣产品"
+    }
+  },
+  {
+    "key": "tencent-cn_imageweb",
+    "vendor": "tencent-cn",
+    "name": "云官网AI建站",
+    "category": "未分类",
+    "officialUrl": "https://cloud.tencent.com/act/pro/imageweb",
     "internal": {
       "rebateRate": null,
       "rebateRaw": "新客20%-35%（含星级奖励）",
