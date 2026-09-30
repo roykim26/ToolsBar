@@ -6360,9 +6360,9 @@ const products = [
     "category": "",
     "officialUrl": "https://www.aliyun.com/product/cdn",
     "internal": {
-      "rebateRate": 25,
+      "rebateRate": null,
       "rebateRaw": "",
-      "rebateType": "云资源产品",
+      "rebateType": "",
       "condition": null,
       "sourceSheet": "阿里云·云大使返利产品"
     }
@@ -6374,9 +6374,9 @@ const products = [
     "category": "",
     "officialUrl": "https://www.aliyun.com/product/sms",
     "internal": {
-      "rebateRate": 25,
+      "rebateRate": null,
       "rebateRaw": "",
-      "rebateType": "云资源产品",
+      "rebateType": "",
       "condition": null,
       "sourceSheet": "阿里云·云大使返利产品"
     }
