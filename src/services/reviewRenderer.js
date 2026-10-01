@@ -40,6 +40,16 @@ const relatedEntryByKey = new Map([
   ...compareEntries.map((compare) => [compare.pair, { route: `/reviews/compare/${compare.pair}`, title: compare.title }])
 ]);
 
+/**
+ * HOME-04：原首页「专题路径」大区块（三张专题卡）被删除，专题路由与页面不变，
+ * 只在首页保留一行文字入口，落进选型测评区里，不再单独占用一个首页区块。
+ */
+const homeTopicLinks = [
+  { label: "域名与 DNS", route: "/topics/domain-dns" },
+  { label: "开发调试", route: "/topics/developer-debug" },
+  { label: "网站运营", route: "/topics/website-operations" }
+];
+
 const SITE_NAV = [
   { href: "/", label: "首页" },
   { href: "/articles", label: "文章指南" },
@@ -811,6 +821,7 @@ function renderHomeReviewSection({ reviews = [], compares = [], rankings = [], p
           </div>
           ${promoHtml}
           ${cards ? `<div class="review-card-grid">${cards}</div>` : ""}
+          <p class="home-topic-inline"><span>按问题类型连续排查：</span>${homeTopicLinks.map((topic) => `<a href="${escapeHtml(topic.route)}">${escapeHtml(topic.label)}</a>`).join("")}</p>
         </div>
       </section>`;
 }

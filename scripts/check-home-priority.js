@@ -25,7 +25,8 @@ checkOtherToolsRemainAccessible();
 checkToolEntryConsolidation();
 checkSeoAndLayoutSignals();
 checkRecentUpdates();
-console.log("Homepage priority checks passed: Site Check main CTA, IP/Domain adjacency, six-card order, CTR tracking, tool preservation, tool-entry consolidation, and the auto-rendered update panel.");
+checkHomeSectionBudget();
+console.log("Homepage priority checks passed: Site Check main CTA, IP/Domain adjacency, six-card order, CTR tracking, tool preservation, tool-entry consolidation, the auto-rendered update panel, and the nine-section homepage budget.");
 
 function checkCoreOrder() {
   const grid = between(homeSource, '<div class="featured-grid featured-grid-v3 featured-grid-network">', "</div>");
@@ -110,6 +111,59 @@ function checkRecentUpdates() {
   // 卡片必须领衔全站最新的内容事件，否则说明停更了（这正是本次修复要防的回归）。
   const newest = getRecentUpdates(Number.MAX_SAFE_INTEGER)[0];
   assert(newest && dates[0] === newest.date.slice(0, 7), "The update panel must lead with the newest known site update.");
+}
+
+/**
+ * HOME-04 + HOME-05：首页可见区块预算。
+ *
+ * 口径（优化方案 §2.2）：计入 `<main>` 内、默认可见的顶层 `<section>`。
+ * 隐藏区块（收藏、最近打开）与 aria-hidden 的旧版目录不计；被压缩成区块内一行链接的
+ * 专题入口、以及并入常见问题的更新/典型需求面板都是嵌套区块，同样不计。
+ * 这里用标签深度扫描而不是正则匹配，避免把嵌套的 update-panel、needs-panel 算成顶层区块。
+ */
+function checkHomeSectionBudget() {
+  const expected = [
+    ["hero", "home-hero"],
+    ["reviews", "home-reviews"],
+    ["network", "home-network-featured"],
+    ["values", "home-values"],
+    ["use-cases", "home-use-cases"],
+    ["directory", "home-tools-directory"],
+    ["processing", "home-processing"],
+    ["articles", "home-articles"],
+    ["faq", "home-faq"]
+  ];
+
+  const visibleSections = [];
+  let depth = 0;
+  for (const [tag, closing] of between(homeSource, '<main class="home-workspace">', "</main>").matchAll(/<(\/?)section\b[^>]*>/g)) {
+    if (closing) {
+      depth -= 1;
+      continue;
+    }
+    if (depth === 0 && !/\bhidden\b/.test(tag) && !tag.includes('aria-hidden="true"')) {
+      visibleSections.push(tag);
+    }
+    depth += 1;
+  }
+
+  assert(depth === 0, "The homepage has unbalanced <section> tags.");
+
+  const keys = visibleSections.map((tag) => {
+    const match = expected.find(([, className]) => tag.includes(className));
+    assert(match, `Unexpected top-level homepage section: ${tag}`);
+    return match[0];
+  });
+  assert.deepEqual(keys, expected.map(([key]) => key), `Homepage must keep exactly ${expected.length} visible sections, received ${keys.length}.`);
+
+  for (const removed of ["home-task-section", "home-topic-hubs", "home-topic-card", "home-reasons", "reason-grid", "home-trust-band", "home-trust-grid", "home-evidence"]) {
+    assert(!homeSource.includes(removed), `The removed homepage block "${removed}" is still in the homepage source.`);
+  }
+
+  // HOME-04：专题区块被压缩后，专题页入口必须仍在首页出现，否则内链断掉。
+  for (const route of ["/topics/domain-dns", "/topics/developer-debug", "/topics/website-operations"]) {
+    assert(homeSource.includes(`href="${route}"`), `The homepage lost the topic entry ${route}.`);
+  }
 }
 
 function read(relativePath) {
