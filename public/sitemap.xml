@@ -382,15 +382,15 @@
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/reviews</loc>
-    <lastmod>2026-09-30</lastmod>
+    <lastmod>2026-10-01</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/reviews/method</loc>
-    <lastmod>2026-09-30</lastmod>
+    <lastmod>2026-10-01</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/reviews/best</loc>
-    <lastmod>2026-09-30</lastmod>
+    <lastmod>2026-10-01</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/reviews/tencent-cloud-lighthouse</loc>
@@ -407,6 +407,10 @@
   <url>
     <loc>{{SITE_ORIGIN}}/reviews/tencent-cloud-imageweb-site-builder</loc>
     <lastmod>2026-09-30</lastmod>
+  </url>
+  <url>
+    <loc>{{SITE_ORIGIN}}/reviews/aliyun-swas</loc>
+    <lastmod>2026-10-01</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/reviews/compare/aliyun-swas-vs-tencent-lighthouse</loc>
