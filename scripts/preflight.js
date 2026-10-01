@@ -11,6 +11,7 @@ const requiredFiles = [
   "server.js",
   "package.json",
   "src/content/articles.js",
+  "src/content/changelog.js",
   "src/services/homeSeoRenderer.js",
   "src/services/toolSeoRenderer.js",
   "src/services/networkTargetPolicy.js",

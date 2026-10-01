@@ -2,6 +2,7 @@ const { articles } = require("../content/articles");
 const { reviews } = require("../content/reviews");
 const { compares } = require("../content/compare");
 const { rankings } = require("../content/rankings");
+const { getHomeUpdatedAt } = require("../content/changelog");
 const { toolsSeo } = require("./toolsSeo");
 const { reviewSection } = require("./reviews");
 
@@ -24,7 +25,8 @@ const TOOL_DATE_OVERRIDES = new Map([
 ]);
 
 const STATIC_ROUTE_DATES = {
-  "/": "2026-08-31",
+  // 首页内含「近期新增与优化」自动区块，内容随全站最新内容变动，lastmod 不能写死。
+  "/": getHomeUpdatedAt() || BASE_CONTENT_DATE,
   "/articles": CURRENT_CONTENT_DATE,
   "/privacy": "2026-08-31",
   "/topics/domain-dns": CURRENT_CONTENT_DATE,

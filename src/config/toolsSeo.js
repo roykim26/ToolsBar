@@ -928,6 +928,17 @@ const LOCALIZED_TOOL_COPY = {
   }
 };
 
+// 工具上线月份。首页「近期新增与优化」据此自动派生「新增工具」条目，
+// 新增工具时必须在这里登记，否则不会出现在首页更新卡片里。
+// 允许写 YYYY-MM（只知道到月份时）；当前取值来源是站点自己发布过的 2026-07 更新说明，
+// 不是回推的猜测值，未在更新说明中出现过的旧工具一律留空。
+const TOOL_ADDED_DATES = {
+  "running-pace-calculator": "2026-07",
+  "utm-analyzer": "2026-07",
+  "keyword-grouper": "2026-07",
+  "character-limit": "2026-07"
+};
+
 const ALL_TOOL_DEFINITIONS = [
   tool("site-check", "Website Site Check", "网站综合诊断", "network", "输入域名或首页地址，汇总检查 DNS、IP、HTTP/HTTPS、重定向、SSL 证书、安全响应头和邮件记录，并按证据给出分级建议。", ["网站综合诊断", "网站检测", "域名健康检查", "HTTPS 检测"], ["输入域名或完整的 HTTP/HTTPS 首页地址。", "等待 DNS、IP、HTTP/HTTPS 和 SSL 模块完成。", "根据重点发现和下一步入口排查网站配置。"], ["domain-lookup", "dns-lookup", "http-headers", "ssl-certificate"]),
   tool("ip-lookup", "IP Lookup", "IP 归属地查询", "network", "Find the region, city, ISP, and reference location for a public IP address.", ["ip lookup", "ip address lookup", "ip location", "IP 查询"], ["Enter an IPv4 or IPv6 address.", "Run the lookup and review the returned region and ISP.", "Copy or compare the result for troubleshooting."], ["domain-lookup", "dns-lookup", "cidr-calculator", "ssl-certificate"], ARTICLE_BY_TOPIC.ip),
@@ -1121,6 +1132,12 @@ function validateSeoCatalog() {
     }
   }
 
+  // 登记错 slug 会让工具静默地从首页「近期新增与优化」里消失，因此在这里拦住。
+  for (const [slug, addedAt] of Object.entries(TOOL_ADDED_DATES)) {
+    if (!activeSlugs.has(slug)) errors.push(`Tool added date references an unknown or disabled tool: ${slug}.`);
+    if (!/^\d{4}-\d{2}(?:-\d{2})?$/.test(addedAt)) errors.push(`Invalid tool added date for ${slug}: ${addedAt}.`);
+  }
+
   if (errors.length > 0) {
     throw new Error(`Tools SEO catalog validation failed:\n- ${errors.join("\n- ")}`);
   }
@@ -1131,6 +1148,7 @@ module.exports = {
   toolsIndexSeo: TOOLS_INDEX_SEO,
   toolsSeo: TOOL_DEFINITIONS,
   allToolsSeo: ALL_TOOL_DEFINITIONS,
+  toolAddedDates: TOOL_ADDED_DATES,
   toolDirectoryPages,
   getToolBySlug,
   getToolByRoute,

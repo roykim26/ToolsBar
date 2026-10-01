@@ -1,4 +1,8 @@
 const { getToolsByCategory, toolsSeo } = require("../config/toolsSeo");
+const { getRecentUpdates } = require("../content/changelog");
+
+const UPDATES_START_MARKER = "<!-- HOME_UPDATES_START -->";
+const UPDATES_END_MARKER = "<!-- HOME_UPDATES_END -->";
 
 const HOME_SEO_GROUPS = [
   {
@@ -79,17 +83,42 @@ const HOME_TOOL_COPY = {
 };
 
 function enhanceHomeSeoHtml(html, route) {
-  if (route !== "/" || html.includes("home-seo-topical-hub")) {
-    return html;
+  const withUpdates = replaceRecentUpdates(html);
+
+  if (route !== "/" || withUpdates.includes("home-seo-topical-hub")) {
+    return withUpdates;
   }
 
-  const normalizedHtml = html.replaceAll("30 个", `${toolsSeo.length} 个`);
+  const normalizedHtml = withUpdates.replaceAll("30 个", `${toolsSeo.length} 个`);
   const insertionIndex = normalizedHtml.indexOf('<section id="all-tools"');
   if (insertionIndex < 0) {
     return normalizedHtml;
   }
 
   return `${normalizedHtml.slice(0, insertionIndex)}${renderCodeProcessingSpotlight()}${renderHomeSeoHub()}${normalizedHtml.slice(insertionIndex)}`;
+}
+
+/**
+ * 「近期新增与优化」原先写死在首页 HTML 里，导致长期停更。改为在请求期用内容源渲染，
+ * 替换标记之间的静态兜底内容：这样随代码发布即生效，不依赖发布前手动跑生成脚本。
+ */
+function replaceRecentUpdates(html) {
+  const startIndex = html.indexOf(UPDATES_START_MARKER);
+  const endIndex = html.indexOf(UPDATES_END_MARKER);
+  if (startIndex < 0 || endIndex < startIndex) {
+    return html;
+  }
+
+  return `${html.slice(0, startIndex)}${UPDATES_START_MARKER}${renderRecentUpdates()}${UPDATES_END_MARKER}${html.slice(endIndex + UPDATES_END_MARKER.length)}`;
+}
+
+function renderRecentUpdates() {
+  const items = getRecentUpdates().map((item) => {
+    const month = item.date.slice(0, 7);
+    return `<li><time datetime="${month}">${month.replace("-", ".")}</time><span><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.summary)}</small></span></li>`;
+  }).join("");
+
+  return `<section id="recent-updates" class="update-panel" aria-labelledby="recentUpdatesTitle"><p class="eyebrow">持续维护</p><h2 id="recentUpdatesTitle">近期新增与优化</h2><ul>${items}</ul></section>`;
 }
 
 function renderCodeProcessingSpotlight() {
@@ -137,4 +166,4 @@ function escapeHtml(value) {
     .replaceAll("'", "&#39;");
 }
 
-module.exports = { enhanceHomeSeoHtml, HOME_SEO_GROUPS };
+module.exports = { enhanceHomeSeoHtml, renderRecentUpdates, HOME_SEO_GROUPS, UPDATES_START_MARKER, UPDATES_END_MARKER };

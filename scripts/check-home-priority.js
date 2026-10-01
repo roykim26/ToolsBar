@@ -3,7 +3,10 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const { toolsSeo } = require("../src/config/toolsSeo");
-const { HOME_SEO_GROUPS } = require("../src/services/homeSeoRenderer");
+const { getLastModified } = require("../src/config/seoDates");
+const { getRecentUpdates } = require("../src/content/changelog");
+const { enhancePageHtml } = require("../src/services/pageEnhancer");
+const { HOME_SEO_GROUPS, UPDATES_START_MARKER, UPDATES_END_MARKER } = require("../src/services/homeSeoRenderer");
 
 const root = path.join(__dirname, "..");
 const homeSource = read("public/index.html");
@@ -15,7 +18,8 @@ checkCoreOrder();
 checkAnalyticsAndMainCta();
 checkOtherToolsRemainAccessible();
 checkSeoAndLayoutSignals();
-console.log("Homepage priority checks passed: Site Check main CTA, IP/Domain adjacency, six-card order, CTR tracking, and tool preservation.");
+checkRecentUpdates();
+console.log("Homepage priority checks passed: Site Check main CTA, IP/Domain adjacency, six-card order, CTR tracking, tool preservation, and the auto-rendered update panel.");
 
 function checkCoreOrder() {
   const grid = between(homeSource, '<div class="featured-grid featured-grid-v3 featured-grid-network">', "</div>");
@@ -53,7 +57,34 @@ function checkSeoAndLayoutSignals() {
   assert(stylesSource.includes(".featured-grid-network .featured-card { grid-column: span 4; }"), "Desktop six-card layout is not balanced.");
   const networkRuleIndex = stylesSource.indexOf(".featured-grid-network .featured-card");
   assert(stylesSource.indexOf("@media (max-width: 1020px)", networkRuleIndex) > networkRuleIndex, "Responsive overrides must remain after the desktop network grid rule.");
-  assert(/<loc>\{\{SITE_ORIGIN\}\}\/<\/loc>\s*<lastmod>2026-08-31<\/lastmod>/.test(sitemapSource), "Homepage Sitemap lastmod was not updated for the real content change.");
+  // 首页 lastmod 现在跟随内容源计算，不再写死，避免每次更新内容都要同步改断言。
+  assert(sitemapSource.includes(`<loc>{{SITE_ORIGIN}}/</loc>\n    <lastmod>${getLastModified("/")}</lastmod>`), "Homepage Sitemap lastmod does not follow the homepage content date.");
+}
+
+// 「近期新增与优化」由内容源在请求期渲染。这里断言的是渲染后的首页，
+// 而不是 public/index.html 里的静态兜底内容，否则门禁会在卡片停更时依然是绿的。
+function checkRecentUpdates() {
+  assert(homeSource.includes(UPDATES_START_MARKER) && homeSource.includes(UPDATES_END_MARKER), "The homepage update panel lost its injection markers.");
+  assert(homeSource.includes('href="#recent-updates"'), "The maintenance value card no longer links to the update panel.");
+
+  const renderedHome = enhancePageHtml(homeSource, "/");
+  assert(renderedHome.includes('id="recent-updates"') && renderedHome.includes('id="recentUpdatesTitle"'), "The rendered homepage lost the update panel or its title anchor.");
+
+  const items = [...renderedHome.matchAll(/<time datetime="(\d{4}-\d{2})">(\d{4})\.(\d{2})<\/time><span><strong>([^<]+)<\/strong><small>([^<]+)<\/small>/g)];
+  assert(items.length >= 3 && items.length <= 5, `The update panel must render 3 to 5 entries, received ${items.length}.`);
+
+  for (const [, datetime, year, month, title, summary] of items) {
+    assert(`${year}-${month}` === datetime, `Update entry "${title}" shows a month that differs from its datetime attribute.`);
+    assert(title.trim() && summary.trim(), "Update entries need both a title and a summary.");
+  }
+
+  const dates = items.map((match) => match[1]);
+  assert(dates.every((date, index) => index === 0 || dates[index - 1] >= date), "Update entries must be sorted from newest to oldest.");
+  assert(new Set(items.map((match) => match[4])).size === items.length, "Update entries must not repeat the same title.");
+
+  // 卡片必须领衔全站最新的内容事件，否则说明停更了（这正是本次修复要防的回归）。
+  const newest = getRecentUpdates(Number.MAX_SAFE_INTEGER)[0];
+  assert(newest && dates[0] === newest.date.slice(0, 7), "The update panel must lead with the newest known site update.");
 }
 
 function read(relativePath) {
