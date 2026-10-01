@@ -13,6 +13,11 @@ const {
   getReviewPath,
   getReviewPageFile,
   reviewFeaturedGroups,
+  reviewHero,
+  reviewStepsIntro,
+  reviewDecisionSteps,
+  reviewTrustPoints,
+  reviewCta,
   reviewScenarios,
   reviewContentTypes,
   reviewDisclosureStates,
@@ -55,6 +60,24 @@ const reviewBannedWords = ["最好", "最佳", "第一", "No.1", "最便宜", "�
 /** 敏感数字关联词：仅当同一行同时出现百分比数字时才报错，避免误报。 */
 const sensitiveNumberKeywords = ["佣金", "返利", "封顶", "关联周期"];
 
+/**
+ * SEO-01：栏目文案里断言「本站做过第一手测试」的说法。
+ *
+ * checkReviews 里已有一条同口径的「实测」扫描，但它只覆盖测评条目的字段，
+ * 管不到栏目自身的配置项——三步说明、信任点和 meta 描述曾经分别写着
+ * 「再看实测数据」「实测对比」「基于真实场景的测试」，而全站条目 isRealTest 均为 false。
+ * 因此这里可以按模式直查，包括裸的「实测」二字：字段清单只收「声称」类文案，
+ * 免责说明（如条目字段里的「未做自购实测」）不在清单内，不会被误伤。
+ */
+const listPageTestClaims = [
+  { pattern: /实测/, label: "实测" },
+  // 「基于真实场景的测试」这类说法不是连续短语，逐字查「实测」也查不到，必须用模式。
+  { pattern: /真实[^，。；]{0,8}测试/, label: "真实……测试" },
+  { pattern: /测试日期/, label: "测试日期" },
+  { pattern: /自购/, label: "自购" },
+  { pattern: /第一手/, label: "第一手" }
+];
+
 // preflight.js 会逐页比对这段标准页脚，生成页面必须与之一致。
 // TOOL-02：末尾三条是测评栏目导流入口，改这里必须同步 preflight.js 的同名字面量
 // 以及 scripts/generate-articles.js、scripts/repair-tool-pages.js、
@@ -67,6 +90,7 @@ function run() {
   checkPublishGate();
   checkFooterReviewLinks();
   checkReviews();
+  checkListPageCopy();
   checkReviewUrlNaming();
   checkCompares();
   checkRelatedReviews();
@@ -135,6 +159,45 @@ function checkPublishGate() {
     const leakedRoutes = [...publicRoutes.keys()].filter((route) => route === reviewSection.route || route.startsWith(`${reviewSection.route}/`));
     if (leakedRoutes.length > 0) {
       errors.push(`REVIEWS_PUBLISHED 为 false，但公开路由表已注册测评路由：${leakedRoutes.join(", ")}`);
+    }
+  }
+}
+
+/**
+ * SEO-01：栏目首页的配置文案不得宣称第一手测试。
+ *
+ * 逐字段扫描而不是扫渲染后的 HTML：这样可以精确报出是哪个配置项在说谎，
+ * 也不会误伤免责说明（那些文案在条目字段里，不在本函数的字段清单中）。
+ */
+function checkListPageCopy() {
+  const fields = [
+    ["reviewSection.h1", reviewSection.h1],
+    ["reviewSection.summary", reviewSection.summary],
+    ["reviewSection.description", reviewSection.description],
+    ["reviewHero.summary", reviewHero.summary],
+    ["reviewHero.notice", reviewHero.notice],
+    ["reviewStepsIntro", reviewStepsIntro],
+    ["reviewCta.caption", reviewCta.caption]
+  ];
+  reviewDecisionSteps.forEach((step, index) => {
+    fields.push([`reviewDecisionSteps[${index}].title`, step?.title]);
+    fields.push([`reviewDecisionSteps[${index}].description`, step?.description]);
+  });
+  reviewTrustPoints.forEach((point, index) => {
+    fields.push([`reviewTrustPoints[${index}].title`, point?.title]);
+    fields.push([`reviewTrustPoints[${index}].description`, point?.description]);
+  });
+  for (const [family, copy] of Object.entries(reviewFeaturedGroups)) {
+    fields.push([`reviewFeaturedGroups.${family}.title`, copy?.title]);
+    fields.push([`reviewFeaturedGroups.${family}.description`, copy?.description]);
+  }
+
+  for (const [name, value] of fields) {
+    const text = String(value || "");
+    for (const claim of listPageTestClaims) {
+      if (claim.pattern.test(text)) {
+        errors.push(`${name} 用「${claim.label}」宣称第一手测试，但全站测评 isRealTest 均为 false：${text}`);
+      }
     }
   }
 }

@@ -64,11 +64,14 @@ const reviewSection = {
   route: "/reviews",
   page: "reviews.html",
   eyebrow: "选型测评",
-  h1: "按真实测试记录比较建站与网络服务",
-  summary: "围绕建站云服务，公开测试条件、测试日期、价格核对时间和合作披露，帮助读者自行判断是否适合。",
-  // SEO-01：站名走 {{SITE_NAME}} 占位符，不硬编码；原「单品实测」已删除——
-  // 本栏目没有自购实测内容（isRealTest 均为 false），描述不得声称提供实测。
-  description: "{{SITE_NAME}}选型测评栏目，围绕建站云服务公开测试条件、测试日期、价格核对时间与商业合作披露，提供选型指南、横向对比与成本说明。",
+  // SEO-01：本栏目没有任何自购实测内容（isRealTest 均为 false），
+  // 因此 h1 / summary / description 一律不得出现「实测」「真实测试记录」，
+  // 也不得把 testedAt（对全站条目都是禁止字段）包装成「测试日期」对外承诺。
+  // 换掉的替代措辞是公开口径里真实存在的三件事：资料来源、适用边界、价格核对时间。
+  h1: "按公开资料比较建站与网络服务",
+  summary: "围绕建站云服务，公开资料来源、适用边界、价格核对时间和合作披露，帮助读者自行判断是否适合。",
+  // SEO-01：站名走 {{SITE_NAME}} 占位符，不硬编码；原「单品实测」与「测试日期」已删除。
+  description: "{{SITE_NAME}}选型测评栏目，围绕建站云服务公开资料来源、适用边界、价格核对时间与商业合作披露，提供选型指南、横向对比与成本说明。",
   methodRoute: "/reviews/method",
   methodPage: "reviews/method.html",
   methodTitle: "测评方法与商业合作说明",
@@ -241,7 +244,8 @@ const reviewHero = {
 };
 
 /** 三步决策，用于栏目首页说明读者路径。chips 必须指向真实存在的工具路由。 */
-const reviewStepsIntro = "先从你遇到的问题入手，再看实测数据与总成本，帮你做出更合适的选择。";
+// SEO-01：原文写「再看实测数据与总成本」——站点没有实测数据，改为公开的计费口径。
+const reviewStepsIntro = "先从你遇到的问题入手，再看公开的计费口径与总成本，帮你做出更合适的选择。";
 
 const reviewDecisionSteps = [
   {
@@ -259,8 +263,8 @@ const reviewDecisionSteps = [
   {
     step: "02",
     icon: "chart",
-    title: "实测对比",
-    description: "在统一条件下对比同类服务，重点看网络、稳定性与第二年的续费价。",
+    title: "逐项对比",
+    description: "把同类服务的官方口径并排放，重点看规格、计费方式与第二年的续费价。",
     chipsLabel: "打好建站基础，先做好这些检测",
     chips: [
       { label: "网站综合诊断", route: "/tools/site-check" },
@@ -471,7 +475,7 @@ const reviewCta = {
 
 /** 首页底部信任说明，静态文案。 */
 const reviewTrustPoints = [
-  { icon: "shield", title: "基于真实场景的测试与经验总结", description: "不夸大宣传，关注实际问题与解决思路" },
+  { icon: "shield", title: "按真实建站场景整理", description: "不夸大宣传，关注实际问题与解决思路" },
   { icon: "toolbox", title: "工具 + 测评 + 指南，一站式决策", description: "从需求到选购，路径清晰" },
   { icon: "audience", title: "面向站长、开发者与企业用户", description: "适用于各类网站与业务场景" }
 ];
