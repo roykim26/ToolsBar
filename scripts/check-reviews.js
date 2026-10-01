@@ -6,6 +6,9 @@ const {
   PRICE_FRESHNESS_DAYS,
   reviewSection,
   reservedReviewSlugs,
+  reviewUrlVendors,
+  plannedReviewSlugs,
+  reviewUrlRegistry,
   reviewScenarios,
   reviewContentTypes,
   reviewDisclosureStates,
@@ -56,6 +59,7 @@ run();
 function run() {
   checkPublishGate();
   checkReviews();
+  checkReviewUrlNaming();
   checkCompares();
   checkRelatedReviews();
   checkRankings();
@@ -220,6 +224,63 @@ function checkReviews() {
     }
 
     checkOutboundLinks(id, review, disclosure);
+  }
+}
+
+/**
+ * SEO-02：URL 命名规范 + URL 登记表。
+ *
+ * 前两条断言的是「形态」（厂商前缀、-vs- 结构），错就会拦住新增内容；
+ * 第三条比对的是「清单」，它才是防死链的关键——单看内容源，删掉一篇测评
+ * 依然是合法数据，只有和登记表比对才能发现某个已发布 URL 消失了。
+ */
+function checkReviewUrlNaming() {
+  const detailUrls = reviews.map((review) => review?.slug);
+
+  for (const slug of [...detailUrls, ...plannedReviewSlugs]) {
+    const id = String(slug || "(缺少 slug)");
+    const vendor = reviewUrlVendors.find((prefix) => String(slug || "").startsWith(`${prefix}-`));
+    if (!vendor) {
+      errors.push(`URL 命名不符合规范，slug 必须以厂商前缀开头（${reviewUrlVendors.join(" / ")}）：${id}`);
+    } else if (String(slug) === `${vendor}-`) {
+      errors.push(`URL 命名不符合规范，slug 只有厂商前缀、缺少产品段：${id}`);
+    }
+  }
+
+  for (const compare of compares) {
+    const pair = String(compare?.pair || "");
+    const sides = pair.split("-vs-");
+    if (sides.length !== 2 || sides.some((side) => !side)) {
+      errors.push(`URL 命名不符合规范，对比页 pair 必须形如 <左侧>-vs-<右侧>：${pair || "(缺少 pair)"}`);
+    }
+  }
+
+  // 规划中的 slug 一旦上线就该从规划清单里删掉，留着会让后续实现误以为可以改拼法。
+  for (const slug of plannedReviewSlugs) {
+    if (detailUrls.includes(slug)) {
+      errors.push(`已规划的 slug 已经上线，应从 plannedReviewSlugs 移除：${slug}`);
+    }
+    if (reservedReviewSlugs.includes(slug)) {
+      errors.push(`已规划的 slug 与栏目保留路径冲突：${slug}`);
+    }
+  }
+
+  const inventory = [
+    ["测评详情页", detailUrls, reviewUrlRegistry.detail],
+    ["横向对比页", compares.map((compare) => compare?.pair), reviewUrlRegistry.compare]
+  ];
+
+  for (const [label, current, registered] of inventory) {
+    for (const url of registered) {
+      if (!current.includes(url)) {
+        errors.push(`${label} URL 已消失，会造成外链死链：${url}`);
+      }
+    }
+    for (const url of current) {
+      if (!registered.includes(url)) {
+        errors.push(`${label} 新增了未登记的 URL，请同步 reviewUrlRegistry：${url}`);
+      }
+    }
   }
 }
 

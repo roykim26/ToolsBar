@@ -80,6 +80,38 @@ const reviewSection = {
 const reservedReviewSlugs = ["method", "category", "compare", "best"];
 
 /**
+ * SEO-02：测评 URL 命名规范。核心约定是「已上线的 URL 一律不变」——URL 是外链契约，
+ * 改名或删除等于制造死链，因此新增内容只能沿用既有形态。
+ *
+ * 1. 详情页 /reviews/<vendor>-<product>
+ *    前缀用厂商完整英文名，产品段用官方英文名（swas / lighthouse / ecs / cvm）。
+ *    刻意不照抄 products.js 的 vendor 与 affiliateLinks 的 key 前缀：那里的 tencent-cn 是
+ *    国内站渠道代号，照抄会写出 /reviews/tencent-cn-cvm，与既有的
+ *    /reviews/tencent-cloud-lighthouse 不成体系。
+ * 2. 对比页 /reviews/<pair>，pair 含且只含一个 -vs-，两侧用可读短标识。
+ *    现为 aliyun-swas-vs-tencent-lighthouse，两侧不强制等于详情页 slug——既有 URL 不动。
+ * 3. 分类精选与场景的锚点 slug 是单段小写连字符，两者不得撞车（由 checkScenarios 校验）。
+ * 4. 第 1、2 条的取值同时是「URL 登记表」，由 checkReviewUrlNaming 与内容源双向比对：
+ *    登记了却不存在＝URL 消失，存在却未登记＝新 URL 未登记，两种情况都要人工确认。
+ */
+const reviewUrlVendors = ["aliyun", "tencent-cloud"];
+
+/** 已规划、尚未上线的单品 slug。上线时必须逐字使用，避免同一产品出现两种拼法。 */
+const plannedReviewSlugs = ["aliyun-ecs", "tencent-cloud-cvm"];
+
+/** URL 登记表。新增或删除已发布 URL 时同步更新，让每一次 URL 变动都显式可审。 */
+const reviewUrlRegistry = {
+  detail: [
+    "aliyun-meoo-app-builder",
+    "aliyun-swas",
+    "aliyun-wanxiaozhi-site-builder",
+    "tencent-cloud-imageweb-site-builder",
+    "tencent-cloud-lighthouse"
+  ],
+  compare: ["aliyun-oss-vs-tencent-cos", "aliyun-swas-vs-tencent-lighthouse"]
+};
+
+/**
  * 首期场景：建站云服务。按读者「遇到的问题」划分，而不是按站点身份划分。
  *
  * 原按身份划分的四个场景（个人博客、企业官网、小型应用、迁移网站）不再作为首页场景轴，
@@ -440,6 +472,9 @@ module.exports = {
   reviewCta,
   reviewTrustPoints,
   reservedReviewSlugs,
+  reviewUrlVendors,
+  plannedReviewSlugs,
+  reviewUrlRegistry,
   reviewScenarios,
   reviewContentTypes,
   reviewDisclosureStates,
