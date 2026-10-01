@@ -124,7 +124,7 @@ const reviewUrlRegistry = {
     "tencent-cloud-imageweb-site-builder",
     "tencent-cloud-lighthouse"
   ],
-  guide: ["ai-site-builder-vs-self-hosted-server"],
+  guide: ["ai-site-builder-vs-self-hosted-server", "lightweight-server-or-cloud-server"],
   compare: ["aliyun-ecs-vs-tencent-cvm", "aliyun-oss-vs-tencent-cos", "aliyun-swas-vs-tencent-lighthouse"]
 };
 
