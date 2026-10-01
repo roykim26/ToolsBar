@@ -52,12 +52,16 @@ const reviewBannedWords = ["最好", "最佳", "第一", "No.1", "最便宜", "�
 const sensitiveNumberKeywords = ["佣金", "返利", "封顶", "关联周期"];
 
 // preflight.js 会逐页比对这段标准页脚，生成页面必须与之一致。
-const standardFooter = '<footer class="site-footer"><span>© {{COPYRIGHT_YEAR}} {{SITE_NAME}}</span><a href="/privacy">隐私政策</a><a href="/disclaimer">免责声明</a><a href="/editorial-policy">内容方针</a><a href="/about">关于本站</a>{{ICP_BEIAN_HTML}}{{PUBLIC_SECURITY_BEIAN_HTML}}</footer>';
+// TOOL-02：末尾三条是测评栏目导流入口，改这里必须同步 preflight.js 的同名字面量
+// 以及 scripts/generate-articles.js、scripts/repair-tool-pages.js、
+// src/services/reviewRenderer.js、scripts/templates/tool-page.html 与全部 public/*.html。
+const standardFooter = '<footer class="site-footer"><span>© {{COPYRIGHT_YEAR}} {{SITE_NAME}}</span><a href="/privacy">隐私政策</a><a href="/disclaimer">免责声明</a><a href="/editorial-policy">内容方针</a><a href="/about">关于本站</a><a href="/reviews">选型测评</a><a href="/reviews/best">分类精选</a><a href="/reviews/method">测评方法</a>{{ICP_BEIAN_HTML}}{{PUBLIC_SECURITY_BEIAN_HTML}}</footer>';
 
 run();
 
 function run() {
   checkPublishGate();
+  checkFooterReviewLinks();
   checkReviews();
   checkReviewUrlNaming();
   checkCompares();
@@ -81,6 +85,26 @@ function run() {
 
   const state = REVIEWS_PUBLISHED ? "已发布" : "未发布（骨架阶段）";
   console.log(`Review module check passed: ${reviews.length} review(s), ${compares.length} compare pair(s), ${rankings.length} ranking category(ies), ${scenarios.length} scenario(s), ${promos.length} promo(s), ${state}.`);
+}
+
+/**
+ * TOOL-02：页脚导流入口与发布开关必须一致。
+ *
+ * 页脚是全站共有的内链位，这三条链接把每个页面都指向测评栏目。
+ * 关掉 REVIEWS_PUBLISHED 却不撤链接，等于把全站页脚变成 404 入口——
+ * checkPublishGate 只管路由与产物，管不到页脚字面量，所以单独在这里兜住。
+ */
+function checkFooterReviewLinks() {
+  for (const route of [reviewSection.route, reviewSection.bestRoute, reviewSection.methodRoute]) {
+    const present = standardFooter.includes(`href="${route}"`);
+    if (present !== REVIEWS_PUBLISHED) {
+      errors.push(
+        REVIEWS_PUBLISHED
+          ? `全站页脚缺少测评导流入口：${route}`
+          : `REVIEWS_PUBLISHED 为 false，页脚不得保留测评入口，否则全站指向 404：${route}`
+      );
+    }
+  }
 }
 
 function checkPublishGate() {
