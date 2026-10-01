@@ -37,7 +37,7 @@ const { products } = require("../src/content/products");
 const { toolsSeo } = require("../src/config/toolsSeo");
 const { affiliateLinks } = require("../src/config/affiliateLinks");
 const { publicRoutes } = require("../src/config/publicRoutes");
-const { renderReviewIndex, renderReviewPage, renderComparePage, renderBestPage, renderMethodPage } = require("../src/services/reviewRenderer");
+const { renderReviewIndex, renderReviewPage, renderComparePage, renderBestPage, renderMethodPage, renderHomeReviewSection } = require("../src/services/reviewRenderer");
 
 const root = path.join(__dirname, "..");
 const publicDir = path.join(root, "public");
@@ -53,6 +53,24 @@ const PRODUCT_LIBRARY_COUNT = 513;
 
 /** ART-01 链接密度下限：每篇已发布详情页至少 3 处商业链接。 */
 const LINK_DENSITY_MIN = 3;
+
+/**
+ * 计划书 §4 checkHomeCardMix：首页精选卡片的张数与品类配比。
+ * 下限 3 张是版面要求（渲染器当前取前 3 张）；上限 4 张留给在效大促卡
+ * （renderHomeReviewSection 在 promos 命中 isPromoActive 时会额外渲染一张）。
+ */
+const HOME_CARD_MIN = 3;
+const HOME_CARD_MAX = 4;
+
+/**
+ * 计划书原文是「云服务器类 ≥50%」。本数据模型没有独立的「云服务器」标识，
+ * 最接近的现成字段是 category 的 cloud-infrastructure——其 label 为「云基础设施」，
+ * 按 src/config/reviews.js 的 reviewCategories 注释，对象存储/CDN 与云服务器合为一族。
+ * 这里沿用 category 判定，不为门禁再造一个与它平行的品类字段；代价是口径比计划书略宽，
+ * 对象存储/CDN 卡片同样计入分子。若将来要按更窄的口径卡，应先拆分品类再收紧比例。
+ */
+const HOME_CARD_CLOUD_CATEGORY = "cloud-infrastructure";
+const HOME_CARD_CLOUD_MIN_SHARE = 0.5;
 
 /** 广告法极限词禁用清单：测评页面可见文本命中即失败。 */
 const reviewBannedWords = ["最好", "最佳", "第一", "No.1", "最便宜", "最强", "顶级", "极致", "100%", "永久", "绝对", "唯一", "史上最"];
@@ -99,6 +117,7 @@ function run() {
   checkPromos();
   checkPriceFreshness();
   checkHomeReviewSection();
+  checkHomeCardMix();
   checkRouteHygiene();
   checkProductLibrary();
   checkRenderedOutput();
@@ -763,6 +782,42 @@ function checkHomeReviewSection() {
     if (links.length > 0) {
       errors.push(`REVIEWS_PUBLISHED 为 false，但首页出现了测评链接（骨架期是死链）：${links.join(", ")}`);
     }
+  }
+}
+
+/**
+ * 计划书 §4 checkHomeCardMix：首页精选卡片的张数与品类配比。
+ *
+ * 校验对象是渲染产物而不是数据源。「取前几张」是渲染器的决定（当前 slice(0, 3)），
+ * 将来改排序或改条数都应该在这里暴露，所以从 HTML 里数卡片、再回内容源反查品类；
+ * 数据源的排序函数 compareByEditorialPriority 由渲染器与门禁共用，不重复实现。
+ */
+function checkHomeCardMix() {
+  const html = renderHomeReviewSection({ reviews, compares, rankings, promos });
+  if (!html) {
+    // 未发布或没有可渲染内容时首页区块本身不渲染，发布态由 checkHomeReviewSection 管。
+    return;
+  }
+
+  const categoryByPath = new Map([
+    ...reviews.map((review) => [getReviewPath(review.slug), review.category]),
+    ...compares.map((compare) => [`${reviewSection.route}/compare/${compare.pair}`, compare.category])
+  ]);
+
+  // 卡片链接形如 /reviews/<slug>、/reviews/guide/<slug>、/reviews/compare/<pair>；
+  // 同一区块里的栏目入口（/reviews、/reviews/best）与专题入口不在表内，自然被过滤掉。
+  // 每张卡片的标题与按钮指向同一 URL，必须先按 URL 去重，否则一张卡会被数成两张。
+  const cardPaths = [...new Set([...html.matchAll(/href="(\/reviews\/[^"#]+)"/g)].map((match) => match[1]))]
+    .filter((path) => categoryByPath.has(path));
+
+  if (cardPaths.length < HOME_CARD_MIN || cardPaths.length > HOME_CARD_MAX) {
+    errors.push(`首页精选测评卡片应为 ${HOME_CARD_MIN}–${HOME_CARD_MAX} 张，实际 ${cardPaths.length} 张：${cardPaths.join(", ") || "(无)"}`);
+    return;
+  }
+
+  const cloudCards = cardPaths.filter((path) => categoryByPath.get(path) === HOME_CARD_CLOUD_CATEGORY);
+  if (cloudCards.length / cardPaths.length < HOME_CARD_CLOUD_MIN_SHARE) {
+    errors.push(`首页精选测评卡片中云基础设施类只有 ${cloudCards.length}/${cardPaths.length}，低于计划要求的 ${HOME_CARD_CLOUD_MIN_SHARE * 100}%：${cardPaths.map((path) => `${path}(${categoryByPath.get(path)})`).join(", ")}`);
   }
 }
 
