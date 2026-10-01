@@ -2572,6 +2572,17 @@ details p { font-size: 0.9375rem; }
 .tool-seo-faq { margin-top: 18px; }
 .tool-related-guides.compact { margin-top: 26px; }
 
+/* TOOL-01：工具页侧栏的选型测评推荐。卡片复用 .review-card 视觉，只压紧内边距以适配 330px 侧栏。 */
+.tool-review-picks-lead { margin: 0 0 12px; color: var(--muted); font-size: .82rem; line-height: 1.68; }
+.tool-review-picks { display: grid; gap: 10px; }
+.tool-review-picks .review-card { align-items: flex-start; gap: 12px; padding: 13px 14px; }
+.tool-review-picks .review-card:hover, .tool-review-picks .review-card:focus { border-color: #b9cdf5; background: #fff; }
+.tool-review-picks .review-card-icon { width: 34px; height: 34px; flex-basis: 34px; border-radius: 10px; font-size: .8rem; font-weight: 850; }
+.tool-review-picks .review-card-eyebrow { margin-bottom: 4px; font-size: .7rem; }
+.tool-review-pick-title { display: block; color: #17233c; font-size: .94rem; font-weight: 850; line-height: 1.5; }
+.tool-review-pick-summary { display: block; margin-top: 5px; color: #6a7689; font-size: .78rem; line-height: 1.62; }
+.tool-review-picks-all { display: inline-flex; margin-top: 12px; color: var(--brand); font-size: .82rem; font-weight: 800; }
+
 @media (max-width: 900px) {
   .article-layout-v2 { grid-template-columns: minmax(0, 760px); }
   .article-toc { position: static; }

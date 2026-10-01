@@ -13,6 +13,7 @@ process.env.APP_VERSION = "smoke-test-version";
 const { createServer } = require("../server");
 const { articles } = require("../src/content/articles");
 const { toolsSeo, toolDirectoryPages } = require("../src/config/toolsSeo");
+const { toolReviewPickRoutes } = require("../src/services/toolSeoRenderer");
 const { publicRoutes } = require("../src/config/publicRoutes");
 const server = createServer();
 const latestHomeArticleSlugs = articles
@@ -715,7 +716,11 @@ async function run() {
     const hasSeoRelatedTools = page.body.includes("tool-related-tools-grid");
     const hasNativeFaq = hasNativeFaqBlock(page.body);
     const hasSeoFaq = hasSeoFaqBlock(page.body);
+    // TOOL-01：挂点内的工具页必须有选型测评反查入口，挂点外的工具页必须没有。
+    const needsReviewPicks = toolReviewPickRoutes.includes(tool.route);
+    const hasReviewPicks = page.body.includes("tool-review-picks");
     if (
+      needsReviewPicks !== hasReviewPicks ||
       page.status !== 200 ||
       !page.body.includes("server-tool-breadcrumbs") ||
       !page.body.includes("tool-seo-module") ||

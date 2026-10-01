@@ -1,5 +1,32 @@
 const { getArticlesForTool, getCategoryById } = require("../content/articles");
 const { getCategoryBySlug, getToolByRoute, getToolBySlug } = require("../config/toolsSeo");
+const { REVIEWS_PUBLISHED, reviewCategories, reviewSection } = require("../config/reviews");
+const { reviews: reviewEntries } = require("../content/reviews");
+const { compareByEditorialPriority } = require("./reviewRenderer");
+
+/**
+ * TOOL-01：工具页 → 选型测评的反向入口挂在哪些路由。
+ *
+ * 只挂这 5 个「输入站点、输出站点问题」的诊断类工具：读者刚查出解析、证书或响应头有问题，
+ * 下一步关心的正是要不要换/新买云服务，推荐测评才成立。其它工具页（MBTI、配速、封面生成等）
+ * 与云服务选型无关，不挂，避免把无关流量硬导进测评。
+ */
+const toolReviewPickRoutes = [
+  "/tools/site-check",
+  "/tools/domain-lookup",
+  "/tools/dns-lookup",
+  "/tools/ssl-certificate",
+  "/tools/http-headers"
+];
+const toolReviewPickRouteSet = new Set(toolReviewPickRoutes);
+
+/** 推荐条数上限：与首页精选一致取 3，再多会把侧栏撑长、把工具指南挤下去。 */
+const REVIEW_PICK_LIMIT = 3;
+
+/** 反向命中不足 2 条时用其它测评补齐，保证每页至少有 2 条可选。 */
+const REVIEW_PICK_MIN = 2;
+
+const reviewCategoryLabelById = Object.fromEntries(reviewCategories.map((category) => [category.id, category.label]));
 
 function enhanceToolSeoHtml(html, route) {
   const tool = getToolByRoute(route);
@@ -27,6 +54,43 @@ function renderRelatedArticlesBlock(route, options = {}) {
   return `<section class="${className}" aria-labelledby="toolRelatedGuidesTitle"><div class="section"><div class="tool-related-guides-head"><div><p class="eyebrow">相关文章</p><h2 id="toolRelatedGuidesTitle">使用工具前可以先看这些指南</h2></div><a href="/articles">查看全部文章 →</a></div><div class="tool-related-guides-grid">${cards}</div></div></section>`;
 }
 
+/**
+ * 优先推荐「relatedTools 里引用了本工具」的测评：这类条目与该工具本来就是同一件事的两个侧面，
+ * 反向回填不算硬塞；命中不足 2 条时按编辑优先级补齐（排序口径与列表页、首页精选一致）。
+ */
+function getReviewPicks(toolRoute) {
+  const sorted = reviewEntries.slice().sort(compareByEditorialPriority);
+  const referencing = sorted.filter((review) => (review.relatedTools || []).includes(toolRoute));
+  if (referencing.length >= REVIEW_PICK_MIN) {
+    return referencing.slice(0, REVIEW_PICK_LIMIT);
+  }
+  const rest = sorted.filter((review) => !referencing.includes(review));
+  return referencing.concat(rest).slice(0, REVIEW_PICK_MIN);
+}
+
+function renderToolReviewPicks(tool) {
+  if (!REVIEWS_PUBLISHED || !toolReviewPickRouteSet.has(tool.route)) return "";
+
+  const picks = getReviewPicks(tool.route);
+  if (picks.length === 0) return "";
+
+  const cards = picks.map((review) => `<a class="review-card tool-review-pick" href="${escapeHtml(`${reviewSection.route}/${review.slug}`)}">
+          <span class="review-card-icon" aria-hidden="true">测</span>
+          <span class="review-card-body">
+            <span class="review-card-eyebrow">${escapeHtml(reviewCategoryLabelById[review.category] || "")}</span>
+            <strong class="tool-review-pick-title">${escapeHtml(review.title)}</strong>
+            <span class="tool-review-pick-summary">${escapeHtml(review.description)}</span>
+          </span>
+        </a>`).join("\n        ");
+
+  return `<section aria-labelledby="toolReviewPicksTitle">
+        <h2 id="toolReviewPicksTitle">选型测评</h2>
+        <p class="tool-review-picks-lead">查出问题、决定换或新买云服务时，接着看这些选型与成本核对。</p>
+        <div class="tool-review-picks">${cards}</div>
+        <a class="tool-review-picks-all" href="${escapeHtml(reviewSection.route)}">查看全部选型测评 →</a>
+      </section>`;
+}
+
 function insertToolBreadcrumb(html, tool) {
   if (html.includes("server-tool-breadcrumbs")) return html;
 
@@ -49,10 +113,18 @@ function insertToolSeoContent(html, tool) {
   const keywords = tool.keywords.slice(0, 6).map((keyword) => `<span>${escapeHtml(keyword)}</span>`).join("");
   const hasNativeFaq = findNativeFaqIndex(html) >= 0;
   const hasNativeRelatedTools = hasNativeRelatedToolsBlock(html);
-  const layoutClass = hasNativeRelatedTools ? "section tool-seo-layout tool-seo-layout-single" : "section tool-seo-layout";
-  const relatedToolsAside = hasNativeRelatedTools
-    ? ""
-    : `<aside class="tool-seo-side"><section aria-labelledby="toolRelatedToolsTitle"><h2 id="toolRelatedToolsTitle">相关工具</h2><div class="tool-related-tools-grid">${relatedTools}</div></section></aside>`;
+  // 侧栏按「相关工具（原生区块已有时不重复）+ 选型测评反查入口」拼装；
+  // 没有原生相关工具的页面靠侧栏保住两栏布局，两者都为空时才退回单栏。
+  const asideSections = [];
+  if (!hasNativeRelatedTools) {
+    asideSections.push(`<section aria-labelledby="toolRelatedToolsTitle"><h2 id="toolRelatedToolsTitle">相关工具</h2><div class="tool-related-tools-grid">${relatedTools}</div></section>`);
+  }
+  const reviewPicks = renderToolReviewPicks(tool);
+  if (reviewPicks) {
+    asideSections.push(reviewPicks);
+  }
+  const relatedToolsAside = asideSections.length ? `<aside class="tool-seo-side">${asideSections.join("")}</aside>` : "";
+  const layoutClass = relatedToolsAside ? "section tool-seo-layout" : "section tool-seo-layout tool-seo-layout-single";
 
   const pilotBlock = renderPilotContent(tool);
   const featureBlock = tool.features.length ? `<h3>功能特点</h3><ul class="tool-feature-list">${tool.features.map((feature) => `<li>${escapeHtml(feature)}</li>`).join("")}</ul>` : "";
@@ -193,4 +265,4 @@ function escapeHtml(value) {
     .replaceAll("'", "&#39;");
 }
 
-module.exports = { enhanceToolSeoHtml, renderRelatedArticlesBlock };
+module.exports = { enhanceToolSeoHtml, renderRelatedArticlesBlock, toolReviewPickRoutes };

@@ -934,4 +934,4 @@ function escapeHtml(value) {
     .replaceAll("'", "&#39;");
 }
 
-module.exports = { renderReviewIndex, renderReviewPage, renderComparePage, renderBestPage, renderHomeReviewSection, renderMethodPage };
+module.exports = { renderReviewIndex, renderReviewPage, renderComparePage, renderBestPage, renderHomeReviewSection, renderMethodPage, compareByEditorialPriority };
