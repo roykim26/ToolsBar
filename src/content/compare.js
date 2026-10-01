@@ -18,6 +18,8 @@
  *   updatedAt       必填，更新时间 YYYY-MM-DD
  *   testedAt        测试日期 YYYY-MM-DD，取值规则同上
  *   priceCheckedAt  含商业链接时必填，价格核对日期 YYYY-MM-DD
+ *   homePriority    选填，列表页与首页精选的编辑排序权重，取值见 homePriorityValues；
+ *                   越小越靠前，缺省按 defaultHomePriority 处理（云服务器=1 / 对象存储·CDN=2 / AI 建站=3）
  *   vendors         必填，恰好两个 { key, name }，顺序即对比表列顺序
  *   rows            必填，对比表行 { dimension, values: [左, 右], audiences: [人群 id], note }
  *                   其中必须存在包含「续费价」的维度——续费价是本栏目认定的核心决策字段
@@ -46,6 +48,7 @@ const compares = [
     publishedAt: "2026-09-29",
     updatedAt: "2026-09-29",
     priceCheckedAt: "2026-09-29",
+    homePriority: 1,
     vendors: [
       { key: "aliyun", name: "阿里云轻量应用服务器" },
       { key: "tencent-cn", name: "腾讯云轻量应用服务器" }
@@ -174,6 +177,7 @@ const compares = [
     publishedAt: "2026-09-29",
     updatedAt: "2026-09-29",
     priceCheckedAt: "2026-09-29",
+    homePriority: 2,
     vendors: [
       { key: "aliyun", name: "阿里云 OSS 资源包" },
       { key: "tencent-cn", name: "腾讯云 COS 资源包" }

@@ -13,6 +13,8 @@
  *   summary         必填，30 秒结论，须既能说清结论也要说清适用范围
  *   contentType     必填，取值见 reviewContentTypes
  *   scenarios       必填，至少一个，填用户意图 id，取值见 reviewScenarios
+ *   homePriority    选填，列表页与首页精选的编辑排序权重，取值见 homePriorityValues；
+ *                   越小越靠前，缺省按 defaultHomePriority 处理（云服务器=1 / 对象存储·CDN=2 / AI 建站=3）
  *   intentTag       选填，细分标识（a–e），用于域名解析结果页的推荐匹配与列表分栏
  *   isRealTest      必填布尔值（门禁强制），true 为自购实例实测（P0），false 为基于公开资料整理（P1），
  *                   驱动详情页与列表页的分级标识及两套来源声明文案
@@ -50,6 +52,7 @@ const reviews = [
     summary: "腾讯云轻量应用服务器按套餐打包售卖，产品页把入门档写得很具体：2 核 2GB、40GB SSD、3Mbps 带宽、200GB/月流量，45 元/月、459 元/年（年付按产品页标注的折扣计价）。它适合想一次性买齐计算、存储与流量、并能接受套餐制限制的个人项目与轻量站点；需要自定义私有网络、按量计费或弹性升降配时，应改用云服务器 CVM。续费没有公开的固定价目表，下单前务必在续费页核对真实金额。",
     contentType: "selection-guide",
     scenarios: ["config-check", "migration"],
+    homePriority: 1,
     isRealTest: false,
     author: "实用工具吧编辑部",
     publishedAt: "2026-09-29",
@@ -165,6 +168,7 @@ const reviews = [
     summary: "万小智按年订阅版本，产品页给出四个档位：体验版 180 元/年起、轻量版 360 元/年起、标准版 980 元/年起、高级版 1980 元/年起；订阅之外还有按次购买的灵感值资源包，1 灵感值 = 0.01 元。它生成的是包含前端代码、后端服务与数据库的完整网站项目，并集成域名管理，可自动完成自定义域名绑定、DNS 解析和免费 HTTPS 证书的配置与续期。适合想用对话把网站做出来、又不希望被模板锁死的个人与小微企业站点；在中国内地节点部署时，站点需先完成备案。",
     contentType: "selection-guide",
     scenarios: ["config-check", "geo-decision"],
+    homePriority: 3,
     isRealTest: false,
     author: "实用工具吧编辑部",
     publishedAt: "2026-09-30",
@@ -278,6 +282,7 @@ const reviews = [
     summary: "秒悟的定位是 AI 应用创作平台：除网站外，还能生成 H5 与小程序并一键部署，适合先把想法变成可访问的应用、后续再扩展形态的场景。它采用订阅套餐加积分的计费方式，各套餐的价格与积分额度随活动变化，我们未取得可复核的固定金额，因此本文不给具体价目，只说明该在官方定价页核对哪几项。如果只需要一个静态官网，它的能力面偏宽、成本结构也更复杂；如果站点之外确实还需要移动端入口，它比只能生成网站的工具更贴合。",
     contentType: "selection-guide",
     scenarios: ["config-check"],
+    homePriority: 3,
     isRealTest: false,
     author: "实用工具吧编辑部",
     publishedAt: "2026-09-30",
@@ -378,6 +383,7 @@ const reviews = [
     summary: "云官网AI建站把建站工具与运行环境打包交付：可以选模板安装，也可以用 AI 对话生成网站，生成后支持可视化编辑与 AI 对话修改；站点运行在腾讯云独立云服务器上，内容可用微信端维护。官方页面标注 AI 建站套餐含 300 万 Token 额度、500 个页面与各 10000 条产品/文章容量，服务器规格 2 核 2G 3M 起、可单独升配，可绑定 5 个域名。适合希望一次配齐「站点 + 服务器」、又不想自己搭环境的个人与企业站点；纯静态页面可以考虑更轻的静态托管方案。",
     contentType: "selection-guide",
     scenarios: ["config-check", "migration"],
+    homePriority: 3,
     isRealTest: false,
     author: "实用工具吧编辑部",
     publishedAt: "2026-09-30",
@@ -491,6 +497,7 @@ const reviews = [
     summary: "阿里云轻量应用服务器按套餐打包售卖，新用户活动期入门档低至 68 元/年（2 核 2G、200M 峰值带宽、不限流量），常规包年入门版（1 核 1G、1M 固定带宽）约 597.60 元/年。它的优势是带宽口径宽松、活动期与配套产品线完整；适合想一次性买齐计算、存储与带宽、并能接受套餐制限制的个人项目与轻量站点。需要自定义私有网络、按量计费或弹性升降配时，应改用云服务器 ECS。续费没有公开的固定价目表，下单前务必在续费页核对真实金额。",
     contentType: "selection-guide",
     scenarios: ["config-check", "migration"],
+    homePriority: 1,
     isRealTest: false,
     author: "实用工具吧编辑部",
     publishedAt: "2026-10-01",

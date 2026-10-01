@@ -3297,6 +3297,11 @@ details p { font-size: 0.9375rem; }
 .review-best-reason { margin: 0; color: #4f5f73; font-size: .86rem; line-height: 1.72; }
 .review-best-price { margin: 7px 0 0; color: #8591a2; font-size: .78rem; line-height: 1.62; }
 .review-best-item .review-outbound-link { flex: 0 0 auto; }
+/* 「按场景推荐」区块：场景之间用分隔线区隔，条目复用 .review-best-items 的卡片样式。 */
+.review-scenario-groups { display: grid; gap: 26px; }
+.review-scenario-group + .review-scenario-group { padding-top: 24px; border-top: 1px solid #eef2f8; }
+.review-scenario-group-title { margin: 0; color: #17233c; font-size: 1.04rem; line-height: 1.45; }
+.review-scenario-group-desc { margin: 7px 0 0; color: #6a7689; font-size: .86rem; line-height: 1.75; }
 
 /* 首页选型测评区。未发布时整区渲染为空，这里的规则只在已发布且有内容时生效。 */
 .home-reviews { background: #fff; border-top: 1px solid var(--line); }

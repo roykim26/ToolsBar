@@ -15,7 +15,8 @@ const {
   reviewScenarios,
   reviewContentTypes,
   reviewDisclosureStates,
-  reviewDecisionSteps
+  reviewDecisionSteps,
+  defaultHomePriority
 } = require("../config/reviews");
 
 const { toolsSeo } = require("../config/toolsSeo");
@@ -34,14 +35,31 @@ const SITE_NAV = [
   { href: reviewSection.route, label: reviewSection.navLabel }
 ];
 
+/**
+ * 列表页与首页精选的编辑排序（决策 1）：homePriority 升序 → updatedAt 倒序。
+ * homePriority 缺省按 defaultHomePriority 处理，因此未回填的旧条目也能继续渲染。
+ * 排序只服务阅读顺序，不参与结论；返佣比例等合作金额一律不进入排序键。
+ */
+function compareByEditorialPriority(left, right) {
+  const leftPriority = Number.isInteger(left?.homePriority) ? left.homePriority : defaultHomePriority;
+  const rightPriority = Number.isInteger(right?.homePriority) ? right.homePriority : defaultHomePriority;
+  if (leftPriority !== rightPriority) {
+    return leftPriority - rightPriority;
+  }
+  return right.updatedAt.localeCompare(left.updatedAt);
+}
+
 function renderReviewIndex(reviews, compares = [], rankings = []) {
-  const sorted = reviews.slice().sort((left, right) => right.updatedAt.localeCompare(left.updatedAt));
-  const sortedCompares = compares.slice().sort((left, right) => right.updatedAt.localeCompare(left.updatedAt));
-  const latest = sortedCompares[0] && (!sorted[0] || sortedCompares[0].updatedAt > sorted[0].updatedAt) ? sortedCompares[0] : sorted[0];
+  const sorted = reviews.slice().sort(compareByEditorialPriority);
+  const sortedCompares = compares.slice().sort(compareByEditorialPriority);
+  // 「最后更新」与底部 CTA 仍按真实更新日期取最新一篇，不受编辑优先级影响。
+  const newestReview = reviews.slice().sort((left, right) => right.updatedAt.localeCompare(left.updatedAt))[0];
+  const newestCompare = compares.slice().sort((left, right) => right.updatedAt.localeCompare(left.updatedAt))[0];
+  const latest = newestCompare && (!newestReview || newestCompare.updatedAt > newestReview.updatedAt) ? newestCompare : newestReview;
   const lastUpdated = latest ? formatDate(latest.updatedAt) : "";
   // 底部主行动入口：指向精选区最新一篇详情页；没有内容时回退分类精选页。
   // 不能再用 #review-featured 同页锚点——目标区块就在按钮正上方，点击后画面不会变化。
-  const ctaHref = sorted[0] ? `${reviewSection.route}/${sorted[0].slug}` : reviewSection.bestRoute;
+  const ctaHref = newestReview ? `${reviewSection.route}/${newestReview.slug}` : reviewSection.bestRoute;
   const scenarioCards = reviewScenarios.map((scenario) => `<article class="review-scenario-card${scenario.highlight ? " is-highlight" : ""}">
       <span class="review-scenario-icon" aria-hidden="true">${renderIcon(scenario.icon)}</span>
       <div class="review-scenario-body">
@@ -550,9 +568,51 @@ function renderComparePage(compare) {
   });
 }
 
-// 分类排行页：每类只列 3 款，评选维度显式公开。条目按编辑给定的顺序渲染，不做任何自动排序。
-function renderBestPage(rankings = []) {
+/**
+ * 「按场景推荐」区块（决策 2 方案 B）。
+ *
+ * 与 ranking 区块的区别：场景回答「这件事该往哪个方向选」，只给方向与价格口径，
+ * 因此条目不渲染 01/02 序号——带序号会被读成排行，而场景内的顺序不构成排名。
+ * 条目仍按编辑给定顺序渲染，不做任何自动排序。
+ */
+function renderScenarioSection(scenarios = []) {
+  if (!scenarios.length) {
+    return "";
+  }
+  const groups = scenarios.map((scenario) => {
+    const items = (scenario.items || []).map((item) => `<li class="review-best-item">
+        <div class="review-best-item-body">
+          <h3>${escapeHtml(productNameByKey.get(item.productKey) || item.productKey)}</h3>
+          <p class="review-best-reason">${escapeHtml(item.reason)}</p>
+          <p class="review-best-price">${escapeHtml(item.priceNote)}</p>
+        </div>
+        <a class="review-outbound-link" href="/go/${escapeHtml(item.linkKey)}" rel="sponsored noopener" target="_blank" data-event="review_ranking_click">${escapeHtml(reviewBestCopy.itemLinkCaption)}</a>
+      </li>`).join("");
+    return `<section id="${escapeHtml(scenario.slug)}" class="review-scenario-group">
+        <h3 class="review-scenario-group-title">${escapeHtml(scenario.label)}</h3>
+        <p class="review-scenario-group-desc">${escapeHtml(scenario.description)}</p>
+        <ul class="review-best-items">${items}</ul>
+        <p class="review-price-note">价格与条款核对时间：${escapeHtml(scenario.priceCheckedAt || "")}。${escapeHtml(reviewBestCopy.priceNote)}</p>
+      </section>`;
+  }).join("\n");
+
+  return `<section class="review-block review-best-block" aria-labelledby="reviewBestScenarioTitle">
+      <div class="review-block-head">
+        <span class="review-block-icon" aria-hidden="true">${renderIcon("target")}</span>
+        <div><h2 id="reviewBestScenarioTitle">${escapeHtml(reviewBestCopy.scenarioTitle)}</h2><p class="review-block-sub">${escapeHtml(reviewBestCopy.scenarioSub)}</p></div>
+      </div>
+      <div class="review-block-body">
+        <div class="review-scenario-groups">${groups}</div>
+      </div>
+    </section>
+    `;
+}
+
+// 分类精选页：先「按场景推荐」再「分类精选」（2026-10-01 决策 2 方案 B，两套信息架构并存）。
+// 每类只列 2–3 款、评选维度显式公开；条目一律按编辑给定顺序渲染，不做任何自动排序。
+function renderBestPage(rankings = [], scenarios = []) {
   const disclosure = reviewDisclosureStates.affiliate;
+  const scenarioSection = renderScenarioSection(scenarios);
   const blocks = rankings.map((ranking) => {
     const items = ranking.items || [];
     const criteria = (ranking.criteria || []).map((item) => `<li>${escapeHtml(item)}</li>`).join("");
@@ -582,11 +642,12 @@ function renderBestPage(rankings = []) {
         </div>
       </section>`;
   }).join("\n");
-  const body = blocks || `<p class="review-empty">${escapeHtml(reviewBestCopy.emptyNote)}</p>`;
+  // 只有分类精选为空且场景推荐也为空时才提示「准备中」，否则会误伤只补了场景的中间状态。
+  const body = scenarioSection + (blocks || (scenarioSection ? "" : `<p class="review-empty">${escapeHtml(reviewBestCopy.emptyNote)}</p>`));
 
   return renderShell({
-    title: `${reviewBestCopy.eyebrow} - ${reviewSection.navLabel} | {{SITE_NAME}}`,
-    description: "按入门轻量服务器、对象存储、SSL 证书等分类各精选 3 款云服务，公开评选维度、价格核对时间与商业合作披露。",
+    title: `${reviewBestCopy.eyebrow}：${reviewBestCopy.titleLead}${reviewBestCopy.titleAccent} - ${reviewSection.navLabel} | {{SITE_NAME}}`,
+    description: "先按场景给出选购方向，再按入门轻量服务器、对象存储等分类各精选 2–3 款云服务，公开评选维度、价格核对时间与商业合作披露。",
     canonical: `{{SITE_ORIGIN}}${reviewSection.bestRoute}`,
     bodyClass: "review-best-page",
     structuredData: {
@@ -638,9 +699,9 @@ function renderHomeReviewSection({ reviews = [], compares = [], rankings = [], p
   }
 
   const cards = [
-    ...reviews.map((review) => ({ updatedAt: review.updatedAt, html: renderReviewCard(review) })),
-    ...compares.map((compare) => ({ updatedAt: compare.updatedAt, html: renderCompareCard(compare) }))
-  ].sort((left, right) => right.updatedAt.localeCompare(left.updatedAt)).slice(0, 3).map((item) => item.html).join("\n");
+    ...reviews.map((review) => ({ homePriority: review.homePriority, updatedAt: review.updatedAt, html: renderReviewCard(review) })),
+    ...compares.map((compare) => ({ homePriority: compare.homePriority, updatedAt: compare.updatedAt, html: renderCompareCard(compare) }))
+  ].sort(compareByEditorialPriority).slice(0, 3).map((item) => item.html).join("\n");
 
   const promo = promos.find((item) => isPromoActive(item));
   const promoHtml = promo ? `<article class="review-card home-review-promo">

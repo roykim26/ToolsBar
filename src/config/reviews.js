@@ -288,16 +288,33 @@ const reviewCompareCopy = {
 };
 
 /**
+ * 列表页与首页精选的编辑排序权重（方案决策 1，2026-10-01 落地）。
+ *
+ * 排序口径固定为「homePriority 升序 → updatedAt 倒序」：数值越小越靠前。
+ * 品类档位：云服务器 = 1，对象存储/CDN = 2，AI 建站 = 3。
+ * 未标注 homePriority 的条目按 defaultHomePriority（2）处理，旧条目不回填也能继续渲染。
+ *
+ * 刻意不以返佣比例或任何合作金额参与排序——佣金不影响结论（见 reviewDisclosureStates）。
+ */
+const homePriorityValues = [1, 2, 3];
+const defaultHomePriority = 2;
+
+/**
  * 分类排行页固定文案。
  *
  * 排行页的「客观感」风险最高：Top 3 天然带比较暗示，而我们的证据可能只是资料整理级。
  * 因此口径固定为「本类精选 N 款 + 显式公开评选维度」，禁用词清单里的「第一 / 最佳 / 最强」不得出现。
+ *
+ * 2026-10-01 起本页同时承载两块内容（决策 2 方案 B）：先「按场景推荐」，再「分类精选」，
+ * 因此 eyebrow / h1 / title 都要覆盖两类，不能再只写「分类精选」。
  */
 const reviewBestCopy = {
-  eyebrow: "分类精选",
-  titleLead: "按分类看",
-  titleAccent: "本类精选的云服务",
-  summary: "每个分类列 2–3 款，并公开我们据以取舍的维度。入选是编辑判断，不是自动排序，也不代表同类里没有更合适的产品。",
+  eyebrow: "云服务器推荐",
+  titleLead: "按场景选，",
+  titleAccent: "再看本类精选",
+  summary: "先用场景定位方向，再看每个分类里精选的 2–3 款，并公开我们据以取舍的维度。入选是编辑判断，不是自动排序，也不代表同类里没有更合适的产品。",
+  scenarioTitle: "按场景推荐",
+  scenarioSub: "先说清你要做的事，再给方向；每个场景列 2–3 款，价格口径与核对时间公开。",
   listTitle: "本类精选",
   criteriaTitle: "本类评选维度",
   criteriaSub: "以下维度全部公开，取舍依据可以逐条核对。",
@@ -380,6 +397,8 @@ module.exports = {
   reviewCompareCopy,
   reviewBestCopy,
   reviewHomeCopy,
+  homePriorityValues,
+  defaultHomePriority,
   reviewGrades,
   getReviewGrade,
   getReviewConditionPanels,

@@ -5,6 +5,7 @@ const { REVIEWS_PUBLISHED, reviewSection } = require("../src/config/reviews");
 const { reviews } = require("../src/content/reviews");
 const { compares } = require("../src/content/compare");
 const { rankings } = require("../src/content/rankings");
+const { scenarios } = require("../src/content/scenarios");
 const { promos } = require("../src/content/promos");
 const { renderReviewIndex, renderReviewPage, renderComparePage, renderBestPage, renderHomeReviewSection, renderMethodPage } = require("../src/services/reviewRenderer");
 
@@ -16,7 +17,7 @@ const homePath = path.join(publicDir, "index.html");
 const pages = [
   { name: reviewSection.page, html: renderReviewIndex(reviews, compares, rankings) },
   { name: reviewSection.methodPage, html: renderMethodPage() },
-  { name: reviewSection.bestPage, html: renderBestPage(rankings) },
+  { name: reviewSection.bestPage, html: renderBestPage(rankings, scenarios) },
   ...reviews.map((review) => ({ name: `reviews/${review.slug}.html`, html: renderReviewPage(review) })),
   ...compares.map((compare) => ({ name: `reviews/compare/${compare.pair}.html`, html: renderComparePage(compare) }))
 ].map((page) => ({ ...page, html: cleanGeneratedHtml(page.html) }));

@@ -9,6 +9,7 @@ const {
   reviewScenarios,
   reviewContentTypes,
   reviewDisclosureStates,
+  homePriorityValues,
   allowedOutboundHosts,
   getToday,
   getDateAgeInDays,
@@ -17,6 +18,7 @@ const {
 const { reviews } = require("../src/content/reviews");
 const { compares } = require("../src/content/compare");
 const { rankings } = require("../src/content/rankings");
+const { scenarios } = require("../src/content/scenarios");
 const { promos } = require("../src/content/promos");
 const { products } = require("../src/content/products");
 const { toolsSeo } = require("../src/config/toolsSeo");
@@ -52,6 +54,7 @@ function run() {
   checkReviews();
   checkCompares();
   checkRankings();
+  checkScenarios();
   checkPromos();
   checkPriceFreshness();
   checkHomeReviewSection();
@@ -68,7 +71,7 @@ function run() {
   }
 
   const state = REVIEWS_PUBLISHED ? "已发布" : "未发布（骨架阶段）";
-  console.log(`Review module check passed: ${reviews.length} review(s), ${compares.length} compare pair(s), ${rankings.length} ranking category(ies), ${promos.length} promo(s), ${state}.`);
+  console.log(`Review module check passed: ${reviews.length} review(s), ${compares.length} compare pair(s), ${rankings.length} ranking category(ies), ${scenarios.length} scenario(s), ${promos.length} promo(s), ${state}.`);
 }
 
 function checkPublishGate() {
@@ -181,6 +184,8 @@ function checkReviews() {
       }
     }
 
+    checkHomePriority(id, review);
+
     for (const field of ["suitableFor", "notSuitableFor", "testConditions", "alternatives"]) {
       if (!Array.isArray(review?.[field]) || review[field].length === 0) {
         errors.push(`${id} 缺少必填列表：${field}`);
@@ -260,6 +265,8 @@ function checkCompares() {
       && compare.testedAt > compare.publishedAt) {
       errors.push(`对比页 ${id} 的 testedAt 晚于 publishedAt。`);
     }
+
+    checkHomePriority(id, compare);
 
     const disclosure = reviewDisclosureStates[compare?.disclosure];
     if (!disclosure) {
@@ -405,6 +412,87 @@ function checkRankings() {
       }
       checkAffiliateLink(`排行分类 ${id} 的条目 ${itemId}`, item.linkKey);
     }
+  }
+}
+
+// 场景推荐契约（决策 2 方案 B）：回答「这件事往哪个方向选」，因此不设 criteria——
+// 场景的价值在匹配度而非打分，写评选维度会变成没有依据的排序。
+// 其余校验与排行分类一致：条目数量、产品命中、推广入口。
+function checkScenarios() {
+  const slugs = new Set(rankings.map((ranking) => ranking?.slug));
+  const productKeys = new Set(products.map((product) => product.key));
+
+  if (scenarios.length < 4) {
+    errors.push(`场景推荐至少需要 4 个场景，实际为 ${scenarios.length}——场景太少会退化成分类精选的复述。`);
+  }
+
+  for (const scenario of scenarios) {
+    const id = scenario?.slug || "(缺少 slug)";
+
+    if (!slugPattern.test(String(scenario?.slug || ""))) {
+      errors.push(`场景 slug 非法：${id}`);
+    }
+    if (reservedReviewSlugs.includes(scenario?.slug)) {
+      errors.push(`场景 slug 占用了栏目保留路径：${id}`);
+    }
+    // 场景与排行分类在同一页各自生成锚点，slug 撞车会让链接指向错误的区块。
+    if (slugs.has(scenario?.slug)) {
+      errors.push(`场景 slug 与排行分类或其他场景重复：${id}`);
+    }
+    slugs.add(scenario?.slug);
+
+    for (const field of ["label", "description", "updatedAt", "priceCheckedAt"]) {
+      if (!scenario?.[field]) {
+        errors.push(`场景 ${id} 缺少必填字段：${field}`);
+      }
+    }
+    for (const field of ["updatedAt", "priceCheckedAt"]) {
+      const value = scenario?.[field];
+      if (value && !datePattern.test(String(value))) {
+        errors.push(`场景 ${id} 的 ${field} 必须是 YYYY-MM-DD：${value}`);
+      }
+    }
+
+    const items = scenario?.items;
+    if (!Array.isArray(items) || items.length < 2 || items.length > 3) {
+      errors.push(`场景 ${id} 的 items 必须为 2–3 条，实际为 ${Array.isArray(items) ? items.length : "(非数组)"}。`);
+      continue;
+    }
+
+    const usedKeys = new Set();
+    for (const item of items) {
+      const itemId = item?.productKey || "(缺少 productKey)";
+      if (!item?.reason || !item?.priceNote) {
+        errors.push(`场景 ${id} 的条目 ${itemId} 缺少 reason 或 priceNote。`);
+      }
+      if (!productKeys.has(item?.productKey)) {
+        errors.push(`场景 ${id} 的 productKey 不在产品库中：${itemId}`);
+      }
+      if (usedKeys.has(item?.productKey)) {
+        errors.push(`场景 ${id} 的 productKey 重复：${itemId}`);
+      }
+      usedKeys.add(item?.productKey);
+
+      if (!item?.linkKey) {
+        errors.push(`场景 ${id} 的条目 ${itemId} 缺少 linkKey（条目必须给出可核对的推广入口）。`);
+        continue;
+      }
+      checkAffiliateLink(`场景 ${id} 的条目 ${itemId}`, item.linkKey);
+    }
+  }
+}
+
+/**
+ * 编辑排序权重（决策 1）：选填，取值必须命中 homePriorityValues，缺省按 defaultHomePriority 处理。
+ * 只校验取值合法性——排序只服务阅读顺序，不得由返佣比例等合作金额推导。
+ */
+function checkHomePriority(label, entry) {
+  const value = entry?.homePriority;
+  if (value === undefined) {
+    return;
+  }
+  if (!homePriorityValues.includes(value)) {
+    errors.push(`${label} 的 homePriority 非法（须为 ${homePriorityValues.join(" / ")}）：${value}`);
   }
 }
 
@@ -617,7 +705,7 @@ function checkRenderedOutput() {
   const pages = [
     { name: reviewSection.page, html: indexHtml },
     { name: reviewSection.methodPage, html: renderMethodPage() },
-    { name: reviewSection.bestPage, html: renderBestPage(rankings) },
+    { name: reviewSection.bestPage, html: renderBestPage(rankings, scenarios) },
     ...reviews.map((review) => ({ name: `reviews/${review.slug}.html`, html: renderReviewPage(review) })),
     ...compares.map((compare) => ({ name: `reviews/compare/${compare.pair}.html`, html: renderComparePage(compare) }))
   ];
