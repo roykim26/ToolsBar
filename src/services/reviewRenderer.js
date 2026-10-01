@@ -16,7 +16,8 @@ const {
   reviewContentTypes,
   reviewDisclosureStates,
   reviewDecisionSteps,
-  defaultHomePriority
+  defaultHomePriority,
+  getReviewPath
 } = require("../config/reviews");
 
 const { toolsSeo } = require("../config/toolsSeo");
@@ -36,7 +37,7 @@ const seoToolCatalog = Object.fromEntries(toolsSeo.map((tool) => [
  * 两者都是详情页 URL 的最后一段，因此同一个数组可以混放两类条目。
  */
 const relatedEntryByKey = new Map([
-  ...reviewEntries.map((review) => [review.slug, { route: `/reviews/${review.slug}`, title: review.title }]),
+  ...reviewEntries.map((review) => [review.slug, { route: getReviewPath(review.slug), title: review.title }]),
   ...compareEntries.map((compare) => [compare.pair, { route: `/reviews/compare/${compare.pair}`, title: compare.title }])
 ]);
 
@@ -80,7 +81,7 @@ function renderReviewIndex(reviews, compares = [], rankings = []) {
   const lastUpdated = latest ? formatDate(latest.updatedAt) : "";
   // 底部主行动入口：指向精选区最新一篇详情页；没有内容时回退分类精选页。
   // 不能再用 #review-featured 同页锚点——目标区块就在按钮正上方，点击后画面不会变化。
-  const ctaHref = newestReview ? `${reviewSection.route}/${newestReview.slug}` : reviewSection.bestRoute;
+  const ctaHref = newestReview ? getReviewPath(newestReview.slug) : reviewSection.bestRoute;
   const scenarioCards = reviewScenarios.map((scenario) => `<article class="review-scenario-card${scenario.highlight ? " is-highlight" : ""}">
       <span class="review-scenario-icon" aria-hidden="true">${renderIcon(scenario.icon)}</span>
       <div class="review-scenario-body">
@@ -113,7 +114,7 @@ function renderReviewIndex(reviews, compares = [], rankings = []) {
     : `<p class="review-empty">首期建站云服务测评尚在准备中。在完成合作资源核对、统一测试环境和证据归档之前，本栏目不会发布任何没有实测依据的结论。</p>`;
   const compareCards = sortedCompares.map(renderCompareCard).join("\n");
   const itemList = [
-    ...sorted.map((review) => ({ url: `${reviewSection.route}/${review.slug}`, name: review.title })),
+    ...sorted.map((review) => ({ url: getReviewPath(review.slug), name: review.title })),
     ...sortedCompares.map((compare) => ({ url: `${reviewSection.route}/compare/${compare.pair}`, name: compare.title }))
   ].map((item, index) => ({
     "@type": "ListItem",
@@ -328,7 +329,7 @@ function renderReviewPage(review) {
         </div>
       </section>`).join("\n");
   const faqs = (review.faqs || []).map((item, index) => `<details${index === 0 ? " open" : ""}><summary>${escapeHtml(item.question)}</summary><p>${escapeHtml(item.answer)}</p></details>`).join("");
-  const reviewUrl = `{{SITE_ORIGIN}}${reviewSection.route}/${review.slug}`;
+  const reviewUrl = `{{SITE_ORIGIN}}${getReviewPath(review.slug)}`;
 
   return renderShell({
     title: `${review.title} - ${reviewSection.navLabel} | {{SITE_NAME}}`,
@@ -862,7 +863,7 @@ function renderReviewCard(review) {
   const contentType = reviewContentTypes[review.contentType];
   const disclosure = reviewDisclosureStates[review.disclosure];
   const grade = getReviewGrade(review.isRealTest);
-  const href = `${escapeHtml(reviewSection.route)}/${escapeHtml(review.slug)}`;
+  const href = escapeHtml(getReviewPath(review.slug));
   const title = escapeHtml(review.title);
   return `<article class="review-card">
     <span class="review-card-icon" aria-hidden="true">${renderIcon("checklist")}</span>

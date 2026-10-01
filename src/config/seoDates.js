@@ -4,7 +4,7 @@ const { compares } = require("../content/compare");
 const { rankings } = require("../content/rankings");
 const { getHomeUpdatedAt } = require("../content/changelog");
 const { toolsSeo } = require("./toolsSeo");
-const { reviewSection } = require("./reviews");
+const { reviewSection, getReviewPath } = require("./reviews");
 
 const CURRENT_CONTENT_DATE = "2026-08-28";
 const BASE_CONTENT_DATE = "2026-08-14";
@@ -46,7 +46,7 @@ const TOOL_DATES = new Map(
 // 测评模块日期：详情页与对比页各取自己的 updatedAt，不能落到 BASE_CONTENT_DATE，
 // 否则 sitemap 会把整批测评页的 lastmod 写成一个早于内容存在的日期。
 const REVIEW_DETAIL_DATES = new Map([
-  ...reviews.map((review) => [`${reviewSection.route}/${review.slug}`, review.updatedAt]),
+  ...reviews.map((review) => [getReviewPath(review.slug), review.updatedAt]),
   ...compares.map((compare) => [`${reviewSection.route}/compare/${compare.pair}`, compare.updatedAt])
 ]);
 

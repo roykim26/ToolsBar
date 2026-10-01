@@ -9,6 +9,9 @@ const {
   reviewUrlVendors,
   plannedReviewSlugs,
   reviewUrlRegistry,
+  getReviewUrlFamily,
+  getReviewPath,
+  getReviewPageFile,
   reviewScenarios,
   reviewContentTypes,
   reviewDisclosureStates,
@@ -259,7 +262,14 @@ function checkReviews() {
  * 依然是合法数据，只有和登记表比对才能发现某个已发布 URL 消失了。
  */
 function checkReviewUrlNaming() {
-  const detailUrls = reviews.map((review) => review?.slug);
+  // 家族由 slug 形态判定（见 getReviewUrlFamily）：带厂商前缀的是单品详情页，
+  // 其余是跨厂商选型指南。两族的形态要求相反，必须分开校验，不能一把梭。
+  const detailUrls = reviews
+    .filter((review) => getReviewUrlFamily(review?.slug) === "detail")
+    .map((review) => review.slug);
+  const guideUrls = reviews
+    .filter((review) => getReviewUrlFamily(review?.slug) === "guide")
+    .map((review) => review.slug);
 
   for (const slug of [...detailUrls, ...plannedReviewSlugs]) {
     const id = String(slug || "(缺少 slug)");
@@ -289,8 +299,17 @@ function checkReviewUrlNaming() {
     }
   }
 
+  // 指南族的形态要求就是「不带厂商前缀」——这正是它被判定为 guide 的依据，
+  // 因此这里不需要再断言形态，只需保证它与登记表一致（双向比对见下方 inventory）。
+  for (const slug of guideUrls) {
+    if (reservedReviewSlugs.includes(slug)) {
+      errors.push(`跨厂商选型指南 slug 与栏目保留路径冲突：${slug}`);
+    }
+  }
+
   const inventory = [
     ["测评详情页", detailUrls, reviewUrlRegistry.detail],
+    ["跨厂商选型指南", guideUrls, reviewUrlRegistry.guide],
     ["横向对比页", compares.map((compare) => compare?.pair), reviewUrlRegistry.compare]
   ];
 
@@ -862,7 +881,7 @@ function checkProductLibrary() {
 function checkRenderedOutput() {
   const indexHtml = renderReviewIndex(reviews, compares, rankings);
   const detailPages = [
-    ...reviews.map((review) => ({ name: `reviews/${review.slug}.html`, html: renderReviewPage(review), relatedReviews: review.relatedReviews })),
+    ...reviews.map((review) => ({ name: getReviewPageFile(review.slug), html: renderReviewPage(review), relatedReviews: review.relatedReviews })),
     ...compares.map((compare) => ({ name: `reviews/compare/${compare.pair}.html`, html: renderComparePage(compare), relatedReviews: compare.relatedReviews }))
   ];
   const pages = [
@@ -884,6 +903,16 @@ function checkRenderedOutput() {
     const href = `href="${reviewSection.route}/compare/${compare.pair}"`;
     if (!indexHtml.includes(href)) {
       errors.push(`对比页 ${compare.pair} 没有从栏目首页获得内链入口（缺少 ${href}）。`);
+    }
+  }
+
+  // 跨厂商选型指南（/reviews/guide/<slug>）同样不得成为孤岛：
+  // 它挂在精选测评区，与详情页共用卡片渲染，这里断言入口确实渲染出来了。
+  for (const review of reviews) {
+    if (getReviewUrlFamily(review.slug) !== "guide") continue;
+    const href = `href="${getReviewPath(review.slug)}"`;
+    if (!indexHtml.includes(href)) {
+      errors.push(`选型指南 ${review.slug} 没有从栏目首页获得内链入口（缺少 ${href}）。`);
     }
   }
 

@@ -1,6 +1,6 @@
 const { getArticlesForTool, getCategoryById } = require("../content/articles");
 const { getCategoryBySlug, getToolByRoute, getToolBySlug } = require("../config/toolsSeo");
-const { REVIEWS_PUBLISHED, reviewCategories, reviewSection } = require("../config/reviews");
+const { REVIEWS_PUBLISHED, reviewCategories, reviewSection, getReviewPath } = require("../config/reviews");
 const { reviews: reviewEntries } = require("../content/reviews");
 const { compareByEditorialPriority } = require("./reviewRenderer");
 
@@ -74,7 +74,7 @@ function renderToolReviewPicks(tool) {
   const picks = getReviewPicks(tool.route);
   if (picks.length === 0) return "";
 
-  const cards = picks.map((review) => `<a class="review-card tool-review-pick" href="${escapeHtml(`${reviewSection.route}/${review.slug}`)}">
+  const cards = picks.map((review) => `<a class="review-card tool-review-pick" href="${escapeHtml(getReviewPath(review.slug))}">
           <span class="review-card-icon" aria-hidden="true">测</span>
           <span class="review-card-body">
             <span class="review-card-eyebrow">${escapeHtml(reviewCategoryLabelById[review.category] || "")}</span>

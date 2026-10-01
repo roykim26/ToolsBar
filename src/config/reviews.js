@@ -77,7 +77,7 @@ const reviewSection = {
 };
 
 /** 栏目页面路由占用的 slug，测评内容不得使用。 */
-const reservedReviewSlugs = ["method", "category", "compare", "best"];
+const reservedReviewSlugs = ["method", "category", "compare", "guide", "best"];
 
 /**
  * SEO-02：测评 URL 命名规范。核心约定是「已上线的 URL 一律不变」——URL 是外链契约，
@@ -91,8 +91,11 @@ const reservedReviewSlugs = ["method", "category", "compare", "best"];
  * 2. 对比页 /reviews/<pair>，pair 含且只含一个 -vs-，两侧用可读短标识。
  *    现为 aliyun-swas-vs-tencent-lighthouse，两侧不强制等于详情页 slug——既有 URL 不动。
  * 3. 分类精选与场景的锚点 slug 是单段小写连字符，两者不得撞车（由 checkScenarios 校验）。
- * 4. 第 1、2 条的取值同时是「URL 登记表」，由 checkReviewUrlNaming 与内容源双向比对：
+ * 4. 第 1、2、5 条的取值同时是「URL 登记表」，由 checkReviewUrlNaming 与内容源双向比对：
  *    登记了却不存在＝URL 消失，存在却未登记＝新 URL 未登记，两种情况都要人工确认。
+ * 5. 跨厂商选型指南 /reviews/guide/<slug>。这类内容同时讨论多家厂商（例如「AI 建站 vs
+ *    自建服务器」），挂任何单一厂商前缀都是虚假归属，因此单独成族、不带厂商前缀。
+ *    家族由 slug 形态判定：带厂商前缀的走详情页，其余一律走指南族且必须已登记。
  */
 const reviewUrlVendors = ["aliyun", "tencent-cloud"];
 
@@ -108,8 +111,33 @@ const reviewUrlRegistry = {
     "tencent-cloud-imageweb-site-builder",
     "tencent-cloud-lighthouse"
   ],
+  guide: ["ai-site-builder-vs-self-hosted-server"],
   compare: ["aliyun-ecs-vs-tencent-cvm", "aliyun-oss-vs-tencent-cos", "aliyun-swas-vs-tencent-lighthouse"]
 };
+
+/**
+ * 详情内容的 URL 家族：带厂商前缀的是单品/单厂商详情页，其余是跨厂商选型指南。
+ * 路由表、生成器与门禁共用这三个函数，避免同一套规则在多处各写一遍而漂移。
+ */
+function getReviewUrlFamily(slug) {
+  const value = String(slug || "");
+  return reviewUrlVendors.some((prefix) => value.startsWith(`${prefix}-`)) ? "detail" : "guide";
+}
+
+function getReviewPath(slug) {
+  const value = String(slug || "");
+  return getReviewUrlFamily(value) === "guide"
+    ? `${reviewSection.route}/guide/${value}`
+    : `${reviewSection.route}/${value}`;
+}
+
+/** 生成的静态文件路径，与 getReviewPath 必须一致，否则路由会指向不存在的文件。 */
+function getReviewPageFile(slug) {
+  const value = String(slug || "");
+  return getReviewUrlFamily(value) === "guide"
+    ? `reviews/guide/${value}.html`
+    : `reviews/${value}.html`;
+}
 
 /**
  * 首期场景：建站云服务。按读者「遇到的问题」划分，而不是按站点身份划分。
@@ -439,7 +467,7 @@ function getReviewRoutes() {
   routes.set(reviewSection.methodRoute, reviewSection.methodPage);
   routes.set(reviewSection.bestRoute, reviewSection.bestPage);
   for (const review of reviews) {
-    routes.set(`${reviewSection.route}/${review.slug}`, `reviews/${review.slug}.html`);
+    routes.set(getReviewPath(review.slug), getReviewPageFile(review.slug));
   }
   for (const compare of compares) {
     routes.set(`${reviewSection.route}/compare/${compare.pair}`, `reviews/compare/${compare.pair}.html`);
@@ -475,6 +503,9 @@ module.exports = {
   reviewUrlVendors,
   plannedReviewSlugs,
   reviewUrlRegistry,
+  getReviewUrlFamily,
+  getReviewPath,
+  getReviewPageFile,
   reviewScenarios,
   reviewContentTypes,
   reviewDisclosureStates,
