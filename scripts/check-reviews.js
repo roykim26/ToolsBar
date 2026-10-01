@@ -807,6 +807,13 @@ function checkRenderedOutput() {
     errors.push(`排行页没有从栏目首页获得内链入口（缺少 href="${reviewSection.bestRoute}"）。`);
   }
 
+  // REV-04：方法页入口必须出现在栏目首页 Hero 区。合规提示里的「了解详情」也算一个入口，
+  // 但那条链接读起来像广告披露说明，所以这里断言的是 Hero 区内独立的 .review-hero-method 入口。
+  const heroHtml = indexHtml.slice(indexHtml.indexOf('class="review-hero"'), indexHtml.indexOf('class="review-scenarios"'));
+  if (!heroHtml.includes(`class="review-hero-method"`) || !heroHtml.includes(`href="${reviewSection.methodRoute}"`)) {
+    errors.push(`栏目首页 Hero 区没有方法页入口（缺少指向 ${reviewSection.methodRoute} 的 .review-hero-method 链接）。`);
+  }
+
   for (const page of pages) {
     if (!page.html.includes(standardFooter)) {
       errors.push(`${page.name} 未包含 preflight 要求的统一页脚。`);

@@ -148,6 +148,7 @@ function renderReviewIndex(reviews, compares = [], rankings = []) {
             </div>
             <h1><span class="review-hero-lead">${escapeHtml(reviewHero.titleLead)}</span><span class="review-hero-accent">${escapeHtml(reviewHero.titleAccent)}</span></h1>
             <p class="review-hero-summary">${escapeHtml(reviewHero.summary)}</p>
+            <p class="review-hero-method"><a href="${escapeHtml(reviewSection.methodRoute)}">${escapeHtml(reviewHero.methodEntryLabel)} →</a></p>
             <p class="review-hero-note">${escapeHtml(reviewHero.note)}</p>
           </div>
         </section>
