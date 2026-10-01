@@ -91,6 +91,12 @@ const affiliateLinks = {
     lastCheckedAt: "2026-10-01",
     note: "云服务器CVM；产品库同名条目 tencent-cn_cvm。此前一直记为「腾讯云侧未申请」，2026-10-01 由用户提供产品级推广链接，实测 HTTP 200、无二次跳转，CPS 落地页内解析到的目标为 cloud.tencent.com/product/cvm 且 cps_key 参数保留完整"
   },
+  "tencent-cn_cdn": {
+    url: "https://cloud.tencent.com/act/cps/redirect?redirect=37568&cps_key=d9f58dd80ce97b538864779dbc22ef47",
+    status: "active",
+    lastCheckedAt: "2026-10-01",
+    note: "内容分发网络CDN；2026-10-01 由用户提供产品级推广链接，实测 HTTP 200、无二次跳转，浏览器实测 CPS 落地页解析到 cloud.tencent.com/product/cdn 且 cps_key 参数保留完整"
+  },
   "tencent-cn_cos": {
     url: "https://cloud.tencent.com/act/cps/redirect?redirect=1020&cps_key=d9f58dd80ce97b538864779dbc22ef47&from=console",
     status: "active",

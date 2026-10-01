@@ -114,11 +114,13 @@ const plannedReviewSlugs = [];
 /** URL 登记表。新增或删除已发布 URL 时同步更新，让每一次 URL 变动都显式可审。 */
 const reviewUrlRegistry = {
   detail: [
+    "aliyun-cdn",
     "aliyun-ecs",
     "aliyun-meoo-app-builder",
     "aliyun-oss",
     "aliyun-swas",
     "aliyun-wanxiaozhi-site-builder",
+    "tencent-cloud-cdn",
     "tencent-cloud-cos",
     "tencent-cloud-cvm",
     "tencent-cloud-imageweb-site-builder",
