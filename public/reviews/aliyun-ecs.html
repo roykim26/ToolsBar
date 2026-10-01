@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="google-adsense-account" content="ca-pub-9280880914358196" />
+    <title>阿里云云服务器 ECS 选型指南：计费方式怎么挑、续费价怎么看 - 选型测评 | {{SITE_NAME}}</title>
+    <meta name="description" content="整理阿里云云服务器 ECS 的计费方式（包年包月、按量付费与抢占式实例）与节省计划、预留实例券的抵扣关系，入门规格族经济型 e 的云盘与网络限制，升降配规则、公网带宽计费口径、快照与自定义镜像的计费方式，以及退款与到期释放规则，并给出适用与不适用人群。" />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="{{SITE_ORIGIN}}/reviews/aliyun-ecs" />
+    <link rel="stylesheet" href="/assets/styles.css?v=20260720articles1" />
+    <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Article","headline":"阿里云云服务器 ECS 选型指南：计费方式怎么挑、续费价怎么看","description":"整理阿里云云服务器 ECS 的计费方式（包年包月、按量付费与抢占式实例）与节省计划、预留实例券的抵扣关系，入门规格族经济型 e 的云盘与网络限制，升降配规则、公网带宽计费口径、快照与自定义镜像的计费方式，以及退款与到期释放规则，并给出适用与不适用人群。","datePublished":"2026-10-01","dateModified":"2026-10-01","inLanguage":"zh-CN","mainEntityOfPage":"{{SITE_ORIGIN}}/reviews/aliyun-ecs","author":{"@type":"Organization","name":"实用工具吧编辑部"},"publisher":{"@type":"Organization","name":"{{SITE_NAME}}"},"reviewGrade":{"@type":"DefinedTerm","name":"基于公开资料整理","description":"本文基于官方文档与公开资料整理，未做自购实测，不宣称实测结论。"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"{{SITE_ORIGIN}}/"},{"@type":"ListItem","position":2,"name":"选型测评","item":"{{SITE_ORIGIN}}/reviews"},{"@type":"ListItem","position":3,"name":"阿里云云服务器 ECS 选型指南：计费方式怎么挑、续费价怎么看","item":"{{SITE_ORIGIN}}/reviews/aliyun-ecs"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"这篇指南是实测吗？","acceptedAnswer":{"@type":"Answer","text":"不是。本文基于阿里云官方产品页、计费文档与帮助文档整理，没有购买实例做自购实测，也不给出缺乏依据的性能排名。上方证据表的每一行都标注了「官方宣称」来源，价格与条款的核对时间为 2026-10-01。"}},{"@type":"Question","name":"为什么不写具体价格？","acceptedAnswer":{"@type":"Answer","text":"ECS 的正式价格由官方价格计算器按地域、规格与购买时长实时计算，不存在可以长期复述的固定标价。与其给出可能已经失效的数字，不如说明该核对哪几项，具体以官方购买页为准。"}},{"@type":"Question","name":"续费价怎么提前知道？","acceptedAnswer":{"@type":"Answer","text":"官方提供 DescribeRenewalPrice 接口用于预先查询续费价，也可以在控制台的续费页查看。官方未见「续费沿用原价」或固定续费折扣的公开承诺，因此第二年支出建议在下单前逐次核对。"}}]}]</script>
+  </head>
+  <body class="review-detail-page">
+    <header class="site-header"><div class="header-inner"><a class="brand" href="/" aria-label="{{SITE_NAME}} 首页"><span class="brand-mark">{{SITE_BRAND_MARK}}</span><span class="brand-name">{{SITE_NAME}}</span></a><nav class="primary-nav" aria-label="主导航"><a href="/">首页</a><a href="/articles">文章指南</a><a class="active" href="/reviews">选型测评</a></nav><div class="header-actions"><details class="nav-menu"><summary>全部工具</summary><div class="menu-panel" aria-label="工具分类菜单"></div></details><a class="about-link" href="/about">关于本站</a></div></div></header>
+
+      <nav class="site-breadcrumbs" aria-label="面包屑"><ol class="section"><li><a href="/">首页</a></li><li class="has-separator"><a href="/reviews">选型测评</a></li><li class="has-separator"><span aria-current="page">阿里云云服务器 ECS 选型指南：计费方式怎么挑、续费价怎么看</span></li></ol></nav>
+      <main>
+        <article class="review-detail">
+          <header class="review-detail-header">
+            <div class="section review-detail-header-inner">
+              <div class="review-detail-headline">
+                <p class="review-detail-eyebrow">配置核对 · 选型指南</p>
+                <h1>阿里云云服务器 ECS 选型指南：<span class="review-detail-title-accent">计费方式怎么挑、续费价怎么看</span></h1>
+                <p class="review-detail-lead">选 ECS 的起点是计费方式：长期在线的业务看包年包月，跑完就删的任务看按量付费或抢占式实例，另有节省计划与预留实例券用于抵扣按量账单。入门档经济型 e 实例起步 2 vCPU，仅支持 ESSD Entry、ESSD 与 ESSD AutoPL 云盘，并且只能在专有网络 VPC 下使用。正式价格由官方价格计算器按地域、规格与购买时长实时算出，没有可长期复述的固定标价；续费可用官方 DescribeRenewalPrice 接口预先查询，但未见公开的固定续费折扣承诺，第二年支出要在续费页逐次核对。快照按容量与时长计费、不属于免费项，适合需要自定义运行环境与网络拓扑的项目。</p>
+              </div>
+              <aside class="review-detail-notice">
+                <span class="review-detail-notice-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M12 11.2v5.4"/><path d="M12 7.9h.01"/></svg></span>
+                <div class="review-detail-notice-body">
+                  <strong>含推广链接</strong>
+                  <p>广告：本文包含推广链接，我们可能因此获得佣金。结论不受佣金影响。</p>
+                  <a href="/reviews/method">查看测试方法与商业合作说明 →</a>
+                </div>
+              </aside>
+              <div class="review-detail-byline">
+                <span class="review-detail-avatar" aria-hidden="true">实</span>
+                <div class="review-detail-author"><strong>实用工具吧编辑部</strong><small>编辑与测试团队</small></div>
+                <span class="review-grade is-curated review-detail-grade">基于公开资料整理</span>
+                <dl class="review-detail-dates"><div><dt>发布于</dt><dd><time datetime="2026-10-01">2026 年 10 月 1 日</time></dd></div><div><dt>最后更新</dt><dd><time datetime="2026-10-01">2026 年 10 月 1 日</time></dd></div><div><dt>价格核对</dt><dd><time datetime="2026-10-01">2026 年 10 月 1 日</time></dd></div></dl>
+              </div>
+            </div>
+          </header>
+          <div class="section review-layout">
+            <div class="review-body">
+              <section id="reviewKeyPoints" class="review-block review-key-points">
+                <div class="review-block-head">
+                  <span class="review-block-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.2 3.4 5.6 13.6h5.2l-.8 7 7.6-10.2h-5.2z"/></svg></span>
+                  <div><h2>30 秒结论</h2><p class="review-block-sub">先看结论，再看详细分析。</p></div>
+                </div>
+                <div class="review-block-body"><p>选 ECS 的起点是计费方式：长期在线的业务看包年包月，跑完就删的任务看按量付费或抢占式实例，另有节省计划与预留实例券用于抵扣按量账单。入门档经济型 e 实例起步 2 vCPU，仅支持 ESSD Entry、ESSD 与 ESSD AutoPL 云盘，并且只能在专有网络 VPC 下使用。正式价格由官方价格计算器按地域、规格与购买时长实时算出，没有可长期复述的固定标价；续费可用官方 DescribeRenewalPrice 接口预先查询，但未见公开的固定续费折扣承诺，第二年支出要在续费页逐次核对。快照按容量与时长计费、不属于免费项，适合需要自定义运行环境与网络拓扑的项目。</p><div class="review-inline-cta"><a class="review-outbound-link" href="/go/aliyun_ecs" rel="sponsored noopener" target="_blank">查看阿里云 ECS 价格</a></div></div>
+              </section>
+              <section id="reviewAudience" class="review-block">
+                <div class="review-block-head">
+                  <span class="review-block-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9.4" cy="9" r="3.1"/><path d="M3.6 19.4c0-3.1 2.6-4.8 5.8-4.8s5.8 1.7 5.8 4.8"/><path d="M16.2 6.4a2.9 2.9 0 0 1 0 5.6"/><path d="M17.6 14.9c1.8.5 3 1.8 3 4.5"/></svg></span>
+                  <div><h2>适用与不适用</h2><p class="review-block-sub">先确认是否适合你的情况，再决定是否继续了解。</p></div>
+                </div>
+                <div class="review-block-body">
+                  <div class="review-audience-columns">
+                    <div class="review-audience-card is-suitable"><h3>适合谁</h3><ul class="review-check-list"><li>需要自定义专有网络 VPC、安全组与操作系统镜像的项目。</li><li>长期在线、访问量相对可预期，希望用包年包月锁定成本的业务。</li><li>有弹性需求，希望用按量付费或抢占式实例处理临时算力的场景。</li><li>要把云数据库、对象存储与负载均衡组进同一个私有网络的系统。</li><li>接受变更规格需要重启实例、并按业务节奏调整配置的团队。</li></ul></div>
+                    <div class="review-audience-card"><h3>可能不适合谁</h3><ul class="review-check-list"><li>只跑单机建站、能接受套餐制限制的人：轻量应用服务器套餐内已含带宽与流量，通常更省事。</li><li>要求预算长期完全可预测、不接受用量波动的项目：按量与抢占式实例的价格随资源供需变化。</li><li>只发布静态页面、用不到服务器操作系统与运行环境的站点。</li><li>无法接受变更规格需要重启、或不愿意为快照等备份资源单独计费的场景。</li></ul></div>
+                  </div>
+                  <div class="review-scenario-list"><h3>按场景建议</h3><ul><li><strong>配置核对</strong><span>给现有配置做一次体检</span></li><li><strong>迁移换机</strong><span>换服务商或升级配置</span></li></ul></div>
+                  <div class="review-inline-cta"><a class="review-outbound-link" href="/go/aliyun_ecs" rel="sponsored noopener" target="_blank">查看阿里云 ECS 价格</a></div>
+                </div>
+              </section>
+              <section id="reviewEcsBilling" class="review-block">
+        <div class="review-block-head">
+          <span class="review-block-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.6 19.4h14.8"/><rect x="6.6" y="11" width="2.8" height="6.4" rx="1"/><rect x="11" y="7.4" width="2.8" height="10" rx="1"/><rect x="15.4" y="13" width="2.8" height="4.4" rx="1"/></svg></span>
+          <div><h2>计费方式：先定怎么付</h2></div>
+        </div>
+        <div class="review-block-body">
+          <p>ECS 官方给出三种计费方式：包年包月、按量付费与抢占式实例。包年包月适合长期在线的业务，按量付费适合跑完就删或访问量不可预期的场景；抢占式实例的价格随资源供需波动，成本低于按量付费，但只适用于计算资源、且可能被系统回收。</p>
+<p>除单台计费方式之外，还有节省计划与预留实例券两种抵扣工具，用于抵扣按量账单，折扣随购买时长、预付比例与规格变化。也就是说「怎么付」不只是选包年还是按量，还包括要不要用抵扣工具。</p>
+          <ul class="review-check-list"><li>长期在线的业务优先评估包年包月；有峰谷差异的任务再考虑按量与抢占式实例。</li><li>抵扣工具的适用范围与折扣口径以官方计费文档为准，不要按单台实例价推算总成本。</li></ul>
+        </div>
+      </section>
+<section id="reviewEcsSpec" class="review-block">
+        <div class="review-block-head">
+          <span class="review-block-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6 3.8 7.8 12 12l8.2-4.2z"/><path d="m5.4 12.2-1.6.8L12 17.2l8.2-4.2-1.6-.8"/></svg></span>
+          <div><h2>入门档规格与云盘限制</h2></div>
+        </div>
+        <div class="review-block-body">
+          <p>入门规格族经济型 e 起步 2 vCPU，云盘只支持 ESSD Entry、ESSD 与 ESSD AutoPL 三种，并且只能在专有网络 VPC 下使用。这些限制决定了它更适合通用建站与轻量业务，而不是需要多种云盘组合或经典网络的场景。</p>
+<p>正式价格由官方价格计算器按地域、规格与购买时长实时算出，页面上看到的数字只是参考。选规格的顺序应该是先确定 vCPU、内存与云盘类型，再让计算器给出金额。</p>
+          <ul class="review-check-list"><li>先确认目标规格族支持的云盘类型与网络形态，再比较价格，否则容易选到不满足条件的档位。</li><li>把系统盘与数据盘的容量一起纳入预算，云盘容量本身也是计费项。</li></ul>
+        </div>
+      </section>
+<section id="reviewEcsChange" class="review-block">
+        <div class="review-block-head">
+          <span class="review-block-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.8" y="8.6" width="16.4" height="10.2" rx="2.4"/><path d="M9 8.6V7a1.6 1.6 0 0 1 1.6-1.6h2.8A1.6 1.6 0 0 1 15 7v1.6"/><path d="M3.8 13h16.4"/></svg></span>
+          <div><h2>升降配、网络与备份</h2></div>
+        </div>
+        <div class="review-block-body">
+          <p>包年包月与按量付费实例都支持升配与降配，变更规格需要重启实例才会生效，可调整的规格范围与降配配额以变配页为准。配置买高之后的补救空间取决于这条规则，按可预期的峰值选规格更稳妥。</p>
+<p>网络方面可以自定义专有网络、子网与安全组，并申请弹性公网 IP；公网带宽既可按固定带宽计费，也可按使用流量计费。备份方面，快照按容量与时长计费、不属于免费项，创建与复制自定义镜像所产生的快照与流量同样计费。</p>
+          <ul class="review-check-list"><li>按固定带宽适合流量平稳的站点，按流量适合峰谷明显或长期低访问量的项目，两种口径的成本曲线差别很大。</li><li>做备份方案时把快照容量算进成本，镜像本身免费并不代表它占用的底层存储免费。</li></ul>
+        </div>
+      </section>
+<section id="reviewEcsExit" class="review-block">
+        <div class="review-block-head">
+          <span class="review-block-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.4" y="3.6" width="13.2" height="16.8" rx="2.6"/><path d="M8.6 8.2h6.8"/><path d="M9.4 12.4h.01M12 12.4h.01M14.6 12.4h.01M9.4 16h.01M12 16h.01M14.6 16h.01"/></svg></span>
+          <div><h2>退款、到期释放与退出成本</h2></div>
+        </div>
+        <div class="review-block-body">
+          <p>包年包月实例支持退订，其中五天无理由全额退订为每个产品每个自然年限 1 台。实例到期后会停机并保留 15 天，之后释放，数据不会自动长期留存。</p>
+<p>退出成本主要来自数据搬迁与重新部署：换厂商时技术栈不变，但要重新配置运行环境、迁移数据并确认停机窗口。提前把重要数据落到对象存储等独立服务上，可以降低被释放策略卡住的风险。</p>
+          <ul class="review-check-list"><li>重要数据不要只留在实例的系统盘上，到期释放前先做异地或跨服务备份。</li><li>续费价要在续费页或 DescribeRenewalPrice 逐次核对，官方未见固定续费折扣的公开承诺。</li></ul>
+        </div>
+      </section>
+              <section id="reviewConditions" class="review-block">
+                <div class="review-block-head">
+                  <span class="review-block-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6 4.2 7.6v8.8L12 20.4l7.8-4V7.6z"/><path d="m4.2 7.6 7.8 4 7.8-4"/><path d="M12 11.6v8.8"/></svg></span>
+                  <div><h2>测试条件与限制</h2><p class="review-block-sub">以下为测试方法与评估范围说明，不涉及未经核实的结论。</p></div>
+                </div>
+                <div class="review-block-body">
+                  <div class="review-condition-panels"><details class="review-condition-panel" open><summary><span class="review-condition-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6 4.2 7.6v8.8L12 20.4l7.8-4V7.6z"/><path d="m4.2 7.6 7.8 4 7.8-4"/><path d="M12 11.6v8.8"/></svg></span><strong>测试场景</strong></summary><p>典型的个人博客、企业官网与小型应用场景。</p></details><details class="review-condition-panel" open><summary><span class="review-condition-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.6 19.4h14.8"/><rect x="6.6" y="11" width="2.8" height="6.4" rx="1"/><rect x="11" y="7.4" width="2.8" height="10" rx="1"/><rect x="15.4" y="13" width="2.8" height="4.4" rx="1"/></svg></span><strong>对比维度</strong></summary><p>部署难度、稳定性、网络条件、支持能力、首年成本、续费成本、迁移与退出成本。</p></details><details class="review-condition-panel" open><summary><span class="review-condition-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.2 3.6H7.6a1.8 1.8 0 0 0-1.8 1.8v13.2a1.8 1.8 0 0 0 1.8 1.8h8.8a1.8 1.8 0 0 0 1.8-1.8V7.6z"/><path d="M14.2 3.6v4h4"/><path d="M9.2 12.6h5.6M9.2 16.2h5.6"/></svg></span><strong>测试方式</strong></summary><p>基于官方文档与公开资料的对比分析，不宣称实测，也不给出缺乏依据的性能排名。</p></details><details class="review-condition-panel" open><summary><span class="review-condition-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6 5.4 6.2v5.1c0 4 2.7 7.6 6.6 9.1 3.9-1.5 6.6-5.1 6.6-9.1V6.2z"/><path d="m9.2 11.8 1.9 1.9 3.7-3.9"/></svg></span><strong>限制说明</strong></summary><p>具体数据以页面记录的测试条件为准，实际体验可能因配置与使用场景而异。</p></details></div>
+                  <ul class="review-check-list"><li>本文基于阿里云官方产品页、计费文档与帮助文档整理，未购买实例做自购实测，证据分级为「基于公开资料整理」。</li><li>文中规格与限制以经济型 e 等入门规格族的官方说明为准；正式价格由官方价格计算器按地域、规格与购买时长实时计算。</li><li>续费价、降配配额与退款规则可能调整，请以控制台与官方文档的当前说明为准。</li><li>价格与条款核对时间为 2026-10-01，之后可能变动，请以服务商页面为准。</li></ul>
+                  <div class="review-table-scroll"><table class="review-evidence-table"><caption>测试数据（区分本站测得与官方宣称）</caption><thead><tr><th scope="col">维度</th><th scope="col">结果</th><th scope="col">来源</th><th scope="col">说明</th></tr></thead><tbody><tr>
+      <th scope="row">计费方式</th>
+      <td>包年包月、按量付费与抢占式实例三种</td>
+      <td>官方宣称</td>
+      <td>另有节省计划与预留实例券用于抵扣按量账单</td>
+    </tr><tr>
+      <th scope="row">入门规格族</th>
+      <td>经济型 e 实例起步 2 vCPU，仅支持 ESSD Entry、ESSD 与 ESSD AutoPL 云盘</td>
+      <td>官方宣称</td>
+      <td>仅限于专有网络 VPC 下使用</td>
+    </tr><tr>
+      <th scope="row">规格与价格</th>
+      <td>正式价格由官方价格计算器按地域、规格与购买时长实时计算</td>
+      <td>官方宣称</td>
+      <td>因此本文不列固定标价</td>
+    </tr><tr>
+      <th scope="row">续费查询</th>
+      <td>官方提供 DescribeRenewalPrice 接口用于预先查询续费价</td>
+      <td>官方宣称</td>
+      <td>未见公开的固定续费折扣承诺</td>
+    </tr><tr>
+      <th scope="row">升降配</th>
+      <td>包年包月与按量付费均支持升配与降配，变更规格需重启实例</td>
+      <td>官方宣称</td>
+      <td>降配另有配额限制，可调整范围以变配页为准</td>
+    </tr><tr>
+      <th scope="row">公网带宽</th>
+      <td>可自定义专有网络与弹性公网 IP，带宽支持按固定带宽或按使用流量计费</td>
+      <td>官方宣称</td>
+      <td>两种计费方式的成本曲线差异较大</td>
+    </tr><tr>
+      <th scope="row">快照与镜像</th>
+      <td>快照按容量与时长计费，不属于免费项；创建与复制自定义镜像产生的快照及流量同样计费</td>
+      <td>官方宣称</td>
+      <td>做备份方案时需把快照容量算进成本</td>
+    </tr><tr>
+      <th scope="row">退款与释放</th>
+      <td>五天无理由全额退订为每个产品每个自然年限 1 台；实例到期停机保留 15 天后释放</td>
+      <td>官方宣称</td>
+      <td>重要数据不要只留在实例系统盘上</td>
+    </tr></tbody></table></div>
+                  <p class="review-price-note">价格与条款核对时间：2026-10-01。价格可能随时变动，请以服务商页面为准。</p>
+                </div>
+              </section>
+              <section id="reviewAlternatives" class="review-block">
+                <div class="review-block-head">
+                  <span class="review-block-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6 3.8 7.8 12 12l8.2-4.2z"/><path d="m5.4 12.2-1.6.8L12 17.2l8.2-4.2-1.6-.8"/></svg></span>
+                  <div><h2>替代方案</h2><p class="review-block-sub">如果上面的条件不符合，可以先了解这些方向。</p></div>
+                </div>
+                <div class="review-block-body"><ul class="review-check-list"><li>阿里云轻量应用服务器：单机建站、能用套餐制满足需求时更省事，套餐内已含带宽与流量。</li><li>腾讯云云服务器 CVM：同样是云服务器形态，官方价格总览写明了购买与续费的时长折扣，续费口径更透明。</li><li>对象存储 OSS 加静态托管：纯静态页面可以只买存储与流量包，不必开服务器。</li></ul><div class="review-inline-cta"><a class="review-outbound-link" href="/go/aliyun_ecs" rel="sponsored noopener" target="_blank">查看阿里云 ECS 价格</a></div></div>
+              </section>
+              <section id="reviewFaq" class="review-block review-faq">
+                <div class="review-block-head">
+                  <span class="review-block-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M12 11.2v5.4"/><path d="M12 7.9h.01"/></svg></span>
+                  <div><h2>常见问题</h2><p class="review-block-sub">关于这篇测评的来源、时效与结论边界。</p></div>
+                </div>
+                <div class="review-block-body"><div class="review-faq-list"><details open><summary>这篇指南是实测吗？</summary><p>不是。本文基于阿里云官方产品页、计费文档与帮助文档整理，没有购买实例做自购实测，也不给出缺乏依据的性能排名。上方证据表的每一行都标注了「官方宣称」来源，价格与条款的核对时间为 2026-10-01。</p></details><details><summary>为什么不写具体价格？</summary><p>ECS 的正式价格由官方价格计算器按地域、规格与购买时长实时计算，不存在可以长期复述的固定标价。与其给出可能已经失效的数字，不如说明该核对哪几项，具体以官方购买页为准。</p></details><details><summary>续费价怎么提前知道？</summary><p>官方提供 DescribeRenewalPrice 接口用于预先查询续费价，也可以在控制台的续费页查看。官方未见「续费沿用原价」或固定续费折扣的公开承诺，因此第二年支出建议在下单前逐次核对。</p></details></div></div>
+              </section>
+              <section class="review-tail-note" aria-label="内容来源说明">
+                <p><strong>基于公开资料整理</strong>本文基于官方文档与公开资料整理，未做自购实测，不宣称实测结论。</p>
+                <p>通过本文链接购买，我们可能获得佣金。佣金不会影响结论，你的购买价格不变。返佣规则以各厂商官方后台最新规则为准。</p>
+              </section>
+              <!-- AD_SLOT:review-end-01 -->
+            </div>
+            <aside class="review-sidebar">
+              <nav class="review-side-card review-toc" aria-label="文章目录">
+                <p class="review-side-title"><span class="review-side-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.2 6.6h10.4M9.2 12h10.4M9.2 17.4h10.4"/><circle cx="4.9" cy="6.6" r="1.1"/><circle cx="4.9" cy="12" r="1.1"/><circle cx="4.9" cy="17.4" r="1.1"/></svg></span>本文目录</p>
+                <ol><li class="is-active"><span class="review-toc-num" aria-hidden="true">1</span><a href="#reviewKeyPoints">30 秒结论</a></li><li><span class="review-toc-num" aria-hidden="true">2</span><a href="#reviewAudience">适用与不适用</a></li><li><span class="review-toc-num" aria-hidden="true">3</span><a href="#reviewEcsBilling">计费方式：先定怎么付</a></li><li><span class="review-toc-num" aria-hidden="true">4</span><a href="#reviewEcsSpec">入门档规格与云盘限制</a></li><li><span class="review-toc-num" aria-hidden="true">5</span><a href="#reviewEcsChange">升降配、网络与备份</a></li><li><span class="review-toc-num" aria-hidden="true">6</span><a href="#reviewEcsExit">退款、到期释放与退出成本</a></li><li><span class="review-toc-num" aria-hidden="true">7</span><a href="#reviewConditions">测试条件与限制</a></li><li><span class="review-toc-num" aria-hidden="true">8</span><a href="#reviewAlternatives">替代方案</a></li><li><span class="review-toc-num" aria-hidden="true">9</span><a href="#reviewFaq">常见问题</a></li></ol>
+              </nav>
+              <section class="review-side-card">
+                <p class="review-side-title"><span class="review-side-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7.6"/><circle cx="12" cy="12" r="3.2"/><path d="M12 2.4v2.6M12 19v2.6M2.4 12h2.6M19 12h2.6"/></svg></span>适合场景</p>
+                <p class="review-side-sub">快速了解哪种场景更适合你的需求。</p>
+                <ul class="review-side-scenarios"><li><span class="review-side-scenario-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.6 19.4h14.8"/><rect x="6.6" y="11" width="2.8" height="6.4" rx="1"/><rect x="11" y="7.4" width="2.8" height="10" rx="1"/><rect x="15.4" y="13" width="2.8" height="4.4" rx="1"/></svg></span><div><strong>配置核对</strong><small>给现有配置做一次体检</small></div></li><li><span class="review-side-scenario-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 15.6a4.2 4.2 0 0 1 .5-8.3 5.4 5.4 0 0 1 10.3 1 3.7 3.7 0 0 1-.6 7.3"/><path d="M12 20.4v-8.2"/><path d="m9.2 15 2.8-2.8 2.8 2.8"/></svg></span><div><strong>迁移换机</strong><small>换服务商或升级配置</small></div></li></ul>
+              </section>
+              <section class="review-side-card review-side-cta-block">
+                <a class="review-outbound-link" href="/go/aliyun_ecs" rel="sponsored noopener" target="_blank">查看阿里云 ECS 价格</a>
+                <p class="review-side-cta-caption">打开官方页面，获取最新的配置与价格信息</p>
+
+                <p class="review-side-tip"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M12 11.2v5.4"/><path d="M12 7.9h.01"/></svg><span>提示：以上为中立的选型分析，含推广链接。我们只推荐经过实际体验且认为适合的产品，不会影响你的购买决策。</span></p>
+              </section>
+            </aside>
+          </div>
+        </article>
+        <section class="review-related" aria-labelledby="reviewRelatedTitle">
+          <div class="section">
+            <h2 class="review-related-title" id="reviewRelatedTitle">相关内容</h2>
+            <div class="review-related-grid">
+              <section class="review-related-col"><h3 class="review-related-col-title">同类测评</h3><ul class="review-related-list review-related-list-reviews"><li><a href="/reviews/compare/aliyun-ecs-vs-tencent-cvm">阿里云 ECS 与腾讯云 CVM 入门档对比：计费方式与续费价怎么算 <span aria-hidden="true">→</span></a></li><li><a href="/reviews/tencent-cloud-cvm">腾讯云云服务器 CVM 选型指南：计费方式与续费折扣怎么看 <span aria-hidden="true">→</span></a></li><li><a href="/reviews/aliyun-swas">阿里云轻量应用服务器选型指南：68 元/年的入门档怎么买、续费价怎么看 <span aria-hidden="true">→</span></a></li></ul></section>
+              <section class="review-related-col"><h3 class="review-related-col-title">相关工具</h3><ul class="review-related-list review-related-list-tools"><li><a href="/tools/site-check">网站综合诊断 <span aria-hidden="true">→</span></a></li><li><a href="/tools/dns-lookup">DNS 查询工具 <span aria-hidden="true">→</span></a></li><li><a href="/tools/ssl-certificate">SSL证书检测 <span aria-hidden="true">→</span></a></li></ul></section>
+            </div>
+          </div>
+        </section>
+        <section class="review-method-band"><div class="section"><p class="eyebrow">怎么读这篇测评</p><h2>测评方法与商业合作说明</h2><p>了解测试方法、证据归档规则和商业合作边界。</p><a class="review-entry-link" href="/reviews/method">查看方法与商业合作说明 →</a></div></section>
+      </main>
+
+    <footer class="site-footer"><span>© {{COPYRIGHT_YEAR}} {{SITE_NAME}}</span><a href="/privacy">隐私政策</a><a href="/disclaimer">免责声明</a><a href="/editorial-policy">内容方针</a><a href="/about">关于本站</a><a href="/reviews">选型测评</a><a href="/reviews/best">分类精选</a><a href="/reviews/method">测评方法</a>{{ICP_BEIAN_HTML}}{{PUBLIC_SECURITY_BEIAN_HTML}}</footer>
+    <script src="/assets/app.js?v=20260716nav3"></script>
+  </body>
+</html>

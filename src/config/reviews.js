@@ -102,15 +102,25 @@ const reservedReviewSlugs = ["method", "category", "compare", "guide", "best"];
  */
 const reviewUrlVendors = ["aliyun", "tencent-cloud"];
 
-/** 已规划、尚未上线的单品 slug。上线时必须逐字使用，避免同一产品出现两种拼法。 */
-const plannedReviewSlugs = ["aliyun-ecs", "tencent-cloud-cvm"];
+/**
+ * 已规划、尚未上线的单品 slug。上线时必须逐字使用，避免同一产品出现两种拼法。
+ *
+ * 2026-10-01：原登记的 aliyun-ecs 与 tencent-cloud-cvm 已随本批详情页上线，
+ * 按 checkReviewUrlNaming 的要求从规划清单移除（留着会让后续误以为还能改拼法）。
+ * 当前没有待上线的规划 slug。
+ */
+const plannedReviewSlugs = [];
 
 /** URL 登记表。新增或删除已发布 URL 时同步更新，让每一次 URL 变动都显式可审。 */
 const reviewUrlRegistry = {
   detail: [
+    "aliyun-ecs",
     "aliyun-meoo-app-builder",
+    "aliyun-oss",
     "aliyun-swas",
     "aliyun-wanxiaozhi-site-builder",
+    "tencent-cloud-cos",
+    "tencent-cloud-cvm",
     "tencent-cloud-imageweb-site-builder",
     "tencent-cloud-lighthouse"
   ],

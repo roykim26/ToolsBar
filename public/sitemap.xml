@@ -417,6 +417,22 @@
     <lastmod>2026-10-01</lastmod>
   </url>
   <url>
+    <loc>{{SITE_ORIGIN}}/reviews/aliyun-ecs</loc>
+    <lastmod>2026-10-01</lastmod>
+  </url>
+  <url>
+    <loc>{{SITE_ORIGIN}}/reviews/tencent-cloud-cvm</loc>
+    <lastmod>2026-10-01</lastmod>
+  </url>
+  <url>
+    <loc>{{SITE_ORIGIN}}/reviews/aliyun-oss</loc>
+    <lastmod>2026-10-01</lastmod>
+  </url>
+  <url>
+    <loc>{{SITE_ORIGIN}}/reviews/tencent-cloud-cos</loc>
+    <lastmod>2026-10-01</lastmod>
+  </url>
+  <url>
     <loc>{{SITE_ORIGIN}}/reviews/compare/aliyun-swas-vs-tencent-lighthouse</loc>
     <lastmod>2026-09-29</lastmod>
   </url>
