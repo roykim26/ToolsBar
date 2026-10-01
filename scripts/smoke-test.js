@@ -1,4 +1,4 @@
-﻿const http = require("node:http");
+const http = require("node:http");
 
 const mbti = require("../public/assets/mbti-test.js");
 
@@ -129,7 +129,8 @@ async function run() {
     throw new Error("健康检查接口失败");
   }
 
-  if (home.status !== 200 || !home.body.includes("常用工具")) {
+  // HOME-03：独立的「其他常用工具」区块已删除，首页基准断言改挂工具目录区块。
+  if (home.status !== 200 || !home.body.includes('id="all-tools"') || !home.body.includes("按场景找到合适工具")) {
     throw new Error("首页检查失败");
   }
 
@@ -210,21 +211,22 @@ async function run() {
     throw new Error("首页文章入口或广告默认状态检查失败");
   }
 
+  // HOME-03：分类页入口收敛进工具目录内的链接行，独立的「工具分类入口」「代码处理专题」区块不再渲染。
   if (
-    !home.body.includes("home-seo-topical-hub") ||
-    !home.body.includes("网站诊断") ||
-    !home.body.includes("网络查询") ||
-    !home.body.includes("开发调试") ||
-    !home.body.includes("营销工具") ||
-    !home.body.includes("文本处理") ||
-    !home.body.includes("全部工具") ||
-    !home.body.includes("/tools/network") ||
-    !home.body.includes("/tools/developer") ||
-    !home.body.includes("/tools/marketing") ||
-    !home.body.includes("/tools/text") ||
-    !home.body.includes("/tools")
+    !home.body.includes("directory-category-links") ||
+    home.body.includes("home-seo-topical-hub") ||
+    home.body.includes("home-code-spotlight") ||
+    !home.body.includes("进入分类页") ||
+    !home.body.includes("开发常用") ||
+    !home.body.includes('href="/tools">全部工具</a>') ||
+    !home.body.includes('href="/tools/network">网络查询</a>') ||
+    !home.body.includes('href="/tools/developer">开发调试</a>') ||
+    !home.body.includes('href="/tools/marketing">营销工具</a>') ||
+    !home.body.includes('href="/tools/text">文本处理</a>') ||
+    !home.body.includes('href="/tools/converter">转换工具</a>') ||
+    !home.body.includes('href="/tools/productivity">效率工具</a>')
   ) {
-    throw new Error("首页 SEO 分类结构检查失败");
+    throw new Error("首页工具分类入口收敛检查失败");
   }
 
   if (

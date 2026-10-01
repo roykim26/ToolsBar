@@ -65,7 +65,7 @@ assert(httpHeadersSource.includes('runtime.runQuery("inspect_headers"'), "HTTP H
 assert(httpStatusSource.includes('runtime.trackQueryEvent("success", "status_lookup")'), "HTTP status query tracking is missing.");
 assert(sslCertificateSource.includes('runtime.runQuery("inspect_ssl"'), "SSL certificate query tracking is missing.");
 assert(homeSource.includes("网站综合诊断") && homeSource.includes('data-home-entry="site-check"'), "Homepage must prioritize the network diagnostic entry.");
-assert(homeRendererSource.includes('id: "diagnostic"') && homeRendererSource.includes('"site-check"'), "Homepage SEO hub must prioritize network diagnostics.");
+assert(!homeRendererSource.includes("home-seo-topical-hub") && !homeRendererSource.includes("home-code-spotlight"), "The duplicated homepage tool blocks must stay removed after the HOME-03 consolidation.");
 assert(appSource.includes('"home_entry"') && appSource.includes('"toolsbar:home-entry"'), "Homepage core-entry CTR tracking is missing.");
 assert(rulesSource.includes("evaluateHttpFindings") && rulesSource.includes("evaluateSslFindings"), "HTTP/SSL rules must be shared with site diagnostics.");
 assert(httpHeadersSource.includes("diagnosticFindings") && sslCertificateSource.includes("diagnosticFindings"), "HTTP/SSL pages must render structured diagnostic findings.");

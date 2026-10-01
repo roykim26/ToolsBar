@@ -150,12 +150,6 @@ dd { margin: 2px 0 0; color: #111827; font-size: 17px; font-weight: 850; overflo
 .formatter-status.success { color: #166534; background: #ecfdf3; border: 1px solid #bbf7d0; }
 .formatter-status.error { color: #991b1b; background: #fef2f2; border: 1px solid #fecaca; }
 .formatter-privacy { margin: 0; color: var(--muted); font-size: 14px; }
-.home-code-spotlight { background: linear-gradient(180deg, #f5fbfb 0%, #ffffff 100%); }
-.home-code-spotlight-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
-.home-code-spotlight-grid a { display: grid; gap: 7px; padding: 18px; color: inherit; background: #fff; border: 1px solid #dce8e8; border-radius: 12px; text-decoration: none; box-shadow: 0 8px 24px rgba(15, 105, 112, 0.06); }
-.home-code-spotlight-grid a:hover { border-color: var(--primary); transform: translateY(-2px); }
-.home-code-spotlight-grid strong { color: var(--text); }
-.home-code-spotlight-grid span { color: var(--muted); font-size: 14px; line-height: 1.6; }
 .http-headers-workbench, .http-status-workbench { display: grid; gap: 18px; }
 .http-headers-workbench form, .http-status-workbench form { display: grid; gap: 14px; }
 .http-headers-result { display: grid; gap: 20px; }
@@ -508,7 +502,6 @@ details p { margin: 0; padding: 0 18px 18px; }
 .password-option-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 @media (max-width: 860px) {
   .http-security-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .home-code-spotlight-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .formatter-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .formatter-editors { grid-template-columns: 1fr; }
   .formatter-layout-toolbar small { width: 100%; margin-left: 0; }
@@ -536,7 +529,6 @@ details p { margin: 0; padding: 0 18px 18px; }
   .http-url-summary div, .http-status-heading { grid-template-columns: 1fr; }
   .http-header-table th { width: 150px; }
   .http-status-quick { display: grid; }
-  .home-code-spotlight-grid { grid-template-columns: 1fr; }
   .formatter-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .formatter-editor { min-height: 300px; }
   .formatter-toolbar > * { flex: 1 1 calc(50% - 10px); }
@@ -1241,6 +1233,13 @@ input:focus, .select-field:focus { border-color: var(--brand); box-shadow: 0 0 0
 .directory-card b { color: #a4afbf; font-size: 16px; }
 .directory-actions { display: flex; justify-content: center; padding-top: 22px; }
 .directory-actions button { min-width: 190px; }
+/* 分类页与开发常用入口：HOME-03 删除独立区块后，内链收敛到工具目录底部。 */
+.directory-category-links { margin-top: 26px; padding-top: 20px; border-top: 1px solid var(--line); }
+.directory-category-links-title { margin: 0 0 9px; color: var(--muted); font-size: 13px; font-weight: 750; }
+.directory-category-links-title + .directory-category-links-row { margin-bottom: 16px; }
+.directory-category-links-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.directory-category-links-row a { display: inline-flex; min-height: 32px; align-items: center; padding: 0 12px; color: #4b5768; background: #f7f9fc; border: 1px solid #e3e9f2; border-radius: 999px; font-size: 13px; font-weight: 700; text-decoration: none; }
+.directory-category-links-row a:hover, .directory-category-links-row a:focus { color: var(--brand); background: #fff; border-color: #b9caf5; }
 .home-legacy-directory, .home-workspace .home-reasons { display: none; }
 
 @media (max-width: 1020px) {
@@ -1705,17 +1704,6 @@ details p { font-size: 0.9375rem; }
 
 /* Homepage SEO content modules */
 .home-seo-section { padding: 58px 0; background: #fff; }
-.home-seo-topical-hub { background: #f7f9fc; border-block: 1px solid var(--line); }
-.home-seo-hub-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-.home-seo-hub-card { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1fr); gap: 16px; min-height: 236px; padding: 20px; background: #fff; border: 1px solid #dfe6ef; border-radius: 14px; box-shadow: 0 8px 24px rgba(27, 43, 71, .04); }
-.home-seo-hub-card[data-home-seo-group="popular"], .home-seo-hub-card[data-home-seo-group="all"] { grid-column: 1 / -1; }
-.home-seo-hub-card h3 { margin: 4px 0 8px; font-size: 1.32rem; }
-.home-seo-hub-card p { margin: 0; color: var(--muted); line-height: 1.65; }
-.home-seo-hub-more { display: inline-flex; margin-top: 14px; color: var(--brand); font-weight: 850; text-decoration: none; }
-.home-seo-hub-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
-.home-seo-hub-tools a { display: grid; align-content: start; gap: 5px; min-height: 88px; padding: 12px; color: inherit; text-decoration: none; background: #f8fafc; border: 1px solid #e3e9f2; border-radius: 10px; }
-.home-seo-hub-tools a:hover, .home-seo-hub-tools a:focus { color: var(--brand); background: #fff; border-color: #b9caf5; box-shadow: 0 8px 20px rgba(26, 39, 64, .06); }
-.home-seo-hub-tools span { color: var(--muted); font-size: .77rem; line-height: 1.5; }
 .home-topic-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .home-topic-card { display: grid; align-content: start; min-height: 184px; padding: 20px; color: inherit; text-decoration: none; background: #fff; border: 1px solid #dfe6ef; border-radius: 8px; box-shadow: 0 8px 24px rgba(27, 43, 71, .04); }
 .home-topic-card:hover, .home-topic-card:focus { border-color: rgba(46, 107, 255, .35); box-shadow: 0 12px 28px rgba(26, 39, 64, .08); }
@@ -1814,9 +1802,6 @@ details p { font-size: 0.9375rem; }
 
 @media (max-width: 760px) {
   .home-seo-section { padding: 38px 0; }
-  .home-seo-hub-grid, .home-seo-hub-card, .home-seo-hub-tools { grid-template-columns: 1fr; }
-  .home-seo-hub-card[data-home-seo-group="popular"], .home-seo-hub-card[data-home-seo-group="all"] { grid-column: auto; }
-  .home-seo-hub-card { min-height: 0; padding: 17px; }
   .home-topic-grid { grid-template-columns: 1fr; }
   .home-topic-card { min-height: 0; padding: 17px; }
   .home-content-head, .home-content-head.compact { grid-template-columns: 1fr; gap: 10px; margin-bottom: 19px; }

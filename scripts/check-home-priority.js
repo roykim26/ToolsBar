@@ -2,11 +2,16 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 
-const { toolsSeo } = require("../src/config/toolsSeo");
+const { toolDirectoryPages, toolsSeo } = require("../src/config/toolsSeo");
 const { getLastModified } = require("../src/config/seoDates");
 const { getRecentUpdates } = require("../src/content/changelog");
 const { enhancePageHtml } = require("../src/services/pageEnhancer");
-const { HOME_SEO_GROUPS, UPDATES_START_MARKER, UPDATES_END_MARKER } = require("../src/services/homeSeoRenderer");
+const {
+  TOOL_LINKS_START_MARKER,
+  TOOL_LINKS_END_MARKER,
+  UPDATES_START_MARKER,
+  UPDATES_END_MARKER
+} = require("../src/services/homeSeoRenderer");
 
 const root = path.join(__dirname, "..");
 const homeSource = read("public/index.html");
@@ -17,9 +22,10 @@ const sitemapSource = read("public/sitemap.xml");
 checkCoreOrder();
 checkAnalyticsAndMainCta();
 checkOtherToolsRemainAccessible();
+checkToolEntryConsolidation();
 checkSeoAndLayoutSignals();
 checkRecentUpdates();
-console.log("Homepage priority checks passed: Site Check main CTA, IP/Domain adjacency, six-card order, CTR tracking, tool preservation, and the auto-rendered update panel.");
+console.log("Homepage priority checks passed: Site Check main CTA, IP/Domain adjacency, six-card order, CTR tracking, tool preservation, tool-entry consolidation, and the auto-rendered update panel.");
 
 function checkCoreOrder() {
   const grid = between(homeSource, '<div class="featured-grid featured-grid-v3 featured-grid-network">', "</div>");
@@ -32,8 +38,6 @@ function checkCoreOrder() {
     "/tools/ssl-certificate",
     "/tools/http-headers"
   ]);
-  const diagnosticGroup = HOME_SEO_GROUPS.find((group) => group.id === "diagnostic");
-  assert.deepEqual(diagnosticGroup.tools, routes.map((route) => route.replace("/tools/", "")), "Rendered SEO hub order must match the visible core order.");
 }
 
 function checkAnalyticsAndMainCta() {
@@ -49,6 +53,27 @@ function checkOtherToolsRemainAccessible() {
   assert(homeSource.includes('id="all-tools"') && homeSource.includes('class="all-tools-grid"'), "The complete tool directory was removed.");
   assert(homeSource.includes('href="/tools/json-format"') && homeSource.includes('href="/tools/ip-lookup"'), "Existing high-frequency entries were removed from the lower section.");
   assert(toolsSeo.length === 41 && toolsSeo.every((tool) => tool.enabled && tool.route.startsWith("/tools/")), "The enabled tool catalog changed during homepage reprioritization.");
+}
+
+// HOME-03：首页工具入口收敛为 2 处，「其他常用工具」「代码处理专题」「工具分类入口」
+// 三个区块被删除，它们承载的分类页与开发类工具内链移进工具目录。这里断言的是渲染后的首页，
+// 因此注入区块若被重新加回来会直接失败。
+function checkToolEntryConsolidation() {
+  assert(homeSource.includes(TOOL_LINKS_START_MARKER) && homeSource.includes(TOOL_LINKS_END_MARKER), "The tool directory link row lost its injection markers.");
+  assert(!homeSource.includes('id="featuredTitle"'), "The duplicated frequent-tools section is still in the homepage source.");
+
+  const renderedHome = enhancePageHtml(homeSource, "/");
+  assert(!renderedHome.includes("home-code-spotlight"), "The code-processing spotlight block is still rendered on the homepage.");
+  assert(!renderedHome.includes("home-seo-topical-hub"), "The tool-category hub block is still rendered on the homepage.");
+
+  const links = [...between(renderedHome, TOOL_LINKS_START_MARKER, TOOL_LINKS_END_MARKER).matchAll(/href="([^"]+)"/g)].map((match) => match[1]);
+  for (const page of toolDirectoryPages) {
+    assert(links.includes(page.route), `The tool directory lost the category link ${page.route}.`);
+  }
+  for (const slug of ["javascript-formatter", "css-formatter", "html-formatter", "sql-formatter"]) {
+    assert(links.includes(`/tools/${slug}`), `The tool directory lost the developer tool link /tools/${slug}.`);
+  }
+  assert(new Set(links).size === links.length, "The tool directory link row repeats the same link.");
 }
 
 function checkSeoAndLayoutSignals() {
