@@ -60,7 +60,7 @@ const reviews = [
     priceCheckedAt: "2026-09-29",
     disclosure: "affiliate",
     outboundLinks: [
-      { key: "tencent-cn_lighthouse", label: "查看腾讯云轻量应用服务器" }
+      { key: "tencent-cn_lighthouse", label: "查看腾讯云轻量应用服务器价格" }
     ],
     suitableFor: [
       "个人开发者或小团队：想一次性买齐计算、存储与公网流量，不希望分别核算计费项。",
@@ -176,7 +176,7 @@ const reviews = [
     priceCheckedAt: "2026-09-30",
     disclosure: "affiliate",
     outboundLinks: [
-      { key: "aliyun_wanxiaozhi", label: "查看阿里云万小智" }
+      { key: "aliyun_wanxiaozhi", label: "查看阿里云万小智价格与版本" }
     ],
     suitableFor: [
       "想用对话生成网站、又不希望被模板锁死、需要拿到可维护项目的人。",
@@ -290,7 +290,7 @@ const reviews = [
     priceCheckedAt: "2026-09-30",
     disclosure: "affiliate",
     outboundLinks: [
-      { key: "aliyun_meoo", label: "查看阿里云秒悟" }
+      { key: "aliyun_meoo", label: "查看阿里云秒悟套餐价格" }
     ],
     suitableFor: [
       "想先把想法变成可访问的应用、再决定要不要扩展形态的个人与团队。",
@@ -391,7 +391,7 @@ const reviews = [
     priceCheckedAt: "2026-09-30",
     disclosure: "affiliate",
     outboundLinks: [
-      { key: "tencent-cn_imageweb", label: "查看腾讯云云官网AI建站" }
+      { key: "tencent-cn_imageweb", label: "查看腾讯云云官网AI建站价格" }
     ],
     suitableFor: [
       "想把建站工具与运行环境一次配齐、不想单独采购服务器的站点。",
@@ -505,7 +505,7 @@ const reviews = [
     priceCheckedAt: "2026-10-01",
     disclosure: "affiliate",
     outboundLinks: [
-      { key: "aliyun_lighthouse", label: "查看阿里云轻量应用服务器" }
+      { key: "aliyun_lighthouse", label: "查看阿里云轻量应用服务器价格" }
     ],
     suitableFor: [
       "个人开发者或小团队：想一次性买齐计算、存储与公网带宽，不希望分别核算计费项。",

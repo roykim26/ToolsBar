@@ -3252,6 +3252,15 @@ details p { font-size: 0.9375rem; }
 .review-compare-cta-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .review-compare-cta-caption { margin: 12px 0 0; color: #98a2b3; font-size: .78rem; line-height: 1.6; text-align: center; }
 
+/* 正文内嵌商业链接行（ART-01）：渲染在「30 秒结论」「适用与不适用」「替代方案」等
+   结论性区块末尾，每处一行，不逐条插进清单。白底加令牌边框，在 #f8fbff 的结论区块
+   和白色正文区块上都能读出边界。 */
+.review-inline-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; padding: 14px 16px; background: #fff; border: 1px solid #dbe7ff; border-radius: 13px; }
+.review-inline-cta .review-outbound-link { min-height: 40px; padding: 0 16px; }
+/* 「分人群建议」逐条链接：跟随各自的推荐理由，不占满整行。 */
+.review-compare-recommendation-cta { display: inline-flex; margin-top: 9px; color: var(--brand); font-size: .78rem; font-weight: 750; }
+.review-compare-recommendation-cta:hover { color: var(--brand-strong); }
+
 /* 测评方法页正文（沿用旧版长文排版） */
 .review-method-body .review-section + .review-section { margin-top: 34px; padding-top: 34px; border-top: 1px solid #e8ecf2; }
 .review-method-body .review-section h2 { margin: 0 0 14px; color: #17233c; font-size: 1.45rem; line-height: 1.4; }

@@ -194,11 +194,29 @@ function renderIcon(name) {
   return `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || ""}</svg>`;
 }
 
+/**
+ * 正文内嵌商业链接（ART-01）。
+ *
+ * 详情页正文原本没有购买入口，商业链接只出现在侧栏或文末，密度低于 §4 的
+ * checkLinkDensity（每篇 ≥3 处）。这里把文章的 outboundLinks 复用到「30 秒结论」
+ * 「适用与不适用」「替代方案」这类结论性位置，每处只渲染一行按钮，
+ * 不逐条插进清单，避免看起来像链接堆砌。
+ */
+function renderInlineOutboundLinks(links) {
+  if (!links.length) {
+    return "";
+  }
+  return `<div class="review-inline-cta">${links
+    .map((link) => `<a class="review-outbound-link" href="/go/${escapeHtml(link.key)}" rel="sponsored noopener" target="_blank">${escapeHtml(link.label)}</a>`)
+    .join("")}</div>`;
+}
+
 function renderReviewPage(review) {
   const contentType = reviewContentTypes[review.contentType];
   const disclosure = reviewDisclosureStates[review.disclosure];
   const isCommercial = Boolean(disclosure?.isCommercial);
   const outboundLinks = review.outboundLinks || [];
+  const inlineLinksHtml = isCommercial ? renderInlineOutboundLinks(outboundLinks) : "";
   const scenarioItems = (review.scenarios || [])
     .map((id) => reviewScenarios.find((scenario) => scenario.id === id))
     .filter(Boolean);
@@ -322,7 +340,7 @@ function renderReviewPage(review) {
                   <span class="review-block-icon" aria-hidden="true">${renderIcon("bolt")}</span>
                   <div><h2>${escapeHtml(reviewDetailCopy.keyPointsTitle)}</h2><p class="review-block-sub">${escapeHtml(reviewDetailCopy.keyPointsSub)}</p></div>
                 </div>
-                <div class="review-block-body"><p>${escapeHtml(review.summary)}</p></div>
+                <div class="review-block-body"><p>${escapeHtml(review.summary)}</p>${inlineLinksHtml}</div>
               </section>
               <section id="reviewAudience" class="review-block">
                 <div class="review-block-head">
@@ -335,6 +353,7 @@ function renderReviewPage(review) {
                     <div class="review-audience-card"><h3>${escapeHtml(reviewDetailCopy.notSuitableTitle)}</h3><ul class="review-check-list">${(review.notSuitableFor || []).map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul></div>
                   </div>
                   ${scenarioItems.length ? `<div class="review-scenario-list"><h3>${escapeHtml(reviewDetailCopy.scenarioListTitle)}</h3><ul>${scenarioItems.map((scenario) => `<li><strong>${escapeHtml(scenario.label)}</strong><span>${escapeHtml(scenario.description)}</span></li>`).join("")}</ul></div>` : ""}
+                  ${inlineLinksHtml}
                 </div>
               </section>
               ${sections}
@@ -355,7 +374,7 @@ function renderReviewPage(review) {
                   <span class="review-block-icon" aria-hidden="true">${renderIcon("layers")}</span>
                   <div><h2>${escapeHtml(reviewDetailCopy.alternativesTitle)}</h2><p class="review-block-sub">${escapeHtml(reviewDetailCopy.alternativesSub)}</p></div>
                 </div>
-                <div class="review-block-body"><ul class="review-check-list">${(review.alternatives || []).map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul></div>
+                <div class="review-block-body"><ul class="review-check-list">${(review.alternatives || []).map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>${inlineLinksHtml}</div>
               </section>
               <section id="reviewFaq" class="review-block review-faq">
                 <div class="review-block-head">
@@ -403,6 +422,10 @@ function renderComparePage(compare) {
   const disclosure = reviewDisclosureStates[compare.disclosure];
   const isCommercial = Boolean(disclosure?.isCommercial);
   const outboundLinks = compare.outboundLinks || [];
+  const inlineLinksHtml = isCommercial ? renderInlineOutboundLinks(outboundLinks) : "";
+  // 「分人群建议」逐条挂对应厂商链接：outboundLinks 的 vendorKey 与 vendors[].key 对应，
+  // 不做 key 前缀猜测，避免厂商短名与链接 key 命名不一致时静默挂错。
+  const linkByVendor = new Map(outboundLinks.filter((link) => link.vendorKey).map((link) => [link.vendorKey, link]));
   const vendors = compare.vendors || [];
   const groups = compare.audienceGroups || [];
   const groupById = new Map(groups.map((group) => [group.id, group]));
@@ -426,10 +449,13 @@ function renderComparePage(compare) {
       ${(row.values || []).map((value) => `<td>${escapeHtml(value)}</td>`).join("")}
     </tr>`).join("");
   const legend = groups.map((group) => `<li>${audienceBadge(group.id)}<span>${escapeHtml(group.description)}</span></li>`).join("");
-  const recommendations = (compare.recommendations || []).map((item) => `<li>
+  const recommendations = (compare.recommendations || []).map((item) => {
+    const link = isCommercial ? linkByVendor.get(item.vendorKey) : undefined;
+    return `<li>
       ${audienceBadge(item.audience)}
-      <div><strong>推荐 ${escapeHtml(vendorNameByKey.get(item.vendorKey) || item.vendorKey)}</strong><p>${escapeHtml(item.reason)}</p></div>
-    </li>`).join("");
+      <div><strong>推荐 ${escapeHtml(vendorNameByKey.get(item.vendorKey) || item.vendorKey)}</strong><p>${escapeHtml(item.reason)}</p>${link ? `<a class="review-compare-recommendation-cta" href="/go/${escapeHtml(link.key)}" rel="sponsored noopener" target="_blank">${escapeHtml(link.label)} →</a>` : ""}</div>
+    </li>`;
+  }).join("");
   const faqs = (compare.faqs || []).map((item, index) => `<details${index === 0 ? " open" : ""}><summary>${escapeHtml(item.question)}</summary><p>${escapeHtml(item.answer)}</p></details>`).join("");
   const dates = [
     `<div><dt>发布于</dt><dd><time datetime="${compare.publishedAt}">${formatDate(compare.publishedAt)}</time></dd></div>`,
@@ -514,7 +540,7 @@ function renderComparePage(compare) {
                 <span class="review-block-icon" aria-hidden="true">${renderIcon("bolt")}</span>
                 <div><h2>${escapeHtml(reviewDetailCopy.keyPointsTitle)}</h2><p class="review-block-sub">${escapeHtml(reviewDetailCopy.keyPointsSub)}</p></div>
               </div>
-              <div class="review-block-body"><p>${escapeHtml(compare.summary)}</p></div>
+              <div class="review-block-body"><p>${escapeHtml(compare.summary)}</p>${inlineLinksHtml}</div>
             </section>
             <section id="compareTable" class="review-block">
               <div class="review-block-head">

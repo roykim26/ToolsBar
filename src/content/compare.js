@@ -25,7 +25,9 @@
  *                   其中必须存在包含「续费价」的维度——续费价是本栏目认定的核心决策字段
  *   audienceGroups  必填，恰好三组 { id, label, description }，id 供 rows 与 recommendations 引用
  *   recommendations 必填，分人群建议 { audience, vendorKey, reason }，两个字段都必须命中上面的定义
- *   outboundLinks   选填，每项 { key, label }，key 必须命中 affiliateLinks，渲染统一经 /go/{key}/
+ *   outboundLinks   选填，每项 { key, label, vendorKey }，key 必须命中 affiliateLinks，渲染统一经 /go/{key}/；
+ *                   vendorKey 选填但建议填，必须命中 vendors[].key，「分人群建议」按它逐条挂对应厂商链接
+ *                   （ART-01），不填则该条建议不渲染链接
  *   disclosure      必填，取值见 reviewDisclosureStates
  *   faqs            必填，常见问题，至少两条
  *
@@ -147,8 +149,8 @@ const compares = [
       { audience: "newbie", vendorKey: "tencent-cn", reason: "免费 SSL 证书与低价轻量域名让起步成本更低，套餐式购买也不必理解私有网络等概念。" }
     ],
     outboundLinks: [
-      { key: "aliyun_lighthouse", label: "查看阿里云轻量应用服务器" },
-      { key: "tencent-cn_lighthouse", label: "查看腾讯云轻量应用服务器" }
+      { key: "aliyun_lighthouse", label: "查看阿里云轻量应用服务器价格", vendorKey: "aliyun" },
+      { key: "tencent-cn_lighthouse", label: "查看腾讯云轻量应用服务器价格", vendorKey: "tencent-cn" }
     ],
     disclosure: "affiliate",
     faqs: [
@@ -258,8 +260,8 @@ const compares = [
       { audience: "newbie", vendorKey: "aliyun", reason: "建站新手通常只需要放静态资源，OSS 的存储包与流量包划分直观，也方便和同账号的 ECS 快照费用合并抵扣。" }
     ],
     outboundLinks: [
-      { key: "aliyun_oss", label: "查看阿里云 OSS 资源包" },
-      { key: "tencent-cn_cos", label: "查看腾讯云 COS 资源包" }
+      { key: "aliyun_oss", label: "查看阿里云 OSS 资源包价格", vendorKey: "aliyun" },
+      { key: "tencent-cn_cos", label: "查看腾讯云 COS 资源包价格", vendorKey: "tencent-cn" }
     ],
     disclosure: "affiliate",
     faqs: [

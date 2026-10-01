@@ -38,6 +38,9 @@ const errors = [];
 // 产品库条数来源：飞书《云厂商推广产品信息汇总表》455（阿里云·云大使）+ 48（腾讯云 CPS·国内站）+ 10（腾讯云 CPS·国际站）。
 const PRODUCT_LIBRARY_COUNT = 513;
 
+/** ART-01 链接密度下限：每篇已发布详情页至少 3 处商业链接。 */
+const LINK_DENSITY_MIN = 3;
+
 /** 广告法极限词禁用清单：测评页面可见文本命中即失败。 */
 const reviewBannedWords = ["最好", "最佳", "第一", "No.1", "最便宜", "最强", "顶级", "极致", "100%", "永久", "绝对", "唯一", "史上最"];
 
@@ -593,8 +596,19 @@ function checkHomeReviewSection() {
   }
 }
 
-// 商业链接数据契约：outboundLinks 每条只写 { key, label }，key 必须命中 affiliateLinks；
-// affiliateLinks[key].url 的域名须在白名单内，且 status 为 active 才允许出现在已发布内容里。
+// ART-01 链接密度：统计渲染后页面里 /go/ 商业链接的出现次数。
+// 统计整页 HTML，因此测评页侧栏 CTA 与对比页文末 CTA 一并计入——这两处正是
+// 计划书 §3.3 的第 4 个植入位「文末 CTA（已有）」。
+function checkLinkDensity(name, html) {
+  const count = [...String(html).matchAll(/href="\/go\//g)].length;
+  if (count < LINK_DENSITY_MIN) {
+    errors.push(`${name} 的商业链接只有 ${count} 处，低于每篇至少 ${LINK_DENSITY_MIN} 处的要求。`);
+  }
+}
+
+// 商业链接数据契约：outboundLinks 每条写 { key, label }，对比页再带 vendorKey，
+// key 必须命中 affiliateLinks；affiliateLinks[key].url 的域名须在白名单内，
+// 且 status 为 active 才允许出现在已发布内容里。
 // 旧的 outboundLinks[].url 写法已废弃，出现 url 字段即报错。
 function checkOutboundLinks(id, review, disclosure) {
   const links = review?.outboundLinks || [];
@@ -620,6 +634,16 @@ function checkOutboundLinks(id, review, disclosure) {
     if (!link?.label) {
       errors.push(`${id} 的 outboundLinks 缺少 label：${link.key}`);
       continue;
+    }
+
+    // 对比页的 vendorKey 必须登记：「分人群建议」靠它逐条挂对应厂商链接，
+    // 缺了会静默不渲染入口（ART-01），因此这里按 vendors 是否存在区分测评页与对比页。
+    if ((review?.vendors || []).length > 0) {
+      if (!link.vendorKey) {
+        errors.push(`${id} 的 outboundLinks ${link.key} 缺少 vendorKey，「分人群建议」需要它来挂对应厂商链接。`);
+      } else if (!review.vendors.some((vendor) => vendor.key === link.vendorKey)) {
+        errors.push(`${id} 的 outboundLinks ${link.key} 的 vendorKey 未在 vendors 中登记：${link.vendorKey}`);
+      }
     }
 
     checkAffiliateLink(id, link.key);
@@ -702,13 +726,22 @@ function checkProductLibrary() {
 
 function checkRenderedOutput() {
   const indexHtml = renderReviewIndex(reviews, compares, rankings);
+  const detailPages = [
+    ...reviews.map((review) => ({ name: `reviews/${review.slug}.html`, html: renderReviewPage(review) })),
+    ...compares.map((compare) => ({ name: `reviews/compare/${compare.pair}.html`, html: renderComparePage(compare) }))
+  ];
   const pages = [
     { name: reviewSection.page, html: indexHtml },
     { name: reviewSection.methodPage, html: renderMethodPage() },
     { name: reviewSection.bestPage, html: renderBestPage(rankings, scenarios) },
-    ...reviews.map((review) => ({ name: `reviews/${review.slug}.html`, html: renderReviewPage(review) })),
-    ...compares.map((compare) => ({ name: `reviews/compare/${compare.pair}.html`, html: renderComparePage(compare) }))
+    ...detailPages
   ];
+
+  // ART-01 链接密度：详情页正文的商业链接不得少于 LINK_DENSITY_MIN 处。
+  // 只统计详情页——列表页、方法页与排行页本来就不该堆购买入口。
+  for (const page of detailPages) {
+    checkLinkDensity(page.name, page.html);
+  }
 
   // 对比页不得成为孤岛：栏目首页必须给出每一组对比的内链入口，否则它们只能靠 sitemap 被发现。
   for (const compare of compares) {
