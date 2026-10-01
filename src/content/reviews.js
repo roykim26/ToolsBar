@@ -7,6 +7,11 @@
  * 每篇测评的字段契约（全部由 scripts/check-reviews.js 校验）：
  *
  *   slug            必填，小写连字符，全局唯一，不得占用 reservedReviewSlugs
+ *   category        必填（ART-02），取值见 reviewCategories；relatedReviews 的「同品类」按它判定，
+ *                   与 homePriority 解耦——homePriority 只负责排序，不再兼职表达品类
+ *   relatedReviews  选填（ART-02），同品类测评的 slug 或对比页 pair 数组，渲染在详情页末尾
+ *                   「相关内容」区的「同类测评」栏；每个标识必须真实存在、与本文 category 一致、
+ *                   不含本文自身，且至少 2 篇
  *   title           必填，标题
  *   titleAccent     选填，标题末尾的高亮片段，必须是 title 的后缀，用于详情页双色标题
  *   description     必填，SEO 描述
@@ -46,6 +51,8 @@
 const reviews = [
   {
     slug: "tencent-cloud-lighthouse",
+    category: "cloud-infrastructure",
+    relatedReviews: ["aliyun-swas", "aliyun-swas-vs-tencent-lighthouse", "aliyun-oss-vs-tencent-cos"],
     title: "腾讯云轻量应用服务器选型指南：45 元/月的入门档怎么买、续费价怎么看",
     titleAccent: "45 元/月的入门档怎么买、续费价怎么看",
     description: "整理腾讯云轻量应用服务器的计费方式、入门档公开规格与价格、带宽与月流量规则、升降级限制与建站配套，说明首年价与续费价的口径差异，并给出适用与不适用人群。",
@@ -162,6 +169,8 @@ const reviews = [
   },
   {
     slug: "aliyun-wanxiaozhi-site-builder",
+    category: "ai-site-builder",
+    relatedReviews: ["aliyun-meoo-app-builder", "tencent-cloud-imageweb-site-builder"],
     title: "阿里云万小智选型指南：版本档位怎么挑、首年成本怎么算",
     titleAccent: "版本档位怎么挑、首年成本怎么算",
     description: "整理阿里云万小智（AI 建站）的版本订阅档位与年费口径、生成物形态、域名绑定与免费 HTTPS 证书的集成方式、灵感值资源包的按次计费，以及中国内地节点部署的备案要求，并说明适用与不适用人群。",
@@ -276,6 +285,8 @@ const reviews = [
   },
   {
     slug: "aliyun-meoo-app-builder",
+    category: "ai-site-builder",
+    relatedReviews: ["aliyun-wanxiaozhi-site-builder", "tencent-cloud-imageweb-site-builder"],
     title: "阿里云秒悟选型指南：网站、H5 与小程序一次生成，适合哪些场景",
     titleAccent: "网站、H5 与小程序一次生成，适合哪些场景",
     description: "整理阿里云秒悟的定位与生成物形态（网站、H5 与小程序可一键部署）、订阅套餐加积分的计费方式与价格随活动变动时的核对方法，说明它与只生成网站项目的工具在用途上的差异，并给出适用与不适用人群。",
@@ -377,6 +388,8 @@ const reviews = [
   },
   {
     slug: "tencent-cloud-imageweb-site-builder",
+    category: "ai-site-builder",
+    relatedReviews: ["aliyun-wanxiaozhi-site-builder", "aliyun-meoo-app-builder"],
     title: "腾讯云云官网AI建站选型指南：建站工具与云服务器打包后怎么看成本",
     titleAccent: "建站工具与云服务器打包后怎么看成本",
     description: "整理腾讯云云官网AI建站的交付形态、模板安装与 AI 对话生成两种建站方式、套餐标注的 Token 额度与页面容量、服务器规格与可绑定的域名数量，说明组合套餐的成本核对方法，并给出适用与不适用人群。",
@@ -491,6 +504,8 @@ const reviews = [
   },
   {
     slug: "aliyun-swas",
+    category: "cloud-infrastructure",
+    relatedReviews: ["tencent-cloud-lighthouse", "aliyun-swas-vs-tencent-lighthouse", "aliyun-oss-vs-tencent-cos"],
     title: "阿里云轻量应用服务器选型指南：68 元/年的入门档怎么买、续费价怎么看",
     titleAccent: "68 元/年的入门档怎么买、续费价怎么看",
     description: "整理阿里云轻量应用服务器的计费方式、新用户活动价与常规包年价、200M 峰值带宽与不限流量规则、升降级限制与建站配套，说明首年活动价与续费价的口径差异，并给出适用与不适用人群。",

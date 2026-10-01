@@ -3162,10 +3162,17 @@ details p { font-size: 0.9375rem; }
 .review-side-tip { display: flex; gap: 8px; margin: 14px 0 0; padding: 12px 13px; color: #7b8798; background: #f7f9fc; border-radius: 11px; font-size: .74rem; line-height: 1.66; }
 .review-side-tip svg { width: 15px; height: 15px; flex: 0 0 15px; margin-top: 2px; color: var(--brand); }
 
-/* 侧栏：相关内容 */
-.review-side-links { display: grid; gap: 9px; margin: 13px 0 0; padding: 0; list-style: none; }
-.review-side-links a { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--brand); font-size: .82rem; line-height: 1.55; }
-.review-side-links a:hover { color: var(--brand-strong); }
+/* 详情页末尾：相关内容（ART-02，左栏同类测评、右栏相关工具）。
+   原先是侧栏里约 300px 宽的卡片，装不下整条测评标题，移到正文末尾做双栏。 */
+.review-related { padding: 42px 0 46px; background: #f8fbff; border-top: 1px solid var(--line); }
+.review-related-title { margin: 0 0 20px; font-size: 1.32rem; }
+.review-related-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+.review-related-col { padding: 20px 22px 22px; background: #fff; border: 1px solid #e3e9f4; border-radius: 16px; box-shadow: 0 8px 22px rgba(28, 43, 70, .045); }
+.review-related-col-title { margin: 0 0 13px; color: #17233c; font-size: .95rem; font-weight: 850; }
+.review-related-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.review-related-list a { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; color: var(--brand); font-size: .85rem; line-height: 1.62; }
+.review-related-list a:hover { color: var(--brand-strong); }
+.review-related-list-tools a { align-items: center; }
 
 /* 测评详情页：正文分区块卡片 */
 .review-block { scroll-margin-top: 96px; padding: 22px 26px 24px; background: #fff; border: 1px solid #e3e9f4; border-radius: 16px; box-shadow: 0 8px 22px rgba(28, 43, 70, .045); }

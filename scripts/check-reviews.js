@@ -9,6 +9,7 @@ const {
   reviewScenarios,
   reviewContentTypes,
   reviewDisclosureStates,
+  reviewCategoryIds,
   homePriorityValues,
   allowedOutboundHosts,
   getToday,
@@ -56,6 +57,7 @@ function run() {
   checkPublishGate();
   checkReviews();
   checkCompares();
+  checkRelatedReviews();
   checkRankings();
   checkScenarios();
   checkPromos();
@@ -606,6 +608,54 @@ function checkLinkDensity(name, html) {
   }
 }
 
+// ART-02：详情页末尾必须真的渲染出「相关内容」区，且 relatedReviews 的每个标识都有对应链接。
+// 数据层合格但渲染漏掉的话读者看不到互链，所以这里同时校验数据与产出。
+function checkRelatedSectionRendered(page) {
+  if (!page.html.includes("review-related") || !page.html.includes("reviewRelatedTitle")) {
+    errors.push(`${page.name} 没有渲染「相关内容」区。`);
+  }
+  for (const key of page.relatedReviews || []) {
+    if (!page.html.includes(`/${key}"`)) {
+      errors.push(`${page.name} 的「相关内容」区缺少 ${key} 的链接。`);
+    }
+  }
+}
+
+// 相关测评互链（ART-02）：条目必须声明 category；relatedReviews 只能引用同品类、
+// 真实存在、不含自身且不重复的详情页标识，且至少 2 篇（测评页用 slug，对比页用 pair）。
+function checkRelatedReviews() {
+  const entries = [
+    ...reviews.map((review) => ({ id: `测评 ${review.slug}`, key: review.slug, category: review.category, relatedReviews: review.relatedReviews })),
+    ...compares.map((compare) => ({ id: `对比 ${compare.pair}`, key: compare.pair, category: compare.category, relatedReviews: compare.relatedReviews }))
+  ];
+  const categoryByKey = new Map(entries.map((entry) => [entry.key, entry.category]));
+
+  for (const entry of entries) {
+    if (!reviewCategoryIds.includes(entry.category)) {
+      errors.push(`${entry.id} 的 category 非法或缺失：${entry.category}`);
+    }
+    if (entry.relatedReviews === undefined) {
+      continue;
+    }
+    if (!Array.isArray(entry.relatedReviews) || entry.relatedReviews.length < 2) {
+      errors.push(`${entry.id} 的 relatedReviews 至少需要 2 篇同品类测评。`);
+      continue;
+    }
+    if (new Set(entry.relatedReviews).size !== entry.relatedReviews.length) {
+      errors.push(`${entry.id} 的 relatedReviews 存在重复项。`);
+    }
+    for (const key of entry.relatedReviews) {
+      if (key === entry.key) {
+        errors.push(`${entry.id} 的 relatedReviews 不能包含自身：${key}`);
+      } else if (!categoryByKey.has(key)) {
+        errors.push(`${entry.id} 的 relatedReviews 指向了不存在的测评或对比：${key}`);
+      } else if (categoryByKey.get(key) !== entry.category) {
+        errors.push(`${entry.id} 的 relatedReviews ${key} 的品类是 ${categoryByKey.get(key)}，与本文 ${entry.category} 不一致。`);
+      }
+    }
+  }
+}
+
 // 商业链接数据契约：outboundLinks 每条写 { key, label }，对比页再带 vendorKey，
 // key 必须命中 affiliateLinks；affiliateLinks[key].url 的域名须在白名单内，
 // 且 status 为 active 才允许出现在已发布内容里。
@@ -727,8 +777,8 @@ function checkProductLibrary() {
 function checkRenderedOutput() {
   const indexHtml = renderReviewIndex(reviews, compares, rankings);
   const detailPages = [
-    ...reviews.map((review) => ({ name: `reviews/${review.slug}.html`, html: renderReviewPage(review) })),
-    ...compares.map((compare) => ({ name: `reviews/compare/${compare.pair}.html`, html: renderComparePage(compare) }))
+    ...reviews.map((review) => ({ name: `reviews/${review.slug}.html`, html: renderReviewPage(review), relatedReviews: review.relatedReviews })),
+    ...compares.map((compare) => ({ name: `reviews/compare/${compare.pair}.html`, html: renderComparePage(compare), relatedReviews: compare.relatedReviews }))
   ];
   const pages = [
     { name: reviewSection.page, html: indexHtml },
@@ -741,6 +791,7 @@ function checkRenderedOutput() {
   // 只统计详情页——列表页、方法页与排行页本来就不该堆购买入口。
   for (const page of detailPages) {
     checkLinkDensity(page.name, page.html);
+    checkRelatedSectionRendered(page);
   }
 
   // 对比页不得成为孤岛：栏目首页必须给出每一组对比的内链入口，否则它们只能靠 sitemap 被发现。

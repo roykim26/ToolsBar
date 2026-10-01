@@ -21,6 +21,8 @@ const {
 
 const { toolsSeo } = require("../config/toolsSeo");
 const { products } = require("../content/products");
+const { reviews: reviewEntries } = require("../content/reviews");
+const { compares: compareEntries } = require("../content/compare");
 
 const productNameByKey = new Map(products.map((product) => [product.key, product.name]));
 
@@ -28,6 +30,15 @@ const seoToolCatalog = Object.fromEntries(toolsSeo.map((tool) => [
   tool.route,
   { label: tool.seo.h1, shortLabel: tool.name, description: tool.seo.description }
 ]));
+
+/**
+ * relatedReviews 的解析表（ART-02）：测评页按 slug、对比页按 pair 建索引，
+ * 两者都是详情页 URL 的最后一段，因此同一个数组可以混放两类条目。
+ */
+const relatedEntryByKey = new Map([
+  ...reviewEntries.map((review) => [review.slug, { route: `/reviews/${review.slug}`, title: review.title }]),
+  ...compareEntries.map((compare) => [compare.pair, { route: `/reviews/compare/${compare.pair}`, title: compare.title }])
+]);
 
 const SITE_NAV = [
   { href: "/", label: "首页" },
@@ -211,6 +222,51 @@ function renderInlineOutboundLinks(links) {
     .join("")}</div>`;
 }
 
+/**
+ * 详情页末尾的全宽「相关内容」区（ART-02）：左栏同类测评、右栏相关工具。
+ *
+ * 此前相关工具挂在约 300px 宽的侧栏卡片里，塞不下整条测评标题，因此整块移到正文末尾；
+ * 侧栏那张卡片同步移除，避免同一批工具链接在页面上出现两次。
+ * 对比页没有 relatedTools，此时只渲染「同类测评」一栏。
+ *
+ * 工具名取 seo.h1 而不是 toolsSeo 的 name：name 混用中英（site-check 是
+ * "Website Site Check"、ssl-certificate 是 "SSL Certificate Checker"），
+ * 直接渲染会在中文页面里露出英文名；h1 是各工具页一致的标题，口径统一。
+ */
+function renderRelatedSection(entry) {
+  const reviewItems = (entry.relatedReviews || [])
+    .map((key) => relatedEntryByKey.get(key))
+    .filter(Boolean)
+    .map((item) => `<li><a href="${escapeHtml(item.route)}">${escapeHtml(item.title)} <span aria-hidden="true">→</span></a></li>`)
+    .join("");
+  const toolItems = (entry.relatedTools || [])
+    .map((toolPath) => ({ route: toolPath, tool: seoToolCatalog[toolPath] }))
+    .filter((item) => item.tool)
+    .map((item) => `<li><a href="${escapeHtml(item.route)}">${escapeHtml(item.tool.label)} <span aria-hidden="true">→</span></a></li>`)
+    .join("");
+  if (!reviewItems && !toolItems) {
+    return "";
+  }
+  return `<section class="review-related" aria-labelledby="reviewRelatedTitle">
+          <div class="section">
+            <h2 class="review-related-title" id="reviewRelatedTitle">${escapeHtml(reviewDetailCopy.relatedTitle)}</h2>
+            <div class="review-related-grid">
+              ${reviewItems ? `<section class="review-related-col"><h3 class="review-related-col-title">${escapeHtml(reviewDetailCopy.relatedReviewsTitle)}</h3><ul class="review-related-list review-related-list-reviews">${reviewItems}</ul></section>` : ""}
+              ${toolItems ? `<section class="review-related-col"><h3 class="review-related-col-title">${escapeHtml(reviewDetailCopy.relatedToolsTitle)}</h3><ul class="review-related-list review-related-list-tools">${toolItems}</ul></section>` : ""}
+            </div>
+          </div>
+        </section>`;
+}
+
+function renderInlineOutboundLinks(links) {
+  if (!links.length) {
+    return "";
+  }
+  return `<div class="review-inline-cta">${links
+    .map((link) => `<a class="review-outbound-link" href="/go/${escapeHtml(link.key)}" rel="sponsored noopener" target="_blank">${escapeHtml(link.label)}</a>`)
+    .join("")}</div>`;
+}
+
 function renderReviewPage(review) {
   const contentType = reviewContentTypes[review.contentType];
   const disclosure = reviewDisclosureStates[review.disclosure];
@@ -258,10 +314,6 @@ function renderReviewPage(review) {
         </div>
       </section>`).join("\n");
   const faqs = (review.faqs || []).map((item, index) => `<details${index === 0 ? " open" : ""}><summary>${escapeHtml(item.question)}</summary><p>${escapeHtml(item.answer)}</p></details>`).join("");
-  const relatedTools = (review.relatedTools || []).map((toolPath) => {
-    const tool = seoToolCatalog[toolPath];
-    return `<li><a href="${escapeHtml(toolPath)}">${escapeHtml(tool.shortLabel)} <span aria-hidden="true">→</span></a></li>`;
-  }).join("");
   const reviewUrl = `{{SITE_ORIGIN}}${reviewSection.route}/${review.slug}`;
 
   return renderShell({
@@ -405,13 +457,10 @@ function renderReviewPage(review) {
                 ${outboundLinks.length > 1 ? `<ul class="review-side-extra-links">${outboundLinks.slice(1).map((link) => `<li><a href="/go/${escapeHtml(link.key)}" rel="sponsored noopener" target="_blank">${escapeHtml(link.label)} →</a></li>`).join("")}</ul>` : ""}
                 <p class="review-side-tip">${renderIcon("info")}<span>${escapeHtml(reviewDetailCopy.ctaTip)}</span></p>
               </section>` : ""}
-              ${relatedTools ? `<section class="review-side-card">
-                <p class="review-side-title"><span class="review-side-icon" aria-hidden="true">${renderIcon("doc")}</span>${escapeHtml(reviewDetailCopy.relatedTitle)}</p>
-                <ul class="review-side-links">${relatedTools}</ul>
-              </section>` : ""}
             </aside>
           </div>
         </article>
+        ${renderRelatedSection(review)}
         <section class="review-method-band"><div class="section"><p class="eyebrow">怎么读这篇测评</p><h2>${escapeHtml(reviewSection.methodTitle)}</h2><p>了解测试方法、证据归档规则和商业合作边界。</p><a class="review-entry-link" href="${escapeHtml(reviewSection.methodRoute)}">查看方法与商业合作说明 →</a></div></section>
       </main>
     `
@@ -588,6 +637,7 @@ function renderComparePage(compare) {
             <!-- AD_SLOT:review-compare-end-01 -->
           </div>
         </article>
+        ${renderRelatedSection(compare)}
         <section class="review-method-band"><div class="section"><p class="eyebrow">怎么读这组对比</p><h2>${escapeHtml(reviewSection.methodTitle)}</h2><p>了解测试方法、证据归档规则和商业合作边界。</p><a class="review-entry-link" href="${escapeHtml(reviewSection.methodRoute)}">查看方法与商业合作说明 →</a></div></section>
       </main>
     `

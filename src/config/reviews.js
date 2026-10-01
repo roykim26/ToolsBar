@@ -261,6 +261,8 @@ const reviewDetailCopy = {
   scenarioTitle: "适合场景",
   scenarioSub: "快速了解哪种场景更适合你的需求。",
   relatedTitle: "相关内容",
+  relatedReviewsTitle: "同类测评",
+  relatedToolsTitle: "相关工具",
   ctaCaption: "打开官方页面，获取最新的配置与价格信息",
   ctaTip: "提示：以上为中立的选型分析，含推广链接。我们只推荐经过实际体验且认为适合的产品，不会影响你的购买决策。",
   gradeTitle: "内容来源说明",
@@ -298,6 +300,31 @@ const reviewCompareCopy = {
  */
 const homePriorityValues = [1, 2, 3];
 const defaultHomePriority = 2;
+
+/**
+ * 测评品类（ART-02 显式化）。
+ *
+ * 在此之前「品类」只隐含在 homePriority 档位里（云服务器 = 1 / 对象存储·CDN = 2 /
+ * AI 建站 = 3），但 homePriority 是编辑排序权重，不该兼职表达品类——两篇同品类文章
+ * 完全可能因为编辑排期拿到不同权重。这里把它拆成独立字段，供 relatedReviews 判定
+ * 「同品类」，排序继续只看 homePriority。
+ *
+ * 云服务器与对象存储/CDN 合为「云基础设施」：两者同属基础设施选型族，且当前站点
+ * 对象存储只有 1 篇对比，不合并就无法满足 relatedReviews 的「≥2 篇同品类」要求。
+ */
+const reviewCategories = [
+  {
+    id: "cloud-infrastructure",
+    label: "云基础设施",
+    description: "云服务器、对象存储与 CDN 等基础设施的选型与成本核对。"
+  },
+  {
+    id: "ai-site-builder",
+    label: "AI 建站",
+    description: "面向非技术用户的 AI 建站与小程序生成服务。"
+  }
+];
+const reviewCategoryIds = reviewCategories.map((category) => category.id);
 
 /**
  * 分类排行页固定文案。
@@ -399,6 +426,8 @@ module.exports = {
   reviewHomeCopy,
   homePriorityValues,
   defaultHomePriority,
+  reviewCategories,
+  reviewCategoryIds,
   reviewGrades,
   getReviewGrade,
   getReviewConditionPanels,

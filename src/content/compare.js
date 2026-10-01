@@ -25,6 +25,9 @@
  *                   其中必须存在包含「续费价」的维度——续费价是本栏目认定的核心决策字段
  *   audienceGroups  必填，恰好三组 { id, label, description }，id 供 rows 与 recommendations 引用
  *   recommendations 必填，分人群建议 { audience, vendorKey, reason }，两个字段都必须命中上面的定义
+ *   category        必填（ART-02），取值见 reviewCategories，口径与 reviews.js 一致
+ *   relatedReviews  选填（ART-02），同品类测评的 slug 或对比页 pair 数组，渲染在页面末尾「相关内容」区；
+ *                   每个标识必须真实存在、与本文 category 一致、不含本文自身，且至少 2 篇
  *   outboundLinks   选填，每项 { key, label, vendorKey }，key 必须命中 affiliateLinks，渲染统一经 /go/{key}/；
  *                   vendorKey 选填但建议填，必须命中 vendors[].key，「分人群建议」按它逐条挂对应厂商链接
  *                   （ART-01），不填则该条建议不渲染链接
@@ -41,6 +44,8 @@
 const compares = [
   {
     pair: "aliyun-swas-vs-tencent-lighthouse",
+    category: "cloud-infrastructure",
+    relatedReviews: ["aliyun-swas", "tencent-cloud-lighthouse", "aliyun-oss-vs-tencent-cos"],
     title: "阿里云轻量应用服务器与腾讯云轻量应用服务器：首年价与续费价怎么算",
     titleAccent: "首年价与续费价怎么算",
     description: "对比阿里云轻量应用服务器与腾讯云轻量应用服务器的计费方式、入门档公开价格、公网流量、升降级限制与迁移成本，说明两者首年价与续费价的口径差异。",
@@ -170,6 +175,8 @@ const compares = [
   },
   {
     pair: "aliyun-oss-vs-tencent-cos",
+    category: "cloud-infrastructure",
+    relatedReviews: ["aliyun-swas", "tencent-cloud-lighthouse", "aliyun-swas-vs-tencent-lighthouse"],
     title: "阿里云 OSS 与腾讯云 COS 资源包对比：折扣怎么算、续费价怎么看",
     titleAccent: "折扣怎么算、续费价怎么看",
     description: "对比阿里云 OSS 与腾讯云 COS 资源包的类型覆盖、冗余细分、折扣影响因素、适用地域与到期规则，说明两家资源包在续费与超量场景下的计费口径。",
