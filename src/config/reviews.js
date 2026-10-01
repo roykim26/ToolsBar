@@ -66,7 +66,9 @@ const reviewSection = {
   eyebrow: "选型测评",
   h1: "按真实测试记录比较建站与网络服务",
   summary: "围绕建站云服务，公开测试条件、测试日期、价格核对时间和合作披露，帮助读者自行判断是否适合。",
-  description: "实用工具吧选型测评栏目，围绕建站云服务公开测试条件、测试日期、价格核对时间与商业合作披露，提供选型指南、横向对比、单品实测和成本说明。",
+  // SEO-01：站名走 {{SITE_NAME}} 占位符，不硬编码；原「单品实测」已删除——
+  // 本栏目没有自购实测内容（isRealTest 均为 false），描述不得声称提供实测。
+  description: "{{SITE_NAME}}选型测评栏目，围绕建站云服务公开测试条件、测试日期、价格核对时间与商业合作披露，提供选型指南、横向对比与成本说明。",
   methodRoute: "/reviews/method",
   methodPage: "reviews/method.html",
   methodTitle: "测评方法与商业合作说明",

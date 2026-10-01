@@ -113,7 +113,10 @@ function renderReviewIndex(reviews, compares = [], rankings = []) {
   }));
 
   return renderShell({
-    title: `${reviewSection.navLabel} - 建站云服务选型与实测记录 | {{SITE_NAME}}`,
+    // SEO-01：年份复用页脚的 {{COPYRIGHT_YEAR}}（同一个 SITE_COPYRIGHT_YEAR 环境变量），
+    // 由请求期替换，标题里不写死字面量，每年只改一处环境变量即可。
+    // 旧标题的「实测记录」已删除：全站测评 isRealTest 均为 false，标题不得暗示自购实测。
+    title: `{{COPYRIGHT_YEAR}} 云服务器推荐与对比 - 建站云服务选型测评 | {{SITE_NAME}}`,
     description: reviewSection.description,
     canonical: `{{SITE_ORIGIN}}${reviewSection.route}`,
     bodyClass: "reviews-page",
