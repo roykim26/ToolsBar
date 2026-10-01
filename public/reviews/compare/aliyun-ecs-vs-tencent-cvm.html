@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="google-adsense-account" content="ca-pub-9280880914358196" />
+    <title>阿里云 ECS 与腾讯云 CVM 入门档对比：计费方式与续费价怎么算 - 选型测评 | {{SITE_NAME}}</title>
+    <meta name="description" content="对比阿里云 ECS 与腾讯云 CVM 的计费方式、入门档价格口径、续费折扣、升降配限制、公网带宽计费、快照与自定义镜像收费以及退款与到期释放规则，说明两家在包年包月场景下的成本与退出路径差异。" />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="{{SITE_ORIGIN}}/reviews/compare/aliyun-ecs-vs-tencent-cvm" />
+    <link rel="stylesheet" href="/assets/styles.css?v=20260720articles1" />
+    <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Article","headline":"阿里云 ECS 与腾讯云 CVM 入门档对比：计费方式与续费价怎么算","description":"对比阿里云 ECS 与腾讯云 CVM 的计费方式、入门档价格口径、续费折扣、升降配限制、公网带宽计费、快照与自定义镜像收费以及退款与到期释放规则，说明两家在包年包月场景下的成本与退出路径差异。","datePublished":"2026-10-01","dateModified":"2026-10-01","inLanguage":"zh-CN","mainEntityOfPage":"{{SITE_ORIGIN}}/reviews/compare/aliyun-ecs-vs-tencent-cvm","author":{"@type":"Organization","name":"实用工具吧编辑部"},"publisher":{"@type":"Organization","name":"{{SITE_NAME}}"},"reviewGrade":{"@type":"DefinedTerm","name":"基于公开资料整理","description":"本文基于官方文档与公开资料整理，未做自购实测，不宣称实测结论。"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"{{SITE_ORIGIN}}/"},{"@type":"ListItem","position":2,"name":"选型测评","item":"{{SITE_ORIGIN}}/reviews"},{"@type":"ListItem","position":3,"name":"阿里云 ECS 与腾讯云 CVM 入门档对比：计费方式与续费价怎么算","item":"{{SITE_ORIGIN}}/reviews/compare/aliyun-ecs-vs-tencent-cvm"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"这篇对比是实测吗？","acceptedAnswer":{"@type":"Answer","text":"不是。本文基于两家官方文档与产品页的公开资料整理，分级为「基于公开资料整理」，没有自购实例实测，也不给出缺乏依据的性能排名。计费规则与条款的核对时间为 2026-10-01。"}},{"@type":"Question","name":"为什么不直接写出两家的入门档价格？","acceptedAnswer":{"@type":"Answer","text":"两家的正式价格都由官方价格计算器按地域、规格与购买时长实时计算，不存在可以长期复述的固定标价。与其给出可能已经失效的数字，不如明确指向官方购买页。"}},{"@type":"Question","name":"续费价为什么值得单独拿出来看？","acceptedAnswer":{"@type":"Answer","text":"两家的首购与后续年度往往按不同折扣计价，而且时长折扣只覆盖部分机型。下单前建议在价格计算器或续费页上把第二年、第三年的金额一起算出来，再与首购价对比。"}}]}]</script>
+  </head>
+  <body class="review-compare-page">
+    <header class="site-header"><div class="header-inner"><a class="brand" href="/" aria-label="{{SITE_NAME}} 首页"><span class="brand-mark">{{SITE_BRAND_MARK}}</span><span class="brand-name">{{SITE_NAME}}</span></a><nav class="primary-nav" aria-label="主导航"><a href="/">首页</a><a href="/articles">文章指南</a><a class="active" href="/reviews">选型测评</a></nav><div class="header-actions"><details class="nav-menu"><summary>全部工具</summary><div class="menu-panel" aria-label="工具分类菜单"></div></details><a class="about-link" href="/about">关于本站</a></div></div></header>
+
+      <nav class="site-breadcrumbs" aria-label="面包屑"><ol class="section"><li><a href="/">首页</a></li><li class="has-separator"><a href="/reviews">选型测评</a></li><li class="has-separator"><span aria-current="page">阿里云 ECS 与腾讯云 CVM 入门档对比：计费方式与续费价怎么算</span></li></ol></nav>
+      <main>
+        <article class="review-compare">
+          <header class="review-detail-header">
+            <div class="section review-detail-header-inner">
+              <div class="review-detail-headline">
+                <p class="review-detail-eyebrow">横向对比 · 阿里云 ECS vs 腾讯云 CVM</p>
+                <h1>阿里云 ECS 与腾讯云 CVM 入门档对比：<span class="review-detail-title-accent">计费方式与续费价怎么算</span></h1>
+                <p class="review-detail-lead">两家都没有可以长期复述的固定入门价——正式价格由官方价格计算器按地域、规格与购买时长实时算，页面上的数字只是参考。真正的差异在续费与变动成本：腾讯云把购买与续费的时长折扣写进了官方价格总览，续费支出更容易事先估算；阿里云侧只能通过续费页或 DescribeRenewalPrice 接口逐次核算，官方没有「续费沿用原价」的承诺。变配方面，腾讯云对包年包月的降配设了 5 次上限，阿里云未见同类次数限制，但两家变配都需要重启生效。退款与到期释放规则比较接近：都有每个产品一次的五天无理由全额退还，实例到期后停机保留 15 天再释放。</p>
+              </div>
+              <aside class="review-detail-notice">
+                <span class="review-detail-notice-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M12 11.2v5.4"/><path d="M12 7.9h.01"/></svg></span>
+                <div class="review-detail-notice-body">
+                  <strong>含推广链接</strong>
+                  <p>广告：本文包含推广链接，我们可能因此获得佣金。结论不受佣金影响。</p>
+                  <a href="/reviews/method">查看测试方法与商业合作说明 →</a>
+                </div>
+              </aside>
+              <div class="review-detail-byline">
+                <span class="review-detail-avatar" aria-hidden="true">实</span>
+                <div class="review-detail-author"><strong>实用工具吧编辑部</strong><small>编辑与测试团队</small></div>
+                <span class="review-grade is-curated review-detail-grade">基于公开资料整理</span>
+                <dl class="review-detail-dates"><div><dt>发布于</dt><dd><time datetime="2026-10-01">2026 年 10 月 1 日</time></dd></div><div><dt>最后更新</dt><dd><time datetime="2026-10-01">2026 年 10 月 1 日</time></dd></div><div><dt>价格核对</dt><dd><time datetime="2026-10-01">2026 年 10 月 1 日</time></dd></div></dl>
+              </div>
+            </div>
+          </header>
+          <div class="section review-compare-body">
+            <section id="compareKeyPoints" class="review-block review-key-points">
+              <div class="review-block-head">
+                <span class="review-block-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.2 3.4 5.6 13.6h5.2l-.8 7 7.6-10.2h-5.2z"/></svg></span>
+                <div><h2>30 秒结论</h2><p class="review-block-sub">先看结论，再看详细分析。</p></div>
+              </div>
+              <div class="review-block-body"><p>两家都没有可以长期复述的固定入门价——正式价格由官方价格计算器按地域、规格与购买时长实时算，页面上的数字只是参考。真正的差异在续费与变动成本：腾讯云把购买与续费的时长折扣写进了官方价格总览，续费支出更容易事先估算；阿里云侧只能通过续费页或 DescribeRenewalPrice 接口逐次核算，官方没有「续费沿用原价」的承诺。变配方面，腾讯云对包年包月的降配设了 5 次上限，阿里云未见同类次数限制，但两家变配都需要重启生效。退款与到期释放规则比较接近：都有每个产品一次的五天无理由全额退还，实例到期后停机保留 15 天再释放。</p><div class="review-inline-cta"><a class="review-outbound-link" href="/go/aliyun_ecs" rel="sponsored noopener" target="_blank">查看阿里云 ECS 价格</a><a class="review-outbound-link" href="/go/tencent-cn_cvm" rel="sponsored noopener" target="_blank">查看腾讯云 CVM 价格</a></div></div>
+            </section>
+            <section id="compareTable" class="review-block">
+              <div class="review-block-head">
+                <span class="review-block-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.6 19.4h14.8"/><rect x="6.6" y="11" width="2.8" height="6.4" rx="1"/><rect x="11" y="7.4" width="2.8" height="10" rx="1"/><rect x="15.4" y="13" width="2.8" height="4.4" rx="1"/></svg></span>
+                <div><h2>逐项对比</h2><p class="review-block-sub">统一条件下的逐项对比，维度下方的角标标示最关心该行的人群</p></div>
+              </div>
+              <div class="review-block-body">
+                <div class="review-compare-legend-block">
+                  <p class="review-compare-legend-title">人群图例</p>
+                  <ul class="review-compare-legend"><li><span class="review-audience-badge">个人开发者</span><span>自费开一台机器跑博客、小工具或测试环境，既要看首购价，也在意明年的续费价。</span></li><li><span class="review-audience-badge">小团队</span><span>要把云数据库、对象存储与负载均衡组进同一个私有网络，关心变配空间与后续迁移路径。</span></li><li><span class="review-audience-badge">建站新手</span><span>从零起步搭站，希望入门配置够用，少被计费项与网络名词绕晕。</span></li></ul>
+                </div>
+                <div class="review-table-scroll">
+                  <table class="review-compare-table">
+                    <caption>阿里云 ECS 与腾讯云 CVM 入门档对比：计费方式与续费价怎么算</caption>
+                    <thead><tr><th scope="col">对比维度</th><th scope="col">阿里云 ECS</th><th scope="col">腾讯云 CVM</th></tr></thead>
+                    <tbody><tr>
+      <th scope="row">
+        <span class="review-compare-dim">计费方式</span>
+        <span class="review-compare-audiences"><span class="review-audience-badge">个人开发者</span><span class="review-audience-badge">小团队</span></span>
+        <span class="review-compare-note">计费方式是选型起点：长期在线的业务看包年包月，跑完就删的任务看按量或竞价。</span>
+      </th>
+      <td>包年包月、按量付费与抢占式实例三种，另有节省计划与预留实例券用于抵扣按量与包年包月费用</td><td>包年包月、按量计费、竞价实例（波动型与计划型）与包销计费，官方计费文档共列出五种模式</td>
+    </tr><tr>
+      <th scope="row">
+        <span class="review-compare-dim">入门档公开价格（首年）</span>
+        <span class="review-compare-audiences"><span class="review-audience-badge">个人开发者</span><span class="review-audience-badge">建站新手</span></span>
+        <span class="review-compare-note">两家都把价格收进计算器按配置实时算，因此本节不列金额；下单前请在官方购买页确认当前档位与活动。</span>
+      </th>
+      <td>官方定价页只提供参考价并引导到定价页实时计算，我们未取得可复述的固定入门价</td><td>官方价格总览要求通过 CVM 价格计算器获取具体价格，同样没有长期固定的标价</td>
+    </tr><tr>
+      <th scope="row">
+        <span class="review-compare-dim">第二年续费价</span>
+        <span class="review-compare-audiences"><span class="review-audience-badge">个人开发者</span><span class="review-audience-badge">小团队</span></span>
+        <span class="review-compare-note">续费价是本栏目认定的核心决策字段。腾讯云把折扣写在了公开价格页，阿里云侧只能在续费页或账单里逐次核对，两家的促销档位也都会随时间调整。</span>
+      </th>
+      <td>续费按续费时长与统一到期日重新计价，可用 DescribeRenewalPrice 接口预先查询；官方未见「续费沿用原价」或固定续费折扣的承诺</td><td>官方价格总览写明购买与续费同样享受特惠时长折扣，例如标准型 S5 一年 64 折，部分机型五年 3 折</td>
+    </tr><tr>
+      <th scope="row">
+        <span class="review-compare-dim">升降配限制</span>
+        <span class="review-compare-audiences"><span class="review-audience-badge">小团队</span></span>
+        <span class="review-compare-note">降配次数是硬约束，配置买高之后的补救空间有限，按可预期的峰值选规格更稳妥。</span>
+      </th>
+      <td>包年包月与按量付费均支持升配与降配，需要重启实例生效，可调整的规格范围以变配页为准</td><td>包年包月可随时升降配：升配不限次数，降配上限 5 次；按量计费不限次数；竞价与包销实例不可调整</td>
+    </tr><tr>
+      <th scope="row">
+        <span class="review-compare-dim">公网带宽计费</span>
+        <span class="review-compare-audiences"><span class="review-audience-badge">个人开发者</span><span class="review-audience-badge">小团队</span></span>
+        <span class="review-compare-note">按固定带宽适合流量平稳的站点，按流量适合峰谷明显或长期低访问量的项目，两种口径的成本曲线差别很大。</span>
+      </th>
+      <td>支持自定义专有网络与弹性公网 IP，公网带宽可选按固定带宽或按使用流量两种计费方式</td><td>支持自定义私有网络与子网，公网带宽同样提供按带宽与按流量两种计费方式，私有网络、子网与安全组不额外收费</td>
+    </tr><tr>
+      <th scope="row">
+        <span class="review-compare-dim">快照与自定义镜像计费</span>
+        <span class="review-compare-audiences"><span class="review-audience-badge">小团队</span></span>
+        <span class="review-compare-note">做备份方案时要把快照容量算进成本，镜像本身免费不代表它占用的底层快照免费。</span>
+      </th>
+      <td>快照按容量计费，不属于免费项；自定义镜像是否单独计费在官方计费概述中没有明确表述，以控制台账单为准</td><td>快照在中国内地地域有 80GB 免费额度，超出部分按量计费；自定义镜像的创建、导入与跨地域复制官方标注暂不收费，但保留镜像产生的关联快照仍会计费</td>
+    </tr><tr>
+      <th scope="row">
+        <span class="review-compare-dim">退款与到期释放</span>
+        <span class="review-compare-audiences"><span class="review-audience-badge">个人开发者</span><span class="review-audience-badge">小团队</span></span>
+        <span class="review-compare-note">被释放策略卡住可能造成数据无法恢复，重要数据不要只留在实例的系统盘上。</span>
+      </th>
+      <td>包年包月支持退订：五天无理由全额退订为每个产品每个自然年限 1 台，另有非全额退订与续费订单退订；实例到期停机保留 15 天后释放</td><td>包年包月支持退还：每个主体每个产品 1 次五天无理由全额退还，普通自助退还按订单剩余价值计算；到期后约 48 小时内停服并进入回收站，保留 15 天</td>
+    </tr><tr>
+      <th scope="row">
+        <span class="review-compare-dim">入门档典型规格</span>
+        <span class="review-compare-audiences"><span class="review-audience-badge">个人开发者</span><span class="review-audience-badge">建站新手</span></span>
+        <span class="review-compare-note">入门档的云盘类型与网络形态常有额外限制，先确认这些限制能不能接受，再比较价格。</span>
+      </th>
+      <td>经济型 e 实例起售，2 vCPU 起、内存 0.5–8 GiB，仅支持 ESSD Entry、ESSD 与 AutoPL 云盘，且仅支持专有网络</td><td>官方入门教程以标准型 SA3（2 核 4GB）为例，默认公网带宽 1Mbps；默认系统盘容量在官方页面未明确，以购买页为准</td>
+    </tr></tbody>
+                  </table>
+                </div>
+                <p class="review-price-note">价格与条款核对时间：2026-10-01。价格与条款以服务商页面为准。</p>
+              </div>
+            </section>
+            <section id="compareRecommendations" class="review-block">
+              <div class="review-block-head">
+                <span class="review-block-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7.6"/><circle cx="12" cy="12" r="3.2"/><path d="M12 2.4v2.6M12 19v2.6M2.4 12h2.6M19 12h2.6"/></svg></span>
+                <div><h2>分人群建议</h2><p class="review-block-sub">同一组数据，不同人群的取舍不同。</p></div>
+              </div>
+              <div class="review-block-body"><ul class="review-compare-recommendations"><li>
+      <span class="review-audience-badge">个人开发者</span>
+      <div><strong>推荐 腾讯云 CVM</strong><p>腾讯云把购买与续费的时长折扣写在公开的价格总览里，个人开发者不用登录后台也能大致估出第二年的支出。</p><a class="review-compare-recommendation-cta" href="/go/tencent-cn_cvm" rel="sponsored noopener" target="_blank">查看腾讯云 CVM 价格 →</a></div>
+    </li><li>
+      <span class="review-audience-badge">小团队</span>
+      <div><strong>推荐 阿里云 ECS</strong><p>团队做长期规划时，阿里云侧还提供节省计划与预留实例券来抵扣按量费用，配合同账号内网互通的云数据库与对象存储，扩容路径更成体系。</p><a class="review-compare-recommendation-cta" href="/go/aliyun_ecs" rel="sponsored noopener" target="_blank">查看阿里云 ECS 价格 →</a></div>
+    </li><li>
+      <span class="review-audience-badge">建站新手</span>
+      <div><strong>推荐 腾讯云 CVM</strong><p>腾讯云的新手教程直接给出标准型 SA3 与 1Mbps 带宽的示例配置，快照另有 80GB 免费额度，照着入门档下单不容易踩到计费项。</p><a class="review-compare-recommendation-cta" href="/go/tencent-cn_cvm" rel="sponsored noopener" target="_blank">查看腾讯云 CVM 价格 →</a></div>
+    </li></ul></div>
+            </section>
+            <section class="review-compare-cta">
+              <div class="review-compare-cta-grid"><a class="review-outbound-link" href="/go/aliyun_ecs" rel="sponsored noopener" target="_blank">查看阿里云 ECS 价格</a><a class="review-outbound-link" href="/go/tencent-cn_cvm" rel="sponsored noopener" target="_blank">查看腾讯云 CVM 价格</a></div>
+              <p class="review-compare-cta-caption">打开官方页面，获取最新的配置与价格信息</p>
+              <p class="review-side-tip"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M12 11.2v5.4"/><path d="M12 7.9h.01"/></svg><span>提示：以上为中立的选型分析，含推广链接。我们只推荐经过实际体验且认为适合的产品，不会影响你的购买决策。</span></p>
+            </section>
+            <section id="compareFaq" class="review-block review-faq">
+              <div class="review-block-head">
+                <span class="review-block-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M12 11.2v5.4"/><path d="M12 7.9h.01"/></svg></span>
+                <div><h2>常见问题</h2><p class="review-block-sub">关于这组对比的来源、时效与结论边界。</p></div>
+              </div>
+              <div class="review-block-body"><div class="review-faq-list"><details open><summary>这篇对比是实测吗？</summary><p>不是。本文基于两家官方文档与产品页的公开资料整理，分级为「基于公开资料整理」，没有自购实例实测，也不给出缺乏依据的性能排名。计费规则与条款的核对时间为 2026-10-01。</p></details><details><summary>为什么不直接写出两家的入门档价格？</summary><p>两家的正式价格都由官方价格计算器按地域、规格与购买时长实时计算，不存在可以长期复述的固定标价。与其给出可能已经失效的数字，不如明确指向官方购买页。</p></details><details><summary>续费价为什么值得单独拿出来看？</summary><p>两家的首购与后续年度往往按不同折扣计价，而且时长折扣只覆盖部分机型。下单前建议在价格计算器或续费页上把第二年、第三年的金额一起算出来，再与首购价对比。</p></details></div></div>
+            </section>
+            <section class="review-tail-note" aria-label="内容来源说明">
+              <p><strong>基于公开资料整理</strong>本文基于官方文档与公开资料整理，未做自购实测，不宣称实测结论。</p>
+              <p>通过本文链接购买，我们可能获得佣金。佣金不会影响结论，你的购买价格不变。返佣规则以各厂商官方后台最新规则为准。</p>
+            </section>
+            <!-- AD_SLOT:review-compare-end-01 -->
+          </div>
+        </article>
+        <section class="review-related" aria-labelledby="reviewRelatedTitle">
+          <div class="section">
+            <h2 class="review-related-title" id="reviewRelatedTitle">相关内容</h2>
+            <div class="review-related-grid">
+              <section class="review-related-col"><h3 class="review-related-col-title">同类测评</h3><ul class="review-related-list review-related-list-reviews"><li><a href="/reviews/aliyun-swas">阿里云轻量应用服务器选型指南：68 元/年的入门档怎么买、续费价怎么看 <span aria-hidden="true">→</span></a></li><li><a href="/reviews/tencent-cloud-lighthouse">腾讯云轻量应用服务器选型指南：45 元/月的入门档怎么买、续费价怎么看 <span aria-hidden="true">→</span></a></li><li><a href="/reviews/compare/aliyun-swas-vs-tencent-lighthouse">阿里云轻量应用服务器与腾讯云轻量应用服务器：首年价与续费价怎么算 <span aria-hidden="true">→</span></a></li></ul></section>
+
+            </div>
+          </div>
+        </section>
+        <section class="review-method-band"><div class="section"><p class="eyebrow">怎么读这组对比</p><h2>测评方法与商业合作说明</h2><p>了解测试方法、证据归档规则和商业合作边界。</p><a class="review-entry-link" href="/reviews/method">查看方法与商业合作说明 →</a></div></section>
+      </main>
+
+    <footer class="site-footer"><span>© {{COPYRIGHT_YEAR}} {{SITE_NAME}}</span><a href="/privacy">隐私政策</a><a href="/disclaimer">免责声明</a><a href="/editorial-policy">内容方针</a><a href="/about">关于本站</a><a href="/reviews">选型测评</a><a href="/reviews/best">分类精选</a><a href="/reviews/method">测评方法</a>{{ICP_BEIAN_HTML}}{{PUBLIC_SECURITY_BEIAN_HTML}}</footer>
+    <script src="/assets/app.js?v=20260716nav3"></script>
+  </body>
+</html>

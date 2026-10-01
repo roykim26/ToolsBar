@@ -108,7 +108,7 @@ const reviewUrlRegistry = {
     "tencent-cloud-imageweb-site-builder",
     "tencent-cloud-lighthouse"
   ],
-  compare: ["aliyun-oss-vs-tencent-cos", "aliyun-swas-vs-tencent-lighthouse"]
+  compare: ["aliyun-ecs-vs-tencent-cvm", "aliyun-oss-vs-tencent-cos", "aliyun-swas-vs-tencent-lighthouse"]
 };
 
 /**
