@@ -12,6 +12,7 @@ const {
   getReviewUrlFamily,
   getReviewPath,
   getReviewPageFile,
+  reviewFeaturedGroups,
   reviewScenarios,
   reviewContentTypes,
   reviewDisclosureStates,
@@ -913,6 +914,30 @@ function checkRenderedOutput() {
     const href = `href="${getReviewPath(review.slug)}"`;
     if (!indexHtml.includes(href)) {
       errors.push(`选型指南 ${review.slug} 没有从栏目首页获得内链入口（缺少 ${href}）。`);
+    }
+  }
+
+  // REV-06：精选测评区按内容类型分两组，组标题必须与内容同时存在——
+  // 有内容却没标题，读者分不清单厂商测评与跨厂商指南；没内容却留着标题，等于指向空栏。
+  for (const [family, copy] of [["detail", reviewFeaturedGroups.detail], ["guide", reviewFeaturedGroups.guide]]) {
+    const items = reviews.filter((review) => getReviewUrlFamily(review.slug) === family);
+    const titled = indexHtml.includes(`>${copy.title}<`);
+    if (items.length > 0 && !titled) {
+      errors.push(`精选测评区缺少「${copy.title}」组标题：该组有 ${items.length} 篇内容，读者无法与另一组区分。`);
+    }
+    if (items.length === 0 && titled) {
+      errors.push(`精选测评区渲染了空的「${copy.title}」组标题，该组当前没有任何内容。`);
+    }
+  }
+
+  // 分组顺序也固定：厂商测评在前、跨厂商指南收尾，详情卡片不得落到指南组标题之后。
+  const guideGroupAt = indexHtml.indexOf(`>${reviewFeaturedGroups.guide.title}<`);
+  if (guideGroupAt >= 0) {
+    for (const review of reviews) {
+      if (getReviewUrlFamily(review.slug) !== "detail") continue;
+      if (indexHtml.indexOf(`href="${getReviewPath(review.slug)}"`) > guideGroupAt) {
+        errors.push(`厂商测评 ${review.slug} 的卡片落在跨厂商选型指南分组之后，分组顺序被破坏。`);
+      }
     }
   }
 

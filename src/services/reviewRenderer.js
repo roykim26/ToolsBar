@@ -17,7 +17,9 @@ const {
   reviewDisclosureStates,
   reviewDecisionSteps,
   defaultHomePriority,
-  getReviewPath
+  getReviewPath,
+  getReviewUrlFamily,
+  reviewFeaturedGroups
 } = require("../config/reviews");
 
 const { toolsSeo } = require("../config/toolsSeo");
@@ -109,8 +111,21 @@ function renderReviewIndex(reviews, compares = [], rankings = []) {
       <span class="review-trust-icon" aria-hidden="true">${renderIcon(point.icon)}</span>
       <div class="review-trust-copy"><strong>${escapeHtml(point.title)}</strong><small>${escapeHtml(point.description)}</small></div>
     </li>`).join("\n");
-  const cards = sorted.length
-    ? sorted.map(renderReviewCard).join("\n")
+  // REV-06：精选测评区按 URL 家族分两组渲染。组内顺序沿用编辑优先级（compareByEditorialPriority），
+  // 不重新排序；空组不渲染，避免留下指向空栏的组标题。厂商测评在前、跨厂商指南收尾，
+  // 让读者先看具体产品口径，再看路线层面的选择，紧接在后的 CTA 正好指向最新一篇详情页。
+  const reviewGroups = [
+    { copy: reviewFeaturedGroups.detail, items: sorted.filter((review) => getReviewUrlFamily(review.slug) === "detail") },
+    { copy: reviewFeaturedGroups.guide, items: sorted.filter((review) => getReviewUrlFamily(review.slug) === "guide") }
+  ].filter((group) => group.items.length > 0);
+  const cards = reviewGroups.length
+    ? reviewGroups.map((group) => `<div class="review-list-group">
+            <div class="review-list-group-head">
+              <h3 class="review-list-group-title">${escapeHtml(group.copy.title)}</h3>
+              <p class="review-list-group-desc">${escapeHtml(group.copy.description)}</p>
+            </div>
+            <div class="review-card-grid">${group.items.map(renderReviewCard).join("\n")}</div>
+          </div>`).join("\n")
     : `<p class="review-empty">首期建站云服务测评尚在准备中。在完成合作资源核对、统一测试环境和证据归档之前，本栏目不会发布任何没有实测依据的结论。</p>`;
   const compareCards = sortedCompares.map(renderCompareCard).join("\n");
   const itemList = [
@@ -175,7 +190,7 @@ function renderReviewIndex(reviews, compares = [], rankings = []) {
             <h2 class="review-visually-hidden" id="reviewFeaturedTitle">精选测评</h2>
             ${rankings.length ? `<a class="review-entry-link" href="${escapeHtml(reviewSection.bestRoute)}">${escapeHtml(reviewBestCopy.indexEntryLabel)}</a>` : ""}
           </div>
-          <div class="review-card-grid">${cards}</div>
+          ${cards}
           <!-- AD_SLOT:review-list-01 -->
         </section>
         <section class="section review-cta-band">

@@ -418,6 +418,25 @@ const reviewBestCopy = {
 };
 
 /**
+ * REV-06：栏目首页「精选测评」区的分组文案，按 URL 家族分两组。
+ *
+ * 全站测评的 contentType 都是 selection-guide，卡片 eyebrow 因此渲染成同一个「选型指南」，
+ * 单厂商详情与跨厂商指南在列表页无法靠标签区分。分组标题补上这个区分：
+ * 厂商测评＝一家厂商的产品口径，跨厂商选型指南＝同时涉及多家厂商的路线选择。
+ * 组标题随内容自动显隐（无内容的组不渲染），因此这里只放文案，不放数量。
+ */
+const reviewFeaturedGroups = {
+  detail: {
+    title: "厂商测评",
+    description: "单家厂商的产品口径：计费方式、规格档位与续费价逐项说明。"
+  },
+  guide: {
+    title: "跨厂商选型指南",
+    description: "同时涉及多家厂商的路线问题，例如该用 AI 建站还是自建服务器。"
+  }
+};
+
+/**
  * 首页选型测评区固定文案。
  * REVIEWS_PUBLISHED 为 false 时该区渲染为空字符串，不产生任何 /reviews 链接。
  */
@@ -506,6 +525,7 @@ module.exports = {
   getReviewUrlFamily,
   getReviewPath,
   getReviewPageFile,
+  reviewFeaturedGroups,
   reviewScenarios,
   reviewContentTypes,
   reviewDisclosureStates,

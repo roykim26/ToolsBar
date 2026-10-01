@@ -3065,6 +3065,12 @@ details p { font-size: 0.9375rem; }
 /* 栏目首页：精选测评条 */
 .review-featured { padding-top: 26px; }
 .review-card-grid { display: grid; gap: 12px; }
+/* REV-06：精选测评区按内容类型分两组（厂商测评 / 跨厂商选型指南）。
+   组标题沿用排行页场景标题的字级，避免为同一视觉再写一套字号。 */
+.review-list-group + .review-list-group { margin-top: 28px; }
+.review-list-group-head { margin: 0 0 12px; }
+.review-list-group-title { margin: 0; color: #17233c; font-size: 1.04rem; line-height: 1.45; }
+.review-list-group-desc { margin: 7px 0 0; color: #6a7689; font-size: .86rem; line-height: 1.75; }
 .review-card { display: flex; align-items: center; gap: 18px; padding: 18px 22px; background: #f7f9fd; border: 1px solid #e7edf7; border-radius: 14px; }
 .review-card-icon { display: grid; place-items: center; width: 46px; height: 46px; flex: 0 0 46px; color: var(--brand); background: #e6efff; border-radius: 12px; }
 .review-card-body { flex: 1 1 auto; min-width: 0; }
