@@ -29,6 +29,17 @@ const { compares: compareEntries } = require("../content/compare");
 
 const productNameByKey = new Map(products.map((product) => [product.key, product.name]));
 
+// 分类精选页条目标题旁的厂商标注（2026-10-02）：产品库 name 不含厂商
+// （阿里云与腾讯云各有一款「轻量应用服务器」），渲染时用 vendor 字段补一个徽标，
+// 不改产品库 name（源表原值）。全库 vendor 只有这三种取值，未命中映射则不渲染徽标。
+const vendorLabels = { aliyun: "阿里云", "tencent-cn": "腾讯云", "tencent-intl": "腾讯云国际站" };
+const productVendorByKey = new Map(products.map((product) => [product.key, product.vendor]));
+
+function renderBestVendorBadge(productKey) {
+  const label = vendorLabels[productVendorByKey.get(productKey)];
+  return label ? `<span class="review-best-vendor">${escapeHtml(label)}</span>` : "";
+}
+
 const seoToolCatalog = Object.fromEntries(toolsSeo.map((tool) => [
   tool.route,
   { label: tool.seo.h1, shortLabel: tool.name, description: tool.seo.description }
@@ -680,25 +691,40 @@ function renderComparePage(compare) {
  * 与 ranking 区块的区别：场景回答「这件事该往哪个方向选」，只给方向与价格口径，
  * 因此条目不渲染 01/02 序号——带序号会被读成排行，而场景内的顺序不构成排名。
  * 条目仍按编辑给定顺序渲染，不做任何自动排序。
+ *
+ * 价格去重（2026-10-02）：场景条目的产品同时出现在下方分类精选时，不再整段重复
+ * priceNote，改为锚点引用对应分类——价格的单一事实源是分类精选条目；
+ * 只在场景区出现的产品仍渲染完整价格，此时组末保留价格核对时间行。
  */
-function renderScenarioSection(scenarios = []) {
+function renderScenarioSection(scenarios = [], rankingByProductKey = new Map()) {
   if (!scenarios.length) {
     return "";
   }
   const groups = scenarios.map((scenario) => {
-    const items = (scenario.items || []).map((item) => `<li class="review-best-item">
+    let showsFullPrice = false;
+    const items = (scenario.items || []).map((item) => {
+      const ranking = rankingByProductKey.get(item.productKey);
+      let priceHtml = "";
+      if (ranking) {
+        priceHtml = `<a class="review-best-price-ref" href="#${escapeHtml(ranking.slug)}">价格口径见「${escapeHtml(ranking.label)}」精选</a>`;
+      } else {
+        showsFullPrice = true;
+        priceHtml = `<p class="review-best-price">${escapeHtml(item.priceNote)}</p>`;
+      }
+      return `<li class="review-best-item">
         <div class="review-best-item-body">
-          <h3>${escapeHtml(productNameByKey.get(item.productKey) || item.productKey)}</h3>
+          <h3>${renderBestVendorBadge(item.productKey)}${escapeHtml(productNameByKey.get(item.productKey) || item.productKey)}</h3>
           <p class="review-best-reason">${escapeHtml(item.reason)}</p>
-          <p class="review-best-price">${escapeHtml(item.priceNote)}</p>
+          ${priceHtml}
         </div>
         <a class="review-outbound-link" href="/go/${escapeHtml(item.linkKey)}" rel="sponsored noopener" target="_blank" data-event="review_ranking_click">${escapeHtml(reviewBestCopy.itemLinkCaption)}</a>
-      </li>`).join("");
+      </li>`;
+    }).join("");
     return `<section id="${escapeHtml(scenario.slug)}" class="review-scenario-group">
         <h3 class="review-scenario-group-title">${escapeHtml(scenario.label)}</h3>
         <p class="review-scenario-group-desc">${escapeHtml(scenario.description)}</p>
         <ul class="review-best-items">${items}</ul>
-        <p class="review-price-note">价格与条款核对时间：${escapeHtml(scenario.priceCheckedAt || "")}。${escapeHtml(reviewBestCopy.priceNote)}</p>
+        ${showsFullPrice ? `<p class="review-price-note">价格与条款核对时间：${escapeHtml(scenario.priceCheckedAt || "")}。${escapeHtml(reviewBestCopy.priceNote)}</p>` : ""}
       </section>`;
   }).join("\n");
 
@@ -718,14 +744,24 @@ function renderScenarioSection(scenarios = []) {
 // 每类只列 2–3 款、评选维度显式公开；条目一律按编辑给定顺序渲染，不做任何自动排序。
 function renderBestPage(rankings = [], scenarios = []) {
   const disclosure = reviewDisclosureStates.affiliate;
-  const scenarioSection = renderScenarioSection(scenarios);
+  // 场景条目价格引用的映射表（2026-10-02 去重）：产品落在多个分类时取第一个，
+  // 价格口径的单一事实源是分类精选条目的 priceNote。
+  const rankingByProductKey = new Map();
+  for (const ranking of rankings) {
+    for (const item of ranking.items || []) {
+      if (!rankingByProductKey.has(item.productKey)) {
+        rankingByProductKey.set(item.productKey, ranking);
+      }
+    }
+  }
+  const scenarioSection = renderScenarioSection(scenarios, rankingByProductKey);
   const blocks = rankings.map((ranking) => {
     const items = ranking.items || [];
     const criteria = (ranking.criteria || []).map((item) => `<li>${escapeHtml(item)}</li>`).join("");
     const entries = items.map((item, index) => `<li class="review-best-item">
         <span class="review-best-rank" aria-hidden="true">${String(index + 1).padStart(2, "0")}</span>
         <div class="review-best-item-body">
-          <h3>${escapeHtml(productNameByKey.get(item.productKey) || item.productKey)}</h3>
+          <h3>${renderBestVendorBadge(item.productKey)}${escapeHtml(productNameByKey.get(item.productKey) || item.productKey)}</h3>
           <p class="review-best-reason">${escapeHtml(item.reason)}</p>
           <p class="review-best-price">${escapeHtml(item.priceNote)}</p>
         </div>

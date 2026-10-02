@@ -1003,10 +1003,11 @@ function checkRenderedOutput() {
     ...reviews.map((review) => ({ name: getReviewPageFile(review.slug), html: renderReviewPage(review), relatedReviews: review.relatedReviews })),
     ...compares.map((compare) => ({ name: `reviews/compare/${compare.pair}.html`, html: renderComparePage(compare), relatedReviews: compare.relatedReviews }))
   ];
+  const bestPageHtml = renderBestPage(rankings, scenarios);
   const pages = [
     { name: reviewSection.page, html: indexHtml },
     { name: reviewSection.methodPage, html: renderMethodPage() },
-    { name: reviewSection.bestPage, html: renderBestPage(rankings, scenarios) },
+    { name: reviewSection.bestPage, html: bestPageHtml },
     ...detailPages
   ];
 
@@ -1062,6 +1063,19 @@ function checkRenderedOutput() {
   // 排行页同理：有分类内容时，栏目首页必须给出入口。
   if (rankings.length > 0 && !indexHtml.includes(`href="${reviewSection.bestRoute}"`)) {
     errors.push(`排行页没有从栏目首页获得内链入口（缺少 href="${reviewSection.bestRoute}"）。`);
+  }
+
+  // 2026-10-02 场景条目价格去重：场景区不再整段重复价格，改为锚点引用分类精选。
+  // 分类改名/删除或产品挪类会让引用变成死锚点，这里断言每个引用都命中真实分类区块。
+  {
+    const rankingSlugs = new Set(rankings.map((ranking) => ranking?.slug));
+    const priceRefs = bestPageHtml.match(/<a class="review-best-price-ref" href="#([^"]+)"/g) || [];
+    for (const ref of priceRefs) {
+      const slug = ref.match(/href="#([^"]+)"/)[1];
+      if (!rankingSlugs.has(slug)) {
+        errors.push(`best 页场景条目的价格引用指向不存在的分类锚点：#${slug}（分类精选现有：${[...rankingSlugs].join("、") || "无"}）`);
+      }
+    }
   }
 
   // REV-04：方法页入口必须出现在栏目首页 Hero 区。合规提示里的「了解详情」也算一个入口，

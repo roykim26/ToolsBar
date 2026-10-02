@@ -3309,8 +3309,10 @@ details p { font-size: 0.9375rem; }
 .review-best-rank { display: grid; place-items: center; width: 38px; height: 38px; flex: 0 0 38px; color: #fff; background: var(--brand); border-radius: 11px; font-size: .82rem; font-weight: 850; }
 .review-best-item-body { flex: 1 1 auto; min-width: 0; }
 .review-best-item-body h3 { margin: 0 0 6px; color: #17233c; font-size: 1rem; line-height: 1.45; }
+.review-best-vendor { display: inline-block; margin-right: 7px; padding: 1px 7px 2px; color: #3b5aa9; background: #edf2fd; border: 1px solid #d6e0f5; border-radius: 999px; vertical-align: 2px; font-size: .68rem; font-weight: 800; white-space: nowrap; }
 .review-best-reason { margin: 0; color: #4f5f73; font-size: .86rem; line-height: 1.72; }
 .review-best-price { margin: 7px 0 0; color: #8591a2; font-size: .78rem; line-height: 1.62; }
+.review-best-price-ref { display: inline-block; margin: 7px 0 0; color: #3b5aa9; font-size: .78rem; font-weight: 700; }
 .review-best-item .review-outbound-link { flex: 0 0 auto; }
 /* 「按场景推荐」区块：场景之间用分隔线区隔，条目复用 .review-best-items 的卡片样式。 */
 .review-scenario-groups { display: grid; gap: 26px; }
