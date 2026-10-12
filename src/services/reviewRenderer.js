@@ -789,7 +789,7 @@ function renderBestPage(rankings = [], scenarios = []) {
 
   return renderShell({
     title: `${reviewBestCopy.eyebrow}：${reviewBestCopy.titleLead}${reviewBestCopy.titleAccent} - ${reviewSection.navLabel} | {{SITE_NAME}}`,
-    description: "先按场景给出选购方向，再按入门轻量服务器、对象存储等分类各精选 2–3 款云服务，公开评选维度、价格核对时间与商业合作披露。",
+    description: "先按建站、迁移、配置核对等场景给出选购方向，再按入门轻量服务器、云服务器、对象存储等分类各精选 2–3 款云服务，逐条公开评选维度、价格核对时间与商业合作披露方式；入选是编辑判断而非自动排序，价格与条款以服务商页面为准。分类精选会随资料核对进度持续补充，未完成核对与价格复核的分类保持空缺，不凑数上榜。",
     canonical: `{{SITE_ORIGIN}}${reviewSection.bestRoute}`,
     bodyClass: "review-best-page",
     structuredData: {
@@ -882,7 +882,7 @@ function renderHomeReviewSection({ reviews = [], compares = [], rankings = [], p
 function renderMethodPage() {
   return renderShell({
     title: `${reviewSection.methodTitle} - ${reviewSection.navLabel} | {{SITE_NAME}}`,
-    description: "说明实用工具吧选型测评栏目的测试方法、证据归档规则、商业合作披露方式与结论边界。",
+    description: "说明实用工具吧选型测评栏目的方法与结论边界：证据来源分级、资料归档规则、价格核对时间要求、商业合作披露方式与内容证据等级的标注方式，帮助读者理解每篇测评的依据是什么、不能证明什么，在选购云服务前合理使用栏目内容做交叉核对。方法页同时说明本栏目如何归档证据、何时复核价格，以及读者可以据此怎样判断一篇测评的适用性。",
     canonical: `{{SITE_ORIGIN}}${reviewSection.methodRoute}`,
     bodyClass: "review-method-page",
     structuredData: {

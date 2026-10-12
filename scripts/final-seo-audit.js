@@ -18,19 +18,11 @@ const { getLastModified } = require("../src/config/seoDates");
 const { renderTemplate } = require("../src/config/siteConfig");
 const domainSnapshot = require("./domain-lookup-seo-snapshot.json");
 
-const bingShortDescriptionRoutes = [
-  "/tools/ip-lookup",
-  "/tools/postcode-lookup",
-  "/",
-  "/tools/domain-lookup",
-  "/tools/mbti-test",
-  "/tools/network",
-  "/articles/jwt-three-parts-explained",
-  "/articles/unix-timestamp-10-vs-13",
-  "/articles",
-  "/disclaimer",
-  "/privacy"
-];
+// Bing 2026-10 报告 82 个页面 meta description 过短（<100 字符）。
+// 修复后全站统一收敛到 145-168 渲染字符（匹配 Bing 150-160 建议并留余量），
+// 这里对全部公开路由做断言，防止新增页面回归。
+// 例外：无 —— 公开路由的 description 都由请求期或静态内容提供；
+// 静态占位文件（tools-directory.html / code-formatter.html）不在 publicRoutes 中，天然被排除。
 
 const bingShortTitleRoutes = [
   "/articles",
@@ -153,10 +145,12 @@ async function run() {
     assert(!page.body.includes("{{SITE_ORIGIN}}") && !page.body.includes("{{SITE_NAME}}"), `${route} has unresolved social metadata placeholders.`);
   }
 
-  for (const route of bingShortDescriptionRoutes) {
-    const publicPage = allPublicPages.find((item) => item.route === route);
-    const description = getMetaDescription(publicPage?.page.body || "");
-    assert(description.length >= 80, `${route} has a short meta description (${description.length} characters).`);
+  for (const { route, page } of allPublicPages) {
+    const description = getMetaDescription(page.body);
+    assert(
+      description.length >= 145 && description.length <= 168,
+      `${route} meta description out of the 145-168 range (${description.length} characters).`
+    );
   }
 
   for (const route of bingShortTitleRoutes) {

@@ -3,7 +3,7 @@ const TOOL_CATEGORIES = [
     slug: "network",
     label: "网络查询",
     title: "网络查询工具 - IP、DNS、HTTP、SSL 与 CIDR | {{SITE_NAME}}",
-    description: "免费网络查询工具集合，集中提供 IP 归属地、域名解析、DNS 记录、HTTP 响应头、状态码、SSL 证书和 CIDR 子网计算。无需注册即可核对网络地址、解析结果、HTTPS 配置与常见连接问题，适合网站运维、开发调试和日常网络排障。",
+    description: "免费网络查询工具集合，集中提供 IP 归属地查询、域名解析、DNS 记录、HTTP 响应头、状态码、SSL 证书和 CIDR 子网计算等在线工具，并配套排查指南。无需注册即可核对网络地址、解析结果、HTTPS 配置与常见连接问题，适合网站运维、开发调试和日常网络排障。各工具页附使用说明与适用边界说明。",
     h1: "网络查询工具",
     summary: "集中查询公网 IP、域名、DNS、HTTP 响应、SSL 证书和 IPv4 子网信息，适合排查网络与站点配置。",
     icon: "NET"
@@ -12,7 +12,7 @@ const TOOL_CATEGORIES = [
     slug: "developer",
     label: "开发调试",
     title: "开发调试工具 - JSON、URL、JWT 与常用编码解析 | {{SITE_NAME}}",
-    description: "免费开发调试工具集合，覆盖代码格式化、JSON、URL、Base64、时间戳、UUID、哈希、正则、JWT 和 Cron。",
+    description: "免费开发调试工具集合，覆盖 JavaScript、CSS、HTML、SQL 代码格式化，以及 JSON、URL、Base64、时间戳、UUID、哈希、正则、JWT 和 Cron 等常用转换与解析工具，部分工具配套使用指南与常见报错排查方法，适合接口联调、编码转换和日常开发调试。工具均免费开放，多数处理在浏览器本地完成。",
     h1: "开发调试工具",
     summary: "快速格式化、解析、编码、解码和调试常见开发数据。",
     icon: "DEV"
@@ -21,7 +21,7 @@ const TOOL_CATEGORIES = [
     slug: "marketing",
     label: "营销工具",
     title: "营销工具 - UTM 链接、关键词分组与小红书封面 | {{SITE_NAME}}",
-    description: "免费营销效率工具集合，支持 UTM 链接生成、UTM 参数提取、关键词分组和小红书封面制作。",
+    description: "免费营销效率工具集合，支持 UTM 链接生成、UTM 参数批量提取、关键词分组、字符统计和小红书封面制作，配套 UTM 命名规范与链接核对指南，帮助投放前统一追踪参数、发布前核对文案字数，适合运营推广与数据分析场景。配套的 UTM 参数指南与示例复盘文章，说明了如何在团队内建立可持续维护的命名规则。",
     h1: "营销工具",
     summary: "发布或复盘前整理推广链接、跟踪参数和关键词词库。",
     icon: "MKT"
@@ -30,7 +30,7 @@ const TOOL_CATEGORIES = [
     slug: "text",
     label: "文本处理",
     title: "文本处理工具 - 字符统计、去重排序与批量替换 | {{SITE_NAME}}",
-    description: "免费文本处理工具集合，支持字符统计、文本去重排序、字符限制检查、批量替换和大小写转换。",
+    description: "免费文本处理工具集合，支持字符统计、文本去重排序、字符限制检查、批量替换和大小写转换，配套空格清理、去重规则等使用指南，适合名单整理、关键词清洗、文案校对和发布前字数核对，所有处理在浏览器本地完成。各工具可组合使用：先批量替换统一格式，再去重排序，最后用字符统计或限制检查器做发布前核对，减少来回返工。",
     h1: "文本处理工具",
     summary: "清理、统计、转换和标准化文本，适合内容整理与数据准备。",
     icon: "TXT"
@@ -39,7 +39,7 @@ const TOOL_CATEGORIES = [
     slug: "converter",
     label: "转换工具",
     title: "转换工具 - 货币、时区、颜色与 URL 编码转换 | {{SITE_NAME}}",
-    description: "免费转换工具集合，支持货币、时区、颜色和 URL 编码解码等常用格式换算。",
+    description: "免费格式转换工具集合，支持货币汇率换算、时区转换、颜色格式互转、URL 编码解码和二维码生成等常用转换场景，页面即开即用、无需注册，适合跨境比价、跨时区协作、前端取色和链接处理等日常任务，转换在浏览器本地完成。页面即开即用、支持手机浏览器，无需安装应用；换算类结果的适用范围会在对应工具页说明。",
     h1: "转换工具",
     summary: "快速换算常见数值和格式，结果清晰并可直接复制。",
     icon: "CVT"
@@ -48,7 +48,7 @@ const TOOL_CATEGORIES = [
     slug: "productivity",
     label: "效率工具",
     title: "效率工具 - 二维码、密码、MBTI 与跑步配速 | {{SITE_NAME}}",
-    description: "免费效率工具集合，支持二维码生成、随机密码生成、MBTI 测试和跑步配速计算。",
+    description: "免费效率工具集合，支持二维码生成、随机密码生成、MBTI 性格测试和跑步配速计算等日常实用工具，页面在浏览器本地运行、无需注册，适合分享物料制作、账号安全维护、自我观察参考和跑步训练规划等生活与工作场景。所有工具免费开放、无需注册；MBTI 结果、提词器草稿等个人数据仅保存在你自己的浏览器里，不随账号同步。",
     h1: "效率工具",
     summary: "生成实用结果，完成日常查询、小计算和轻量任务。",
     icon: "PRO"
@@ -60,7 +60,7 @@ const TOOLS_INDEX_SEO = {
   route: "/tools",
   label: "全部工具",
   title: "全部在线工具 - 免费网页工具集合 | {{SITE_NAME}}",
-  description: "浏览免费的在线工具集合，覆盖网络查询、开发调试、营销效率、文本处理、格式转换和日常实用任务。",
+  description: "浏览实用工具吧全部免费在线工具：覆盖网络查询、网站诊断、开发调试、营销效率、文本处理、格式转换和生活效率场景，支持按分类浏览，配套使用指南与选型测评，页面即开即用、无需注册，多数工具在浏览器本地完成处理。工具页配有使用说明与相关文章指南，可按分类浏览；网站诊断类工具还挂有选型测评入口，方便延伸阅读。",
   h1: "全部在线工具",
   summary: "按任务分类整理完整的免费在线工具，支持浏览器本地处理和必要的服务器查询。"
 };
@@ -959,10 +959,10 @@ const ALL_TOOL_DEFINITIONS = [
   tool("regex-tester", "Regex Tester", "正则表达式测试器", "developer", "Test regular expressions against sample text and inspect matches, groups, and positions.", ["regex tester", "regular expression", "正则测试"], ["Enter a regular expression.", "Paste sample text.", "Run matching and review captured groups."], ["javascript-formatter", "html-formatter", "json-format", "batch-replace"], ARTICLE_BY_TOPIC.regex),
   tool("jwt-parser", "JWT Parser", "JWT 解析器", "developer", "Decode JWT headers and payloads for inspection during authentication debugging.", ["jwt parser", "jwt decoder", "token parser", "JWT 解析"], ["Paste a JWT token.", "Decode the header and payload.", "Inspect claims and expiration fields."], ["javascript-formatter", "json-format", "base64", "hash-generator"], ARTICLE_BY_TOPIC.jwt),
   tool("cron-parser", "Cron Parser", "Cron 表达式解析器", "developer", "Parse Cron expressions and preview upcoming execution times.", ["cron parser", "cron expression", "crontab", "Cron 解析"], ["Enter a Cron expression.", "Parse the fields.", "Review upcoming run times for schedule checks."], ["sql-formatter", "javascript-formatter", "timestamp", "timezone-converter"], ARTICLE_BY_TOPIC.cron),
-  tool("javascript-formatter", "JavaScript 格式化", "JavaScript 格式化工具", "developer", "在浏览器本地格式化 JavaScript 代码，统一缩进、换行、引号和分号风格。", ["JavaScript 格式化", "JS 美化", "JS formatter", "代码格式化"], ["粘贴、拖入或导入 JavaScript 代码。", "调整缩进、行宽、引号、分号和编辑器布局。", "执行格式化后复制或下载结果；语法错误可按行号定位。"], ["html-formatter", "css-formatter", "json-format", "regex-tester", "jwt-parser"], ARTICLE_BY_TOPIC.javascriptFormatter),
-  tool("css-formatter", "CSS 格式化", "CSS 格式化工具", "developer", "在浏览器本地格式化 CSS 样式代码，整理选择器、属性缩进和换行。", ["CSS 格式化", "CSS 美化", "CSS formatter", "样式格式化"], ["粘贴、拖入或导入 CSS 代码。", "选择缩进、行宽和编辑器布局。", "执行格式化后复制或下载结果；错误时根据行号修正语法。"], ["html-formatter", "javascript-formatter", "regex-tester", "json-format"], ARTICLE_BY_TOPIC.cssFormatter),
-  tool("html-formatter", "HTML 格式化", "HTML 格式化工具", "developer", "在浏览器本地格式化 HTML 标记，整理标签嵌套、属性和内嵌代码。", ["HTML 格式化", "HTML 美化", "HTML formatter", "网页代码格式化"], ["粘贴、拖入或导入 HTML 代码。", "调整缩进、行宽和编辑器布局。", "执行格式化后复制或下载结果，并按提示定位无效标记。"], ["css-formatter", "javascript-formatter", "regex-tester", "json-format"], ARTICLE_BY_TOPIC.htmlFormatter),
-  tool("sql-formatter", "SQL 格式化", "SQL 格式化工具", "developer", "在浏览器本地格式化 SQL 查询，支持常用数据库方言和关键字大小写设置。", ["SQL 格式化", "SQL 美化", "SQL formatter", "MySQL 格式化"], ["粘贴、拖入或导入 SQL 查询。", "选择数据库方言、缩进、关键字大小写和编辑器布局。", "执行格式化后复制或下载结果。"], ["json-format", "cron-parser", "regex-tester", "javascript-formatter"], ARTICLE_BY_TOPIC.sqlFormatter),
+  tool("javascript-formatter", "JavaScript 格式化", "JavaScript 格式化工具", "developer", "在浏览器本地格式化 JavaScript 代码，统一缩进、换行、引号和分号风格，支持调整缩进宽度、行宽与编辑器布局，语法错误时按行号定位提示，格式化结果可复制或下载；工具只解析排版不执行代码，适合脚本整理与代码审查前的风格统一。与 HTML、CSS、SQL 格式化工具界面一致，可按语言切换使用，适合统一团队提交前的代码风格。", ["JavaScript 格式化", "JS 美化", "JS formatter", "代码格式化"], ["粘贴、拖入或导入 JavaScript 代码。", "调整缩进、行宽、引号、分号和编辑器布局。", "执行格式化后复制或下载结果；语法错误可按行号定位。"], ["html-formatter", "css-formatter", "json-format", "regex-tester", "jwt-parser"], ARTICLE_BY_TOPIC.javascriptFormatter),
+  tool("css-formatter", "CSS 格式化", "CSS 格式化工具", "developer", "在浏览器本地格式化 CSS 样式代码，整理选择器、属性缩进和换行层级，支持媒体查询与常见现代语法，可调整缩进宽度、行宽和编辑器布局，格式化后一键复制或下载；只调整排版不改变样式含义，适合样式表统一风格与代码审查。与 JavaScript、HTML、SQL 格式化工具界面一致，可按语言切换使用，适合组件样式整理与设计走查前的统一排版。", ["CSS 格式化", "CSS 美化", "CSS formatter", "样式格式化"], ["粘贴、拖入或导入 CSS 代码。", "选择缩进、行宽和编辑器布局。", "执行格式化后复制或下载结果；错误时根据行号修正语法。"], ["html-formatter", "javascript-formatter", "regex-tester", "json-format"], ARTICLE_BY_TOPIC.cssFormatter),
+  tool("html-formatter", "HTML 格式化", "HTML 格式化工具", "developer", "在浏览器本地格式化 HTML 标记，整理标签嵌套、属性换行和内嵌 script、style 代码的缩进层级，加载对应解析插件处理常见内嵌代码，格式化结果可复制或下载并按提示定位无效标记；不主动删除有效标签，适合网页模板整理与结构检查。与 JavaScript、CSS、SQL 格式化工具界面一致，适合网页模板整理与邮件模板排版。", ["HTML 格式化", "HTML 美化", "HTML formatter", "网页代码格式化"], ["粘贴、拖入或导入 HTML 代码。", "调整缩进、行宽和编辑器布局。", "执行格式化后复制或下载结果，并按提示定位无效标记。"], ["css-formatter", "javascript-formatter", "regex-tester", "json-format"], ARTICLE_BY_TOPIC.htmlFormatter),
+  tool("sql-formatter", "SQL 格式化", "SQL 格式化工具", "developer", "在浏览器本地格式化 SQL 查询，支持 MySQL、PostgreSQL、SQLite、SQL Server、BigQuery 等常见数据库方言，可设置关键字大小写、缩进与行宽，复杂查询按子句分层排版；仅在浏览器内重新排版，不连接数据库也不执行语句，适合报表 SQL 阅读与审查。方言差异说明见页面内提示。", ["SQL 格式化", "SQL 美化", "SQL formatter", "MySQL 格式化"], ["粘贴、拖入或导入 SQL 查询。", "选择数据库方言、缩进、关键字大小写和编辑器布局。", "执行格式化后复制或下载结果。"], ["json-format", "cron-parser", "regex-tester", "javascript-formatter"], ARTICLE_BY_TOPIC.sqlFormatter),
   tool("utm-builder", "UTM Builder", "UTM 链接生成器", "marketing", "Build campaign URLs with consistent UTM source, medium, campaign, content, and term parameters.", ["utm builder", "campaign url", "tracking link", "UTM 生成"], ["Enter the landing page URL.", "Fill in UTM campaign fields.", "Generate and copy the campaign link."], ["utm-analyzer", "url-parser", "keyword-grouper", "url-encode"], ARTICLE_BY_TOPIC.utm),
   tool("utm-analyzer", "UTM Analyzer", "UTM 参数提取器", "marketing", "Extract and compare UTM parameters from one or more campaign URLs.", ["utm analyzer", "utm checker", "campaign tracking", "UTM 参数"], ["Paste campaign links.", "Extract UTM fields.", "Review missing or inconsistent parameters."], ["utm-builder", "url-parser", "keyword-grouper"], ARTICLE_BY_TOPIC.utm),
   tool("keyword-grouper", "Keyword Grouper", "关键词分组工具", "marketing", "Group keyword lists by rules for SEO planning, ads, and content organization.", ["keyword grouper", "keyword clustering", "SEO keywords", "关键词分组"], ["Paste a keyword list.", "Set grouping rules or separators.", "Copy grouped keywords for planning."], ["utm-builder", "utm-analyzer", "text-dedupe-sort"], ARTICLE_BY_TOPIC.utm),

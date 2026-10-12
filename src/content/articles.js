@@ -39,7 +39,7 @@ const articles = [
   {
     slug: "json-format-error-guide",
     title: "JSON 格式化报错怎么办？常见原因与排查方法",
-    description: "整理 JSON 格式化失败时最常见的引号、逗号、转义和数据类型问题，并给出逐步排查方法。",
+    description: "整理 JSON 格式化失败时最常见的引号、逗号、转义字符、注释和数据类型问题，说明浏览器报错信息的阅读方式，并给出从报错位置入手的逐步排查方法，帮助快速修复配置文件和接口数据；配套在线 JSON 格式化工具可定位错误行列。排查时从报错行号入手逐项排除，比整体重写更稳妥；文末附有常见报错信息与原因的对照说明。",
     category: "development",
     article_type: "troubleshooting",
     publishedAt: "2026-07-20",
@@ -83,7 +83,7 @@ const articles = [
   {
     slug: "unix-timestamp-10-vs-13",
     title: "Unix 时间戳 10 位和 13 位有什么区别？",
-    description: "详解 10 位秒级与 13 位毫秒级 Unix 时间戳的区别，介绍按位数和数量级识别单位、秒与毫秒互转、日期格式化及接口联调方法，并说明时间戳本身为何不含时区、出现 1970 年或固定相差 8 小时时应如何排查。",
+    description: "详解 10 位秒级与 13 位毫秒级 Unix 时间戳的区别，介绍按位数和数量级快速识别单位的方法、秒与毫秒的互转公式、常见日期格式化方式及接口联调注意事项，并说明时间戳本身为何不含时区、出现 1970 年或固定相差 8 小时应如何排查；配套时间戳转换工具可双向换算。识别方法与互转公式文中都有示例。",
     category: "productivity",
     article_type: "comparison",
     publishedAt: "2026-07-20",
@@ -104,7 +104,7 @@ const articles = [
   {
     slug: "base64-chinese-garbled-text",
     title: "Base64 解码出现中文乱码怎么办？",
-    description: "说明 Base64 中文乱码与字符编码的关系，并提供 UTF-8、字节流和浏览器处理的排查思路。",
+    description: "说明 Base64 解码后中文乱码与字符编码的关系，解释 UTF-8、GBK 等编码在字节层面的差异如何导致乱码，并给出确认源编码、按字节流处理和浏览器解码的排查思路；配套在线 Base64 工具支持中文 UTF-8 文本编解码验证。排查的关键是先确认文本的原始编码，再选对应的解码方式；按文中步骤处理，多数中文乱码可一次修复。",
     category: "development",
     article_type: "troubleshooting",
     publishedAt: "2026-07-20",
@@ -125,7 +125,7 @@ const articles = [
   {
     slug: "jwt-three-parts-explained",
     title: "JWT 为什么由三段组成？Header、Payload、Signature 详解",
-    description: "详解 JWT 为何由 Header、Payload、Signature 三段组成，说明 Base64URL 编码、alg、typ、exp、iat、iss、aud、sub 等常见声明，以及解码和验签的关键区别；并介绍排查 Token 过期、时钟偏差与签名问题时应注意的安全事项。",
+    description: "详解 JWT 为何由 Header、Payload、Signature 三段组成，说明 Base64URL 编码、alg、typ、exp、iat、iss、aud、sub 等常见声明的含义，以及解码查看与签名验证的关键区别；并介绍排查 Token 过期、时钟偏差与签名不匹配问题时应注意的安全事项，帮助正确使用 JWT 而不泄露敏感信息。",
     category: "development",
     article_type: "reference",
     publishedAt: "2026-07-20",
@@ -146,7 +146,7 @@ const articles = [
   {
     slug: "dns-record-types-guide",
     title: "DNS 中 A、AAAA、CNAME、MX、TXT 记录有什么区别？",
-    description: "梳理常见 DNS 记录的用途、查询方法和配置排查重点，帮助理解域名解析结果。",
+    description: "梳理 DNS 中 A、AAAA、CNAME、MX、TXT、NS、SOA 常见记录的用途、查询方法和配置排查重点，解释每种记录在网站访问、邮件收发和验证场景中的作用，帮助读懂域名解析结果；配套在线 DNS 查询工具可逐条核对记录值与 TTL。排查时建议先核对记录类型与值，再按 TTL 判断缓存何时过期。",
     category: "network",
     article_type: "reference",
     publishedAt: "2026-07-20",
@@ -167,7 +167,7 @@ const articles = [
   {
     slug: "utm-parameters-guide",
     title: "UTM 参数怎么设置？来源、媒介和活动命名指南",
-    description: "解释 utm_source、utm_medium、utm_campaign 等参数，并提供可持续维护的推广链接命名规则。",
+    description: "解释 utm_source、utm_medium、utm_campaign、utm_term、utm_content 各参数的含义与填写原则，提供一套可持续维护的命名规则——统一小写、固定枚举值、按渠道分层——并说明命名混乱对报表的影响；配套 UTM 链接生成器可按规则快速生成链接。命名规范建议在团队内先统一，再批量生成。",
     category: "operation",
     article_type: "guide",
     publishedAt: "2026-07-20",
@@ -188,7 +188,7 @@ const articles = [
   {
     slug: "cron-expression-examples",
     title: "Cron 表达式常用写法：从每分钟到每月任务",
-    description: "通过常见示例解释五字段 Cron 表达式，并说明星期、月份和服务器时区等易错点。",
+    description: "通过每分钟、每小时、每天定点、工作日和每月等常见示例解释五字段 Cron 表达式的含义，说明星期与月份字段的易错点、服务器时区对执行时间的影响，以及排查定时任务未按预期触发时的核对方法；配套 Cron 解析器可预览执行时间。把示例粘贴到配套解析器中对照预览的执行时间，比凭想象推算更直观，也更容易发现字段写错。",
     category: "development",
     article_type: "guide",
     publishedAt: "2026-07-20",
@@ -209,7 +209,7 @@ const articles = [
   {
     slug: "text-deduplicate-sort-guide",
     title: "文本批量去重和排序：名单、关键词与日志整理方法",
-    description: "介绍按行去重、空白清理、大小写处理和排序策略，适用于名单、关键词与日志片段。",
+    description: "介绍按行去重、空白清理、大小写处理和排序策略的组合用法，适用于名单整理、关键词清洗和日志片段归并等场景，说明常见选项对结果的影响与容易踩坑的地方；配套免费文本去重排序工具可在浏览器本地直接完成处理。文章中的每个步骤都能在配套工具中直接操作验证，整理名单、关键词和日志片段时可以边读边做，减少来回切换。",
     category: "productivity",
     article_type: "guide",
     publishedAt: "2026-07-20",
@@ -230,7 +230,7 @@ const articles = [
   {
     slug: "public-ip-vs-private-ip",
     title: "公网 IP 和内网 IP 有什么区别？如何判断与查询",
-    description: "解释公网 IP、内网 IP、IPv4 私有地址段和 IPv6 常见地址类型，并给出查询与排查思路。",
+    description: "解释公网 IP、内网 IP、IPv4 私有地址段和 IPv6 常见地址类型的区别，说明运营商 NAT、云服务器弹性 IP 与家庭宽带的归属关系，并给出查询本机公网 IP 与判断内网地址的实用方法；配套 IP 查询工具可查看归属地与运营商参考信息。文章附 IPv4 私有地址段速记表与判断步骤，看到 IP 前缀即可快速判断属于哪一类。",
     category: "network",
     article_type: "comparison",
     publishedAt: "2026-07-26",
@@ -252,7 +252,7 @@ const articles = [
   {
     slug: "domain-resolves-but-site-unreachable",
     title: "域名解析正常但网站打不开？逐层排查 DNS、端口与 HTTPS",
-    description: "从 DNS 解析、端口连通、TLS 证书、反向代理和应用状态逐层排查域名可解析但无法访问的问题。",
+    description: "从 DNS 解析、端口连通性、TLS 证书、反向代理和应用状态五个层级，逐层排查域名可解析但网站打不开的问题，每层给出核对命令、判断依据和常见结论，帮助把故障定位到具体环节；可配合网站综合诊断工具一次汇总多层证据。每一层都给出了对应的在线工具入口与判断标准，按顺序执行即可把问题收敛到具体环节。",
     category: "network",
     article_type: "troubleshooting",
     publishedAt: "2026-07-26",
@@ -274,7 +274,7 @@ const articles = [
   {
     slug: "ip-address-lookup-results-guide",
     title: "IP 地址查询结果怎么看？归属地、运营商、公网与代理的判断方法",
-    description: "说明 IP 地址查询中的国家、省市、运营商、云服务商和参考位置分别代表什么，解释公网 IP、内网 IP、代理与 CDN 对结果的影响，并提供查询异常来源时的实用判断步骤。",
+    description: "说明 IP 地址查询结果中的国家、省市、运营商、云服务商和参考位置分别代表什么，解释公网 IP、内网 IP、代理与 CDN 节点对归属地结果的影响，并提供查询结果与预期不符时的核实步骤，帮助正确理解和使用归属地数据；配套 IP 查询工具可即时查看结果。文中结论适用于常见查询场景，边界已逐项说明。",
     category: "network",
     article_type: "guide",
     publishedAt: "2026-07-28",
@@ -296,7 +296,7 @@ const articles = [
   {
     slug: "reverse-dns-ptr-guide",
     title: "Reverse DNS 与 PTR 记录是什么？如何查询和验证",
-    description: "解释 Reverse DNS、PTR 记录和反向解析区域的工作方式，给出 IPv4/IPv6 查询、正向复核与异常排查步骤，并说明 PTR 的适用边界。",
+    description: "解释 Reverse DNS、PTR 记录和反向解析区域的工作方式，给出 IPv4 与 IPv6 反向查询、正向复核的验证步骤，说明 PTR 记录在邮件服务器信誉中的作用与配置边界，帮助理解反向解析能证明什么、不能证明什么；配套 DNS 查询工具可核对相关记录。查询与验证步骤均可用 DNS 查询工具完成。",
     category: "network",
     article_type: "guide",
     publishedAt: "2026-08-31",
@@ -345,7 +345,7 @@ const articles = [
   {
     slug: "domain-ip-lookup-troubleshooting-guide",
     title: "域名查询到 IP 后怎么排查？A、AAAA、CNAME 与网站访问检查",
-    description: "介绍域名查询结果中的 A、AAAA、CNAME 记录代表什么，以及解析到 IP 后如何依次检查 DNS 生效、IPv6、CDN、HTTPS 和服务器响应，帮助定位域名解析与网站访问问题。",
+    description: "介绍域名查询结果中 A、AAAA、CNAME 记录的含义，以及解析到 IP 之后如何依次检查 DNS 是否全球生效、IPv6 配置、CDN 接入、HTTPS 证书和服务器响应，把「查到 IP」延伸为完整的可访问性核对清单；配套域名查询工具可一次汇总解析、HTTP 与 SSL 结果。按清单逐项核对即可覆盖常见访问故障。",
     category: "network",
     article_type: "troubleshooting",
     publishedAt: "2026-07-28",
@@ -367,7 +367,7 @@ const articles = [
   {
     slug: "www-root-domain-dns-guide",
     title: "www 和根域解析不同怎么办？DNS、跳转与证书核对方法",
-    description: "解释 www 与根域是两个独立 DNS 名称，说明 A、AAAA、CNAME、ALIAS、HTTP 跳转与证书的关系，并提供解析不一致时的验证步骤和限制。",
+    description: "解释 www 与根域是两个独立 DNS 名称的原因，说明 A、AAAA、CNAME、ALIAS 记录与 HTTP 跳转、SSL 证书覆盖范围的关系，并提供两者解析不一致时的验证步骤与限制说明，帮助处理「www 能访问、裸域打不开」类问题；配套 DNS 查询工具可分别核对。两类域名的证书覆盖差异是常见坑，文中已重点说明。",
     category: "network",
     article_type: "troubleshooting",
     publishedAt: "2026-08-31",
@@ -416,7 +416,7 @@ const articles = [
   {
     slug: "common-regex-examples-guide",
     title: "常用正则表达式示例：手机号、邮箱、URL 与数字校验",
-    description: "整理常见正则示例，并说明边界、转义、贪婪匹配和表单校验中的实用注意事项。",
+    description: "整理手机号、邮箱、URL、数字等常用正则表达式示例，逐条说明边界处理、转义注意点、贪婪与非贪婪匹配的差异，并给出表单校验中的实用建议，帮助写出更稳健的正则；配套在线正则测试器可即时验证匹配结果与捕获组。每个示例都可在配套的在线正则测试器中直接粘贴验证，边看边试比单纯抄示例更快掌握写法与边界处理。",
     category: "development",
     article_type: "guide",
     publishedAt: "2026-07-26",
@@ -438,7 +438,7 @@ const articles = [
   {
     slug: "uuid-vs-hash-identifiers",
     title: "UUID、哈希和自增 ID 有什么区别？如何选择标识符",
-    description: "比较 UUID、哈希摘要和数据库自增 ID 的适用场景，说明唯一性、可读性、可排序性和隐私风险。",
+    description: "比较 UUID、哈希摘要和数据库自增 ID 在唯一性、可读性、可排序性和隐私风险上的差异，说明各自适用的场景——测试数据、文件校验、主键设计——并给出选型判断思路；配套在线 UUID 生成器与哈希计算工具可即时验证想法。文末给出按测试数据、文件校验、主键设计等场景选择的速查结论，可直接对照执行。",
     category: "development",
     article_type: "comparison",
     publishedAt: "2026-07-26",
@@ -460,7 +460,7 @@ const articles = [
   {
     slug: "password-length-and-strength",
     title: "密码多长才安全？长度、随机性与密码管理建议",
-    description: "说明密码长度、字符集、随机性、复用风险和密码管理器的实用做法，并区分生成密码与保存密码。",
+    description: "说明密码长度、字符集广度、随机性和复用风险如何共同决定密码强度，给出不同场景下的长度建议与密码管理器使用方法，并区分生成密码与保存密码的不同关注点；配套随机密码生成器可在浏览器本地生成强密码，不经网络传输。文中的长度建议按账号重要程度区分，重要账号建议更长且开启二次验证，配合密码管理器统一保存。",
     category: "productivity",
     article_type: "guide",
     publishedAt: "2026-07-26",
@@ -482,7 +482,7 @@ const articles = [
   {
     slug: "qr-code-not-scanning",
     title: "二维码为什么扫不出来？尺寸、容错率与内容排查方法",
-    description: "解释二维码无法识别的常见原因，包括尺寸、留白、对比度、容错率、链接有效性和印刷场景。",
+    description: "解释二维码无法识别的常见原因，包括尺寸过小、留白不足、对比度不够、容错率等级、链接失效和印刷模糊等，并按顺序给出排查与重新生成建议，帮助快速恢复扫码可用性；配套在线二维码生成器可调整尺寸颜色后重新导出。文章按常见程度排列排查顺序，配合在线二维码生成器重新导出高清版本，多数扫码问题都能现场解决，建议收藏备用。",
     category: "productivity",
     article_type: "troubleshooting",
     publishedAt: "2026-07-26",
@@ -504,7 +504,7 @@ const articles = [
   {
     slug: "javascript-formatting-guide",
     title: "JavaScript 代码格式化指南：缩进、引号、分号与报错定位",
-    description: "介绍 JavaScript 格式化的常用选项、适用场景、语法错误定位方法，以及格式化前后应检查的内容。",
+    description: "介绍 JavaScript 格式化的常用选项——缩进宽度、行宽、引号与分号风格——及其适用场景，说明如何借助解析器报错定位语法错误所在行，并给出格式化前后应检查的内容清单，帮助统一代码风格；配套在线 JS 格式化工具在浏览器本地完成排版。格式化建议与版本库提交前的统一配置配合使用，文章说明了哪些风格问题可以交给工具自动处理。",
     category: "development",
     article_type: "guide",
     publishedAt: "2026-07-27",
@@ -537,7 +537,7 @@ const articles = [
   {
     slug: "css-formatting-guide",
     title: "CSS 格式化指南：选择器、声明、媒体查询与嵌套规则",
-    description: "说明 CSS 代码如何通过统一缩进和换行提升可读性，并介绍常见语法错误与格式化后的检查要点。",
+    description: "说明 CSS 代码如何通过统一缩进、选择器换行和声明分组提升可读性，介绍媒体查询、嵌套规则的排版方式，以及格式化后应检查的语法错误与样式语义变化，帮助团队统一样式表风格；配套在线 CSS 格式化工具可在浏览器本地完成排版。格式化建议与团队的 lint 规则配合使用，文章说明了哪些问题应交给工具、哪些需要在评审时人工确认。",
     category: "development",
     article_type: "guide",
     publishedAt: "2026-07-27",
@@ -570,7 +570,7 @@ const articles = [
   {
     slug: "html-formatting-guide",
     title: "HTML 格式化指南：标签层级、属性与内嵌代码",
-    description: "介绍 HTML 标签嵌套、属性换行、script 与 style 内嵌代码的格式化方式，以及常见无效标记排查方法。",
+    description: "介绍 HTML 标签嵌套、属性换行、script 与 style 内嵌代码的格式化方式，以及常见无效标记排查方法。格式化建议与团队的代码评审规则配合使用：排版调整后重点复查标签闭合、属性引号和内嵌脚本是否仍能正常执行；重要模板改动建议在浏览器中实际渲染一遍，确认结构清晰后再发布，可配合站内 HTML 格式化工具完成。",
     category: "development",
     article_type: "guide",
     publishedAt: "2026-07-27",
@@ -603,7 +603,7 @@ const articles = [
   {
     slug: "sql-formatting-guide",
     title: "SQL 格式化指南：数据库方言、关键字与复杂查询",
-    description: "介绍 SQL 格式化时如何选择数据库方言、关键字大小写和缩进，并说明复杂查询及错误排查要点。",
+    description: "介绍 SQL 格式化时如何选择数据库方言、关键字大小写和缩进风格，说明复杂查询按子句分层排版的做法，以及格式化前后应核对的语义一致性要点，帮助让报表 SQL 更易读、更易审查；配套在线 SQL 格式化工具支持常见数据库方言。格式化后的 SQL 建议先在测试环境执行一遍，确认方言函数与目标数据库版本的行为一致。",
     category: "development",
     article_type: "guide",
     publishedAt: "2026-07-27",
@@ -636,7 +636,7 @@ const articles = [
   {
     slug: "jwt-expired-or-invalid-token",
     title: "JWT 过期或无效怎么排查？exp、nbf、签名与时钟偏差检查",
-    description: "从 JWT 三段结构、exp 和 nbf 时间字段、签名算法、密钥、aud、iss 与服务器时钟偏差等角度，整理 Token 过期或无效时的排查顺序。",
+    description: "从 JWT 的三段结构入手，说明 exp、nbf 时间字段、签名算法、密钥配置、aud 与 iss 校验以及服务器时钟偏差各自如何导致 Token 被判为过期或无效，并按顺序给出排查动作，帮助区分「真的过期」与「配置错误」；配套 JWT 解析器可本地解码查看声明。按顺序排查可快速区分两类原因。",
     category: "development",
     article_type: "troubleshooting",
     publishedAt: "2026-08-14",
@@ -676,7 +676,7 @@ const articles = [
   {
     slug: "utm-builder-vs-analyzer",
     title: "UTM 链接生成器和参数提取器有什么区别？生成、检查与复盘场景对比",
-    description: "对比 UTM 链接生成器与参数提取器的使用场景、输入输出、适合人群和常见误区，帮助在推广链接生成、发布前检查和投放后复盘中选择合适工具。",
+    description: "对比 UTM 链接生成器与参数提取器的使用场景、输入输出和适合人群：生成器面向投放前按规范拼链接，提取器面向发布后批量核查与复盘命名一致性，说明两者在推广链接生命周期中的配合方式与常见误区；两个工具均在浏览器本地完成处理。投放前生成、发布后提取，形成完整闭环；文中还给出了两类工具的适合人群与配合用法。",
     category: "operation",
     article_type: "comparison",
     publishedAt: "2026-08-13",
@@ -716,7 +716,7 @@ const articles = [
   {
     slug: "sitemap-placeholder-case-study",
     title: "示例复盘：sitemap 中残留 SITE_ORIGIN 占位符时如何发现与修复",
-    description: "以示例场景复盘 sitemap 中残留域名占位符的发现、排查、修复和验证过程，说明 sitemap、robots.txt、canonical 与线上响应需要分开核对。",
+    description: "以示例场景复盘 sitemap 中残留域名占位符的发现、排查、修复和验证全过程，说明 sitemap、robots.txt、canonical 标签与线上实际响应为什么要分开核对，以及如何用站长平台反馈加速重新收录，适合网站迁移或更换域名后参考。迁移或换域名的站点建议整篇阅读，避免占位符随模板带到新域名。",
     category: "operation",
     article_type: "case-study",
     publishedAt: "2026-08-12",
@@ -759,7 +759,7 @@ const articles = [
   {
     slug: "base64url-decode-troubleshooting",
     title: "Base64URL 和普通 Base64 混用导致解码失败怎么排查？",
-    description: "整理 Base64URL 与普通 Base64 的差异，说明减号、下划线、加号、斜杠和等号填充导致解码失败时的检查顺序。",
+    description: "整理 Base64URL 与普通 Base64 在字符集上的差异，说明减号、下划线与加号、斜杠的对应关系以及等号填充规则，给出混用导致解码失败时的检查顺序和转换方法，帮助处理 JWT、URL 令牌等场景的编码问题；配套 Base64 工具支持解码验证。文中附 Base64 与 Base64URL 字符集对照表，替换前先核对填充符。",
     category: "development",
     article_type: "troubleshooting",
     publishedAt: "2026-08-11",
@@ -799,7 +799,7 @@ const articles = [
   {
     slug: "base64-vs-url-encoding",
     title: "Base64 编码和 URL 编码有什么区别？适用场景对比",
-    description: "对比 Base64 编码和 URL 编码的目的、输入输出、可读性、适用场景和常见误区，帮助判断什么时候应该用哪一种编码方式。",
+    description: "对比 Base64 编码和 URL 编码的目的、输入输出、可读性和适用场景，说明两者分别解决「二进制转文本」与「特殊字符转义」的问题，列举 URL 参数、路径、令牌传输中的常见误区，帮助判断什么时候该用哪一种编码方式；配套在线工具可即时转换验证。简单判断：放进 URL 的内容用 URL 编码，二进制当文本携带时用 Base64。",
     category: "development",
     article_type: "comparison",
     publishedAt: "2026-08-10",
@@ -838,7 +838,7 @@ const articles = [
   {
     slug: "utm-naming-inconsistent-case-study",
     title: "示例复盘：UTM 参数命名不一致导致报表拆散如何修正",
-    description: "以示例场景复盘 UTM source、medium、campaign 命名不一致造成统计报表被拆散时，如何发现问题、统一规则、修正链接并验证结果。",
+    description: "以示例场景复盘 UTM source、medium、campaign 命名不一致造成统计报表被拆散的问题，演示如何从报表异常发现问题、制定统一命名规则、批量修正历史链接并验证修复效果，给出可复用的命名维护建议；配套 UTM 提取器可批量核查现有链接。修复思路同样适用于其他统计参数的规范化。",
     category: "operation",
     article_type: "case-study",
     publishedAt: "2026-08-09",
@@ -881,7 +881,7 @@ const articles = [
   {
     slug: "aaaa-record-ipv6-troubleshooting",
     title: "AAAA 记录存在但 IPv6 访问失败怎么排查？",
-    description: "从 DNS AAAA 记录、客户端 IPv6 网络、服务器监听、CDN、HTTPS 证书和防火墙规则等角度，整理 IPv6 解析正常但访问失败的排查顺序。",
+    description: "从 DNS AAAA 记录、客户端 IPv6 网络可用性、服务器监听配置、CDN IPv6 支持、HTTPS 证书和防火墙规则等角度，整理「AAAA 记录存在但 IPv6 访问失败」的排查顺序，说明每一步的判断依据，帮助区分解析问题与连通问题；配套 DNS 查询工具可核对 AAAA 记录。",
     category: "network",
     article_type: "troubleshooting",
     publishedAt: "2026-08-08",
@@ -921,7 +921,7 @@ const articles = [
   {
     slug: "http-headers-vs-ssl-certificate",
     title: "HTTP Headers 检查和 SSL 证书检查有什么区别？",
-    description: "对比 HTTP Headers 查看器和 SSL 证书检查工具的检查目标、输出结果和适用场景，帮助区分响应头问题、HTTPS 证书问题和服务端配置问题。",
+    description: "对比 HTTP Headers 查看器和 SSL 证书检测工具的检查目标、输出结果和适用场景，说明响应头问题（缓存、跳转、安全配置）与证书问题（过期、域名不匹配、链不完整）的典型症状差异，帮助快速选择合适的排查工具；两个工具均可免费在线使用。两者可以串联使用：先看响应头定位协议层问题，再看证书核对加密层配置。",
     category: "network",
     article_type: "comparison",
     publishedAt: "2026-08-07",
@@ -960,7 +960,7 @@ const articles = [
   {
     slug: "dns-to-https-failure-case-study",
     title: "示例复盘：DNS 解析正常但 HTTPS 证书域名不匹配如何定位",
-    description: "以示例场景复盘域名 DNS 解析正常但 HTTPS 访问提示证书域名不匹配时，如何依次检查 CNAME、CDN、源站证书和访问域名。",
+    description: "以示例场景复盘域名 DNS 解析正常但 HTTPS 访问提示证书域名不匹配的问题，按 CNAME 指向、CDN 接入配置、源站证书部署和实际访问域名四步定位原因，说明每步的核对依据与修复方式，适合作为证书类故障的排查模板参考。整个定位过程只用在线工具即可完成，适合作为证书类故障的日常排查模板保存备用。",
     category: "network",
     article_type: "case-study",
     publishedAt: "2026-08-06",
@@ -1003,7 +1003,7 @@ const articles = [
   {
     slug: "text-dedupe-missing-lines-troubleshooting",
     title: "文本去重后少了内容怎么办？空格、大小写与空行规则排查",
-    description: "整理文本去重后看起来少了内容时的排查方法，说明空格、大小写、全角半角、空行、排序和规范化规则如何影响去重结果。",
+    description: "整理文本去重后看起来少了内容的常见原因，说明首尾空格、大小写、全角半角、空行和排序规则如何影响去重的判定，给出保留原始行序、核对被删行和逐步放宽规则的排查方法，帮助安全地整理名单与关键词；配套去重工具支持组合选项。建议先用最严格的规则试一遍，再按文中顺序逐步放宽，既能清理干净也不容易误删。",
     category: "productivity",
     article_type: "troubleshooting",
     publishedAt: "2026-08-05",
@@ -1043,7 +1043,7 @@ const articles = [
   {
     slug: "text-stats-vs-character-limit",
     title: "文本字符统计和字符限制检查有什么区别？",
-    description: "对比文本字符统计工具和字符限制检查器的使用场景、输入内容、输出结果和发布前检查方式，帮助选择合适的文本效率工具。",
+    description: "对比文本字符统计工具和字符限制检查器的使用场景、输入方式与输出结果：前者适合了解篇幅构成，后者适合发布前对照平台上限逐项核对，说明两者如何配合完成文案校对，帮助选择合适的文本效率工具；两个工具均免费且在浏览器本地运行。两者的界面入口都附在文中，可直接切换体验；建议发布前先用字符统计看篇幅，再对照平台上限。",
     category: "productivity",
     article_type: "comparison",
     publishedAt: "2026-08-04",
@@ -1082,7 +1082,7 @@ const articles = [
   {
     slug: "keyword-list-cleanup-case-study",
     title: "示例复盘：关键词列表重复、大小写混乱时如何清理",
-    description: "以示例场景复盘关键词列表中重复、空行、大小写和分隔符混乱时，如何用文本去重、大小写转换和批量替换工具整理发布前素材。",
+    description: "以示例场景复盘关键词列表中重复项、空行、大小写和分隔符混乱时的清理过程，演示如何组合文本去重、大小写转换和批量替换工具，把杂乱素材整理成可直接发布的词库，并给出发布前的核对要点；全部工具均在浏览器本地处理。清理完成的词库建议再用字符统计工具核对一遍长度与分隔符，确认无误后再进入投放或发布环节。",
     category: "productivity",
     article_type: "case-study",
     publishedAt: "2026-08-03",
@@ -1125,7 +1125,7 @@ const articles = [
   {
     slug: "site-check-report-reading-workflow",
     title: "网站综合诊断报告怎么看？从 DNS 到 SSL 的证据核对顺序",
-    description: "以一次可复现的公开目标检测为例，说明网站综合诊断中的 DNS、IP、HTTP/HTTPS、SSL 和发现项应该如何阅读、记录和交叉验证。",
+    description: "以一次可复现的公开目标检测为例，说明网站综合诊断报告中的 DNS、IP、HTTP/HTTPS、SSL 和发现项应该如何按顺序阅读、逐项记录和交叉验证，帮助把一次检测变成可执行的排查清单；配套网站综合诊断工具可一键汇总多层证据。按文中给出的顺序逐块核对并截图留档，可以避免漏看关键证据，也便于事后复盘。",
     category: "network",
     article_type: "guide",
     publishedAt: "2026-08-28",
@@ -1167,7 +1167,7 @@ const articles = [
   {
     slug: "dns-timeout-vs-no-data-troubleshooting",
     title: "DNS 查询超时和没有记录有什么区别？按状态与 TTL 排查",
-    description: "区分 DNS 查询超时、域名没有记录、域名不存在和缓存未更新等情况，给出使用批量 DNS 查询、TTL 和多次复核结果的排障步骤。",
+    description: "区分 DNS 查询超时、域名没有记录、域名不存在和缓存未更新四类情况的成因与判断方法，给出使用批量 DNS 查询、核对 TTL、更换解析路径和多次复核的排障步骤，帮助判断问题出在解析配置还是查询链路；配套 DNS 查询工具可逐条核对记录。先按文中方法分清状态类型，再决定是修改解析配置还是排查网络链路，避免盲目等待或重复提交。",
     category: "network",
     article_type: "troubleshooting",
     publishedAt: "2026-08-28",
@@ -1209,7 +1209,7 @@ const articles = [
   {
     slug: "ssl-certificate-chain-untrusted-troubleshooting",
     title: "SSL 证书有效但证书链不受信任怎么办？",
-    description: "解释证书有效期、域名匹配与证书链信任之间的区别，提供从授权错误、链层级到 CDN/源站部署的验证步骤。",
+    description: "解释证书有效期、域名匹配与证书链信任三者的区别，说明「证书没过期却提示不受信任」的常见成因，提供从授权错误信息、链完整性检查到 CDN 与源站部署位置的验证步骤；配套 SSL 证书检测工具可查看完整证书链与信任状态。文中步骤均可用在线 SSL 证书检测工具完成验证，核对新证书部署后是否生效。",
     category: "network",
     article_type: "troubleshooting",
     publishedAt: "2026-08-28",
@@ -1251,7 +1251,7 @@ const articles = [
   {
     slug: "website-unreachable-layered-diagnostic-workflow",
     title: "网站打不开怎么分层排查？从 DNS、端口到 HTTPS 响应",
-    description: "提供一条可复现的网站不可访问排查流程，按 DNS、IP、HTTP/HTTPS、SSL 和应用响应分层记录证据，避免把不同层级的故障混在一起。",
+    description: "提供一条可复现的网站不可访问排查流程，按 DNS 解析、IP 连通、HTTP/HTTPS 状态、SSL 证书和应用响应分层记录证据，说明每层的判断依据与常见结论，避免把不同层级的故障混在一起；配套综合诊断工具可按同样分层输出检查结果。每层都给出判断依据与对应的在线工具入口，按顺序执行即可收敛问题。",
     category: "network",
     article_type: "guide",
     publishedAt: "2026-08-28",

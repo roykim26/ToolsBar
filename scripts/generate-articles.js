@@ -138,7 +138,7 @@ function renderArticleIndex() {
 
   return renderShell({
     title: `在线工具文章指南 - 开发调试、网络排查与运营教程 | {{SITE_NAME}}`,
-    description: "实用工具吧文章指南，围绕开发调试、网络排查、运营推广和文本处理整理可直接应用的教程。内容涵盖 JSON、时间戳、Base64、JWT、DNS、UTM、Cron、正则、密码与二维码等常见问题，并配有排查步骤、示例、注意事项和相关免费在线工具入口。",
+    description: "实用工具吧文章指南，围绕开发调试、网络排查、运营推广和文本处理整理可直接应用的教程与示例复盘。内容涵盖 JSON、时间戳、Base64、JWT、DNS、UTM、Cron、正则、密码与二维码等常见问题，配有排查步骤、注意事项和免费在线工具入口，帮助把问题定位到具体环节并快速解决。文章持续更新，可按分类订阅浏览。",
     canonical: "{{SITE_ORIGIN}}/articles",
     bodyClass: "articles-page",
     structuredData: {
