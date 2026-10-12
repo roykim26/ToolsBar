@@ -32,6 +32,7 @@
     "seo:final": "node scripts/final-seo-audit.js",
     "url:audit": "node scripts/check-url-canonicalization.js",
     "sitemap:audit": "node scripts/check-sitemap-urls.js",
+    "indexnow": "node scripts/submit-indexnow.js",
     "preflight": "node scripts/preflight.js"
   },
   "engines": {
