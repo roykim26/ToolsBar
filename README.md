@@ -57,6 +57,7 @@ cp .env.example .env
 
 ```text
 PORT=3000
+HOST=127.0.0.1
 SITE_ORIGIN=https://toolsbar.cn
 SITE_NAME=ToolsBar
 SITE_BRAND_MARK=T
@@ -79,6 +80,7 @@ TRUST_PROXY_HEADERS=1
 - `SITE_ORIGIN`：正式网站域名，用于 canonical、sitemap 等 SEO 地址。
 - `SITE_NAME`：网站名称，默认 ToolsBar，后续改品牌只需要改这里。
 - `SITE_BRAND_MARK`：Logo 方块里的单字母或符号。
+- `HOST`：监听地址，默认 `127.0.0.1`，只接受本机 Nginx 转发；仅当 Nginx 不在同一台机器上时才改为 `0.0.0.0`。
 - `SITE_COPYRIGHT_YEAR`：页脚版权年份。
 - `SITE_ICP_BEIAN`：ICP备案号，例如 `黔ICP备xxxxxxxx号-1`。
 - `SITE_PUBLIC_SECURITY_BEIAN`：公安备案号，例如 `贵公网安备52011502010128号`。
@@ -154,6 +156,7 @@ npm run preflight
 
 ```bash
 export PORT=3000
+export HOST=127.0.0.1
 export SITE_ORIGIN=https://toolsbar.cn
 export RATE_LIMIT_MAX=120
 export RATE_LIMIT_WINDOW_MS=60000

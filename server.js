@@ -18,6 +18,7 @@ const { REVIEWS_PUBLISHED, reviewSection } = require("./src/config/reviews");
 const { affiliateLinks } = require("./src/config/affiliateLinks");
 
 const PORT = siteConfig.port;
+const HOST = process.env.HOST || "127.0.0.1";
 const SITE_ORIGIN = siteConfig.origin;
 const COMMIT_SHA_PATTERN = /^[0-9a-f]{40}$/i;
 
@@ -1025,8 +1026,9 @@ function createServer() {
 const server = createServer();
 
 if (require.main === module) {
-  server.listen(PORT, () => {
-    console.log(`${siteConfig.name} is running at ${SITE_ORIGIN}`);
+  // 默认只监听环回地址：外部流量必须经过 Nginx，避免明文 3000 端口被直连绕过 TLS 和限流。
+  server.listen(PORT, HOST, () => {
+    console.log(`${siteConfig.name} is running at ${SITE_ORIGIN} (listening on ${HOST}:${PORT})`);
   });
 }
 
