@@ -615,6 +615,22 @@ async function run() {
     throw new Error("本机 IP 接口检查失败");
   }
 
+  // 反代场景：X-Real-IP 优先；只有 XFF 时取最右一跳，客户端自填的最左段必须被忽略。
+  const realIpWins = await request("/api/my-ip", {
+    "x-real-ip": "198.51.100.7",
+    "x-forwarded-for": "1.2.3.4"
+  });
+  if (realIpWins.status !== 200 || !realIpWins.body.includes("198.51.100.7") || realIpWins.body.includes("1.2.3.4")) {
+    throw new Error("X-Real-IP 优先级检查失败");
+  }
+
+  const rightmostForwarded = await request("/api/my-ip", {
+    "x-forwarded-for": "1.2.3.4, 203.0.113.8"
+  });
+  if (rightmostForwarded.status !== 200 || !rightmostForwarded.body.includes("203.0.113.8") || rightmostForwarded.body.includes("1.2.3.4")) {
+    throw new Error("X-Forwarded-For 最右一跳检查失败");
+  }
+
   const rateIp = "203.0.113.99";
   await request("/api/my-ip", { "x-forwarded-for": rateIp });
   await request("/api/my-ip", { "x-forwarded-for": rateIp });

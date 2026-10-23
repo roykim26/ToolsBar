@@ -67,6 +67,10 @@ BAIDU_TONGJI_ID=fa321c88e91e8898aa92a339b2d9d854
 ADS_ENABLED=true
 RATE_LIMIT_MAX=120
 RATE_LIMIT_WINDOW_MS=60000
+RATE_LIMIT_DIAGNOSTIC_MAX=30
+RATE_LIMIT_MAX_BUCKETS=5000
+DIAGNOSTIC_CONCURRENCY=6
+TRUST_PROXY_HEADERS=1
 ```
 
 含义：
@@ -80,8 +84,12 @@ RATE_LIMIT_WINDOW_MS=60000
 - `SITE_PUBLIC_SECURITY_BEIAN`：公安备案号，例如 `贵公网安备52011502010128号`。
 - `BAIDU_TONGJI_ID`：百度统计 ID；当前默认使用站点已配置的统计 ID，如需停用可在环境变量中留空并同步调整默认配置。
 - `ADS_ENABLED`：广告位总开关，默认开启；设置为 `false` 时不渲染广告容器，也不占用页面空间。
-- `RATE_LIMIT_MAX`：同一个访问 IP 在限流窗口内最多请求 API 的次数。
+- `RATE_LIMIT_MAX`：同一个访问 IP 在限流窗口内最多请求普通 API 的次数。
 - `RATE_LIMIT_WINDOW_MS`：限流窗口，默认 60000 毫秒。
+- `RATE_LIMIT_DIAGNOSTIC_MAX`：DNS、域名、HTTP Headers、SSL、综合诊断接口的单 IP 限流上限，默认 30 次/窗口。
+- `RATE_LIMIT_MAX_BUCKETS`：限流桶表硬上限，默认 5000，超出后按过期优先、最旧优先淘汰，避免内存被伪造标识撑爆。
+- `DIAGNOSTIC_CONCURRENCY`：同一进程内同时执行的诊断请求上限，默认 6；超出直接返回 503，防止出站连接堆积。
+- `TRUST_PROXY_HEADERS`：是否信任反向代理转发头，默认 1。仅当直连对端是环回或内网地址时生效；客户端 IP 优先取 Nginx 覆盖写入的 `X-Real-IP`，只有 `X-Forwarded-For` 时取最右一跳。
 
 这些配置会自动渲染到页面标题、品牌名称、页脚备案、sitemap、robots、canonical 和统计代码中。
 

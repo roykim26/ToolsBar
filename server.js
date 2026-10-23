@@ -1,5 +1,6 @@
 const http = require("node:http");
 const fs = require("node:fs");
+const net = require("node:net");
 const path = require("node:path");
 const dns = require("node:dns").promises;
 const { URL, domainToASCII } = require("node:url");
@@ -49,7 +50,22 @@ const LOG_DIR = path.join(__dirname, "logs");
 const ERROR_LOG_PATH = path.join(LOG_DIR, "error.log");
 const RATE_LIMIT_WINDOW_MS = Number(process.env.RATE_LIMIT_WINDOW_MS || 60_000);
 const RATE_LIMIT_MAX = Number(process.env.RATE_LIMIT_MAX || 120);
+// 诊断类接口每次调用都会产生多条出站连接（DNS/HTTP/HTTPS/TLS），单独给更严的配额。
+const RATE_LIMIT_DIAGNOSTIC_MAX = Number(process.env.RATE_LIMIT_DIAGNOSTIC_MAX) || 30;
+// 桶表必须有硬上限：客户端可伪造的标识若不受限，会无限扩建 Map 直到 OOM。
+const RATE_LIMIT_MAX_BUCKETS = Number(process.env.RATE_LIMIT_MAX_BUCKETS) || 5_000;
+// 同进程内同时执行的诊断请求上限，超出的请求直接 503，避免出站连接堆积。
+const DIAGNOSTIC_CONCURRENCY = Number(process.env.DIAGNOSTIC_CONCURRENCY) || 6;
+const TRUST_PROXY_HEADERS = !/^(0|false|no)$/i.test(String(process.env.TRUST_PROXY_HEADERS || "1"));
+const DIAGNOSTIC_API_PATHS = new Set([
+  "/api/dns-lookup",
+  "/api/domain-lookup",
+  "/api/http-headers",
+  "/api/ssl-certificate",
+  "/api/site-check"
+]);
 const rateLimitBuckets = new Map();
+let activeDiagnosticRequests = 0;
 const DNS_RECORD_TYPES = new Set(["A", "AAAA", "CNAME", "MX", "TXT", "NS", "SOA", "ALL"]);
 const DNS_LOOKUP_TIMEOUT_MS = 2_000;
 const DNS_CACHE_TTL_MS = 120_000;
@@ -149,7 +165,8 @@ function sendTemplateAsset(res, page, contentType) {
 }
 
 async function handleApi(req, res, url) {
-  const limit = checkRateLimit(getClientIp(req));
+  const isDiagnostic = DIAGNOSTIC_API_PATHS.has(url.pathname);
+  const limit = checkRateLimit(getClientIp(req), isDiagnostic ? "diagnostic" : "general");
   if (!limit.allowed) {
     sendJson(res, 429, {
       ok: false,
@@ -157,6 +174,20 @@ async function handleApi(req, res, url) {
       retryAfter: limit.retryAfter
     });
     return;
+  }
+
+  if (isDiagnostic) {
+    if (!tryAcquireDiagnosticSlot()) {
+      sendJson(res, 503, {
+        ok: false,
+        message: "当前检测请求较多，请稍后再试。",
+        code: "SERVER_BUSY",
+        retryAfter: 2
+      });
+      return;
+    }
+    // 响应完成或连接中断都会触发 close，保证并发计数只回收一次。
+    res.once("close", releaseDiagnosticSlot);
   }
 
   if (req.method !== "GET") {
@@ -746,30 +777,67 @@ function normalizeDomain(value) {
   return valid ? asciiDomain : "";
 }
 
-function getClientIp(req) {
-  const forwarded = req.headers["x-forwarded-for"];
-  const realIp = req.headers["x-real-ip"];
-  const cfIp = req.headers["cf-connecting-ip"];
-  const candidate = Array.isArray(forwarded) ? forwarded[0] : forwarded || realIp || cfIp || req.socket.remoteAddress || "";
-  return String(candidate)
-    .split(",")[0]
-    .trim()
-    .replace(/^::ffff:/, "")
-    .replace(/^::1$/, "127.0.0.1");
+function normalizeIpValue(value) {
+  return String(value || "").trim().replace(/^::ffff:/, "").replace(/^::1$/, "127.0.0.1");
 }
 
-function checkRateLimit(clientIp) {
+function firstValidIp(value) {
+  const candidate = normalizeIpValue(String(value || "").split(",")[0]);
+  return net.isIP(candidate) ? candidate : "";
+}
+
+function lastValidIp(value) {
+  const parts = String(value || "").split(",");
+  for (let index = parts.length - 1; index >= 0; index -= 1) {
+    const candidate = normalizeIpValue(parts[index]);
+    if (net.isIP(candidate)) return candidate;
+  }
+  return "";
+}
+
+// 只有直连对端是本机/内网（也就是我们自己的 Nginx）时才信任转发头；
+// 否则公网直连 3000 端口的请求可以自填 X-Forwarded-For 绕过限流。
+function isTrustedProxyAddress(address) {
+  const value = normalizeIpValue(address);
+  if (value === "127.0.0.1") return true;
+  if (/^(10|127)\./.test(value) || /^192\.168\./.test(value)) return true;
+  if (/^172\.(1[6-9]|2\d|3[01])\./.test(value)) return true;
+  if (/^169\.254\./.test(value)) return true;
+  if (value.includes(":") && /^(fc|fd|fe80)/i.test(value)) return true;
+  return false;
+}
+
+function getClientIp(req) {
+  const socketIp = normalizeIpValue(req.socket.remoteAddress || "");
+  if (!TRUST_PROXY_HEADERS || !isTrustedProxyAddress(socketIp)) return socketIp;
+
+  // X-Real-IP 由 Nginx 以 $remote_addr 覆盖写入，客户端无法伪造。
+  const realIp = firstValidIp(req.headers["x-real-ip"]);
+  if (realIp) return realIp;
+
+  // 兼容只带 X-Forwarded-For 的部署：取最右一跳（代理追加的那一段），
+  // 而不是客户端可随意填写的最左一段。
+  const forwardedIp = lastValidIp(req.headers["x-forwarded-for"]);
+  if (forwardedIp) return forwardedIp;
+
+  const cfIp = firstValidIp(req.headers["cf-connecting-ip"]);
+  return cfIp || socketIp;
+}
+
+function checkRateLimit(clientIp, limitClass = "general") {
   const now = Date.now();
-  const bucket = rateLimitBuckets.get(clientIp);
+  const max = limitClass === "diagnostic" ? RATE_LIMIT_DIAGNOSTIC_MAX : RATE_LIMIT_MAX;
+  const key = `${limitClass}:${clientIp}`;
+  const bucket = rateLimitBuckets.get(key);
 
   if (!bucket || now >= bucket.resetAt) {
-    rateLimitBuckets.set(clientIp, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
-    cleanupRateLimitBuckets(now);
+    enforceRateLimitBucketCap(now);
+    rateLimitBuckets.set(key, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
     return { allowed: true, retryAfter: 0 };
   }
 
   bucket.count += 1;
-  if (bucket.count > RATE_LIMIT_MAX) {
+  if (bucket.count > max) {
     return {
       allowed: false,
       retryAfter: Math.ceil((bucket.resetAt - now) / 1000)
@@ -779,16 +847,30 @@ function checkRateLimit(clientIp) {
   return { allowed: true, retryAfter: 0 };
 }
 
-function cleanupRateLimitBuckets(now) {
-  if (rateLimitBuckets.size < 1000) {
-    return;
+// 桶表硬上限：先清过期，仍然超限就淘汰最早插入的桶。
+// 代价是极少数活跃桶会被提前重置，换来的是内存有确定上界。
+function enforceRateLimitBucketCap(now) {
+  if (rateLimitBuckets.size < RATE_LIMIT_MAX_BUCKETS) return;
+
+  for (const [key, bucket] of rateLimitBuckets) {
+    if (now >= bucket.resetAt) rateLimitBuckets.delete(key);
   }
 
-  for (const [ip, bucket] of rateLimitBuckets.entries()) {
-    if (now >= bucket.resetAt) {
-      rateLimitBuckets.delete(ip);
-    }
+  while (rateLimitBuckets.size >= RATE_LIMIT_MAX_BUCKETS) {
+    const oldestKey = rateLimitBuckets.keys().next().value;
+    if (oldestKey === undefined) break;
+    rateLimitBuckets.delete(oldestKey);
   }
+}
+
+function tryAcquireDiagnosticSlot() {
+  if (activeDiagnosticRequests >= DIAGNOSTIC_CONCURRENCY) return false;
+  activeDiagnosticRequests += 1;
+  return true;
+}
+
+function releaseDiagnosticSlot() {
+  if (activeDiagnosticRequests > 0) activeDiagnosticRequests -= 1;
 }
 
 function securityHeaders() {
