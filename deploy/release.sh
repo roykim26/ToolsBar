@@ -166,7 +166,7 @@ echo
 echo "部署完成，当前版本目录：$RELEASE"
 if [ -n "$PREVIOUS_TARGET" ]; then
   echo "回滚到上一个版本："
-  echo "  ln -sfn $PREVIOUS_TARGET $LIVE_DIR && cd $PREVIOUS_TARGET && pm2 startOrReload ecosystem.config.cjs --only toolsbar --update-env && pm2 save"
+  echo "  ln -sfn $PREVIOUS_TARGET $LIVE_DIR && cd $PREVIOUS_TARGET && pm2 delete toolsbar; pm2 start ecosystem.config.cjs --only toolsbar --update-env && pm2 save"
 fi
 
 if [ -f "$RELEASE/deploy/release.sh" ] && ! cmp -s "$0" "$RELEASE/deploy/release.sh"; then
