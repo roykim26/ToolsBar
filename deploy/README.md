@@ -31,7 +31,8 @@ bash /root/deploy-toolsbar.sh --help            # 查看用法
 ```bash
 ln -sfn /www/wwwroot/toolsbar_release_<上一个时间戳> /www/wwwroot/toolsbar
 cd /www/wwwroot/toolsbar_release_<上一个时间戳>
-pm2 startOrReload ecosystem.config.cjs --only toolsbar --update-env
+pm2 delete toolsbar
+pm2 start ecosystem.config.cjs --only toolsbar --update-env
 pm2 save
 ```
 

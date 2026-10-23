@@ -76,11 +76,9 @@ log "5/8 门禁：check"
 npm run check
 
 start_or_restart() {
-  if pm2 startOrReload ecosystem.config.cjs --only toolsbar --update-env; then
-    return 0
-  fi
-  echo "startOrReload 失败，回退到 delete + start" >&2
-  pm2 delete toolsbar 2>/dev/null || true
+  # 不能用 pm2 startOrReload：它会沿用已存在进程记录的脚本路径，
+  # 原子切换软链后仍会拉起旧 release 的代码，healthz 会继续报告旧 SHA。
+  pm2 delete toolsbar >/dev/null 2>&1 || true
   pm2 start ecosystem.config.cjs --only toolsbar --update-env
 }
 
