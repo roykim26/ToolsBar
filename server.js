@@ -13,7 +13,7 @@ const { lookupDomainComparison } = require("./src/services/domainComparison");
 const { enhancePageHtml } = require("./src/services/pageEnhancer");
 const { siteConfig, renderTemplate } = require("./src/config/siteConfig");
 const { publicRoutes } = require("./src/config/publicRoutes");
-const { vendorAssets } = require("./src/config/vendorAssets");
+const { vendorAssets, vendorVersion } = require("./src/config/vendorAssets");
 const { REVIEWS_PUBLISHED, reviewSection } = require("./src/config/reviews");
 const { affiliateLinks } = require("./src/config/affiliateLinks");
 
@@ -1003,6 +1003,24 @@ function createServer() {
 
   if (url.pathname === "/assets/banner/1200_90.png") {
     sendFile(res, path.join(__dirname, "docs", "banner", "1200_90.png"), "public, max-age=86400");
+    return;
+  }
+
+  if (url.pathname === "/assets/code-formatter-worker.js") {
+    fs.readFile(path.join(PUBLIC_DIR, "assets", "code-formatter-worker.js"), "utf8", (error, source) => {
+      if (error) {
+        sendStaticPage(res, "404.html", 404);
+        return;
+      }
+      res.writeHead(200, {
+        ...securityHeaders(),
+        "Content-Type": "text/javascript; charset=utf-8",
+        // vendor 文件的 URL 带依赖版本号，Worker 自身用短缓存保证升级后及时换新。
+        "Cache-Control": "public, max-age=300",
+        "X-Content-Type-Options": "nosniff"
+      });
+      res.end(source.replaceAll("__VENDOR_VERSION__", vendorVersion));
+    });
     return;
   }
 

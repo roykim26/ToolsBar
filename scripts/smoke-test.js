@@ -250,6 +250,15 @@ async function run() {
     throw new Error("发布版本未用于静态资源缓存刷新");
   }
 
+  const workerScript = await request("/assets/code-formatter-worker.js");
+  if (
+    workerScript.status !== 200 ||
+    workerScript.body.includes("__VENDOR_VERSION__") ||
+    !/const VENDOR_VERSION = "p\d[^"]*-s\d/.test(workerScript.body)
+  ) {
+    throw new Error("格式化 Worker 未注入 vendor 版本号");
+  }
+
   if (!home.body.includes('<meta name="baidu-site-verification" content="codeva-eZ7kBRCfwy" />')) {
     throw new Error("百度站点验证标签检查失败");
   }

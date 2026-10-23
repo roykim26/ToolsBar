@@ -3,6 +3,14 @@
 const moduleCache = new Map();
 let sqlFormatterPromise;
 
+// 服务端会把这个占位符替换成实际依赖版本；vendor 资源按一年 immutable 缓存，
+// URL 不带版本号时升级依赖后老用户会一直用旧模块。
+const VENDOR_VERSION = "__VENDOR_VERSION__";
+
+function vendorUrl(assetPath) {
+  return `${assetPath}?v=${VENDOR_VERSION}`;
+}
+
 self.addEventListener("message", async (event) => {
   const { id, language, code, options } = event.data || {};
   try {
@@ -27,14 +35,16 @@ async function loadModule(path) {
 }
 
 async function loadPrettier(language) {
-  const paths = ["/vendor/prettier/standalone.mjs"];
-  if (language === "javascript") paths.push("/vendor/prettier/plugins/babel.mjs", "/vendor/prettier/plugins/estree.mjs");
-  if (language === "css") paths.push("/vendor/prettier/plugins/postcss.mjs");
+  const paths = [vendorUrl("/vendor/prettier/standalone.mjs")];
+  if (language === "javascript") {
+    paths.push(vendorUrl("/vendor/prettier/plugins/babel.mjs"), vendorUrl("/vendor/prettier/plugins/estree.mjs"));
+  }
+  if (language === "css") paths.push(vendorUrl("/vendor/prettier/plugins/postcss.mjs"));
   if (language === "html") paths.push(
-    "/vendor/prettier/plugins/html.mjs",
-    "/vendor/prettier/plugins/babel.mjs",
-    "/vendor/prettier/plugins/estree.mjs",
-    "/vendor/prettier/plugins/postcss.mjs"
+    vendorUrl("/vendor/prettier/plugins/html.mjs"),
+    vendorUrl("/vendor/prettier/plugins/babel.mjs"),
+    vendorUrl("/vendor/prettier/plugins/estree.mjs"),
+    vendorUrl("/vendor/prettier/plugins/postcss.mjs")
   );
   const [prettier, ...plugins] = await Promise.all(paths.map(loadModule));
   return { prettier, plugins };
@@ -44,7 +54,7 @@ function loadSqlFormatter() {
   if (self.sqlFormatter) return Promise.resolve(self.sqlFormatter);
   if (!sqlFormatterPromise) {
     sqlFormatterPromise = Promise.resolve().then(() => {
-        importScripts("/vendor/sql-formatter/sql-formatter.min.js");
+        importScripts(vendorUrl("/vendor/sql-formatter/sql-formatter.min.js"));
         if (!self.sqlFormatter) throw new Error("SQL 格式化引擎加载失败。");
         return self.sqlFormatter;
       });
