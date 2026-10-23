@@ -908,23 +908,46 @@ function sendHealth(res) {
 function logError(error, context = {}) {
   try {
     fs.mkdirSync(LOG_DIR, { recursive: true });
+    const normalized = error instanceof Error ? error : new Error(String(error ?? "unknown error"));
     const payload = {
       time: new Date().toISOString(),
-      message: error.message,
-      stack: error.stack,
+      message: normalized.message,
+      // 只保留前 12 层调用栈：足够定位，也避免单条错误把日志文件撑大。
+      stack: typeof normalized.stack === "string" ? normalized.stack.split("\n").slice(0, 12).join("\n") : "",
+      ...(typeof normalized.code === "string" ? { code: normalized.code } : {}),
       ...context
     };
-    fs.appendFile(ERROR_LOG_PATH, `${JSON.stringify(payload)}\n`, () => {});
+    // 同步写入：进程级错误处理会立刻 exit，异步写可能来不及落盘。
+    fs.appendFileSync(ERROR_LOG_PATH, `${JSON.stringify(payload)}\n`);
   } catch (logWriteError) {
     console.error("failed to write error log", logWriteError);
   }
 }
 
-function logApiError(error, pathName) {
-  logError(
-    { message: "Unhandled API error", stack: "" },
-    { path: pathName, code: error?.publicCode || "UNHANDLED_API_ERROR" }
-  );
+function logApiError(error, req, url) {
+  logError(error, {
+    source: "api",
+    method: req.method,
+    path: url.pathname,
+    status: 500,
+    // 查询串是用户输入（域名 / IP / URL），不进应用日志；需要时按时间戳与 Nginx access log 关联。
+    code: error?.publicCode || error?.code || "UNHANDLED_API_ERROR"
+  });
+}
+
+function installProcessErrorLogging() {
+  process.on("uncaughtException", (error) => {
+    logError(error, { source: "process", event: "uncaughtException" });
+    // 记录后仍以非 0 退出：保持 fail-fast，由 PM2 负责重启，避免进程停在未知状态。
+    process.exit(1);
+  });
+  process.on("unhandledRejection", (reason) => {
+    logError(reason instanceof Error ? reason : new Error(String(reason ?? "unknown rejection")), {
+      source: "process",
+      event: "unhandledRejection"
+    });
+    process.exit(1);
+  });
 }
 
 function createServer() {
@@ -948,7 +971,7 @@ function createServer() {
   if (url.pathname.startsWith("/api/")) {
     handleApi(req, res, url).catch((error) => {
       // API logs intentionally exclude query strings, request headers, and request bodies.
-      logApiError(error, url.pathname);
+      logApiError(error, req, url);
       sendJson(res, 500, { ok: false, message: "服务暂时不可用，请稍后再试。" });
     });
     return;
@@ -1048,6 +1071,7 @@ function createServer() {
 const server = createServer();
 
 if (require.main === module) {
+  installProcessErrorLogging();
   // 默认只监听环回地址：外部流量必须经过 Nginx，避免明文 3000 端口被直连绕过 TLS 和限流。
   server.listen(PORT, HOST, () => {
     console.log(`${siteConfig.name} is running at ${SITE_ORIGIN} (listening on ${HOST}:${PORT})`);
