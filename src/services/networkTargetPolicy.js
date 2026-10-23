@@ -112,11 +112,19 @@ function stripIpv6Brackets(value) {
   return String(value || "").replace(/^\[|\]$/g, "");
 }
 
+// 把 AbortSignal 的取消原因转成前端可读的错误；出站请求在关键节点自检，
+// 避免上层已经超时返回后，socket 还按自己的超时继续占着连接。
+function throwIfAborted(signal) {
+  if (!signal?.aborted) return;
+  throw signal.reason instanceof Error ? signal.reason : publicError("检测已达到整体时限。", "REQUEST_TIMEOUT");
+}
+
 module.exports = {
   isBlockedAddress,
   publicError,
   resolvePublicHost,
   stripIpv6Brackets,
+  throwIfAborted,
   validatePublicHostname,
   validateResolvedAddresses
 };

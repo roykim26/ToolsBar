@@ -5,6 +5,7 @@ const {
   publicError,
   resolvePublicHost,
   stripIpv6Brackets,
+  throwIfAborted,
   validatePublicHostname,
   validateResolvedAddresses
 } = require("./networkTargetPolicy");
@@ -20,17 +21,20 @@ async function inspectSslCertificate(input, dependencies = {}) {
   const deadline = startedAt + timeoutMs;
   const resolveHost = dependencies.resolveHost || resolvePublicHost;
   const connectTls = dependencies.connectTls || connectTlsTarget;
+  const signal = dependencies.signal;
   const now = dependencies.now ? new Date(dependencies.now) : new Date();
   const target = normalizeSslTarget(input);
 
+  throwIfAborted(signal);
   const addresses = await withDeadline(
-    Promise.resolve().then(() => resolveHost(target.hostname)),
+    Promise.resolve().then(() => resolveHost(target.hostname, { signal })),
     deadline,
     "DNS_LOOKUP_TIMEOUT"
   );
+  throwIfAborted(signal);
   validateResolvedAddresses(addresses);
 
-  const connection = await connectTlsWithAddressFallback(connectTls, target, addresses, deadline);
+  const connection = await connectTlsWithAddressFallback(connectTls, target, addresses, deadline, signal);
   const certificate = connection.peerCertificate;
   if (!certificate || !certificate.raw && !certificate.valid_to) {
     throw publicError("目标未返回可解析的 TLS 证书。", "CERTIFICATE_FAILED");
@@ -71,10 +75,11 @@ async function inspectSslCertificate(input, dependencies = {}) {
   };
 }
 
-async function connectTlsWithAddressFallback(connectTls, target, addresses, deadline) {
+async function connectTlsWithAddressFallback(connectTls, target, addresses, deadline, signal) {
   let lastError;
   const orderedAddresses = orderResolvedAddresses(addresses);
   for (const [index, address] of orderedAddresses.entries()) {
+    throwIfAborted(signal);
     if (deadline - Date.now() <= 0) {
       throw publicError("SSL 检测超时，请稍后重试。", "REQUEST_TIMEOUT");
     }
@@ -82,11 +87,13 @@ async function connectTlsWithAddressFallback(connectTls, target, addresses, dead
       const remainingMs = deadline - Date.now();
       const attemptTimeoutMs = Math.max(250, Math.ceil(remainingMs / (orderedAddresses.length - index)));
       return await withDeadline(
-        Promise.resolve().then(() => connectTls(target, address, { timeoutMs: attemptTimeoutMs })),
+        Promise.resolve().then(() => connectTls(target, address, { timeoutMs: attemptTimeoutMs, signal })),
         deadline,
         "REQUEST_TIMEOUT"
       );
     } catch (error) {
+      // 整体已取消时不再尝试下一个地址，直接把取消原因抛给上层。
+      throwIfAborted(signal);
       lastError = error;
     }
   }
@@ -126,8 +133,18 @@ function normalizeSslTarget(input) {
   return { hostname, port: SSL_PORT };
 }
 
+function abortError(signal) {
+  return signal?.reason instanceof Error ? signal.reason : publicError("SSL 检测超时，请稍后重试。", "REQUEST_TIMEOUT");
+}
+
 function connectTlsTarget(target, resolvedAddress, options) {
   return new Promise((resolve, reject) => {
+    const signal = options.signal;
+    if (signal?.aborted) {
+      reject(abortError(signal));
+      return;
+    }
+
     let settled = false;
     const socket = tls.connect({
       host: target.hostname,
@@ -146,10 +163,14 @@ function connectTlsTarget(target, resolvedAddress, options) {
     const finish = (task) => {
       if (settled) return;
       settled = true;
+      signal?.removeEventListener("abort", onAbort);
       socket.removeAllListeners();
       socket.destroy();
       task();
     };
+    // 上层整体超时后立刻销毁 socket，不等它自己耗尽本次连接预算。
+    const onAbort = () => finish(() => reject(abortError(signal)));
+    signal?.addEventListener("abort", onAbort, { once: true });
 
     socket.setTimeout(options.timeoutMs, () => {
       finish(() => reject(publicError("SSL 连接超时，请稍后重试。", "REQUEST_TIMEOUT")));

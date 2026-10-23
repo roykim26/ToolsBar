@@ -5,6 +5,7 @@ const {
   publicError,
   resolvePublicHost,
   stripIpv6Brackets,
+  throwIfAborted,
   validatePublicHostname,
   validateResolvedAddresses
 } = require("./networkTargetPolicy");
@@ -78,6 +79,7 @@ async function inspectHttpHeaders(input, dependencies = {}) {
   const deadline = startedAt + (dependencies.timeoutMs || REQUEST_TIMEOUT_MS);
   const resolveHost = dependencies.resolveHost || resolvePublicHost;
   const requestOnce = dependencies.requestOnce || requestHeaders;
+  const signal = dependencies.signal;
   const maxRedirects = dependencies.maxRedirects ?? MAX_REDIRECTS;
   const requestedUrl = validateTargetUrl(input).toString();
   let currentUrl = requestedUrl;
@@ -85,11 +87,15 @@ async function inspectHttpHeaders(input, dependencies = {}) {
   const visited = new Set();
 
   for (let redirectCount = 0; redirectCount <= maxRedirects; redirectCount += 1) {
+    throwIfAborted(signal);
     if (visited.has(currentUrl)) throw publicError("检测到循环重定向。", "REDIRECT_LOOP");
     visited.add(currentUrl);
 
     const target = validateTargetUrl(currentUrl);
-    const addresses = orderResolvedAddresses(await resolveHost(target.hostname));
+    const addresses = orderResolvedAddresses(
+      await raceWithDeadline(resolveHost(target.hostname, { signal }), deadline, signal)
+    );
+    throwIfAborted(signal);
     validateResolvedAddresses(addresses);
     const remainingMs = deadline - Date.now();
     if (remainingMs <= 0) throw publicError("请求超时，请稍后重试。", "REQUEST_TIMEOUT");
@@ -97,7 +103,8 @@ async function inspectHttpHeaders(input, dependencies = {}) {
     const response = await requestWithAddressFallback(requestOnce, target, addresses, {
       timeoutMs: remainingMs,
       maxHeaderBytes: MAX_HEADER_BYTES,
-      maxResponseBytes: MAX_RESPONSE_BYTES
+      maxResponseBytes: MAX_RESPONSE_BYTES,
+      signal
     }, deadline);
     const location = getHeaderValue(response.headers, "location");
 
@@ -146,6 +153,7 @@ async function inspectHttpHeaders(input, dependencies = {}) {
 async function requestWithAddressFallback(requestOnce, target, addresses, options, deadline) {
   let lastError;
   for (const [index, address] of addresses.entries()) {
+    throwIfAborted(options.signal);
     const remainingMs = deadline - Date.now();
     if (remainingMs <= 0) throw publicError("请求超时，请稍后重试。", "REQUEST_TIMEOUT");
     const attemptTimeoutMs = Math.max(250, Math.ceil(remainingMs / (addresses.length - index)));
@@ -190,8 +198,44 @@ function validateTargetUrl(input) {
   return target;
 }
 
+function abortError(signal) {
+  return signal?.reason instanceof Error ? signal.reason : publicError("请求超时，请稍后重试。", "REQUEST_TIMEOUT");
+}
+
+// dns.lookup 不支持 signal，解析卡住时只能不再等它：整体超时或取消都会立刻失败。
+function raceWithDeadline(promise, deadline, signal) {
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    const settle = (callback, value) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      signal?.removeEventListener("abort", onAbort);
+      callback(value);
+    };
+    const onAbort = () => settle(reject, abortError(signal));
+    const timer = setTimeout(
+      () => settle(reject, publicError("请求超时，请稍后重试。", "REQUEST_TIMEOUT")),
+      Math.max(0, deadline - Date.now())
+    );
+
+    if (signal?.aborted) {
+      onAbort();
+      return;
+    }
+    signal?.addEventListener("abort", onAbort, { once: true });
+    promise.then((value) => settle(resolve, value), (error) => settle(reject, error));
+  });
+}
+
 function requestHeaders(target, resolvedAddress, options) {
   return new Promise((resolve, reject) => {
+    const signal = options.signal;
+    if (signal?.aborted) {
+      reject(abortError(signal));
+      return;
+    }
+
     const transport = target.protocol === "https:" ? https : http;
     let settled = false;
     const request = transport.request({
@@ -216,13 +260,24 @@ function requestHeaders(target, resolvedAddress, options) {
       }
     });
 
+    const settle = (callback, value) => {
+      if (settled) return;
+      settled = true;
+      signal?.removeEventListener("abort", onAbort);
+      callback(value);
+    };
+    // 上层整体超时后立刻断开连接，不等 socket 自己耗尽 8 秒预算。
+    const onAbort = () => {
+      settle(reject, abortError(signal));
+      request.destroy();
+    };
+    signal?.addEventListener("abort", onAbort, { once: true });
+
     request.setTimeout(options.timeoutMs, () => {
       request.destroy(publicError("请求超时，请稍后重试。", "REQUEST_TIMEOUT"));
     });
     request.on("response", (response) => {
-      if (settled) return;
-      settled = true;
-      resolve({
+      settle(resolve, {
         statusCode: response.statusCode || 0,
         headers: response.headers
       });
@@ -231,9 +286,7 @@ function requestHeaders(target, resolvedAddress, options) {
       request.destroy();
     });
     request.on("error", (error) => {
-      if (settled) return;
-      settled = true;
-      reject(error.publicCode ? error : publicError("目标站点连接失败或拒绝了请求。", "CONNECTION_FAILED"));
+      settle(reject, error.publicCode ? error : publicError("目标站点连接失败或拒绝了请求。", "CONNECTION_FAILED"));
     });
     request.end();
   });
