@@ -16,7 +16,7 @@ install -m 755 /www/wwwroot/toolsbar/deploy/release.sh /root/deploy-toolsbar.sh
 bash /root/deploy-toolsbar.sh
 ```
 
-脚本会依次执行：克隆 `codex/tool-platform` 最新提交到独立目录 → 复制 `.env` → `npm install --omit=dev` → 跑 `preflight` / `check` 门禁 → 切换软链 → 重启 PM2 → 健康检查并核对 commit SHA → 记录当前 release → 清理旧版本。脚本开头即启用 `set -euo pipefail`，**门禁在切换软链之前**，任何一步失败都会中止，线上版本保持不变。
+脚本会依次执行：克隆 `codex/tool-platform` 最新提交到独立目录 → 复制 `.env` → `npm ci --omit=dev` → 跑 `preflight` / `check` 门禁 → 以「临时软链 + rename」原子切换 → 重启 PM2 → 健康检查并核对 commit SHA → 记录当前 release → 清理旧版本。脚本开头即启用 `set -euo pipefail`，**门禁在切换软链之前**，任何一步失败都会中止，线上版本保持不变；切换后若 `/healthz` 在 10 秒内没有报告本次 commit，脚本会**自动回滚软链到上一个版本并以非 0 退出**，不会留下「部署成功但跑着旧代码」的状态。
 
 可选参数：
 
@@ -29,11 +29,9 @@ bash /root/deploy-toolsbar.sh --help            # 查看用法
 回滚到上一个版本（脚本结尾也会打印这条命令）：
 
 ```bash
-rm /www/wwwroot/toolsbar
-ln -s /www/wwwroot/toolsbar_backup_<时间戳> /www/wwwroot/toolsbar
-pm2 delete toolsbar
-cd /www/wwwroot/toolsbar_backup_<时间戳>
-pm2 start ecosystem.config.cjs --only toolsbar --update-env
+ln -sfn /www/wwwroot/toolsbar_release_<上一个时间戳> /www/wwwroot/toolsbar
+cd /www/wwwroot/toolsbar_release_<上一个时间戳>
+pm2 startOrReload ecosystem.config.cjs --only toolsbar --update-env
 pm2 save
 ```
 
