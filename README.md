@@ -256,7 +256,7 @@ https://toolsbar.cn/api/my-ip
 
 - API 限流
 - 错误日志
-- 基础安全响应头（含 HSTS：`max-age=15552000`，暂不覆盖子域）
+- 基础安全响应头（HSTS 由 Nginx 在边缘统一添加 `max-age=31536000`，应用层不再重复输出）
 - 静态资源缓存头
 - ip2region 离线查询，避免外部 API 依赖
 

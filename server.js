@@ -882,9 +882,7 @@ function securityHeaders() {
   const la51ScriptSource = siteConfig.la51Id ? " https://sdk.51.la" : "";
   const toutiaoScriptSource = " https://lf1-cdn-tos.bytegoofy.com";
   return {
-    // 半年有效期、暂不 includeSubDomains：裸域与 www 已全量 HTTPS，但子域尚未逐一确认，
-    // 先保留可回退空间，确认后再考虑加长有效期与子域覆盖。
-    "Strict-Transport-Security": "max-age=15552000",
+    // HSTS 由 Nginx 在边缘统一添加（max-age=31536000）；应用层再加会返回两条重复头。
     "Referrer-Policy": "strict-origin-when-cross-origin",
     "X-Frame-Options": "SAMEORIGIN",
     "Permissions-Policy": "geolocation=(), microphone=(), camera=()",
