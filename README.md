@@ -263,8 +263,10 @@ https://toolsbar.cn/api/my-ip
 错误日志位置：
 
 ```text
-logs/error.log
+${ERROR_LOG_DIR}/error.log     # 未设置时回落到 logs/error.log
 ```
+
+生产部署由 `deploy/release.sh` 把 `ERROR_LOG_DIR` 写成 `/www/wwwroot/toolsbar_logs`，日志独立于 release 目录，旧版本清理和回滚都不会删掉历史错误日志。本地开发不设置该变量即可。
 
 PM2 日志位置：
 

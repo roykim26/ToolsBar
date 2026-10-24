@@ -47,7 +47,11 @@ function resolveAppVersion() {
 
 const APP_VERSION = resolveAppVersion();
 const PUBLIC_DIR = path.join(__dirname, "public");
-const LOG_DIR = path.join(__dirname, "logs");
+// 默认写在 release 目录内，旧版本被清理时会连历史错误日志一起删掉；
+// 生产用 ERROR_LOG_DIR 指到共享目录，部署与回滚都不影响已有日志。
+const LOG_DIR = process.env.ERROR_LOG_DIR
+  ? path.resolve(process.env.ERROR_LOG_DIR)
+  : path.join(__dirname, "logs");
 const ERROR_LOG_PATH = path.join(LOG_DIR, "error.log");
 const RATE_LIMIT_WINDOW_MS = Number(process.env.RATE_LIMIT_WINDOW_MS || 60_000);
 const RATE_LIMIT_MAX = Number(process.env.RATE_LIMIT_MAX || 120);

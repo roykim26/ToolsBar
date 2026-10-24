@@ -7,8 +7,8 @@
 #   bash /root/deploy-toolsbar.sh --keep 5         # 保留最近 5 个 release/backup（默认 3）
 #   bash /root/deploy-toolsbar.sh --branch <分支>   # 临时部署其他分支
 #
-# 流程：克隆新版本到独立目录 → 复制 .env → 装依赖 → 跑门禁 → 原子切换软链 →
-#       重启 PM2 → 健康检查（SHA 不符自动回滚）→ 记录当前 release → 清理旧版本
+# 流程：克隆新版本到独立目录 → 复制 .env 并预建共享日志目录 → 装依赖 → 跑门禁 →
+#       原子切换软链 → 重启 PM2 → 健康检查（SHA 不符自动回滚）→ 记录当前 release → 清理旧版本
 #
 # 安全保证：门禁在切换软链之前执行；脚本开头即启用 set -euo pipefail；
 #          切换后若 /healthz 未报告本次 commit，会自动回滚软链并退出非 0。
@@ -34,6 +34,7 @@ REPO="git@github.com:roykim26/ToolsBar.git"
 GIT_KEY="/root/.ssh/toolsbar_deploy"
 APP_ROOT="/www/wwwroot"
 LIVE_DIR="$APP_ROOT/toolsbar"
+SHARED_LOG_DIR="$APP_ROOT/toolsbar_logs"
 STATE_FILE="/root/toolsbar_current_release.txt"
 HEALTH_URL="http://127.0.0.1:3000/healthz"
 PUBLIC_URL="https://toolsbar.cn"
@@ -62,9 +63,14 @@ cd "$RELEASE"
 git log -1 --oneline
 SHA="$(git rev-parse HEAD)"
 
-log "2/8 复制 .env 与预建日志目录"
+log "2/8 复制 .env 并预建日志目录"
 cp "$LIVE_DIR/.env" "$RELEASE/.env"
+# release 内的 logs 只放 PM2 的 stdout/stderr，随版本清理即可。
 mkdir -p "$RELEASE/logs"
+# 应用错误日志固定写到 release 之外，否则每次 prune 会把历史 error.log 一起删掉。
+mkdir -p "$SHARED_LOG_DIR"
+sed -i '/^ERROR_LOG_DIR=/d' "$RELEASE/.env"
+printf '\nERROR_LOG_DIR=%s\n' "$SHARED_LOG_DIR" >> "$RELEASE/.env"
 
 log "3/8 安装依赖"
 npm ci --omit=dev
@@ -164,6 +170,7 @@ prune "$APP_ROOT/toolsbar_backup_"
 
 echo
 echo "部署完成，当前版本目录：$RELEASE"
+echo "应用错误日志：$SHARED_LOG_DIR/error.log"
 if [ -n "$PREVIOUS_TARGET" ]; then
   echo "回滚到上一个版本："
   echo "  ln -sfn $PREVIOUS_TARGET $LIVE_DIR && cd $PREVIOUS_TARGET && pm2 delete toolsbar; pm2 start ecosystem.config.cjs --only toolsbar --update-env && pm2 save"

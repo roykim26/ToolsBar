@@ -224,7 +224,7 @@ GitHub Actions workflow_dispatch
 - 工作流：`.github/workflows/deploy.yml`（仅手动触发）。
 - 服务器初始化、密钥和回滚说明：`deploy/README.md`。
 - 反代示例：`deploy/nginx.toolsbar.conf.example`；必须传递 `Host`、`X-Real-IP`、`X-Forwarded-For`、`X-Forwarded-Proto`。
-- PM2 配置：`ecosystem.config.cjs`；日志在 `logs/pm2-*.log`，应用错误日志在 `logs/error.log`。
+- PM2 配置：`ecosystem.config.cjs`；日志在 `logs/pm2-*.log`，应用错误日志由 `ERROR_LOG_DIR` 指定（生产为 `/www/wwwroot/toolsbar_logs/error.log`，未设置时回落到 `logs/error.log`）。
 - 生产验证至少检查目标 SHA、核心工具 200、真实查询、canonical/robots/sitemap、HTTP→HTTPS 和 www 收敛、PM2 状态与回滚路径。
 
 ## 7. 后期工作队列（截至本快照）

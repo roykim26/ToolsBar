@@ -43,7 +43,10 @@ curl -s https://toolsbar.cn/healthz      # version 应等于刚推送的 commit 
 pm2 status
 pm2 logs toolsbar --lines 50
 cat /root/toolsbar_current_release.txt   # 当前 release 目录
+tail -n 20 /www/wwwroot/toolsbar_logs/error.log   # 应用错误日志（跨版本保留）
 ```
+
+应用错误日志写在 `/www/wwwroot/toolsbar_logs/error.log`：脚本每次部署会把 `ERROR_LOG_DIR` 写进 release 里的 `.env`，因此清理旧 release 和回滚都不会丢失历史错误。PM2 的 `pm2-*.log` 仍在各 release 的 `logs/` 下，随版本清理，需要长期留存请自行外置。
 
 脚本本身随仓库更新。若脚本结尾提示「仓库里的部署脚本已更新」，重新执行一次上面的 `install` 命令即可。
 
