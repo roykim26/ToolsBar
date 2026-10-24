@@ -38,7 +38,7 @@
     showMessage("状态码说明已复制。", "success");
   });
 
-  const initialCode = new URLSearchParams(window.location.search).get("code");
+  const initialCode = window.ToolsBar.scrubQueryParams(["code"]).code;
   if (initialCode && data.getByCode(initialCode)) showCode(initialCode);
 
   function showCode(value) {
@@ -54,7 +54,7 @@
     }
 
     currentStatus = status;
-    runtime.track("status_lookup", { operation: String(code) });
+    runtime.track("status_lookup", { operation: "status_lookup" });
     runtime.trackQueryEvent("success", "status_lookup");
     setText("httpStatusCodeValue", status.code);
     setText("httpStatusName", status.name);

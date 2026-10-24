@@ -139,6 +139,25 @@
     return lifecycle;
   }
 
+  // 深链参数属于用户输入：读取后立即从地址栏移除，避免统计 SDK 的页面浏览和分享链接把参数带出去。
+  function scrubQueryParams(names) {
+    const params = new URLSearchParams(window.location.search);
+    const values = {};
+    let changed = false;
+    for (const name of names) {
+      values[name] = (params.get(name) || "").trim();
+      if (params.has(name)) {
+        params.delete(name);
+        changed = true;
+      }
+    }
+    if (changed) {
+      const query = params.toString();
+      window.history.replaceState(null, "", `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`);
+    }
+    return values;
+  }
+
   function initTool(config = {}) {
     const slug = config.slug || toolSlug;
     if (!slug || slug !== toolSlug) {
@@ -195,6 +214,7 @@
 
   window.ToolsBar = Object.freeze({
     initTool,
+    scrubQueryParams,
     trackToolEvent: track,
     trackQueryEvent
   });

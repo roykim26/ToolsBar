@@ -13,9 +13,10 @@ const privacySource = fs.readFileSync(path.join(root, "public", "privacy.html"),
 checkDiagnosticLifecycle();
 checkAnonymousSecondToolTransition();
 checkPayloadPrivacy();
+checkDeepLinkPrivacy();
 checkMetricDefinitions();
 checkIntegrationSources();
-console.log("Analytics event checks passed: lifecycle deduplication, five metrics, anonymous session boundary, and input privacy.");
+console.log("Analytics event checks passed: lifecycle deduplication, five metrics, anonymous session boundary, input privacy, and deep-link scrubbing.");
 
 function checkDiagnosticLifecycle() {
   const page = bootRuntime("/tools/site-check");
@@ -78,6 +79,27 @@ function checkPayloadPrivacy() {
   }
 }
 
+function checkDeepLinkPrivacy() {
+  const page = bootRuntime("/tools/ip-lookup", new Map(), "?ip=203.0.113.7&domain=private.example&source=domain&category=network");
+  const values = page.window.ToolsBar.scrubQueryParams(["ip", "domain", "source"]);
+  assert.equal(values.ip, "203.0.113.7", "Deep-link input must still be usable after scrubbing.");
+  assert.equal(values.domain, "private.example");
+  assert.equal(page.currentUrl, "/tools/ip-lookup?category=network", "Only non-input query params may remain in the address bar.");
+  assert.equal(page.currentUrl.includes("203.0.113.7"), false);
+
+  const appSource = fs.readFileSync(path.join(root, "public", "assets", "app.js"), "utf8");
+  const siteCheckSource = fs.readFileSync(path.join(root, "public", "assets", "site-check.js"), "utf8");
+  const httpStatusSource = fs.readFileSync(path.join(root, "public", "assets", "http-status-code.js"), "utf8");
+  for (const call of ['readAndScrubQueryParams(["ip", "domain", "source"])', 'readAndScrubQueryParams(["domain"])', 'readAndScrubQueryParams(["pace", "unit"])']) {
+    assert(appSource.includes(call), `IP, DNS and pace deep links must scrub user input: ${call}`);
+  }
+  assert(siteCheckSource.includes('scrubQueryParams(["target"])'), "Site Check deep link must scrub the target.");
+  assert(httpStatusSource.includes('scrubQueryParams(["code"])'), "HTTP status deep link must scrub the code.");
+  assert.equal(appSource.includes("page_url: window.location.href"), false, "51la click events must not report the full URL.");
+  assert(appSource.includes("window.location.origin + window.location.pathname"), "51la click events must report the path only.");
+  assert.equal(httpStatusSource.includes("operation: String(code)"), false, "The looked-up status code must not be sent as an analytics operation.");
+}
+
 function checkMetricDefinitions() {
   assert.deepEqual(Object.keys(ANALYTICS_METRICS), [
     "ipCurrentIpLoadSuccessRate",
@@ -109,11 +131,13 @@ function checkIntegrationSources() {
   }
 }
 
-function bootRuntime(pathname, storage = new Map()) {
+function bootRuntime(pathname, storage = new Map(), search = "") {
   const dispatched = [];
   const listeners = new Map();
+  const page = { currentUrl: `${pathname}${search}` };
   const window = {
-    location: { pathname, origin: "https://toolsbar.cn" },
+    location: { pathname, search, hash: "", origin: "https://toolsbar.cn" },
+    history: { replaceState(state, title, url) { page.currentUrl = url; } },
     _hmt: [],
     dispatchEvent(event) { dispatched.push(event.detail); }
   };
@@ -129,8 +153,17 @@ function bootRuntime(pathname, storage = new Map()) {
   class CustomEvent {
     constructor(type, options) { this.type = type; this.detail = options.detail; }
   }
-  vm.runInNewContext(runtimeSource, { window, document, sessionStorage, CustomEvent, URL });
-  return { window, document, dispatched, listeners, storage };
+  vm.runInNewContext(runtimeSource, { window, document, sessionStorage, CustomEvent, URL, URLSearchParams });
+  return {
+    window,
+    document,
+    dispatched,
+    listeners,
+    storage,
+    get currentUrl() {
+      return page.currentUrl;
+    }
+  };
 }
 
 function events(page, action) {

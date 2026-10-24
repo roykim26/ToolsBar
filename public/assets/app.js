@@ -125,7 +125,8 @@ function init51laButtonTracking() {
 
     const eventData = {
       button_text: buttonText,
-      page_url: window.location.href
+      // 只上报路径：查询串可能带用户输入（如 ?ip=、?domain=），51la 会把整段 URL 入库。
+      page_url: window.location.origin + window.location.pathname
     };
 
     if (window.LA && typeof window.LA.track === "function") {
@@ -729,8 +730,33 @@ async function loadCurrentIp() {
   }
 }
 
+// 深链参数是用户输入，读取后立即从地址栏移除：统计 SDK 的页面浏览和 51la 点击事件都会上报完整 URL。
+function readAndScrubQueryParams(names) {
+  const params = new URLSearchParams(window.location.search);
+  const values = {};
+  let changed = false;
+  for (const name of names) {
+    values[name] = (params.get(name) || "").trim();
+    if (params.has(name)) {
+      params.delete(name);
+      changed = true;
+    }
+  }
+  if (changed) {
+    const query = params.toString();
+    window.history.replaceState(null, "", `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`);
+  }
+  return values;
+}
+
+let ipNavigationContext = { fromDomain: false, domain: "" };
+
 async function loadIpFromQuery() {
-  const ip = new URLSearchParams(window.location.search).get("ip")?.trim();
+  const ipNextActions = window.ToolsBarIpNextActions;
+  if (ipNextActions) {
+    ipNavigationContext = ipNextActions.getNavigationContext(window.location.search);
+  }
+  const { ip } = readAndScrubQueryParams(["ip", "domain", "source"]);
   if (!ip) return;
   input.value = ip;
   await queryIp(ip);
@@ -804,7 +830,7 @@ function renderResult(data) {
     });
     const ipNextActions = window.ToolsBarIpNextActions;
     const nextActions = ipNextActions
-      ? ipNextActions.buildNextActions(data, ipNextActions.getNavigationContext(window.location.search))
+      ? ipNextActions.buildNextActions(data, ipNavigationContext)
       : [];
     renderResultNextActions(resultBox, Array.isArray(nextActions) ? nextActions : []);
   } catch (error) {
@@ -1637,7 +1663,7 @@ function initDnsTool() {
   clearButton.addEventListener("click", clearDnsTool);
   sampleButton.addEventListener("click", loadDnsSample);
 
-  const presetDomain = new URLSearchParams(window.location.search).get("domain")?.trim();
+  const presetDomain = readAndScrubQueryParams(["domain"]).domain;
   if (presetDomain) {
     domainInput.value = presetDomain;
     void queryDns();
@@ -3946,10 +3972,10 @@ function initRunalyzePaceTool() {
   sampleButton.addEventListener("click", () => { value.value = "5.30"; unit.value = "km"; calculate(); });
   resetButton.addEventListener("click", () => { value.value = ""; unit.value = "km"; output.value = ""; status.hidden = true; value.focus(); });
   copyButton.addEventListener("click", async () => { if (!output.value) return setToolStatus(status, "请先完成换算。", true); try { await navigator.clipboard.writeText(output.value); setToolStatus(status, "换算表已复制。", false); } catch { setToolStatus(status, "复制失败，请手动复制结果。", true); } });
-  const query = new URLSearchParams(window.location.search);
-  const queryUnit = { "/km": "km", "/mi": "mi", "km/h": "kmh", mph: "mph" }[query.get("unit")];
-  if (query.get("pace")) {
-    value.value = query.get("pace");
+  const paceQuery = readAndScrubQueryParams(["pace", "unit"]);
+  const queryUnit = { "/km": "km", "/mi": "mi", "km/h": "kmh", mph: "mph" }[paceQuery.unit];
+  if (paceQuery.pace) {
+    value.value = paceQuery.pace;
     if (queryUnit) unit.value = queryUnit;
     calculate();
   }

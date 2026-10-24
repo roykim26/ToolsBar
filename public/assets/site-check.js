@@ -24,7 +24,7 @@
   });
   document.getElementById("siteCheckSample").addEventListener("click", () => { input.value = "example.com"; input.focus(); });
   document.getElementById("siteCheckClear").addEventListener("click", () => { input.value = ""; result.hidden = true; status.hidden = true; markProgress(""); input.focus(); });
-  const presetTarget = new URLSearchParams(window.location.search).get("target")?.trim();
+  const presetTarget = window.ToolsBar.scrubQueryParams(["target"]).target;
   if (presetTarget) input.value = presetTarget;
 
   function render(data) {
