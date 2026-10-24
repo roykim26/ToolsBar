@@ -48,6 +48,13 @@ tail -n 20 /www/wwwroot/toolsbar_logs/error.log   # 应用错误日志（跨版�
 
 应用错误日志写在 `/www/wwwroot/toolsbar_logs/error.log`：脚本每次部署会把 `ERROR_LOG_DIR` 写进 release 里的 `.env`，因此清理旧 release 和回滚都不会丢失历史错误。PM2 的 `pm2-*.log` 仍在各 release 的 `logs/` 下，随版本清理，需要长期留存请自行外置。
 
+该日志长期保留，需要自行轮转。配置见 `deploy/logrotate.toolsbar.conf`，首次部署后安装一次：
+
+```bash
+install -m 644 /www/wwwroot/toolsbar/deploy/logrotate.toolsbar.conf /etc/logrotate.d/toolsbar
+logrotate -d /etc/logrotate.d/toolsbar   # 预演，确认没有语法与权限错误
+```
+
 脚本本身随仓库更新。若脚本结尾提示「仓库里的部署脚本已更新」，重新执行一次上面的 `install` 命令即可。
 
 ## 附：GitHub Actions 自动发布方案（未启用，供参照）
