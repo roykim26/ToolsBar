@@ -146,19 +146,31 @@ function connectTlsTarget(target, resolvedAddress, options) {
     }
 
     let settled = false;
-    const socket = tls.connect({
-      host: target.hostname,
-      port: target.port,
-      servername: net.isIP(target.hostname) ? undefined : target.hostname,
-      rejectUnauthorized: false,
-      lookup(hostname, lookupOptions, callback) {
-        if (lookupOptions.all) {
-          callback(null, [{ address: resolvedAddress.address, family: resolvedAddress.family }]);
-          return;
+    let socket;
+    try {
+      socket = tls.connect({
+        host: target.hostname,
+        port: target.port,
+        servername: net.isIP(target.hostname) ? undefined : target.hostname,
+        rejectUnauthorized: false,
+        // 地址已经固定，关掉自动多地址尝试：IPv6 不可达时它会在连接内部同步抛错，
+        // 绕过 socket 的 error 监听直接变成 uncaughtException（线上已复现）。
+        autoSelectFamily: false,
+        lookup(hostname, lookupOptions, callback) {
+          // 回调必须异步：同步回调会让 Node 在构造期就发起连接，异常无法被下面的监听接住。
+          process.nextTick(() => {
+            if (lookupOptions.all) {
+              callback(null, [{ address: resolvedAddress.address, family: resolvedAddress.family }]);
+              return;
+            }
+            callback(null, resolvedAddress.address, resolvedAddress.family);
+          });
         }
-        callback(null, resolvedAddress.address, resolvedAddress.family);
-      }
-    });
+      });
+    } catch (error) {
+      reject(classifyTlsError(error));
+      return;
+    }
 
     const finish = (task) => {
       if (settled) return;

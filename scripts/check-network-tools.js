@@ -332,6 +332,16 @@ function checkIntegrationSources() {
   assert(!serverSource.includes("buildDomainFindings"), "Domain API must not duplicate Site Check diagnostic rules.");
   assert(pm2Source.includes('exec_mode: "fork"') && pm2Source.includes('max_memory_restart: "512M"'), "PM2 stability settings are incomplete.");
 
+  // 线上曾因 pinned IPv6 地址不可达、Node 在 connect 内部同步抛 ENETUNREACH 导致进程退出。
+  const inspectorSources = [
+    ["SSL", fs.readFileSync(path.join(root, "src/services/sslCertificateInspector.js"), "utf8")],
+    ["HTTP", fs.readFileSync(path.join(root, "src/services/httpHeadersInspector.js"), "utf8")]
+  ];
+  for (const [name, source] of inspectorSources) {
+    assert(source.includes("autoSelectFamily: false"), `${name} inspector must disable autoSelectFamily for pinned addresses.`);
+    assert(source.includes("process.nextTick(() => {"), `${name} inspector lookup must callback asynchronously.`);
+  }
+
   const releaseTools = ["http-headers", "http-status-code", "ssl-certificate", "cidr-calculator"];
   for (const slug of releaseTools) {
     assert(toolsSeo.some((tool) => tool.slug === slug && tool.enabled), `v0.4.0 network tool is not enabled: ${slug}.`);

@@ -238,27 +238,39 @@ function requestHeaders(target, resolvedAddress, options) {
 
     const transport = target.protocol === "https:" ? https : http;
     let settled = false;
-    const request = transport.request({
-      protocol: target.protocol,
-      hostname: target.hostname,
-      port: target.port || undefined,
-      path: `${target.pathname}${target.search}`,
-      method: "GET",
-      headers: {
-        Accept: "*/*",
-        "Accept-Encoding": "identity",
-        "User-Agent": "ToolsBar-HTTP-Headers/0.3"
-      },
-      servername: stripIpv6Brackets(target.hostname),
-      maxHeaderSize: options.maxHeaderBytes,
-      lookup(hostname, lookupOptions, callback) {
-        if (lookupOptions.all) {
-          callback(null, [{ address: resolvedAddress.address, family: resolvedAddress.family }]);
-          return;
+    let request;
+    try {
+      request = transport.request({
+        protocol: target.protocol,
+        hostname: target.hostname,
+        port: target.port || undefined,
+        path: `${target.pathname}${target.search}`,
+        method: "GET",
+        headers: {
+          Accept: "*/*",
+          "Accept-Encoding": "identity",
+          "User-Agent": "ToolsBar-HTTP-Headers/0.3"
+        },
+        servername: stripIpv6Brackets(target.hostname),
+        maxHeaderSize: options.maxHeaderBytes,
+        // 地址已经固定，关掉自动多地址尝试：IPv6 不可达时它会在连接内部同步抛错，
+        // 绕过 socket 的 error 监听直接变成 uncaughtException。
+        autoSelectFamily: false,
+        lookup(hostname, lookupOptions, callback) {
+          // 回调必须异步：同步回调会让 Node 在构造期就发起连接，异常无法被下面的监听接住。
+          process.nextTick(() => {
+            if (lookupOptions.all) {
+              callback(null, [{ address: resolvedAddress.address, family: resolvedAddress.family }]);
+              return;
+            }
+            callback(null, resolvedAddress.address, resolvedAddress.family);
+          });
         }
-        callback(null, resolvedAddress.address, resolvedAddress.family);
-      }
-    });
+      });
+    } catch (error) {
+      reject(error.publicCode ? error : publicError("目标站点连接失败或拒绝了请求。", "CONNECTION_FAILED"));
+      return;
+    }
 
     const settle = (callback, value) => {
       if (settled) return;
