@@ -40,7 +40,8 @@ const KIND_TITLES = {
 
 // 2026-07 的两条「新增工具」已由 TOOL_ADDED_DATES 自动派生，此处不再手写，避免重复。
 const changelogEntries = [
-  { date: "2026-07", kind: "optimize", title: "优化首页与移动端体验", summary: "加强工具搜索、分类筛选和常用入口展示。" }
+  { date: "2026-07", kind: "optimize", title: "优化首页与移动端体验", summary: "加强工具搜索、分类筛选和常用入口展示。" },
+  { date: "2026-10-25", kind: "optimize", title: "优化域名查询页", summary: "新增 CNAME 服务商速查表、结果解读与 10 条常见问题。" }
 ];
 
 function getRecentUpdates(limit = DISPLAY_LIMIT) {
