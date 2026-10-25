@@ -4,6 +4,7 @@ output/
 .gitrepo/
 .local/
 .playwright-cli/
+.trae/
 .env
 npm-debug.log*
 currency-mobile*.png
