@@ -377,11 +377,16 @@ const CORE_NETWORK_FEATURES = {
 
 const TOOL_PILOT_FAQS = {
   "domain-lookup": [
-    { question: "域名查询到 IP 是否代表网站一定能打开？", answer: "不是。域名能解析只说明 DNS 层有结果，网站是否能打开还要继续检查端口、HTTP 状态、SSL 证书和服务器应用。" },
-    { question: "CNAME 和 A 记录有什么排查顺序？", answer: "如果域名有 CNAME，先确认 CNAME 目标是否正确，再继续查询目标域名最终返回的 A 或 AAAA 记录。" },
-    { question: "为什么不同网络查到的 IP 不一样？", answer: "可能是 CDN、智能 DNS、递归解析器缓存或地理线路调度导致。排查时应结合访问地区和解析服务商判断。" },
-    { question: "域名刚修改解析后要立刻刷新吗？", answer: "可以刷新查询，但不同递归解析器受 TTL 和缓存影响，短时间内新旧结果并存是常见现象。" },
-    { question: "域名解析正常但网页打不开怎么办？", answer: "继续检查 HTTP 状态、重定向、443 端口、SSL 证书和服务器应用；DNS 有结果不代表网页服务一定正常。" }
+    { question: "域名查询可以查什么？", answer: "可以查看 A、AAAA、CNAME 记录，以及解析 IP 的归属地、运营商参考；同时给出 HTTP 与 SSL 的基础摘要，但不能代替专项检测。" },
+    { question: "为什么同一域名在不同网络查到不同 IP？", answer: "常见于 CDN 就近调度、智能 DNS 和递归解析器缓存。不同解析器拿到不同节点属于正常现象，对比时应固定一个解析器。" },
+    { question: "域名解析到 IP 就代表网站能打开吗？", answer: "不代表。解析只覆盖 DNS 层，能否打开还要看端口、HTTP 状态、重定向、SSL 证书和服务端应用。" },
+    { question: "CNAME 和 A 记录应该先看哪个？", answer: "有 CNAME 先确认别名目标是否正确，再看目标域名最终返回的 A 或 AAAA；没有 CNAME 时直接看地址记录。" },
+    { question: "为什么显示无记录？", answer: "可能是域名或子域名拼写有误、记录类型不存在、记录刚添加还没同步，或别名链过长导致跟随失败。" },
+    { question: "修改解析后多久生效？", answer: "没有统一时长。取决于原记录的 TTL、各级递归解析器的缓存和客户端缓存，旧值可能在不同网络中并存一段时间。" },
+    { question: "查询结果能判断是否用了 CDN 吗？", answer: "只能做线索判断。命中常见 CNAME 后缀通常说明接入了 CDN 或托管平台；但普通代理模式可能只有 A/AAAA，没有 CNAME。" },
+    { question: "IP 归属地准确吗？", answer: "通常到国家、省市和运营商级别，云服务器、CDN 节点、移动出口和代理场景容易偏差，不能用于精确定位或资产归属确认。" },
+    { question: "支持 IPv6 吗？", answer: "支持查询 AAAA 记录。域名只发布 AAAA 时，没有 IPv6 出口的网络可能无法访问；A 与 AAAA 是两条独立记录。" },
+    { question: "查询的域名会被保存吗？", answer: "不会持久化。结果只在服务端进程内短期缓存约三分钟以减少重复查询，不写入数据库和访问日志；页面统计不记录域名、IP 或状态码。" }
   ],
   "ip-lookup": [
     { question: "IP 归属地查询可以精确定位到个人吗？", answer: "不能。IP 归属地通常只能作为国家、省市、运营商或网络出口参考，不能用于精确定位个人或设备。" },
@@ -443,32 +448,6 @@ const TOOL_PILOT_FAQS = {
 };
 
 const TOOL_PILOT_CONTENT = {
-  "domain-lookup": {
-    scenarios: [
-      { title: "域名刚迁移服务器", body: "确认域名是否已经指向新主机、CDN 或托管平台。" },
-      { title: "网站打不开但 DNS 看似正常", body: "先拿到解析 IP，再继续检查端口、HTTP 响应和证书。" },
-      { title: "核对 CNAME 配置", body: "检查 CNAME 目标是否拼写正确，是否继续返回预期地址。" },
-      { title: "排查 IPv6 差异", body: "同时查看 IPv4 和 IPv6，避免 AAAA 记录指向不可用链路。" }
-    ],
-    example: { title: "域名到 IP 示例", input: "example.com", steps: ["输入域名。", "查看 IPv4、IPv6 和 CNAME。", "把结果与 DNS 控制台配置对照。"] },
-    resultFields: [
-      { title: "IPv4 / IPv6", body: "域名最终指向的地址，后续可用 IP 查询或 HTTP 检测继续排查。" },
-      { title: "CNAME", body: "别名目标，常见于 CDN、对象存储和托管平台。" },
-      { title: "归属地参考", body: "帮助判断是否落到预期云厂商、地区或运营商。" },
-      { title: "无记录", body: "可能是记录类型不存在、缓存未更新或域名输入错误。" }
-    ],
-    troubleshooting: [
-      { title: "新旧 IP 并存", body: "TTL 和递归缓存可能导致不同网络看到不同结果。" },
-      { title: "CNAME 指错", body: "继续查询 CNAME 目标，确认目标域名本身可解析。" },
-      { title: "IPv6 失败", body: "暂时移除错误 AAAA 或修复 IPv6 服务链路。" },
-      { title: "解析正常仍打不开", body: "继续检查 HTTP 状态、SSL 证书、防火墙和应用服务。" }
-    ],
-    dataHandling: [
-      { title: "需要服务器解析", body: "域名查询需要服务端发起 DNS 查询并返回结果。" },
-      { title: "公开信息查询", body: "DNS 解析结果属于公开网络信息。" },
-      { title: "结果会变化", body: "CDN、TTL 和线路调度会让结果随时间和网络变化。" }
-    ]
-  },
   "ip-lookup": {
     scenarios: [
       { title: "判断访问来源", body: "查看公网 IP 的国家、省市和运营商参考信息。" },
@@ -716,9 +695,9 @@ const LOCALIZED_TOOL_COPY = {
   },
   "domain-lookup": {
     name: "域名查询",
-    title: "域名查询工具 - 域名IP解析与归属地查询 | {{SITE_NAME}}",
+    title: "域名查询工具 - 查解析 IP、归属地与是否走 CDN | {{SITE_NAME}}",
     h1: "域名查询工具",
-    description: "免费域名查询工具，可解析域名的 IPv4、IPv6 与 CNAME 记录，并展示相关 IP 的归属地和运营商参考信息。适合检查 DNS 是否生效、域名是否指向预期服务器，以及排查更换主机、CDN 或解析配置后出现的网站访问问题。",
+    description: "免费域名查询工具，输入域名即可查看 A、AAAA、CNAME 解析记录，识别常见 CDN 与托管平台后缀，并参考 IP 归属地、运营商与网络类型信息；同时汇总 HTTP 响应与 SSL 证书状态摘要。适合排查解析未生效、更换主机或 CDN 后的访问异常，结果仅供参考，以服务商控制台实际配置为准。",
     keywords: ["域名查询", "域名解析", "域名查询 IP", "CNAME 查询", "IP 解析"],
     howTo: ["输入需要查询的域名。", "查看解析得到的 IPv4、IPv6 和 CNAME 记录。", "对照结果检查 DNS、主机和访问配置。"]
   },
