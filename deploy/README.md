@@ -16,7 +16,7 @@ install -m 755 /www/wwwroot/toolsbar/deploy/release.sh /root/deploy-toolsbar.sh
 bash /root/deploy-toolsbar.sh
 ```
 
-脚本会依次执行：克隆 `codex/tool-platform` 最新提交到独立目录 → 复制 `.env` → `npm ci --omit=dev` → 跑 `preflight` / `check` 门禁 → 以「临时软链 + rename」原子切换 → 重启 PM2 → 健康检查并核对 commit SHA → 记录当前 release → 清理旧版本。脚本开头即启用 `set -euo pipefail`，**门禁在切换软链之前**，任何一步失败都会中止，线上版本保持不变；切换后若 `/healthz` 在 10 秒内没有报告本次 commit，脚本会**自动回滚软链到上一个版本并以非 0 退出**，不会留下「部署成功但跑着旧代码」的状态。
+脚本会依次执行：克隆 `codex/tool-platform` 最新提交到独立目录 → 复制 `.env` → `npm ci --omit=dev` → `npm run sitemap`（按发布日过滤预排文章）→ 跑 `preflight` / `check` 门禁 → 以「临时软链 + rename」原子切换 → 重启 PM2 → 健康检查并核对 commit SHA → 记录当前 release → 清理旧版本。脚本开头即启用 `set -euo pipefail`，**门禁在切换软链之前**，任何一步失败都会中止，线上版本保持不变；切换后若 `/healthz` 在 10 秒内没有报告本次 commit，脚本会**自动回滚软链到上一个版本并以非 0 退出**，不会留下「部署成功但跑着旧代码」的状态。
 
 可选参数：
 
@@ -56,6 +56,27 @@ logrotate -d /etc/logrotate.d/toolsbar   # 预演，确认没有语法与权限�
 ```
 
 脚本本身随仓库更新。若脚本结尾提示「仓库里的部署脚本已更新」，重新执行一次上面的 `install` 命令即可。
+
+## 定时发布（预排文章）
+
+文章支持按 `publishedAt` 定时上线：预排文章写在 `src/content/scheduledArticles.js`，构建阶段会生成全部详情页，但未到日期的文章不会进入文章列表、首页推荐和 sitemap，路由层也会对未到期详情页直接返回 404。
+
+到期当天需要重建列表与 sitemap 才会在首页和列表页露出，因此服务器需要一条每日任务。安装一次：
+
+```bash
+install -m 755 /www/wwwroot/toolsbar/deploy/scheduled-publish.sh /root/publish-scheduled-content.sh
+crontab -e
+# 追加下面一行，每天 08:10 检查一次
+10 8 * * * bash /root/publish-scheduled-content.sh >> /www/wwwroot/toolsbar_logs/scheduled-publish.log 2>&1
+```
+
+脚本逻辑：进入当前 release 目录 → `npm run sitemap` 重建文章列表、首页文章区块与 sitemap → 产物有变化时 `pm2 restart toolsbar` 并做健康检查；没有到期文章时直接跳过，不会每天无意义重启。查看执行记录：
+
+```bash
+tail -n 50 /www/wwwroot/toolsbar_logs/scheduled-publish.log
+```
+
+`deploy/scheduled-publish.sh` 随仓库更新，仓库版本变化后重新执行一次 `install` 命令即可。预排文章到 2027-04 为止；新增下一批内容时，继续在 `scheduledArticles.js` 中按每月 2 篇补充，并重新执行 `npm run sitemap` 后发布。
 
 ## 附：GitHub Actions 自动发布方案（未启用，供参照）
 

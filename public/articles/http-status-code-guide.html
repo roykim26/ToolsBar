@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="google-adsense-account" content="ca-pub-9280880914358196" />
+    <title>HTTP 状态码怎么看？301、302、304、403、500 的常见含义与排查 - {{SITE_NAME}}</title>
+    <meta name="description" content="按 2xx、3xx、4xx、5xx 分类说明 HTTP 状态码的含义，重点拆解 301、302、304、403、404、500、502 的常见成因，并给出结合响应头、缓存与服务器日志的排查顺序；配套 HTTP 状态码查询与 Headers 查看工具可快速核对。先看类别再看重定向、权限与后端服务，通常能更快定位问题环节。" />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="{{SITE_ORIGIN}}/articles/http-status-code-guide" />
+    <link rel="stylesheet" href="/assets/styles.css?v=20260720articles1" />
+    <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Article","headline":"HTTP 状态码怎么看？301、302、304、403、500 的常见含义与排查","description":"按 2xx、3xx、4xx、5xx 分类说明 HTTP 状态码的含义，重点拆解 301、302、304、403、404、500、502 的常见成因，并给出结合响应头、缓存与服务器日志的排查顺序；配套 HTTP 状态码查询与 Headers 查看工具可快速核对。先看类别再看重定向、权限与后端服务，通常能更快定位问题环节。","datePublished":"2026-11-08","dateModified":"2026-11-08","inLanguage":"zh-CN","mainEntityOfPage":"{{SITE_ORIGIN}}/articles/http-status-code-guide","author":{"@type":"Organization","name":"{{SITE_NAME}}"},"publisher":{"@type":"Organization","name":"{{SITE_NAME}}"},"about":[{"@type":"SoftwareApplication","name":"HTTP 状态码查询","url":"{{SITE_ORIGIN}}/tools/http-status-code"},{"@type":"SoftwareApplication","name":"HTTP Headers 查看器","url":"{{SITE_ORIGIN}}/tools/http-headers"},{"@type":"SoftwareApplication","name":"Website Site Check","url":"{{SITE_ORIGIN}}/tools/site-check"}]},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"{{SITE_ORIGIN}}/"},{"@type":"ListItem","position":2,"name":"文章指南","item":"{{SITE_ORIGIN}}/articles"},{"@type":"ListItem","position":3,"name":"HTTP 状态码怎么看？301、302、304、403、500 的常见含义与排查","item":"{{SITE_ORIGIN}}/articles/http-status-code-guide"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"状态码 200 就代表页面完全正常吗？","acceptedAnswer":{"@type":"Answer","text":"不代表。200 只说明本次请求得到了成功响应，页面内容、脚本加载和业务数据仍可能有问题。"}},{"@type":"Question","name":"301 和 302 可以随便互换吗？","acceptedAnswer":{"@type":"Answer","text":"不建议。301 会被浏览器和搜索引擎长期缓存，临时调整应使用 302 或 307。"}}]}]</script>
+  </head>
+  <body class="article-detail-page">
+    <header class="site-header"><div class="header-inner"><a class="brand" href="/" aria-label="{{SITE_NAME}} 首页"><span class="brand-mark">{{SITE_BRAND_MARK}}</span><span class="brand-name">{{SITE_NAME}}</span></a><nav class="primary-nav" aria-label="主导航"><a href="/">首页</a><a class="active" href="/articles">文章指南</a></nav><div class="header-actions"><details class="nav-menu"><summary>全部工具</summary><div class="menu-panel" aria-label="工具分类菜单"></div></details><a class="about-link" href="/about">关于本站</a></div></div></header>
+
+      <nav class="site-breadcrumbs" aria-label="面包屑"><ol class="section"><li><a href="/">首页</a></li><li class="has-separator"><a href="/articles">文章指南</a></li><li class="has-separator"><span aria-current="page">HTTP 状态码怎么看？301、302、304、403、500 的常见含义与排查</span></li></ol></nav>
+      <main>
+        <article class="article-detail">
+          <header class="article-detail-header">
+            <div class="section article-detail-header-inner">
+              <div class="article-label-row"><a class="article-category-label" href="/articles?category=network">网络与域名</a><span class="article-type-label">知识参考</span></div>
+              <h1>HTTP 状态码怎么看？301、302、304、403、500 的常见含义与排查</h1>
+              <p class="article-lead">状态码第一位表示响应类别：2xx 成功、3xx 重定向、4xx 请求方问题、5xx 服务端问题。先分类再结合响应头和日志定位，可以避免把缓存或权限问题误判成服务器故障。</p>
+              <div class="article-meta"><span>发布于 <time datetime="2026-11-08">2026 年 11 月 8 日</time></span><span>更新于 <time datetime="2026-11-08">2026 年 11 月 8 日</time></span><span>约 7 分钟阅读</span></div>
+            </div>
+          </header>
+          <div class="section article-layout-v2">
+            <aside class="article-toc" aria-label="文章目录"><strong>本文目录</strong><ol><li><a href="#classes">先按第一位数字分类</a></li><li><a href="#redirect">301、302、304 都属于重定向，但含义不同</a></li><li><a href="#client-server">403、404 与 500、502 的排查方向</a></li></ol></aside>
+            <div class="article-body">
+              <p class="article-answer">状态码第一位表示响应类别：2xx 成功、3xx 重定向、4xx 请求方问题、5xx 服务端问题。先分类再结合响应头和日志定位，可以避免把缓存或权限问题误判成服务器故障。</p>
+
+<section id="classes" class="article-section">
+      <h2>先按第一位数字分类</h2>
+      <p>HTTP 状态码是三位数字，第一位表示响应的大类，后两位用于区分具体场景。2xx 表示请求已被接受并成功处理，3xx 表示需要额外动作才能完成，4xx 表示请求本身有问题，5xx 表示服务端在处理时出错。</p>
+<p>分类能快速缩小排查范围。看到 4xx 时优先检查 URL、参数、Cookie 和权限；看到 5xx 时优先看应用日志、上游依赖和资源占用，而不是反复修改前端代码。</p>
+      <ul><li>2xx：成功，关注内容是否正确</li><li>3xx：重定向，关注跳转目标与缓存</li><li>4xx：请求方问题，关注地址、参数与权限</li><li>5xx：服务端问题，关注日志与依赖</li></ul>
+    </section>
+
+<!-- AD_SLOT:article-inline-01 -->
+<section id="redirect" class="article-section">
+      <h2>301、302、304 都属于重定向，但含义不同</h2>
+      <p>301 表示资源已永久迁移，浏览器和搜索引擎会把权重转移到新地址；302 是临时跳转，适用于短期活动或灰度切换。把临时跳转写成 301，后续再改回原地址时会遇到缓存难清理的问题。</p>
+<p>304 表示内容未修改，服务器没有返回正文，而是让客户端继续使用本地缓存。它通常出现在带 If-None-Match 或 If-Modified-Since 的请求里，并不代表页面出错，也不应被当作跳转处理。</p>
+      <ul><li>301：永久迁移，谨慎使用</li><li>302/307：临时跳转，307 保留请求方法</li><li>304：协商缓存命中，无正文</li><li>带跳转的页面要检查最终落地地址</li></ul>
+    </section>
+
+<!-- AD_SLOT:article-inline-02 -->
+<section id="client-server" class="article-section">
+      <h2>403、404 与 500、502 的排查方向</h2>
+      <p>403 表示服务器理解了请求但拒绝执行，常见原因是权限配置、防盗链、IP 限制或 WAF 拦截；404 表示找不到资源，可能是路径拼写错误，也可能是路由未注册或文件未部署。两者都不等于服务器宕机。</p>
+<p>500 表示应用内部异常，502 和 504 通常来自反向代理与上游服务之间的通信问题。排查时应先看应用错误日志，再核对上游地址、超时设置和进程状态，避免只在前端反复刷新。</p>
+      <ul><li>403：检查权限、Referer 与访问控制</li><li>404：核对路径、大小写与部署产物</li><li>500：先看应用异常堆栈</li><li>502/504：检查上游进程、地址与超时</li></ul>
+    </section>
+              <section class="article-tool-cta" aria-labelledby="articleToolsTitle"><p class="eyebrow">立即处理</p><h2 id="articleToolsTitle">使用相关工具</h2><div><a href="/tools/http-status-code"><strong>HTTP 状态码查询</strong><span>本地查询常见 HTTP 状态码的含义、常见原因和处理建议，覆盖重定向、客户端错误和服务器错误。</span></a><a href="/tools/http-headers"><strong>HTTP Headers 查看器</strong><span>检测公开网页的状态码、最终 URL、重定向、响应时间和分类响应头，并检查常见安全响应头。</span></a><a href="/tools/site-check"><strong>Website Site Check</strong><span>输入域名或首页地址，汇总检查 DNS、IP、HTTP/HTTPS、重定向、SSL 证书、安全响应头和邮件记录，并按证据给出分级建议。</span></a></div></section>
+              <section class="article-faq" aria-labelledby="articleFaqTitle"><p class="eyebrow">常见问题</p><h2 id="articleFaqTitle">关于这个问题</h2><div><details open><summary>状态码 200 就代表页面完全正常吗？</summary><p>不代表。200 只说明本次请求得到了成功响应，页面内容、脚本加载和业务数据仍可能有问题。</p></details><details><summary>301 和 302 可以随便互换吗？</summary><p>不建议。301 会被浏览器和搜索引擎长期缓存，临时调整应使用 302 或 307。</p></details></div></section>
+              <!-- AD_SLOT:article-end-01 -->
+            </div>
+          </div>
+        </article>
+        <section class="article-related-band" aria-labelledby="relatedArticlesTitle"><div class="section"><div class="article-related-head"><p class="eyebrow">继续阅读</p><h2 id="relatedArticlesTitle">相关文章</h2></div><div class="article-related-grid"><a class="article-related-card" href="/articles/dns-record-types-guide"><span>网络与域名 · 知识参考</span><strong>DNS 中 A、AAAA、CNAME、MX、TXT 记录有什么区别？</strong><small>梳理 DNS 中 A、AAAA、CNAME、MX、TXT、NS、SOA 常见记录的用途、查询方法和配置排查重点，解释每种记录在网站访问、邮件收发和验证场景中的作用，帮助读懂域名解析结果；配套在线 DNS 查询工具可逐条核对记录值与 TTL。排查时建议先核对记录类型与值，再按 TTL 判断缓存何时过期。</small></a><a class="article-related-card" href="/articles/public-ip-vs-private-ip"><span>网络与域名 · 对比测试</span><strong>公网 IP 和内网 IP 有什么区别？如何判断与查询</strong><small>解释公网 IP、内网 IP、IPv4 私有地址段和 IPv6 常见地址类型的区别，说明运营商 NAT、云服务器弹性 IP 与家庭宽带的归属关系，并给出查询本机公网 IP 与判断内网地址的实用方法；配套 IP 查询工具可查看归属地与运营商参考信息。文章附 IPv4 私有地址段速记表与判断步骤，看到 IP 前缀即可快速判断属于哪一类。</small></a><a class="article-related-card" href="/articles/domain-resolves-but-site-unreachable"><span>网络与域名 · 故障排查</span><strong>域名解析正常但网站打不开？逐层排查 DNS、端口与 HTTPS</strong><small>从 DNS 解析、端口连通性、TLS 证书、反向代理和应用状态五个层级，逐层排查域名可解析但网站打不开的问题，每层给出核对命令、判断依据和常见结论，帮助把故障定位到具体环节；可配合网站综合诊断工具一次汇总多层证据。每一层都给出了对应的在线工具入口与判断标准，按顺序执行即可把问题收敛到具体环节。</small></a></div></div></section>
+      </main>
+
+    <footer class="site-footer"><span>© {{COPYRIGHT_YEAR}} {{SITE_NAME}}</span><a href="/privacy">隐私政策</a><a href="/disclaimer">免责声明</a><a href="/editorial-policy">内容方针</a><a href="/about">关于本站</a><a href="/reviews">选型测评</a><a href="/reviews/best">分类精选</a><a href="/reviews/method">测评方法</a>{{ICP_BEIAN_HTML}}{{PUBLIC_SECURITY_BEIAN_HTML}}</footer>
+    <script src="/assets/app.js?v=20260716nav3"></script>
+
+  </body>
+</html>

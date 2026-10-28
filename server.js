@@ -13,6 +13,7 @@ const { lookupDomainComparison } = require("./src/services/domainComparison");
 const { enhancePageHtml } = require("./src/services/pageEnhancer");
 const { siteConfig, renderTemplate } = require("./src/config/siteConfig");
 const { publicRoutes } = require("./src/config/publicRoutes");
+const { allArticles, isArticleLive } = require("./src/content/articles");
 const { vendorAssets, vendorVersion } = require("./src/config/vendorAssets");
 const { REVIEWS_PUBLISHED, reviewSection } = require("./src/config/reviews");
 const { affiliateLinks } = require("./src/config/affiliateLinks");
@@ -979,6 +980,25 @@ function createServer() {
       sendJson(res, 500, { ok: false, message: "服务暂时不可用，请稍后再试。" });
     });
     return;
+  }
+
+  // 定时发布：未到 publishedAt 的文章详情页一律 404；到期后即使列表尚未重建也能直接访问。
+  const articleMatch = /^\/articles\/([a-z0-9]+(?:-[a-z0-9]+)*)(\.html)?$/.exec(url.pathname);
+  if (articleMatch) {
+    const article = allArticles.find((item) => item.slug === articleMatch[1]);
+    if (article && !isArticleLive(article)) {
+      sendStaticPage(res, "404.html", 404);
+      return;
+    }
+    if (article && !articleMatch[2]) {
+      sendStaticPage(res, `articles/${article.slug}.html`, 200, url.pathname);
+      return;
+    }
+    if (article) {
+      // 带 .html 的旧链接统一收敛到无扩展名地址，避免绕过模板替换直接读到占位符。
+      sendRedirect(res, `/articles/${article.slug}${url.search}`);
+      return;
+    }
   }
 
   const canonicalRedirect = getCanonicalRedirect(url.pathname, url.search);

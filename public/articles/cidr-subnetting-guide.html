@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="google-adsense-account" content="ca-pub-9280880914358196" />
+    <title>CIDR 和子网掩码怎么算？网段、广播地址与可用 IP 数 - {{SITE_NAME}}</title>
+    <meta name="description" content="梳理 CIDR 前缀与子网掩码的对应关系，说明网络地址、广播地址、可用主机数和私有地址段的计算方法，并给出网段规划与常见误算的检查方式；配套 CIDR 计算器可即时得出结果。理解 /24、/16 的含义后，划分地址和排查同网段连通性问题会更快；文中还说明网关取值、地址冲突检查与掩码填错的常见表现。" />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="{{SITE_ORIGIN}}/articles/cidr-subnetting-guide" />
+    <link rel="stylesheet" href="/assets/styles.css?v=20260720articles1" />
+    <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Article","headline":"CIDR 和子网掩码怎么算？网段、广播地址与可用 IP 数","description":"梳理 CIDR 前缀与子网掩码的对应关系，说明网络地址、广播地址、可用主机数和私有地址段的计算方法，并给出网段规划与常见误算的检查方式；配套 CIDR 计算器可即时得出结果。理解 /24、/16 的含义后，划分地址和排查同网段连通性问题会更快；文中还说明网关取值、地址冲突检查与掩码填错的常见表现。","datePublished":"2027-01-08","dateModified":"2027-01-08","inLanguage":"zh-CN","mainEntityOfPage":"{{SITE_ORIGIN}}/articles/cidr-subnetting-guide","author":{"@type":"Organization","name":"{{SITE_NAME}}"},"publisher":{"@type":"Organization","name":"{{SITE_NAME}}"},"about":[{"@type":"SoftwareApplication","name":"CIDR Calculator","url":"{{SITE_ORIGIN}}/tools/cidr-calculator"},{"@type":"SoftwareApplication","name":"IP 归属地查询","url":"{{SITE_ORIGIN}}/tools/ip-lookup"},{"@type":"SoftwareApplication","name":"DNS 查询","url":"{{SITE_ORIGIN}}/tools/dns-lookup"}]},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"{{SITE_ORIGIN}}/"},{"@type":"ListItem","position":2,"name":"文章指南","item":"{{SITE_ORIGIN}}/articles"},{"@type":"ListItem","position":3,"name":"CIDR 和子网掩码怎么算？网段、广播地址与可用 IP 数","item":"{{SITE_ORIGIN}}/articles/cidr-subnetting-guide"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"/24 网段为什么只有 254 个可用地址？","acceptedAnswer":{"@type":"Answer","text":"总共 256 个地址中，网络地址和广播地址各占一个，不能分配给设备。"}},{"@type":"Question","name":"两个 IP 前缀相同就一定在同一网段吗？","acceptedAnswer":{"@type":"Answer","text":"不一定。是否同网段取决于 IP 与子网掩码共同计算的结果。"}}]}]</script>
+  </head>
+  <body class="article-detail-page">
+    <header class="site-header"><div class="header-inner"><a class="brand" href="/" aria-label="{{SITE_NAME}} 首页"><span class="brand-mark">{{SITE_BRAND_MARK}}</span><span class="brand-name">{{SITE_NAME}}</span></a><nav class="primary-nav" aria-label="主导航"><a href="/">首页</a><a class="active" href="/articles">文章指南</a></nav><div class="header-actions"><details class="nav-menu"><summary>全部工具</summary><div class="menu-panel" aria-label="工具分类菜单"></div></details><a class="about-link" href="/about">关于本站</a></div></div></header>
+
+      <nav class="site-breadcrumbs" aria-label="面包屑"><ol class="section"><li><a href="/">首页</a></li><li class="has-separator"><a href="/articles">文章指南</a></li><li class="has-separator"><span aria-current="page">CIDR 和子网掩码怎么算？网段、广播地址与可用 IP 数</span></li></ol></nav>
+      <main>
+        <article class="article-detail">
+          <header class="article-detail-header">
+            <div class="section article-detail-header-inner">
+              <div class="article-label-row"><a class="article-category-label" href="/articles?category=network">网络与域名</a><span class="article-type-label">知识参考</span></div>
+              <h1>CIDR 和子网掩码怎么算？网段、广播地址与可用 IP 数</h1>
+              <p class="article-lead">CIDR 用斜杠后的数字表示网络前缀长度，/24 对应 255.255.255.0。前缀决定网络规模，网络地址和广播地址不能被普通主机使用，计算可用数量时要先扣掉这两个。</p>
+              <div class="article-meta"><span>发布于 <time datetime="2027-01-08">2027 年 1 月 8 日</time></span><span>更新于 <time datetime="2027-01-08">2027 年 1 月 8 日</time></span><span>约 7 分钟阅读</span></div>
+            </div>
+          </header>
+          <div class="section article-layout-v2">
+            <aside class="article-toc" aria-label="文章目录"><strong>本文目录</strong><ol><li><a href="#prefix">前缀长度与子网掩码的对应</a></li><li><a href="#network-broadcast">网络地址、广播地址与可用主机数</a></li><li><a href="#planning">私有地址与网段规划</a></li></ol></aside>
+            <div class="article-body">
+              <p class="article-answer">CIDR 用斜杠后的数字表示网络前缀长度，/24 对应 255.255.255.0。前缀决定网络规模，网络地址和广播地址不能被普通主机使用，计算可用数量时要先扣掉这两个。</p>
+
+<section id="prefix" class="article-section">
+      <h2>前缀长度与子网掩码的对应</h2>
+      <p>IPv4 地址共 32 位，/24 表示前 24 位是网络部分，剩余 8 位是主机部分。把前 24 位写成掩码就是 255.255.255.0，可用地址范围由主机部分决定。</p>
+<p>前缀越长，单个网段越小。/16 包含 65536 个地址，/24 包含 256 个，/30 只有 4 个。规划时应按实际设备数量留出增长空间，而不是刚好够用。</p>
+      <ul><li>/24：256 个地址</li><li>/25：128 个地址</li><li>/30：4 个地址，常用于点对点链路</li><li>前缀越短，网段越大</li></ul>
+    </section>
+
+<!-- AD_SLOT:article-inline-01 -->
+<section id="network-broadcast" class="article-section">
+      <h2>网络地址、广播地址与可用主机数</h2>
+      <p>主机位全为 0 的地址是网络地址，代表整个网段；主机位全为 1 的地址是广播地址，用于向网段内所有主机发送数据。这两个地址不能分配给普通设备。</p>
+<p>因此 /24 虽然有 256 个地址，可用主机数是 254。计算时先确定网段边界，再排除首尾两个地址，避免把网关或广播地址误配给设备。</p>
+      <ul><li>网络地址：主机位全 0</li><li>广播地址：主机位全 1</li><li>可用主机数 = 地址总数 - 2</li><li>网关通常取首个可用地址</li></ul>
+    </section>
+
+<!-- AD_SLOT:article-inline-02 -->
+<section id="planning" class="article-section">
+      <h2>私有地址与网段规划</h2>
+      <p>私有地址段包括 10.0.0.0/8、172.16.0.0/12 和 192.168.0.0/16，适合内网使用。多个办公区或业务线规划网段时，应按区域和用途分配，避免后续合并网络时地址冲突。</p>
+<p>排查同网段连通性问题时，先确认双方 IP 与掩码是否落在同一网段，再检查路由和防火墙。只看 IP 前缀是否相同并不够，掩码不同会改变网段边界。</p>
+      <ul><li>按区域划分私有网段</li><li>预留增长余量</li><li>核对掩码而不只看 IP</li><li>跨网段通信依赖路由与策略</li></ul>
+    </section>
+              <section class="article-tool-cta" aria-labelledby="articleToolsTitle"><p class="eyebrow">立即处理</p><h2 id="articleToolsTitle">使用相关工具</h2><div><a href="/tools/cidr-calculator"><strong>CIDR Calculator</strong><span>在浏览器本地计算 IPv4 CIDR 的网络地址、广播地址、可用范围、地址数量、子网掩码和通配符掩码。</span></a><a href="/tools/ip-lookup"><strong>IP 归属地查询</strong><span>打开页面即可查看当前公网 IP、网络归属地区与运营商，也可查询任意 IPv4/IPv6 地址的归属地、IP 类型和网络范围。查询结果反映网络出口或资源归属，仅供参考。</span></a><a href="/tools/dns-lookup"><strong>DNS 查询</strong><span>查询 A、AAAA、CNAME、MX、TXT、NS 和 SOA 等常见 DNS 记录。</span></a></div></section>
+              <section class="article-faq" aria-labelledby="articleFaqTitle"><p class="eyebrow">常见问题</p><h2 id="articleFaqTitle">关于这个问题</h2><div><details open><summary>/24 网段为什么只有 254 个可用地址？</summary><p>总共 256 个地址中，网络地址和广播地址各占一个，不能分配给设备。</p></details><details><summary>两个 IP 前缀相同就一定在同一网段吗？</summary><p>不一定。是否同网段取决于 IP 与子网掩码共同计算的结果。</p></details></div></section>
+              <!-- AD_SLOT:article-end-01 -->
+            </div>
+          </div>
+        </article>
+        <section class="article-related-band" aria-labelledby="relatedArticlesTitle"><div class="section"><div class="article-related-head"><p class="eyebrow">继续阅读</p><h2 id="relatedArticlesTitle">相关文章</h2></div><div class="article-related-grid"><a class="article-related-card" href="/articles/dns-record-types-guide"><span>网络与域名 · 知识参考</span><strong>DNS 中 A、AAAA、CNAME、MX、TXT 记录有什么区别？</strong><small>梳理 DNS 中 A、AAAA、CNAME、MX、TXT、NS、SOA 常见记录的用途、查询方法和配置排查重点，解释每种记录在网站访问、邮件收发和验证场景中的作用，帮助读懂域名解析结果；配套在线 DNS 查询工具可逐条核对记录值与 TTL。排查时建议先核对记录类型与值，再按 TTL 判断缓存何时过期。</small></a><a class="article-related-card" href="/articles/public-ip-vs-private-ip"><span>网络与域名 · 对比测试</span><strong>公网 IP 和内网 IP 有什么区别？如何判断与查询</strong><small>解释公网 IP、内网 IP、IPv4 私有地址段和 IPv6 常见地址类型的区别，说明运营商 NAT、云服务器弹性 IP 与家庭宽带的归属关系，并给出查询本机公网 IP 与判断内网地址的实用方法；配套 IP 查询工具可查看归属地与运营商参考信息。文章附 IPv4 私有地址段速记表与判断步骤，看到 IP 前缀即可快速判断属于哪一类。</small></a><a class="article-related-card" href="/articles/domain-resolves-but-site-unreachable"><span>网络与域名 · 故障排查</span><strong>域名解析正常但网站打不开？逐层排查 DNS、端口与 HTTPS</strong><small>从 DNS 解析、端口连通性、TLS 证书、反向代理和应用状态五个层级，逐层排查域名可解析但网站打不开的问题，每层给出核对命令、判断依据和常见结论，帮助把故障定位到具体环节；可配合网站综合诊断工具一次汇总多层证据。每一层都给出了对应的在线工具入口与判断标准，按顺序执行即可把问题收敛到具体环节。</small></a></div></div></section>
+      </main>
+
+    <footer class="site-footer"><span>© {{COPYRIGHT_YEAR}} {{SITE_NAME}}</span><a href="/privacy">隐私政策</a><a href="/disclaimer">免责声明</a><a href="/editorial-policy">内容方针</a><a href="/about">关于本站</a><a href="/reviews">选型测评</a><a href="/reviews/best">分类精选</a><a href="/reviews/method">测评方法</a>{{ICP_BEIAN_HTML}}{{PUBLIC_SECURITY_BEIAN_HTML}}</footer>
+    <script src="/assets/app.js?v=20260716nav3"></script>
+
+  </body>
+</html>

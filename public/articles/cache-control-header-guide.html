@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="google-adsense-account" content="ca-pub-9280880914358196" />
+    <title>Cache-Control 怎么设置？no-store、no-cache 与 max-age 的区别 - {{SITE_NAME}}</title>
+    <meta name="description" content="解释 Cache-Control 中 no-store、no-cache、max-age 与 s-maxage 的真实含义，区分浏览器缓存和 CDN 缓存的生效范围，并给出发布新版本后仍看到旧页面时的排查步骤；配套 HTTP Headers 查看器可核对实际响应头。改缓存策略前先确认请求经过几层缓存，避免只改一层无效。" />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="{{SITE_ORIGIN}}/articles/cache-control-header-guide" />
+    <link rel="stylesheet" href="/assets/styles.css?v=20260720articles1" />
+    <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Article","headline":"Cache-Control 怎么设置？no-store、no-cache 与 max-age 的区别","description":"解释 Cache-Control 中 no-store、no-cache、max-age 与 s-maxage 的真实含义，区分浏览器缓存和 CDN 缓存的生效范围，并给出发布新版本后仍看到旧页面时的排查步骤；配套 HTTP Headers 查看器可核对实际响应头。改缓存策略前先确认请求经过几层缓存，避免只改一层无效。","datePublished":"2027-01-22","dateModified":"2027-01-22","inLanguage":"zh-CN","mainEntityOfPage":"{{SITE_ORIGIN}}/articles/cache-control-header-guide","author":{"@type":"Organization","name":"{{SITE_NAME}}"},"publisher":{"@type":"Organization","name":"{{SITE_NAME}}"},"about":[{"@type":"SoftwareApplication","name":"HTTP Headers 查看器","url":"{{SITE_ORIGIN}}/tools/http-headers"},{"@type":"SoftwareApplication","name":"Website Site Check","url":"{{SITE_ORIGIN}}/tools/site-check"},{"@type":"SoftwareApplication","name":"域名查询","url":"{{SITE_ORIGIN}}/tools/domain-lookup"}]},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"{{SITE_ORIGIN}}/"},{"@type":"ListItem","position":2,"name":"文章指南","item":"{{SITE_ORIGIN}}/articles"},{"@type":"ListItem","position":3,"name":"Cache-Control 怎么设置？no-store、no-cache 与 max-age 的区别","item":"{{SITE_ORIGIN}}/articles/cache-control-header-guide"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"no-cache 是不是完全不缓存？","acceptedAnswer":{"@type":"Answer","text":"不是。它允许保存，但每次使用前必须向服务器验证。"}},{"@type":"Question","name":"max-age=0 和 no-cache 一样吗？","acceptedAnswer":{"@type":"Answer","text":"效果接近但不完全等同，no-cache 明确要求每次校验，语义更清晰。"}}]}]</script>
+  </head>
+  <body class="article-detail-page">
+    <header class="site-header"><div class="header-inner"><a class="brand" href="/" aria-label="{{SITE_NAME}} 首页"><span class="brand-mark">{{SITE_BRAND_MARK}}</span><span class="brand-name">{{SITE_NAME}}</span></a><nav class="primary-nav" aria-label="主导航"><a href="/">首页</a><a class="active" href="/articles">文章指南</a></nav><div class="header-actions"><details class="nav-menu"><summary>全部工具</summary><div class="menu-panel" aria-label="工具分类菜单"></div></details><a class="about-link" href="/about">关于本站</a></div></div></header>
+
+      <nav class="site-breadcrumbs" aria-label="面包屑"><ol class="section"><li><a href="/">首页</a></li><li class="has-separator"><a href="/articles">文章指南</a></li><li class="has-separator"><span aria-current="page">Cache-Control 怎么设置？no-store、no-cache 与 max-age 的区别</span></li></ol></nav>
+      <main>
+        <article class="article-detail">
+          <header class="article-detail-header">
+            <div class="section article-detail-header-inner">
+              <div class="article-label-row"><a class="article-category-label" href="/articles?category=network">网络与域名</a><span class="article-type-label">知识参考</span></div>
+              <h1>Cache-Control 怎么设置？no-store、no-cache 与 max-age 的区别</h1>
+              <p class="article-lead">no-store 是完全不缓存，no-cache 是每次使用前必须校验，max-age 才是允许直接复用的秒数。很多“改了没生效”的问题，根源是把 no-cache 理解成了不缓存。</p>
+              <div class="article-meta"><span>发布于 <time datetime="2027-01-22">2027 年 1 月 22 日</time></span><span>更新于 <time datetime="2027-01-22">2027 年 1 月 22 日</time></span><span>约 6 分钟阅读</span></div>
+            </div>
+          </header>
+          <div class="section article-layout-v2">
+            <aside class="article-toc" aria-label="文章目录"><strong>本文目录</strong><ol><li><a href="#directives">三个指令的真实含义</a></li><li><a href="#layers">浏览器与 CDN 是两层缓存</a></li><li><a href="#release">发布新版本后仍看到旧页面</a></li></ol></aside>
+            <div class="article-body">
+              <p class="article-answer">no-store 是完全不缓存，no-cache 是每次使用前必须校验，max-age 才是允许直接复用的秒数。很多“改了没生效”的问题，根源是把 no-cache 理解成了不缓存。</p>
+
+<section id="directives" class="article-section">
+      <h2>三个指令的真实含义</h2>
+      <p>no-store 要求浏览器和中间缓存都不保存响应，适合包含敏感信息的接口。no-cache 并不禁止保存，而是要求每次使用前向服务器验证，验证通过仍可返回 304 复用本地副本。</p>
+<p>max-age 指定响应可以直接复用的秒数，在有效期内浏览器不会发起请求。s-maxage 只对共享缓存生效，例如 CDN；同时出现时，CDN 优先使用 s-maxage。</p>
+      <ul><li>no-store：不写入任何缓存</li><li>no-cache：使用前必须校验</li><li>max-age：可直接复用的秒数</li><li>s-maxage：仅共享缓存生效</li></ul>
+    </section>
+
+<!-- AD_SLOT:article-inline-01 -->
+<section id="layers" class="article-section">
+      <h2>浏览器与 CDN 是两层缓存</h2>
+      <p>用户请求可能先命中 CDN，再命中浏览器本地缓存。只修改应用响应头而 CDN 仍按旧规则缓存，边缘节点会继续返回旧内容；反过来，浏览器本地缓存也可能在 CDN 更新后继续使用旧副本。</p>
+<p>排查时应分别确认响应头、CDN 缓存配置和浏览器缓存状态。带查询串或使用无痕窗口可以绕过部分本地缓存，但无法绕过 CDN 的边缘缓存。</p>
+      <ul><li>先确认有几层缓存</li><li>边缘缓存按 TTL 生效</li><li>浏览器缓存受本地策略影响</li><li>验收时用查询串绕过缓存</li></ul>
+    </section>
+
+<!-- AD_SLOT:article-inline-02 -->
+<section id="release" class="article-section">
+      <h2>发布新版本后仍看到旧页面</h2>
+      <p>静态资源常用带版本号的 URL 配合长缓存，HTML 则使用较短缓存。如果 HTML 也被长期缓存，用户会持续拿到旧页面，即使新资源已经上线。</p>
+<p>发布后出现新旧混杂，通常是 HTML 与资源的缓存策略不匹配。建议 HTML 使用短缓存或协商缓存，资源文件使用内容哈希命名，再配合刷新 CDN 缓存完成切换。</p>
+      <ul><li>HTML 短缓存，资源长缓存</li><li>资源文件名带哈希</li><li>发布后主动刷新 CDN</li><li>用响应头确认实际缓存策略</li></ul>
+    </section>
+              <section class="article-tool-cta" aria-labelledby="articleToolsTitle"><p class="eyebrow">立即处理</p><h2 id="articleToolsTitle">使用相关工具</h2><div><a href="/tools/http-headers"><strong>HTTP Headers 查看器</strong><span>检测公开网页的状态码、最终 URL、重定向、响应时间和分类响应头，并检查常见安全响应头。</span></a><a href="/tools/site-check"><strong>Website Site Check</strong><span>输入域名或首页地址，汇总检查 DNS、IP、HTTP/HTTPS、重定向、SSL 证书、安全响应头和邮件记录，并按证据给出分级建议。</span></a><a href="/tools/domain-lookup"><strong>域名查询</strong><span>免费域名查询工具，输入域名即可查看 A、AAAA、CNAME 解析记录，识别常见 CDN 与托管平台后缀，并参考 IP 归属地、运营商与网络类型信息；同时汇总 HTTP 响应与 SSL 证书状态摘要。适合排查解析未生效、更换主机或 CDN 后的访问异常，结果仅供参考，以服务商控制台实际配置为准。</span></a></div></section>
+              <section class="article-faq" aria-labelledby="articleFaqTitle"><p class="eyebrow">常见问题</p><h2 id="articleFaqTitle">关于这个问题</h2><div><details open><summary>no-cache 是不是完全不缓存？</summary><p>不是。它允许保存，但每次使用前必须向服务器验证。</p></details><details><summary>max-age=0 和 no-cache 一样吗？</summary><p>效果接近但不完全等同，no-cache 明确要求每次校验，语义更清晰。</p></details></div></section>
+              <!-- AD_SLOT:article-end-01 -->
+            </div>
+          </div>
+        </article>
+        <section class="article-related-band" aria-labelledby="relatedArticlesTitle"><div class="section"><div class="article-related-head"><p class="eyebrow">继续阅读</p><h2 id="relatedArticlesTitle">相关文章</h2></div><div class="article-related-grid"><a class="article-related-card" href="/articles/dns-record-types-guide"><span>网络与域名 · 知识参考</span><strong>DNS 中 A、AAAA、CNAME、MX、TXT 记录有什么区别？</strong><small>梳理 DNS 中 A、AAAA、CNAME、MX、TXT、NS、SOA 常见记录的用途、查询方法和配置排查重点，解释每种记录在网站访问、邮件收发和验证场景中的作用，帮助读懂域名解析结果；配套在线 DNS 查询工具可逐条核对记录值与 TTL。排查时建议先核对记录类型与值，再按 TTL 判断缓存何时过期。</small></a><a class="article-related-card" href="/articles/public-ip-vs-private-ip"><span>网络与域名 · 对比测试</span><strong>公网 IP 和内网 IP 有什么区别？如何判断与查询</strong><small>解释公网 IP、内网 IP、IPv4 私有地址段和 IPv6 常见地址类型的区别，说明运营商 NAT、云服务器弹性 IP 与家庭宽带的归属关系，并给出查询本机公网 IP 与判断内网地址的实用方法；配套 IP 查询工具可查看归属地与运营商参考信息。文章附 IPv4 私有地址段速记表与判断步骤，看到 IP 前缀即可快速判断属于哪一类。</small></a><a class="article-related-card" href="/articles/domain-resolves-but-site-unreachable"><span>网络与域名 · 故障排查</span><strong>域名解析正常但网站打不开？逐层排查 DNS、端口与 HTTPS</strong><small>从 DNS 解析、端口连通性、TLS 证书、反向代理和应用状态五个层级，逐层排查域名可解析但网站打不开的问题，每层给出核对命令、判断依据和常见结论，帮助把故障定位到具体环节；可配合网站综合诊断工具一次汇总多层证据。每一层都给出了对应的在线工具入口与判断标准，按顺序执行即可把问题收敛到具体环节。</small></a></div></div></section>
+      </main>
+
+    <footer class="site-footer"><span>© {{COPYRIGHT_YEAR}} {{SITE_NAME}}</span><a href="/privacy">隐私政策</a><a href="/disclaimer">免责声明</a><a href="/editorial-policy">内容方针</a><a href="/about">关于本站</a><a href="/reviews">选型测评</a><a href="/reviews/best">分类精选</a><a href="/reviews/method">测评方法</a>{{ICP_BEIAN_HTML}}{{PUBLIC_SECURITY_BEIAN_HTML}}</footer>
+    <script src="/assets/app.js?v=20260716nav3"></script>
+
+  </body>
+</html>

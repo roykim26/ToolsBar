@@ -7,7 +7,8 @@
 #   bash /root/deploy-toolsbar.sh --keep 5         # 保留最近 5 个 release/backup（默认 3）
 #   bash /root/deploy-toolsbar.sh --branch <分支>   # 临时部署其他分支
 #
-# 流程：克隆新版本到独立目录 → 复制 .env 并预建共享日志目录 → 装依赖 → 跑门禁 →
+# 流程：克隆新版本到独立目录 → 复制 .env 并预建共享日志目录 → 装依赖 →
+#       生成文章与 sitemap（按发布日过滤预排文章）→ 跑门禁 →
 #       原子切换软链 → 重启 PM2 → 健康检查（SHA 不符自动回滚）→ 记录当前 release → 清理旧版本
 #
 # 安全保证：门禁在切换软链之前执行；脚本开头即启用 set -euo pipefail；
@@ -72,13 +73,16 @@ mkdir -p "$SHARED_LOG_DIR"
 sed -i '/^ERROR_LOG_DIR=/d' "$RELEASE/.env"
 printf '\nERROR_LOG_DIR=%s\n' "$SHARED_LOG_DIR" >> "$RELEASE/.env"
 
-log "3/8 安装依赖"
+log "3/9 安装依赖"
 npm ci --omit=dev
 
-log "4/8 门禁：preflight"
+log "4/9 生成文章与 sitemap（按发布日过滤预排文章）"
+npm run sitemap
+
+log "5/9 门禁：preflight"
 npm run preflight
 
-log "5/8 门禁：check"
+log "6/9 门禁：check"
 npm run check
 
 start_or_restart() {
@@ -101,7 +105,7 @@ rollback() {
   echo "已回滚到 $PREVIOUS_TARGET" >&2
 }
 
-log "6/8 原子切换软链并重启 PM2"
+log "7/9 原子切换软链并重启 PM2"
 PREVIOUS_TARGET=""
 if [ -L "$LIVE_DIR" ]; then
   PREVIOUS_TARGET="$(readlink -f "$LIVE_DIR")"
@@ -138,7 +142,7 @@ health_matches() {
   return 1
 }
 
-log "7/8 健康检查"
+log "8/9 健康检查"
 if health_matches; then
   echo "本机 healthz 已报告 $SHA"
 else
@@ -152,7 +156,7 @@ curl -I -s "$PUBLIC_URL/articles" || true
 curl -I -s "$PUBLIC_URL/sitemap.xml" || true
 curl -s "$PUBLIC_URL/ads.txt" || true
 
-log "8/8 记录当前 release 并清理旧版本"
+log "9/9 记录当前 release 并清理旧版本"
 echo "$RELEASE" > "$STATE_FILE"
 cat "$STATE_FILE"
 

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="google-adsense-account" content="ca-pub-9280880914358196" />
+    <title>DNS TTL 设置多少合适？解析生效、缓存与迁移前准备 - {{SITE_NAME}}</title>
+    <meta name="description" content="说明 DNS TTL 的作用范围和常见取值，介绍日常解析、上线切换与迁移前降低 TTL 的做法，以及切换后如何验证生效与回滚；配套 DNS 查询工具可查看当前记录与剩余缓存时间。迁移前提前一天调低 TTL，能显著缩短切换窗口；文中给出常规记录、灰度切换和迁移回滚三套取值参考，并说明多节点查询确认生效的方法。" />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="{{SITE_ORIGIN}}/articles/dns-ttl-settings-guide" />
+    <link rel="stylesheet" href="/assets/styles.css?v=20260720articles1" />
+    <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Article","headline":"DNS TTL 设置多少合适？解析生效、缓存与迁移前准备","description":"说明 DNS TTL 的作用范围和常见取值，介绍日常解析、上线切换与迁移前降低 TTL 的做法，以及切换后如何验证生效与回滚；配套 DNS 查询工具可查看当前记录与剩余缓存时间。迁移前提前一天调低 TTL，能显著缩短切换窗口；文中给出常规记录、灰度切换和迁移回滚三套取值参考，并说明多节点查询确认生效的方法。","datePublished":"2027-02-08","dateModified":"2027-02-08","inLanguage":"zh-CN","mainEntityOfPage":"{{SITE_ORIGIN}}/articles/dns-ttl-settings-guide","author":{"@type":"Organization","name":"{{SITE_NAME}}"},"publisher":{"@type":"Organization","name":"{{SITE_NAME}}"},"about":[{"@type":"SoftwareApplication","name":"DNS 查询","url":"{{SITE_ORIGIN}}/tools/dns-lookup"},{"@type":"SoftwareApplication","name":"域名查询","url":"{{SITE_ORIGIN}}/tools/domain-lookup"},{"@type":"SoftwareApplication","name":"HTTP Headers 查看器","url":"{{SITE_ORIGIN}}/tools/http-headers"}]},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"{{SITE_ORIGIN}}/"},{"@type":"ListItem","position":2,"name":"文章指南","item":"{{SITE_ORIGIN}}/articles"},{"@type":"ListItem","position":3,"name":"DNS TTL 设置多少合适？解析生效、缓存与迁移前准备","item":"{{SITE_ORIGIN}}/articles/dns-ttl-settings-guide"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"修改 DNS 后为什么还有用户访问旧地址？","acceptedAnswer":{"@type":"Answer","text":"旧记录仍可能在本地或运营商缓存中，需等待 TTL 过期；迁移前调低 TTL 可以缩短这段时间。"}},{"@type":"Question","name":"TTL 能设置为 0 吗？","acceptedAnswer":{"@type":"Answer","text":"部分服务商允许，但会显著增加查询量，通常不建议用于常规记录。"}}]}]</script>
+  </head>
+  <body class="article-detail-page">
+    <header class="site-header"><div class="header-inner"><a class="brand" href="/" aria-label="{{SITE_NAME}} 首页"><span class="brand-mark">{{SITE_BRAND_MARK}}</span><span class="brand-name">{{SITE_NAME}}</span></a><nav class="primary-nav" aria-label="主导航"><a href="/">首页</a><a class="active" href="/articles">文章指南</a></nav><div class="header-actions"><details class="nav-menu"><summary>全部工具</summary><div class="menu-panel" aria-label="工具分类菜单"></div></details><a class="about-link" href="/about">关于本站</a></div></div></header>
+
+      <nav class="site-breadcrumbs" aria-label="面包屑"><ol class="section"><li><a href="/">首页</a></li><li class="has-separator"><a href="/articles">文章指南</a></li><li class="has-separator"><span aria-current="page">DNS TTL 设置多少合适？解析生效、缓存与迁移前准备</span></li></ol></nav>
+      <main>
+        <article class="article-detail">
+          <header class="article-detail-header">
+            <div class="section article-detail-header-inner">
+              <div class="article-label-row"><a class="article-category-label" href="/articles?category=network">网络与域名</a><span class="article-type-label">使用指南</span></div>
+              <h1>DNS TTL 设置多少合适？解析生效、缓存与迁移前准备</h1>
+              <p class="article-lead">TTL 决定解析结果在缓存里保留多久。日常可以设置较长以减少查询，迁移前应提前调低，让旧记录尽快过期，否则切换后仍会有用户访问到旧地址。</p>
+              <div class="article-meta"><span>发布于 <time datetime="2027-02-08">2027 年 2 月 8 日</time></span><span>更新于 <time datetime="2027-02-08">2027 年 2 月 8 日</time></span><span>约 6 分钟阅读</span></div>
+            </div>
+          </header>
+          <div class="section article-layout-v2">
+            <aside class="article-toc" aria-label="文章目录"><strong>本文目录</strong><ol><li><a href="#what">TTL 影响的是缓存，不是解析速度</a></li><li><a href="#values">常见场景的取值思路</a></li><li><a href="#migration">迁移与回滚的操作顺序</a></li></ol></aside>
+            <div class="article-body">
+              <p class="article-answer">TTL 决定解析结果在缓存里保留多久。日常可以设置较长以减少查询，迁移前应提前调低，让旧记录尽快过期，否则切换后仍会有用户访问到旧地址。</p>
+
+<section id="what" class="article-section">
+      <h2>TTL 影响的是缓存，不是解析速度</h2>
+      <p>TTL 是记录的生存时间，递归 DNS 和本地缓存会在有效期内直接返回已保存的结果，不再向权威服务器查询。TTL 越长，缓存命中率越高，但修改记录后的生效时间也越长。</p>
+<p>不同运营商和公共 DNS 的缓存行为存在差异，即使 TTL 已经过期，部分节点仍可能短时间保留旧值。验证时应从多个网络环境查询，而不是只看一次结果。</p>
+      <ul><li>TTL 单位通常为秒</li><li>长 TTL 减少查询但延迟生效</li><li>各地缓存过期时间不完全一致</li><li>验证需多节点查询</li></ul>
+    </section>
+
+<!-- AD_SLOT:article-inline-01 -->
+<section id="values" class="article-section">
+      <h2>常见场景的取值思路</h2>
+      <p>长期稳定的记录可以使用 3600 秒甚至更长，减少权威服务器压力。需要频繁调整的记录，例如灰度切换或临时验证，可以设置为 300 到 600 秒。</p>
+<p>记录值本身不稳定时，短 TTL 会增加查询量，也可能放大权威服务器的压力。取值要在变更灵活性和查询成本之间平衡。</p>
+      <ul><li>稳定记录：3600 秒或更长</li><li>频繁变更：300–600 秒</li><li>迁移前：提前一天调低</li><li>切换完成后再调回</li></ul>
+    </section>
+
+<!-- AD_SLOT:article-inline-02 -->
+<section id="migration" class="article-section">
+      <h2>迁移与回滚的操作顺序</h2>
+      <p>迁移前先确认新地址可用，再把 TTL 调低并等待旧缓存过期，然后修改记录。切换后持续观察访问日志和错误率，确认新旧地址流量变化符合预期。</p>
+<p>如果新地址出现问题，回滚同样要等待 TTL 过期。因此迁移窗口应预留回滚时间，避免在缓存未过期时反复修改记录，造成多版本并存。</p>
+      <ul><li>先验证新地址</li><li>提前调低 TTL</li><li>等待旧 TTL 过期再切换</li><li>保留回滚时间窗口</li></ul>
+    </section>
+              <section class="article-tool-cta" aria-labelledby="articleToolsTitle"><p class="eyebrow">立即处理</p><h2 id="articleToolsTitle">使用相关工具</h2><div><a href="/tools/dns-lookup"><strong>DNS 查询</strong><span>查询 A、AAAA、CNAME、MX、TXT、NS 和 SOA 等常见 DNS 记录。</span></a><a href="/tools/domain-lookup"><strong>域名查询</strong><span>免费域名查询工具，输入域名即可查看 A、AAAA、CNAME 解析记录，识别常见 CDN 与托管平台后缀，并参考 IP 归属地、运营商与网络类型信息；同时汇总 HTTP 响应与 SSL 证书状态摘要。适合排查解析未生效、更换主机或 CDN 后的访问异常，结果仅供参考，以服务商控制台实际配置为准。</span></a><a href="/tools/http-headers"><strong>HTTP Headers 查看器</strong><span>检测公开网页的状态码、最终 URL、重定向、响应时间和分类响应头，并检查常见安全响应头。</span></a></div></section>
+              <section class="article-faq" aria-labelledby="articleFaqTitle"><p class="eyebrow">常见问题</p><h2 id="articleFaqTitle">关于这个问题</h2><div><details open><summary>修改 DNS 后为什么还有用户访问旧地址？</summary><p>旧记录仍可能在本地或运营商缓存中，需等待 TTL 过期；迁移前调低 TTL 可以缩短这段时间。</p></details><details><summary>TTL 能设置为 0 吗？</summary><p>部分服务商允许，但会显著增加查询量，通常不建议用于常规记录。</p></details></div></section>
+              <!-- AD_SLOT:article-end-01 -->
+            </div>
+          </div>
+        </article>
+        <section class="article-related-band" aria-labelledby="relatedArticlesTitle"><div class="section"><div class="article-related-head"><p class="eyebrow">继续阅读</p><h2 id="relatedArticlesTitle">相关文章</h2></div><div class="article-related-grid"><a class="article-related-card" href="/articles/dns-record-types-guide"><span>网络与域名 · 知识参考</span><strong>DNS 中 A、AAAA、CNAME、MX、TXT 记录有什么区别？</strong><small>梳理 DNS 中 A、AAAA、CNAME、MX、TXT、NS、SOA 常见记录的用途、查询方法和配置排查重点，解释每种记录在网站访问、邮件收发和验证场景中的作用，帮助读懂域名解析结果；配套在线 DNS 查询工具可逐条核对记录值与 TTL。排查时建议先核对记录类型与值，再按 TTL 判断缓存何时过期。</small></a><a class="article-related-card" href="/articles/public-ip-vs-private-ip"><span>网络与域名 · 对比测试</span><strong>公网 IP 和内网 IP 有什么区别？如何判断与查询</strong><small>解释公网 IP、内网 IP、IPv4 私有地址段和 IPv6 常见地址类型的区别，说明运营商 NAT、云服务器弹性 IP 与家庭宽带的归属关系，并给出查询本机公网 IP 与判断内网地址的实用方法；配套 IP 查询工具可查看归属地与运营商参考信息。文章附 IPv4 私有地址段速记表与判断步骤，看到 IP 前缀即可快速判断属于哪一类。</small></a><a class="article-related-card" href="/articles/domain-resolves-but-site-unreachable"><span>网络与域名 · 故障排查</span><strong>域名解析正常但网站打不开？逐层排查 DNS、端口与 HTTPS</strong><small>从 DNS 解析、端口连通性、TLS 证书、反向代理和应用状态五个层级，逐层排查域名可解析但网站打不开的问题，每层给出核对命令、判断依据和常见结论，帮助把故障定位到具体环节；可配合网站综合诊断工具一次汇总多层证据。每一层都给出了对应的在线工具入口与判断标准，按顺序执行即可把问题收敛到具体环节。</small></a></div></div></section>
+      </main>
+
+    <footer class="site-footer"><span>© {{COPYRIGHT_YEAR}} {{SITE_NAME}}</span><a href="/privacy">隐私政策</a><a href="/disclaimer">免责声明</a><a href="/editorial-policy">内容方针</a><a href="/about">关于本站</a><a href="/reviews">选型测评</a><a href="/reviews/best">分类精选</a><a href="/reviews/method">测评方法</a>{{ICP_BEIAN_HTML}}{{PUBLIC_SECURITY_BEIAN_HTML}}</footer>
+    <script src="/assets/app.js?v=20260716nav3"></script>
+
+  </body>
+</html>

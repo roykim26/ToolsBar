@@ -1,4 +1,5 @@
 const { articleExpansions } = require("./articleExpansions");
+const { scheduledArticles } = require("./scheduledArticles");
 
 const articleCategories = [
   { id: "development", label: "开发与数据", description: "接口调试、格式转换与开发常见问题" },
@@ -35,7 +36,7 @@ const toolArticleSelections = {
   ]
 };
 
-const articles = [
+const authoredArticles = [
   {
     slug: "json-format-error-guide",
     title: "JSON 格式化报错怎么办？常见原因与排查方法",
@@ -1292,9 +1293,31 @@ const articles = [
   }
 ];
 
-for (const article of articles) {
+// 定时发布：allArticles 含预排文章，用于构建全部详情页与校验内容；
+// articles 只保留已到发布日期的文章，列表页、首页推荐、sitemap 与路由都以它为准。
+const allArticles = [...authoredArticles, ...scheduledArticles];
+
+for (const article of allArticles) {
   article.sections.push(...(articleExpansions[article.slug] || []));
 }
+
+const SITE_TIME_ZONE = "Asia/Shanghai";
+
+function getSiteToday(now = new Date()) {
+  // en-CA 的日期格式是 YYYY-MM-DD，可直接与 publishedAt 做字符串比较。
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: SITE_TIME_ZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).format(now);
+}
+
+function isArticleLive(article, now = new Date()) {
+  return Boolean(article.publishedAt) && article.publishedAt <= getSiteToday(now);
+}
+
+const articles = allArticles.filter((article) => isArticleLive(article));
 
 function getArticleBySlug(slug) {
   return articles.find((article) => article.slug === slug) || null;
@@ -1317,6 +1340,9 @@ module.exports = {
   articleCategories,
   toolCatalog,
   articles,
+  allArticles,
+  isArticleLive,
+  getSiteToday,
   getArticleBySlug,
   getArticlesForTool,
   getCategoryById

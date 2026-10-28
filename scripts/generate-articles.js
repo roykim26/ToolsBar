@@ -5,6 +5,7 @@ const {
   articleCategories,
   toolCatalog,
   articles,
+  allArticles,
   getCategoryById
 } = require("../src/content/articles");
 const { toolsSeo } = require("../src/config/toolsSeo");
@@ -65,7 +66,7 @@ validateContent();
 fs.mkdirSync(articleDir, { recursive: true });
 fs.writeFileSync(path.join(publicDir, "articles.html"), cleanGeneratedHtml(renderArticleIndex()), "utf8");
 
-for (const article of articles) {
+for (const article of allArticles) {
   fs.writeFileSync(
     path.join(articleDir, `${article.slug}.html`),
     cleanGeneratedHtml(renderArticlePage(article)),
@@ -74,12 +75,12 @@ for (const article of articles) {
 }
 
 updateHomeArticleSection();
-console.log(`Generated article index and ${articles.length} article pages.`);
+console.log(`Generated article index and ${allArticles.length} article pages (${articles.length} published).`);
 
 function validateContent() {
   const slugs = new Set();
 
-  for (const article of articles) {
+  for (const article of allArticles) {
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(article.slug)) {
       throw new Error(`Invalid article slug: ${article.slug}`);
     }

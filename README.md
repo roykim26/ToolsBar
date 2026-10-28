@@ -37,6 +37,8 @@ npm run sitemap
 
 `articles` 会根据 `src/content/articles.js` 重新生成文章列表、文章详情页和首页最新文章模块；`sitemap` 会先生成文章，再将全部公开路由写入站点地图。
 
+预排文章放在 `src/content/scheduledArticles.js`，按 `publishedAt` 到点上线：未到日期的文章不会进入列表、首页和 sitemap，详情页路由也直接返回 404；服务器每日任务见 `deploy/README.md` 的「定时发布」一节。
+
 代码格式化专项检查：
 
 ```powershell
