@@ -6,5 +6,6 @@ output/
 .playwright-cli/
 .trae/
 .env
+data/seo/seo-monitor-history.json
 npm-debug.log*
 currency-mobile*.png

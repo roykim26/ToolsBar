@@ -10,25 +10,29 @@ function parseArgs(argv) {
   const args = {
     dataDir: process.env.TRAFFIC_DATA_DIR || path.join(ROOT, "data/traffic"),
     config: process.env.SEO_MONITOR_CONFIG || path.join(ROOT, "data/seo/seo-monitor-baseline.json"),
+    history: process.env.SEO_MONITOR_HISTORY || path.join(ROOT, "data/seo/seo-monitor-history.json"),
     snapshot: null,
     today: null,
     mode: "auto",
     json: false,
     noLive: false,
+    noHistory: false,
     report: null
   };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === "--data-dir") args.dataDir = argv[++i];
     else if (arg === "--config") args.config = argv[++i];
+    else if (arg === "--history") args.history = argv[++i];
     else if (arg === "--snapshot") args.snapshot = argv[++i];
     else if (arg === "--today") args.today = argv[++i];
     else if (arg === "--mode") args.mode = argv[++i];
     else if (arg === "--json") args.json = true;
     else if (arg === "--no-live") args.noLive = true;
+    else if (arg === "--no-history") args.noHistory = true;
     else if (arg === "--report") args.report = argv[++i];
     else if (arg === "--help" || arg === "-h") {
-      console.log("Usage: node scripts/seo-monitor.js [--data-dir DIR] [--snapshot FILE] [--config FILE] [--today YYYY-MM-DD] [--mode auto|baseline] [--json] [--no-live] [--report FILE]");
+      console.log("Usage: node scripts/seo-monitor.js [--data-dir DIR] [--snapshot FILE] [--config FILE] [--history FILE] [--today YYYY-MM-DD] [--mode auto|baseline] [--json] [--no-live] [--no-history] [--report FILE]");
       process.exit(0);
     } else {
       throw new Error("Unknown argument: " + arg);
@@ -252,6 +256,104 @@ async function checkLive(actions) {
   };
 }
 
+const COMPARE_FIELDS = [
+  { key: "dailyClicks", label: "点击/天", unit: "rel", digits: 1 },
+  { key: "dailyImpressions", label: "展现/天", unit: "rel", digits: 0 },
+  { key: "nonDomainClicks", label: "非 domain 点击", unit: "abs", digits: 0 },
+  { key: "domainShare", label: "domain 占比", unit: "pp", digits: 1 },
+  { key: "pureIpCtr", label: "纯 IP CTR", unit: "pp", digits: 2 },
+  { key: "domainQueryPosition", label: "域名查询排名", unit: "pos", digits: 0 },
+  { key: "domainQueryCtr", label: "域名查询 CTR", unit: "pp", digits: 2 },
+  { key: "pagesWithImpressions", label: "有展现 URL", unit: "abs", digits: 0 },
+  { key: "k80", label: "k80", unit: "abs", digits: 0 }
+];
+
+function loadHistory(file) {
+  try {
+    const data = readJson(file);
+    if (data && Array.isArray(data.entries)) return data;
+  } catch (error) {
+    // 首次运行没有历史文件，直接新建。
+  }
+  return { version: 1, entries: [] };
+}
+
+function recordHistory(history, entry) {
+  const index = history.entries.findIndex((row) => row.date === entry.date && row.mode === entry.mode);
+  if (index >= 0) history.entries[index] = entry;
+  else history.entries.push(entry);
+  history.entries.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+}
+
+function saveHistory(file, history) {
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, JSON.stringify(history, null, 2) + "\n", "utf8");
+}
+
+function formatValue(key, value) {
+  if (!Number.isFinite(Number(value))) return "—";
+  if (key === "dailyClicks") return num(value, 1);
+  if (key === "domainShare") return pct(value, 1);
+  if (key === "pureIpCtr" || key === "domainQueryCtr") return pct(value, 2);
+  if (key === "domainQueryPosition") return "第 " + Number(value).toFixed(0) + " 位";
+  return num(value, 0);
+}
+
+function buildDelta(current, previous) {
+  if (!previous) return null;
+  const rows = COMPARE_FIELDS.map((field) => {
+    const from = Number(previous.metrics[field.key]);
+    const to = Number(current[field.key]);
+    if (!Number.isFinite(from) || !Number.isFinite(to)) return null;
+    const diff = to - from;
+    let text;
+    if (field.unit === "rel") text = from ? (diff >= 0 ? "+" : "") + ((to / from - 1) * 100).toFixed(1) + "%" : "—";
+    else if (field.unit === "pp") text = (diff >= 0 ? "+" : "") + diff.toFixed(field.digits) + "pp";
+    else if (field.unit === "pos") text = diff === 0 ? "持平" : diff > 0 ? "下降 " + Math.abs(diff).toFixed(0) + " 位" : "提升 " + Math.abs(diff).toFixed(0) + " 位";
+    else text = (diff >= 0 ? "+" : "") + diff.toFixed(field.digits);
+    return { key: field.key, label: field.label, from, to, diff, text, fromText: formatValue(field.key, from), toText: formatValue(field.key, to) };
+  }).filter(Boolean);
+  return { date: previous.date, mode: previous.mode, checkpoint: previous.checkpoint, rows };
+}
+
+function formatDelta(delta) {
+  const keys = ["dailyClicks", "nonDomainClicks", "domainShare", "pureIpCtr", "domainQueryPosition", "pagesWithImpressions"];
+  return delta.rows
+    .filter((row) => keys.includes(row.key))
+    .map((row) => row.label + " " + row.fromText + "→" + row.toText + "（" + row.text + "）")
+    .join("｜");
+}
+
+function buildVerdict(current, baselineEntry) {
+  if (!baselineEntry) return null;
+  const base = baselineEntry.metrics;
+  const clickPct = base.dailyClicks ? (current.dailyClicks / base.dailyClicks - 1) * 100 : 0;
+  const nonDomainDiff = current.nonDomainClicks - base.nonDomainClicks;
+  const nonDomainPct = base.nonDomainClicks ? (nonDomainDiff / base.nonDomainClicks) * 100 : 0;
+  const ipCtrDiff = current.pureIpCtr - base.pureIpCtr;
+
+  let label;
+  let detail;
+  if (clickPct >= 3 && nonDomainDiff > 0) {
+    label = "有提升";
+    detail = "站点点击较基线 " + (clickPct >= 0 ? "+" : "") + clickPct.toFixed(1) + "%，非 domain 点击 " + (nonDomainDiff >= 0 ? "+" : "") + nonDomainDiff + "（" + (nonDomainPct >= 0 ? "+" : "") + nonDomainPct.toFixed(1) + "%），与本次改动的方向一致。";
+  } else if (clickPct >= 3 && nonDomainDiff <= 0) {
+    label = "总量提升，但不是本次改动带来的";
+    detail = "站点点击较基线 " + clickPct.toFixed(1) + "%，但非 domain 点击 " + nonDomainDiff + "，增量来自 domain-lookup 等非目标页面。";
+  } else if (clickPct <= -3) {
+    label = "下滑";
+    detail = "站点点击较基线 " + clickPct.toFixed(1) + "%，非 domain 点击 " + (nonDomainDiff >= 0 ? "+" : "") + nonDomainDiff + "；需要先排除抓取、排名或季节性波动，再判断改动影响。";
+  } else if (nonDomainDiff > 0 && ipCtrDiff > 0) {
+    label = "结构改善，总量尚未体现";
+    detail = "非 domain 点击 " + (nonDomainDiff >= 0 ? "+" : "") + nonDomainDiff + "，纯 IP CTR " + (ipCtrDiff >= 0 ? "+" : "") + ipCtrDiff.toFixed(2) + "pp，但站点点击仅 " + (clickPct >= 0 ? "+" : "") + clickPct.toFixed(1) + "%，仍被 domain-lookup 的波动掩盖。";
+  } else {
+    label = "暂不明显";
+    detail = "站点点击较基线 " + (clickPct >= 0 ? "+" : "") + clickPct.toFixed(1) + "%，非 domain 点击 " + (nonDomainDiff >= 0 ? "+" : "") + nonDomainDiff + "，尚未形成可确认的提升。";
+  }
+
+  return { label, detail, clickPct, nonDomainDiff, nonDomainPct, ipCtrDiff };
+}
+
 function buildMetrics(config, metrics, targets) {
   const base = config.baseline;
   return [
@@ -274,7 +376,7 @@ function statusOf(metric) {
   return metric.value >= metric.target ? "pass" : "fail";
 }
 
-function buildText({ config, metrics, metricRows, checkpoint, days, today, nextCheckpoint, nextDate, live, mode }) {
+function buildText({ config, metrics, metricRows, checkpoint, days, today, nextCheckpoint, nextDate, live, mode, baselineDelta, prevDelta, verdict }) {
   const lines = [];
   const header = mode === "baseline"
     ? "ToolsBar SEO 监测｜基线（" + today + "）"
@@ -305,6 +407,17 @@ function buildText({ config, metrics, metricRows, checkpoint, days, today, nextC
   lines.push("有展现 URL " + num(metrics.pagesWithImpressions, 0) + "（基线 " + config.baseline.pagesWithImpressions + (pick("pagesWithImpressions").target == null ? "" : "，目标 ≥" + pick("pagesWithImpressions").target) + "）｜k80 " + num(metrics.k80, 0) + "（基线 " + config.baseline.k80 + (pick("k80").target == null ? "" : "，目标 ≥" + pick("k80").target) + "）");
   lines.push("低 CTR 页：" + metrics.lowCtrPages.map((row) => row.label + " " + pct(row.ctr, 1)).join("｜"));
 
+  if (mode !== "baseline") {
+    if (metrics.prevDailyClicks) {
+      const trendPct = ((metrics.dailyClicks / metrics.prevDailyClicks - 1) * 100).toFixed(1).replace("-0.0", "0.0");
+      const trendImp = ((metrics.dailyImpressions / metrics.prevDailyImpressions - 1) * 100).toFixed(1).replace("-0.0", "0.0");
+      lines.push("近 7 天 vs 前 7 天：点击 " + num(metrics.prevDailyClicks, 1) + "→" + num(metrics.dailyClicks, 1) + "（" + trendPct + "%）｜展现 " + num(metrics.prevDailyImpressions, 0) + "→" + num(metrics.dailyImpressions, 0) + "（" + trendImp + "%）");
+    }
+    if (baselineDelta) lines.push("较基线（" + baselineDelta.date + "）：" + formatDelta(baselineDelta));
+    if (prevDelta) lines.push("较上次（" + (prevDelta.checkpoint ? "第 " + prevDelta.checkpoint + " 天，" : "") + prevDelta.date + "）：" + formatDelta(prevDelta));
+    if (verdict) lines.push("判断：" + verdict.label + "。" + verdict.detail);
+  }
+
   const judged = metricRows.map((row) => ({ ...row, status: statusOf(row) })).filter((row) => row.status !== "observe");
   if (mode === "baseline") {
     lines.push("结论：基线已记录，监测已启用。首个检查点 " + nextDate + "。");
@@ -317,6 +430,7 @@ function buildText({ config, metrics, metricRows, checkpoint, days, today, nextC
     if (failed.length) lines.push("建议：优先处理「" + failed.slice(0, 2).map((row) => row.label).join("」「") + "」，下一检查点继续对比。");
   }
   if (nextCheckpoint && mode !== "baseline") lines.push("下一检查点：" + nextDate + "（第 " + nextCheckpoint + " 天）。");
+  if (mode !== "baseline" && checkpoint === 14) lines.push("说明：Bing 数据滞后约 2–3 天，第 14 天只判断方向，不做最终归因。");
   return lines.join("\n");
 }
 
@@ -338,6 +452,14 @@ async function main() {
   const metricRows = buildMetrics(config, metrics, targets);
   const live = args.noLive ? { total: 0, ok: 0, unknown: 0, results: [] } : await checkLive(config.actions);
 
+  const history = loadHistory(args.history);
+  const baselineEntry = history.entries.find((row) => row.mode === "baseline") || history.entries[0] || null;
+  const previousEntry = [...history.entries].reverse().find((row) => row.date < today && (row.checkpoint != null || row.mode === "baseline")) || null;
+  const usePrevious = previousEntry && (!baselineEntry || previousEntry.date !== baselineEntry.date) ? previousEntry : null;
+  const baselineDelta = mode === "auto" && baselineEntry ? buildDelta(metrics, baselineEntry) : null;
+  const prevDelta = mode === "auto" && usePrevious ? buildDelta(metrics, usePrevious) : null;
+  const verdict = mode === "auto" ? buildVerdict(metrics, baselineEntry) : null;
+
   const text = buildText({
     config,
     metrics,
@@ -348,8 +470,24 @@ async function main() {
     nextCheckpoint,
     nextDate,
     live,
-    mode
+    mode,
+    baselineDelta,
+    prevDelta,
+    verdict
   });
+
+  if (!args.noHistory) {
+    recordHistory(history, {
+      date: today,
+      mode,
+      days,
+      checkpoint: mode === "baseline" ? null : checkpoint,
+      metrics,
+      liveOk: live.ok,
+      liveTotal: live.total
+    });
+    saveHistory(args.history, history);
+  }
 
   const payload = {
     generatedAt: new Date().toISOString(),
@@ -363,6 +501,9 @@ async function main() {
     metrics,
     baseline: config.baseline,
     targets,
+    baselineComparison: baselineDelta,
+    previousComparison: prevDelta,
+    verdict,
     status: metricRows.reduce((result, row) => {
       result[row.key] = statusOf(row);
       return result;
