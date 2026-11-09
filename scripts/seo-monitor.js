@@ -230,7 +230,9 @@ async function checkLive(actions) {
     const controller = typeof AbortController === "function" ? new AbortController() : null;
     const timer = controller ? setTimeout(() => controller.abort(), 8000) : null;
     try {
-      const response = await fetch(action.url, {
+      const cacheBuster = "monitor_ts=" + Date.now() + Math.random().toString(36).slice(2, 8);
+      const url = action.url + (action.url.includes("?") ? "&" : "?") + cacheBuster;
+      const response = await fetch(url, {
         signal: controller ? controller.signal : undefined,
         headers: { "user-agent": "ToolsBarSeoMonitor/1.0", "cache-control": "no-cache" }
       });
