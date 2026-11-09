@@ -189,3 +189,65 @@ crontab -l | grep traffic-daily   # 无输出即已停用
 
 「起始于」必须填仓库根目录，否则 npm 解析不到命令。
 任务计划不会自动重试，失败排查看「上次运行结果」以及仓库内快照日期是否更新。
+
+## 七、每日飞书摘要推送
+
+每日抓取完成后额外生成一份手机一屏可读完的摘要，并通过飞书 bot 推送给本人。
+
+### 7.1 数据流
+
+```text
+03:20 服务器 cron → fetch + analyze → report.md / data/*.json / digest.txt
+04:10 本机任务计划 → ssh 读取 last-run.json + digest.txt → lark-cli（bot）推送
+```
+
+推送放在本机的原因：服务器上未安装 `lark-cli`，且 bot 登录态在本机。推送是独立步骤，
+服务器只负责抓取与落盘；推送失败不影响 `fetchStatus` / `analyzeStatus`。
+
+### 7.2 服务器侧
+
+`deploy/traffic-daily.sh` 在分析成功后调用 `scripts/traffic-digest.js`，把摘要写到
+`/www/wwwroot/toolsbar_traffic/digest.txt`，并在 `last-run.json` 里增加
+`digestStatus`（`0` 成功 / `1` 失败 / `skipped` 未执行）与 `digest` 路径。
+摘要生成失败只记录日志，不改变抓取任务的退出码。
+
+本地预览摘要：
+
+```bash
+npm run traffic:digest
+```
+
+### 7.3 本机推送任务
+
+- 任务名：`ToolsBar Traffic Digest Push`
+- 时间：每天 04:10（晚于服务器 03:20）
+- 执行：`powershell -NoProfile -ExecutionPolicy Bypass -File deploy\traffic-digest-push.ps1`
+- 日志：`logs/traffic-digest-push.log`
+- 去重：同一份摘要只发一次，状态在 `logs/.digest-last-sent`
+
+脚本会先校验服务器 `last-run.json`：只有 `fetchStatus=0`、`analyzeStatus=0`、
+`digestStatus=0` 且 `finishedAt` 是服务器当天时才发送，避免推送旧摘要。
+
+手动测试：
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File deploy\traffic-digest-push.ps1
+```
+
+### 7.4 凭据
+
+接收人 open_id 放在本机 `.env`：
+
+```text
+TRAFFIC_DIGEST_LARK_OPEN_ID=ou_xxx
+```
+
+`.env` 已被 git 忽略，日志与报告中不会输出该值。`lark-cli` 使用 bot 身份发送，
+脚本会优先从 PATH 查找，找不到时回退到 Trae 插件目录。
+
+### 7.5 失败如何发现
+
+1. `logs/traffic-digest-push.log` 出现 `failed:`；
+2. 本机任务计划「上次运行结果」非 `0`；
+3. 服务器 `last-run.json` 的 `digestStatus` 为 `1` 或 `digest.txt` 未更新；
+4. 连续多天没收到飞书消息时，先看本机是否开机、任务是否执行。

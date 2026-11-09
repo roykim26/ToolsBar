@@ -78,8 +78,25 @@ set -e
 finished_at="$(date '+%Y-%m-%d %H:%M:%S %z')"
 snapshot_count="$(find "$SHARED_DIR/data" -maxdepth 1 -type f -name '20*.json' | wc -l | tr -d ' ')"
 
+# 推送用的简短摘要：独立于抓取/分析，失败不影响本次抓取结果。
+digest_status="skipped"
+digest_file="$SHARED_DIR/digest.txt"
+if [ "$analyze_status" = "0" ]; then
+  if TRAFFIC_DATA_DIR="$SHARED_DIR/data" "$NODE_BIN" scripts/traffic-digest.js > "$digest_file.tmp" 2>> "$LOG_FILE"; then
+    if mv "$digest_file.tmp" "$digest_file"; then
+      digest_status="0"
+    else
+      rm -f "$digest_file.tmp"
+      digest_status="1"
+    fi
+  else
+    rm -f "$digest_file.tmp"
+    digest_status="1"
+  fi
+fi
+
 cat > "$STATUS_FILE" <<EOF
-{"startedAt":"$started_at","finishedAt":"$finished_at","fetchStatus":$fetch_status,"analyzeStatus":"$analyze_status","snapshots":$snapshot_count,"log":"$LOG_FILE"}
+{"startedAt":"$started_at","finishedAt":"$finished_at","fetchStatus":$fetch_status,"analyzeStatus":"$analyze_status","digestStatus":"$digest_status","snapshots":$snapshot_count,"digest":"$digest_file","log":"$LOG_FILE"}
 EOF
 
 if [ "$fetch_status" -ne 0 ]; then
@@ -91,4 +108,4 @@ if [ "$analyze_status" != "0" ]; then
   exit 1
 fi
 
-echo "[$finished_at] run ok: fetch=0 analyze=0 snapshots=$snapshot_count report=$SHARED_DIR/report.md" >> "$LOG_FILE"
+echo "[$finished_at] run ok: fetch=0 analyze=0 digest=$digest_status snapshots=$snapshot_count report=$SHARED_DIR/report.md" >> "$LOG_FILE"

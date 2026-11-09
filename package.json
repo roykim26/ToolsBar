@@ -33,6 +33,7 @@
     "traffic:fetch": "node scripts/fetch-traffic.js",
     "traffic:analyze": "node scripts/analyze-traffic.js",
     "traffic:report": "node scripts/fetch-traffic.js && node scripts/analyze-traffic.js",
+    "traffic:digest": "node scripts/traffic-digest.js",
     "url:audit": "node scripts/check-url-canonicalization.js",
     "sitemap:audit": "node scripts/check-sitemap-urls.js",
     "indexnow": "node scripts/submit-indexnow.js",
