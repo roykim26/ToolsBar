@@ -1,0 +1,74 @@
+{
+  "startedAt": "2026-11-09",
+  "baselineDataDate": "2026-11-05",
+  "checkpoints": [14, 28, 56],
+  "baseline": {
+    "dailyClicks": 443.6,
+    "dailyImpressions": 3825.9,
+    "domainShare": 98.36,
+    "nonDomainClicks": 60,
+    "pureIpCtr": 0.82,
+    "domainQueryPosition": 6,
+    "domainQueryCtr": 4.22,
+    "wwwShare": 5.29,
+    "pagesWithImpressions": 21,
+    "k80": 17
+  },
+  "targets": {
+    "14": {},
+    "28": {
+      "dailyClicks": 450,
+      "domainShare": 95,
+      "nonDomainClicks": 100,
+      "pureIpCtr": 1.5,
+      "domainQueryPosition": 5,
+      "domainQueryCtr": 6,
+      "wwwShare": 2,
+      "pagesWithImpressions": 24,
+      "k80": 20
+    },
+    "56": {
+      "dailyClicks": 520,
+      "domainShare": 90,
+      "nonDomainClicks": 150,
+      "pureIpCtr": 3,
+      "domainQueryPosition": 3,
+      "domainQueryCtr": 10,
+      "wwwShare": 1,
+      "pagesWithImpressions": 30,
+      "k80": 25
+    }
+  },
+  "actions": [
+    {
+      "key": "domain",
+      "label": "域名页",
+      "url": "https://toolsbar.cn/tools/domain-lookup?monitor=1",
+      "marker": "网址查询、域名查询和域名解析查询有什么区别"
+    },
+    {
+      "key": "ip",
+      "label": "IP 页",
+      "url": "https://toolsbar.cn/tools/ip-lookup?monitor=1",
+      "marker": "IP 反查域名怎么用"
+    },
+    {
+      "key": "currency",
+      "label": "货币页",
+      "url": "https://toolsbar.cn/tools/currency-converter?monitor=1",
+      "marker": "跨境换算时先确认三件事"
+    },
+    {
+      "key": "postcode",
+      "label": "邮编页",
+      "url": "https://toolsbar.cn/tools/postcode-lookup?monitor=1",
+      "marker": "邮政编码是什么"
+    },
+    {
+      "key": "xhs",
+      "label": "小红书页",
+      "url": "https://toolsbar.cn/tools/xiaohongshu-cover?monitor=1",
+      "marker": "模板怎么选：先定内容类型，再定版式"
+    }
+  ]
+}
