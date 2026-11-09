@@ -133,6 +133,10 @@
         <h2>数据处理说明</h2>
         <p>查询内容只用于当次请求。服务端会把结果在进程内短期缓存约三分钟，用于减少重复查询；缓存不写入数据库，也不写入访问日志。页面统计只记录工具标识、结果状态和耗时区间，不记录域名、IP 或状态码。通过带参数的链接进入时，页面加载后会立即清理地址栏里的查询参数。收藏状态只保存在当前浏览器。分享页面时，建议只分享工具页地址，不要附带具体查询域名。</p>
 
+        <h2>网址查询、域名查询和域名解析查询有什么区别</h2>
+        <p>“网址查询”通常指查一个完整链接或网站能不能打开，关注的是 HTTP 状态、重定向、证书和页面响应；“域名查询”关注域名本身解析到哪些 IP、是否走 CDN、归属地在哪里；“域名解析查询”更偏向 DNS 记录类型和解析链路。三个说法经常被混用，但排查顺序不同：先确认域名解析，再看网址连接，最后看页面内容。</p>
+        <p>如果你手里是完整链接，建议先用 <a href="/tools/site-check">网站综合诊断</a> 看状态码、证书和响应；如果只有域名，先用本页查 A/AAAA/CNAME；需要 MX、TXT、NS、SOA 时再用 <a href="/tools/dns-lookup">DNS 查询</a>。只知道 IP 想反查域名时，用 <a href="/tools/ip-lookup">IP 归属地查询</a> 的 Reverse DNS 结果。</p>
+
         <h2>和其他诊断工具怎么配合</h2>
         <p>域名查询负责解析层，其余环节可以接着用现成工具：需要看 MX、TXT、NS、SOA 等更多记录类型时用 <a href="/tools/dns-lookup">DNS 查询</a>；需要看状态码、重定向链路和安全响应头时用 <a href="/tools/http-headers">HTTP Headers 检测</a>；需要看证书有效期和域名匹配时用 <a href="/tools/ssl-certificate">SSL 证书检测</a>；需要把解析、HTTP、SSL 放在一起给结论时用 <a href="/tools/site-check">网站综合诊断</a>。顺序上建议先确认解析，再检查连接和证书，最后再看应用层。</p>
       </article><aside class="side-panel" aria-label="相关工具"><h2>相关工具</h2><a href="/tools/ip-lookup">IP 归属地查询</a><a href="/tools/dns-lookup">DNS 查询</a><a href="/tools/http-headers">HTTP Headers 检测</a><a href="/tools/ssl-certificate">SSL 证书检测</a><a href="/about#contact">联系与反馈</a></aside></div></section>
@@ -147,6 +151,7 @@
         <details><summary>IP 归属地准确吗？</summary><p>通常到国家、省市和运营商级别，云服务器、CDN 节点、移动出口和代理场景容易偏差，不能用于精确定位或资产归属确认。</p></details>
         <details><summary>支持 IPv6 吗？</summary><p>支持查询 AAAA 记录。域名只发布 AAAA 时，没有 IPv6 出口的网络可能无法访问；A 与 AAAA 是两条独立记录。</p></details>
         <details><summary>查询的域名会被保存吗？</summary><p>不会持久化。结果只在服务端进程内短期缓存约三分钟以减少重复查询，不写入数据库和访问日志；页面统计不记录域名、IP 或状态码。</p></details>
+        <details><summary>网址查询和域名查询有什么区别？</summary><p>网址查询针对完整链接的访问结果，域名查询针对域名解析记录。排查时先看解析，再看连接、证书和页面响应。</p></details>
       </div></section>
     </main>
     <footer class="site-footer"><span>© {{COPYRIGHT_YEAR}} {{SITE_NAME}}</span><a href="/privacy">隐私政策</a><a href="/disclaimer">免责声明</a><a href="/editorial-policy">内容方针</a><a href="/about">关于本站</a><a href="/reviews">选型测评</a><a href="/reviews/best">分类精选</a><a href="/reviews/method">测评方法</a>{{ICP_BEIAN_HTML}}{{PUBLIC_SECURITY_BEIAN_HTML}}</footer>

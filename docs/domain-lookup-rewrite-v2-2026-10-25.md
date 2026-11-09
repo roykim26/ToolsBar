@@ -400,3 +400,17 @@ FAQ 原生 HTML 结构（10 条 `details`，首条 `open`）：
 - `npm run check`：通过
 - `npm run sitemap:audit`：通过（114 条公开路由）
 - `npm run url:audit`：通过（114 条 canonical 路由、105 个 HTML 别名）
+
+### 14.2 发布与线上验收（2026-10-25）
+
+| 项 | 值 |
+| --- | --- |
+| 内容提交 | `000a624` |
+| changelog 提交 | `13e3bc7`（首页「近期新增与优化」新增「优化域名查询页」） |
+| 当前 release | `/www/wwwroot/toolsbar_release_20261025_165320` |
+| 线上版本 | `/healthz` = `13e3bc7…` |
+| HTTP 验收 | 18/18 通过（title、148 字符 description、H1、canonical、10 条 FAQ ↔ 10 个 Question、三类 schema 各 1、15 行表格、9 个 H2、3 张测评卡、sitemap lastmod） |
+| 浏览器验收 | 标题/结构/FAQ 展开/查询流程/推广 banner 时机/控制台均通过；整页无横向溢出（686 < 701），表格容器自适应 |
+| 首页卡片 | 已渲染「优化域名查询页 · 新增 CNAME 服务商速查表、结果解读与 10 条常见问题」 |
+| 首页 sitemap | lastmod 随 `getHomeUpdatedAt()` 变为 `2026-10-25` |
+| 缓存注意 | 部署后前 5 分钟内干净 URL 仍返回旧版（`max-age=300`），验收需带查询串 |
