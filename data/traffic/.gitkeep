@@ -1,0 +1,2 @@
+本目录存放每日流量快照（`YYYY-MM-DD.json`），由 `npm run traffic:fetch` 生成。
+快照不含密钥，可随仓库提交；凭据只从环境变量读取。

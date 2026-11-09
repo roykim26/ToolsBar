@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>{{SITE_ORIGIN}}/</loc>
-    <lastmod>2026-10-25</lastmod>
+    <lastmod>2026-11-08</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/articles</loc>
@@ -379,6 +379,10 @@
   <url>
     <loc>{{SITE_ORIGIN}}/articles/website-unreachable-layered-diagnostic-workflow</loc>
     <lastmod>2026-08-28</lastmod>
+  </url>
+  <url>
+    <loc>{{SITE_ORIGIN}}/articles/http-status-code-guide</loc>
+    <lastmod>2026-11-08</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/reviews</loc>

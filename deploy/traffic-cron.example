@@ -1,0 +1,13 @@
+# Toolsbar 每日流量抓取（Bing Webmaster）
+#
+# 安装（服务器 root 终端）：
+#   crontab -l > /tmp/crontab.bak 2>/dev/null || true   # 先备份
+#   crontab -e                                          # 把下面一行粘进去
+#   crontab -l | grep traffic-daily                      # 确认已安装
+#
+# 说明：
+# - /www/wwwroot/toolsbar 是发布软链，切换版本后这行不用改；
+# - 默认 03:20 执行，时区按服务器时区（宝塔通常为 Asia/Shanghai）；
+# - 如果 cron 里找不到 node，取消下一行注释并把路径换成 `which node` 的结果：
+# 20 3 * * * NODE_BIN=/www/server/nodejs/v20.18.0/bin/node /bin/bash /www/wwwroot/toolsbar/deploy/traffic-daily.sh >/dev/null 2>&1
+20 3 * * * /bin/bash /www/wwwroot/toolsbar/deploy/traffic-daily.sh >/dev/null 2>&1

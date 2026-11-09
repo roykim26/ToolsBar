@@ -87,7 +87,9 @@ for (const slug of ["site-check", "ip-lookup", "domain-lookup", "dns-lookup", "h
 assert(!toolsSeo.some((tool) => tool.features.some((feature) => /免费使用|无需注册|支持现代浏览器/.test(feature))), "Generic feature copy must not be injected into tool SEO data.");
 
 const ipTool = getToolBySlug("ip-lookup");
-assert(ipTool.seo.title === "IP地址查询 - 我的IP与IP归属地查询 | {{SITE_NAME}}", "IP tool title does not match the approved dual-intent map.");
+// 2026-11-09：该页在 Bing 有 77.6 万展现但点击率仅 1.10%，标题改为「打开即看」的行动式表达，
+// 仍保留「IP地址查询 / 我的公网IP / 归属地」的双意图，因此这里同步更新锁定值。
+assert(ipTool.seo.title === "IP地址查询 - 打开即看我的公网IP与归属地 | {{SITE_NAME}}", "IP tool title does not match the approved dual-intent map.");
 assert(ipTool.seo.h1 === "IP地址查询", "IP tool H1 must preserve the primary IP lookup intent.");
 assert(ipTool.seo.description.includes("当前公网 IP") && ipTool.seo.description.includes("任意 IPv4/IPv6 地址") && ipTool.seo.description.includes("仅供参考"), "IP tool description must cover both current and specified IP lookup without overstating location accuracy.");
 assert(!Array.from(publicRoutes.keys()).some((route) => /^\/(?:ip-query|ip-address|ip-location|ip-lookup-cn)(?:\/|$)/.test(route)), "A competing IP keyword route was added.");

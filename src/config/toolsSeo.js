@@ -687,7 +687,7 @@ const TOOL_PILOT_CONTENT = {
 const LOCALIZED_TOOL_COPY = {
   "ip-lookup": {
     name: "IP 归属地查询",
-    title: "IP地址查询 - 我的IP与IP归属地查询 | {{SITE_NAME}}",
+    title: "IP地址查询 - 打开即看我的公网IP与归属地 | {{SITE_NAME}}",
     h1: "IP地址查询",
     description: "打开页面即可查看当前公网 IP、网络归属地区与运营商，也可查询任意 IPv4/IPv6 地址的归属地、IP 类型和网络范围。查询结果反映网络出口或资源归属，仅供参考。",
     keywords: ["IP 地址查询", "IP 归属地查询", "我的 IP", "IPv4 查询", "IPv6 查询", "运营商查询"],
