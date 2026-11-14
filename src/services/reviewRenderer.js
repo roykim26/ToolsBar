@@ -318,14 +318,16 @@ function renderReviewPage(review) {
     .map((id) => reviewScenarios.find((scenario) => scenario.id === id))
     .filter(Boolean);
   const eyebrow = [scenarioItems[0]?.label, contentType.label].filter(Boolean).join(" · ");
-  const grade = getReviewGrade(review.isRealTest);
+  const grade = getReviewGrade(review.isRealTest, review.measuredScope);
   const gradeBadge = (extraClass = "") => `<span class="review-grade is-${grade.id}${extraClass ? ` ${extraClass}` : ""}">${escapeHtml(grade.label)}</span>`;
   const accent = review.titleAccent && review.title.endsWith(review.titleAccent) ? review.titleAccent : "";
   const titleLead = accent ? review.title.slice(0, review.title.length - accent.length) : review.title;
+  const evidenceCheckedAt = review.priceCheckedAt || review.updatedAt;
   const evidence = (review.evidence || []).map((item) => `<tr>
       <th scope="row">${escapeHtml(item.dimension)}</th>
       <td>${escapeHtml(item.value)}</td>
-      <td>${escapeHtml(item.source === "measured" ? "本站测得" : "官方宣称")}</td>
+      <td>${escapeHtml(item.source === "measured" ? "本站测得" : "官方文档")}</td>
+      <td><time datetime="${escapeHtml(item.checkedAt || evidenceCheckedAt)}">${escapeHtml(item.checkedAt || evidenceCheckedAt)}</time></td>
       <td>${escapeHtml(item.note || "")}</td>
     </tr>`).join("");
   const outline = [
@@ -456,9 +458,9 @@ function renderReviewPage(review) {
                   <div><h2>${escapeHtml(reviewDetailCopy.conditionsTitle)}</h2><p class="review-block-sub">${escapeHtml(reviewDetailCopy.conditionsSub)}</p></div>
                 </div>
                 <div class="review-block-body">
-                  <div class="review-condition-panels">${getReviewConditionPanels(review.isRealTest).map((panel) => `<details class="review-condition-panel" open><summary><span class="review-condition-icon" aria-hidden="true">${renderIcon(panel.icon)}</span><strong>${escapeHtml(panel.title)}</strong></summary><p>${escapeHtml(panel.description)}</p></details>`).join("")}</div>
+                  <div class="review-condition-panels">${getReviewConditionPanels(review.isRealTest, review.measuredScope).map((panel) => `<details class="review-condition-panel" open><summary><span class="review-condition-icon" aria-hidden="true">${renderIcon(panel.icon)}</span><strong>${escapeHtml(panel.title)}</strong></summary><p>${escapeHtml(panel.description)}</p></details>`).join("")}</div>
                   <ul class="review-check-list">${(review.testConditions || []).map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
-                  ${evidence ? `<div class="review-table-scroll"><table class="review-evidence-table"><caption>测试数据（区分本站测得与官方宣称）</caption><thead><tr><th scope="col">维度</th><th scope="col">结果</th><th scope="col">来源</th><th scope="col">说明</th></tr></thead><tbody>${evidence}</tbody></table></div>` : ""}
+                  ${evidence ? `<div class="review-table-scroll"><table class="review-evidence-table"><caption>证据表（逐项标注来源与核对日期）</caption><thead><tr><th scope="col">维度</th><th scope="col">结果</th><th scope="col">来源</th><th scope="col">核对日期</th><th scope="col">说明</th></tr></thead><tbody>${evidence}</tbody></table></div>` : ""}
                   ${review.priceCheckedAt ? `<p class="review-price-note">价格与条款核对时间：${escapeHtml(review.priceCheckedAt)}。价格可能随时变动，请以服务商页面为准。</p>` : ""}
                 </div>
               </section>
@@ -520,7 +522,7 @@ function renderComparePage(compare) {
   const groups = compare.audienceGroups || [];
   const groupById = new Map(groups.map((group) => [group.id, group]));
   const vendorNameByKey = new Map(vendors.map((vendor) => [vendor.key, vendor.name]));
-  const grade = getReviewGrade(compare.isRealTest);
+  const grade = getReviewGrade(compare.isRealTest, compare.measuredScope);
   const gradeBadge = (extraClass = "") => `<span class="review-grade is-${grade.id}${extraClass ? ` ${extraClass}` : ""}">${escapeHtml(grade.label)}</span>`;
   const audienceBadge = (id) => {
     const group = groupById.get(id);
@@ -898,8 +900,8 @@ function renderMethodPage() {
         <article class="review-method">
           <header class="review-method-header"><div class="section"><p class="eyebrow">阅读之前</p><h1>${escapeHtml(reviewSection.methodTitle)}</h1></div></header>
           <div class="section review-method-body">
-            <section class="review-section"><h2>我们如何测试</h2><p>每篇实测稿都保留测试记录：测试账号与套餐、购买方式、测试地区与网络环境、测试日期、客户端、重复次数、原始截图或日志、费用口径与失败情况。</p><p>页面至少交代足以复现结论的条件，并明确说明没有测试到的范围。性能数据会区分「本站测得」与「官方宣称」。</p></section>
-            <section class="review-section"><h2>内容类型的区别</h2><ul>${Object.values(reviewContentTypes).map((type) => `<li><strong>${escapeHtml(type.label)}</strong>${type.canClaimTested ? "：基于可复现的测试记录。" : "：基于公开资料整理，不宣称实测，也不给出缺乏依据的性能排名。"}</li>`).join("")}</ul></section>
+            <section class="review-section"><h2>我们如何归档证据</h2><p>栏目把证据分成三级：L1 自购实例实测，需要测试账号与套餐、购买方式、测试地区与网络环境、测试日期、客户端、重复次数、原始截图或日志；L1 账号实操实测，是本站用真实账号完成可核对的控制台操作（如开通试用资源包、记录实例状态与计量出数延迟），并对产品公开端点发起网络层测量（DNS、TLS、首字节、响应头），同样标注核对日期与样本数，但不涉及付费购买与计费验证；L2 官方文档核对，每项结论都要能追到服务商官方产品页、计费文档或帮助文档，并在证据表标注来源与核对日期。</p><p>当前发布的 7 篇测评中，1 篇含 L1 账号实操实测，其余为 L2；没有任何页面宣称自购实例实测。结论只覆盖证据表记录的口径，任何没有来源的推断都不会写进正文。</p></section>
+            <section class="review-section"><h2>内容类型的区别</h2><ul>${Object.values(reviewContentTypes).map((type) => `<li><strong>${escapeHtml(type.label)}</strong>${type.canClaimTested ? "：基于可复现的测试记录。" : "：基于官方文档逐项核对，标注来源与核对日期，不以实测名义发布。"}</li>`).join("")}</ul></section>
             <section class="review-section"><h2>价格与时效</h2><p>价格会明确币种、税费、续费价与核对时间。服务条款或价格变化时，我们会更新文章并记录影响结论的改动。</p></section>
             <section class="review-section"><h2>商业合作与广告标识</h2><p>栏目收入来自推荐计划、赞助内容和展示广告。含购买方式的页面会按《互联网广告管理办法》要求显著标示「广告」，出站链接使用 rel="sponsored noopener"。</p><p>赞助方可以核对事实，但不能以付费换取名次、删除缺点或指定结论。编辑保留最终结论权，合作文章与普通实测共用同一套测试标准。</p><p>我们不公开具体的返佣比例。佣金不会影响结论，你的购买价格也不因是否经由本站链接而变化；返佣与结算规则以各厂商官方后台最新规则为准。</p></section>
             <section class="review-section"><h2>我们的结论边界</h2><p>我们不使用单一总分决定排名。每个品类只展示有明确定义的维度，并公开原始数据与测量环境。</p><p>如果你发现问题，欢迎通过「关于本站」页面反馈，我们会核对并更新。</p></section>
@@ -913,7 +915,7 @@ function renderMethodPage() {
 function renderReviewCard(review) {
   const contentType = reviewContentTypes[review.contentType];
   const disclosure = reviewDisclosureStates[review.disclosure];
-  const grade = getReviewGrade(review.isRealTest);
+  const grade = getReviewGrade(review.isRealTest, review.measuredScope);
   const href = escapeHtml(getReviewPath(review.slug));
   const title = escapeHtml(review.title);
   return `<article class="review-card">
@@ -930,7 +932,7 @@ function renderReviewCard(review) {
 // 对比页在栏目首页的入口卡片：字段取自 compare 自身，样式复用测评卡片，避免为同一视觉再写一套 CSS。
 function renderCompareCard(compare) {
   const disclosure = reviewDisclosureStates[compare.disclosure];
-  const grade = getReviewGrade(compare.isRealTest);
+  const grade = getReviewGrade(compare.isRealTest, compare.measuredScope);
   const href = `${escapeHtml(reviewSection.route)}/compare/${escapeHtml(compare.pair)}`;
   const title = escapeHtml(compare.title);
   const vendors = (compare.vendors || []).map((vendor) => vendor.name).join(" vs ");

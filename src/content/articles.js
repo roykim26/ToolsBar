@@ -36,6 +36,94 @@ const toolArticleSelections = {
   ]
 };
 
+/**
+ * 文章 → 选型测评的内链映射（2026-11-14）。
+ *
+ * 只挂主题相关的文章：DNS/域名、站点不可达、证书与站点体检类内容，
+ * 读者此时正处在「换机器还是换配置、静态资源放哪」的决策点，测评是合理的下一步。
+ * JSON、Base64、UTM、文本处理等文章不挂测评，避免无关链接稀释主题相关性。
+ * 值为测评路由，generate-articles.js 会用 reviews/compares 反查标题并在构建时校验路由真实存在。
+ */
+const articleReviewLinks = {
+  "dns-record-types-guide": [
+    "/reviews/guide/lightweight-server-or-cloud-server",
+    "/reviews/aliyun-swas"
+  ],
+  "public-ip-vs-private-ip": [
+    "/reviews/aliyun-ecs",
+    "/reviews/tencent-cloud-cvm"
+  ],
+  "domain-resolves-but-site-unreachable": [
+    "/reviews/guide/lightweight-server-or-cloud-server",
+    "/reviews/aliyun-swas",
+    "/reviews/aliyun-oss"
+  ],
+  "ip-address-lookup-results-guide": [
+    "/reviews/aliyun-ecs",
+    "/reviews/tencent-cloud-cvm",
+    "/reviews/compare/aliyun-ecs-vs-tencent-cvm"
+  ],
+  "reverse-dns-ptr-guide": [
+    "/reviews/aliyun-ecs",
+    "/reviews/guide/lightweight-server-or-cloud-server"
+  ],
+  "domain-ip-lookup-troubleshooting-guide": [
+    "/reviews/guide/lightweight-server-or-cloud-server",
+    "/reviews/aliyun-swas",
+    "/reviews/compare/aliyun-swas-vs-tencent-lighthouse"
+  ],
+  "www-root-domain-dns-guide": [
+    "/reviews/guide/lightweight-server-or-cloud-server",
+    "/reviews/aliyun-swas",
+    "/reviews/aliyun-oss"
+  ],
+  "aaaa-record-ipv6-troubleshooting": [
+    "/reviews/guide/lightweight-server-or-cloud-server",
+    "/reviews/aliyun-swas"
+  ],
+  "http-headers-vs-ssl-certificate": [
+    "/reviews/aliyun-oss",
+    "/reviews/tencent-cloud-cos",
+    "/reviews/compare/aliyun-oss-vs-tencent-cos"
+  ],
+  "dns-to-https-failure-case-study": [
+    "/reviews/guide/lightweight-server-or-cloud-server",
+    "/reviews/aliyun-swas",
+    "/reviews/aliyun-oss"
+  ],
+  "site-check-report-reading-workflow": [
+    "/reviews/guide/lightweight-server-or-cloud-server",
+    "/reviews/aliyun-swas",
+    "/reviews/tencent-cloud-lighthouse",
+    "/reviews/compare/aliyun-swas-vs-tencent-lighthouse"
+  ],
+  "dns-timeout-vs-no-data-troubleshooting": [
+    "/reviews/guide/lightweight-server-or-cloud-server",
+    "/reviews/aliyun-swas"
+  ],
+  "ssl-certificate-chain-untrusted-troubleshooting": [
+    "/reviews/aliyun-oss",
+    "/reviews/tencent-cloud-cos"
+  ],
+  "website-unreachable-layered-diagnostic-workflow": [
+    "/reviews/guide/lightweight-server-or-cloud-server",
+    "/reviews/aliyun-swas",
+    "/reviews/tencent-cloud-lighthouse",
+    "/reviews/compare/aliyun-ecs-vs-tencent-cvm"
+  ],
+  "http-status-code-guide": [
+    "/reviews/guide/lightweight-server-or-cloud-server",
+    "/reviews/aliyun-oss",
+    "/reviews/aliyun-swas"
+  ],
+  "sitemap-placeholder-case-study": [
+    "/reviews/guide/lightweight-server-or-cloud-server",
+    "/reviews/aliyun-oss",
+    "/reviews/tencent-cloud-cos",
+    "/reviews/compare/aliyun-oss-vs-tencent-cos"
+  ]
+};
+
 const authoredArticles = [
   {
     slug: "json-format-error-guide",
@@ -1339,6 +1427,8 @@ function getCategoryById(categoryId) {
 module.exports = {
   articleCategories,
   toolCatalog,
+  toolArticleSelections,
+  articleReviewLinks,
   articles,
   allArticles,
   isArticleLive,

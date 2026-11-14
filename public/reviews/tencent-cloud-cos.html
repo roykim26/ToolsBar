@@ -9,7 +9,7 @@
     <meta name="robots" content="index,follow" />
     <link rel="canonical" href="{{SITE_ORIGIN}}/reviews/tencent-cloud-cos" />
     <link rel="stylesheet" href="/assets/styles.css?v=20260720articles1" />
-    <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Article","headline":"腾讯云对象存储 COS 资源包选型指南：容量包怎么挑、多 AZ 有什么限制","description":"整理腾讯云对象存储 COS 的资源包类型（按存储类型划分的容量包、请求包、外网下行流量包、CDN 回源流量包、全球加速流量包与跨地域复制流量包）、存储容量包对多 AZ 存储类型的抵扣限制、资源包适用地域范围、到期后的转按量规则、免费额度结算顺序与主要计费项，并给出适用与不适用人群；资料核对时间见测评方法页。","datePublished":"2026-10-01","dateModified":"2026-10-01","inLanguage":"zh-CN","mainEntityOfPage":"{{SITE_ORIGIN}}/reviews/tencent-cloud-cos","author":{"@type":"Organization","name":"实用工具吧编辑部"},"publisher":{"@type":"Organization","name":"{{SITE_NAME}}"},"reviewGrade":{"@type":"DefinedTerm","name":"基于公开资料整理","description":"本文基于官方文档与公开资料整理，未做自购实测，不宣称实测结论。"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"{{SITE_ORIGIN}}/"},{"@type":"ListItem","position":2,"name":"选型测评","item":"{{SITE_ORIGIN}}/reviews"},{"@type":"ListItem","position":3,"name":"腾讯云对象存储 COS 资源包选型指南：容量包怎么挑、多 AZ 有什么限制","item":"{{SITE_ORIGIN}}/reviews/tencent-cloud-cos"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"这篇指南是实测吗？","acceptedAnswer":{"@type":"Answer","text":"不是。本文基于腾讯云官方计费概述、资源包介绍与资源包定价等文档整理，没有购买资源包做自购实测，也不给出缺乏依据的性能排名。上方证据表的每一行都标注了「官方宣称」来源，价格与条款的核对时间为 2026-10-01。"}},{"@type":"Question","name":"开了多 AZ 还能用容量包抵扣吗？","acceptedAnswer":{"@type":"Answer","text":"不能。各存储容量包均明确不可抵扣多 AZ 存储容量的费用，这部分用量只能走按量计费。是否开启多 AZ，建议先把这一成本因素一并算进去再决定。"}},{"@type":"Question","name":"COS 和 OSS 的资源包有什么差别？","acceptedAnswer":{"@type":"Answer","text":"两家的资源包逻辑一致，都是预付费包抵扣存储、请求与流量费用。不同点在覆盖范围：COS 额外提供智能分层与深度归档的容量包，以及全球加速与跨地域复制流量包；OSS 的存储包按同城冗余与本地冗余分别出包，其中标准-本地冗余存储包可同时抵扣 ECS 快照的存储费用。"}}]}]</script>
+    <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Article","headline":"腾讯云对象存储 COS 资源包选型指南：容量包怎么挑、多 AZ 有什么限制","description":"整理腾讯云对象存储 COS 的资源包类型（按存储类型划分的容量包、请求包、外网下行流量包、CDN 回源流量包、全球加速流量包与跨地域复制流量包）、存储容量包对多 AZ 存储类型的抵扣限制、资源包适用地域范围、到期后的转按量规则、免费额度结算顺序与主要计费项，并给出适用与不适用人群；资料核对时间见测评方法页。","datePublished":"2026-10-01","dateModified":"2026-11-14","inLanguage":"zh-CN","mainEntityOfPage":"{{SITE_ORIGIN}}/reviews/tencent-cloud-cos","author":{"@type":"Organization","name":"实用工具吧编辑部"},"publisher":{"@type":"Organization","name":"{{SITE_NAME}}"},"reviewGrade":{"@type":"DefinedTerm","name":"L2 · 官方文档核对","description":"结论逐项对应服务商官方产品页、计费文档或帮助文档，并在证据表标注来源与核对日期；未做实例性能压测，性能类表述只复述官方公开口径。"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"{{SITE_ORIGIN}}/"},{"@type":"ListItem","position":2,"name":"选型测评","item":"{{SITE_ORIGIN}}/reviews"},{"@type":"ListItem","position":3,"name":"腾讯云对象存储 COS 资源包选型指南：容量包怎么挑、多 AZ 有什么限制","item":"{{SITE_ORIGIN}}/reviews/tencent-cloud-cos"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"这篇指南的依据是什么？","acceptedAnswer":{"@type":"Answer","text":"依据是下方「证据表」：每条结论对应一行来源，均来自服务商官方产品页、计费文档或帮助文档，核对日期为 2026-10-01。价格、规格与计费规则以核对当日官方页面为准；本文未做实例性能压测，因此不给性能排名，也不对官方未公开的指标做推断。"}},{"@type":"Question","name":"开了多 AZ 还能用容量包抵扣吗？","acceptedAnswer":{"@type":"Answer","text":"不能。各存储容量包均明确不可抵扣多 AZ 存储容量的费用，这部分用量只能走按量计费。是否开启多 AZ，建议先把这一成本因素一并算进去再决定。"}},{"@type":"Question","name":"COS 和 OSS 的资源包有什么差别？","acceptedAnswer":{"@type":"Answer","text":"两家的资源包逻辑一致，都是预付费包抵扣存储、请求与流量费用。不同点在覆盖范围：COS 额外提供智能分层与深度归档的容量包，以及全球加速与跨地域复制流量包；OSS 的存储包按同城冗余与本地冗余分别出包，其中标准-本地冗余存储包可同时抵扣 ECS 快照的存储费用。"}}]}]</script>
   </head>
   <body class="review-detail-page">
     <header class="site-header"><div class="header-inner"><a class="brand" href="/" aria-label="{{SITE_NAME}} 首页"><span class="brand-mark">{{SITE_BRAND_MARK}}</span><span class="brand-name">{{SITE_NAME}}</span></a><nav class="primary-nav" aria-label="主导航"><a href="/">首页</a><a href="/articles">文章指南</a><a class="active" href="/reviews">选型测评</a></nav><div class="header-actions"><details class="nav-menu"><summary>全部工具</summary><div class="menu-panel" aria-label="工具分类菜单"></div></details><a class="about-link" href="/about">关于本站</a></div></div></header>
@@ -35,8 +35,8 @@
               <div class="review-detail-byline">
                 <span class="review-detail-avatar" aria-hidden="true">实</span>
                 <div class="review-detail-author"><strong>实用工具吧编辑部</strong><small>编辑与测试团队</small></div>
-                <span class="review-grade is-curated review-detail-grade">基于公开资料整理</span>
-                <dl class="review-detail-dates"><div><dt>发布于</dt><dd><time datetime="2026-10-01">2026 年 10 月 1 日</time></dd></div><div><dt>最后更新</dt><dd><time datetime="2026-10-01">2026 年 10 月 1 日</time></dd></div><div><dt>价格核对</dt><dd><time datetime="2026-10-01">2026 年 10 月 1 日</time></dd></div></dl>
+                <span class="review-grade is-curated review-detail-grade">L2 · 官方文档核对</span>
+                <dl class="review-detail-dates"><div><dt>发布于</dt><dd><time datetime="2026-10-01">2026 年 10 月 1 日</time></dd></div><div><dt>最后更新</dt><dd><time datetime="2026-11-14">2026 年 11 月 14 日</time></dd></div><div><dt>价格核对</dt><dd><time datetime="2026-10-01">2026 年 10 月 1 日</time></dd></div></dl>
               </div>
             </div>
           </header>
@@ -110,50 +110,58 @@
               <section id="reviewConditions" class="review-block">
                 <div class="review-block-head">
                   <span class="review-block-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6 4.2 7.6v8.8L12 20.4l7.8-4V7.6z"/><path d="m4.2 7.6 7.8 4 7.8-4"/><path d="M12 11.6v8.8"/></svg></span>
-                  <div><h2>测试条件与限制</h2><p class="review-block-sub">以下为测试方法与评估范围说明，不涉及未经核实的结论。</p></div>
+                  <div><h2>证据来源与限制</h2><p class="review-block-sub">以下说明每条结论的证据来源、核对日期与适用边界。</p></div>
                 </div>
                 <div class="review-block-body">
-                  <div class="review-condition-panels"><details class="review-condition-panel" open><summary><span class="review-condition-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6 4.2 7.6v8.8L12 20.4l7.8-4V7.6z"/><path d="m4.2 7.6 7.8 4 7.8-4"/><path d="M12 11.6v8.8"/></svg></span><strong>测试场景</strong></summary><p>典型的个人博客、企业官网与小型应用场景。</p></details><details class="review-condition-panel" open><summary><span class="review-condition-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.6 19.4h14.8"/><rect x="6.6" y="11" width="2.8" height="6.4" rx="1"/><rect x="11" y="7.4" width="2.8" height="10" rx="1"/><rect x="15.4" y="13" width="2.8" height="4.4" rx="1"/></svg></span><strong>对比维度</strong></summary><p>部署难度、稳定性、网络条件、支持能力、首年成本、续费成本、迁移与退出成本。</p></details><details class="review-condition-panel" open><summary><span class="review-condition-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.2 3.6H7.6a1.8 1.8 0 0 0-1.8 1.8v13.2a1.8 1.8 0 0 0 1.8 1.8h8.8a1.8 1.8 0 0 0 1.8-1.8V7.6z"/><path d="M14.2 3.6v4h4"/><path d="M9.2 12.6h5.6M9.2 16.2h5.6"/></svg></span><strong>测试方式</strong></summary><p>基于官方文档与公开资料的对比分析，不宣称实测，也不给出缺乏依据的性能排名。</p></details><details class="review-condition-panel" open><summary><span class="review-condition-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6 5.4 6.2v5.1c0 4 2.7 7.6 6.6 9.1 3.9-1.5 6.6-5.1 6.6-9.1V6.2z"/><path d="m9.2 11.8 1.9 1.9 3.7-3.9"/></svg></span><strong>限制说明</strong></summary><p>具体数据以页面记录的测试条件为准，实际体验可能因配置与使用场景而异。</p></details></div>
-                  <ul class="review-check-list"><li>本文基于腾讯云官方计费概述、资源包介绍与资源包定价等文档整理，未购买资源包做自购实测，证据分级为「基于公开资料整理」。</li><li>资源包按规格、有效时长与生效地域分档计价，我们未取得可复核的固定单价，具体以官方定价页为准。</li><li>免费额度口径、适用地域与抵扣规则可能调整，请以官方文档的当前说明为准。</li><li>价格与条款核对时间为 2026-10-01，之后可能变动，请以服务商页面为准。</li></ul>
-                  <div class="review-table-scroll"><table class="review-evidence-table"><caption>测试数据（区分本站测得与官方宣称）</caption><thead><tr><th scope="col">维度</th><th scope="col">结果</th><th scope="col">来源</th><th scope="col">说明</th></tr></thead><tbody><tr>
+                  <div class="review-condition-panels"><details class="review-condition-panel" open><summary><span class="review-condition-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6 4.2 7.6v8.8L12 20.4l7.8-4V7.6z"/><path d="m4.2 7.6 7.8 4 7.8-4"/><path d="M12 11.6v8.8"/></svg></span><strong>适用场景</strong></summary><p>典型的个人博客、企业官网与小型应用场景。</p></details><details class="review-condition-panel" open><summary><span class="review-condition-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.6 19.4h14.8"/><rect x="6.6" y="11" width="2.8" height="6.4" rx="1"/><rect x="11" y="7.4" width="2.8" height="10" rx="1"/><rect x="15.4" y="13" width="2.8" height="4.4" rx="1"/></svg></span><strong>对比维度</strong></summary><p>部署难度、稳定性、网络条件、支持能力、首年成本、续费成本、迁移与退出成本。</p></details><details class="review-condition-panel" open><summary><span class="review-condition-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.2 3.6H7.6a1.8 1.8 0 0 0-1.8 1.8v13.2a1.8 1.8 0 0 0 1.8 1.8h8.8a1.8 1.8 0 0 0 1.8-1.8V7.6z"/><path d="M14.2 3.6v4h4"/><path d="M9.2 12.6h5.6M9.2 16.2h5.6"/></svg></span><strong>证据来源</strong></summary><p>逐项对照服务商官方产品页、计费文档与帮助文档，在证据表标注来源与核对日期；未做实例性能压测，性能类表述只复述官方公开口径。</p></details><details class="review-condition-panel" open><summary><span class="review-condition-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6 5.4 6.2v5.1c0 4 2.7 7.6 6.6 9.1 3.9-1.5 6.6-5.1 6.6-9.1V6.2z"/><path d="m9.2 11.8 1.9 1.9 3.7-3.9"/></svg></span><strong>结论边界</strong></summary><p>只覆盖证据表记录的口径，未列出的指标不做推断；实际体验可能因配置与使用场景而异。</p></details></div>
+                  <ul class="review-check-list"><li>证据来源：正文每条结论都对应下方「证据表」中的一行，来源为服务商官方产品页、计费文档或帮助文档，并标注核对日期；未做实例性能压测，性能类表述只复述官方公开口径。</li><li>资源包按规格、有效时长与生效地域分档计价，我们未取得可复核的固定单价，具体以官方定价页为准。</li><li>免费额度口径、适用地域与抵扣规则可能调整，请以官方文档的当前说明为准。</li><li>价格与条款核对时间为 2026-10-01，之后可能变动，请以服务商页面为准。</li></ul>
+                  <div class="review-table-scroll"><table class="review-evidence-table"><caption>证据表（逐项标注来源与核对日期）</caption><thead><tr><th scope="col">维度</th><th scope="col">结果</th><th scope="col">来源</th><th scope="col">核对日期</th><th scope="col">说明</th></tr></thead><tbody><tr>
       <th scope="row">资源包类型</th>
       <td>标准、低频、智能分层、归档与深度归档存储容量包；标准与低频请求包；外网下行流量包、CDN 回源流量包、全球加速流量包与跨地域复制流量包</td>
-      <td>官方宣称</td>
+      <td>官方文档</td>
+      <td><time datetime="2026-10-01">2026-10-01</time></td>
       <td>请求与加速类流量单独成包</td>
     </tr><tr>
       <th scope="row">多 AZ 限制</th>
       <td>各存储容量包均不可抵扣多 AZ 存储容量的费用</td>
-      <td>官方宣称</td>
+      <td>官方文档</td>
+      <td><time datetime="2026-10-01">2026-10-01</time></td>
       <td>开了多 AZ 的用量只能按量计费</td>
     </tr><tr>
       <th scope="row">适用地域</th>
       <td>资源包仅适用于中国站公有云地域，不适用于金融云地域</td>
-      <td>官方宣称</td>
+      <td>官方文档</td>
+      <td><time datetime="2026-10-01">2026-10-01</time></td>
       <td>金融云地域的用量需另行核对计费方式</td>
     </tr><tr>
       <th scope="row">生效地域档位</th>
       <td>分「中国大陆通用」与「中国香港和境外通用」两档</td>
-      <td>官方宣称</td>
+      <td>官方文档</td>
+      <td><time datetime="2026-10-01">2026-10-01</time></td>
       <td>跨境业务要确认数据所在的地域档位</td>
     </tr><tr>
       <th scope="row">到期与用尽</th>
       <td>资源包到期或用尽后自动转为按量计费</td>
-      <td>官方宣称</td>
+      <td>官方文档</td>
+      <td><time datetime="2026-10-01">2026-10-01</time></td>
       <td>没有自动续费的优惠口径</td>
     </tr><tr>
       <th scope="row">结算顺序</th>
       <td>免费额度优先，其次资源包，最后按量计费</td>
-      <td>官方宣称</td>
+      <td>官方文档</td>
+      <td><time datetime="2026-10-01">2026-10-01</time></td>
       <td>免费额度的具体口径以官方计费概述为准</td>
     </tr><tr>
       <th scope="row">主要计费项</th>
       <td>存储容量、流量、请求、数据取回与管理功能费用</td>
-      <td>官方宣称</td>
+      <td>官方文档</td>
+      <td><time datetime="2026-10-01">2026-10-01</time></td>
       <td>数据取回是归档类存储容易被忽略的费用</td>
     </tr><tr>
       <th scope="row">定价方式</th>
       <td>资源包按规格、有效时长与生效地域分档计价</td>
-      <td>官方宣称</td>
+      <td>官方文档</td>
+      <td><time datetime="2026-10-01">2026-10-01</time></td>
       <td>未取得可复核的固定单价，以官方定价页为准</td>
     </tr></tbody></table></div>
                   <p class="review-price-note">价格与条款核对时间：2026-10-01。价格可能随时变动，请以服务商页面为准。</p>
@@ -171,10 +179,10 @@
                   <span class="review-block-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M12 11.2v5.4"/><path d="M12 7.9h.01"/></svg></span>
                   <div><h2>常见问题</h2><p class="review-block-sub">关于这篇测评的来源、时效与结论边界。</p></div>
                 </div>
-                <div class="review-block-body"><div class="review-faq-list"><details open><summary>这篇指南是实测吗？</summary><p>不是。本文基于腾讯云官方计费概述、资源包介绍与资源包定价等文档整理，没有购买资源包做自购实测，也不给出缺乏依据的性能排名。上方证据表的每一行都标注了「官方宣称」来源，价格与条款的核对时间为 2026-10-01。</p></details><details><summary>开了多 AZ 还能用容量包抵扣吗？</summary><p>不能。各存储容量包均明确不可抵扣多 AZ 存储容量的费用，这部分用量只能走按量计费。是否开启多 AZ，建议先把这一成本因素一并算进去再决定。</p></details><details><summary>COS 和 OSS 的资源包有什么差别？</summary><p>两家的资源包逻辑一致，都是预付费包抵扣存储、请求与流量费用。不同点在覆盖范围：COS 额外提供智能分层与深度归档的容量包，以及全球加速与跨地域复制流量包；OSS 的存储包按同城冗余与本地冗余分别出包，其中标准-本地冗余存储包可同时抵扣 ECS 快照的存储费用。</p></details></div></div>
+                <div class="review-block-body"><div class="review-faq-list"><details open><summary>这篇指南的依据是什么？</summary><p>依据是下方「证据表」：每条结论对应一行来源，均来自服务商官方产品页、计费文档或帮助文档，核对日期为 2026-10-01。价格、规格与计费规则以核对当日官方页面为准；本文未做实例性能压测，因此不给性能排名，也不对官方未公开的指标做推断。</p></details><details><summary>开了多 AZ 还能用容量包抵扣吗？</summary><p>不能。各存储容量包均明确不可抵扣多 AZ 存储容量的费用，这部分用量只能走按量计费。是否开启多 AZ，建议先把这一成本因素一并算进去再决定。</p></details><details><summary>COS 和 OSS 的资源包有什么差别？</summary><p>两家的资源包逻辑一致，都是预付费包抵扣存储、请求与流量费用。不同点在覆盖范围：COS 额外提供智能分层与深度归档的容量包，以及全球加速与跨地域复制流量包；OSS 的存储包按同城冗余与本地冗余分别出包，其中标准-本地冗余存储包可同时抵扣 ECS 快照的存储费用。</p></details></div></div>
               </section>
               <section class="review-tail-note" aria-label="内容来源说明">
-                <p><strong>基于公开资料整理</strong>本文基于官方文档与公开资料整理，未做自购实测，不宣称实测结论。</p>
+                <p><strong>L2 · 官方文档核对</strong>结论逐项对应服务商官方产品页、计费文档或帮助文档，并在证据表标注来源与核对日期；未做实例性能压测，性能类表述只复述官方公开口径。</p>
                 <p>通过本文链接购买，我们可能获得佣金。佣金不会影响结论，你的购买价格不变。返佣规则以各厂商官方后台最新规则为准。</p>
               </section>
               <!-- AD_SLOT:review-end-01 -->
@@ -182,7 +190,7 @@
             <aside class="review-sidebar">
               <nav class="review-side-card review-toc" aria-label="文章目录">
                 <p class="review-side-title"><span class="review-side-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.2 6.6h10.4M9.2 12h10.4M9.2 17.4h10.4"/><circle cx="4.9" cy="6.6" r="1.1"/><circle cx="4.9" cy="12" r="1.1"/><circle cx="4.9" cy="17.4" r="1.1"/></svg></span>本文目录</p>
-                <ol><li class="is-active"><span class="review-toc-num" aria-hidden="true">1</span><a href="#reviewKeyPoints">30 秒结论</a></li><li><span class="review-toc-num" aria-hidden="true">2</span><a href="#reviewAudience">适用与不适用</a></li><li><span class="review-toc-num" aria-hidden="true">3</span><a href="#reviewCosPlan">资源包类型：容量包加请求与流量包</a></li><li><span class="review-toc-num" aria-hidden="true">4</span><a href="#reviewCosRestrict">多 AZ 与适用地域限制</a></li><li><span class="review-toc-num" aria-hidden="true">5</span><a href="#reviewCosExpiry">到期、免费额度与结算顺序</a></li><li><span class="review-toc-num" aria-hidden="true">6</span><a href="#reviewCosCost">成本核对：按计费项逐条对</a></li><li><span class="review-toc-num" aria-hidden="true">7</span><a href="#reviewConditions">测试条件与限制</a></li><li><span class="review-toc-num" aria-hidden="true">8</span><a href="#reviewAlternatives">替代方案</a></li><li><span class="review-toc-num" aria-hidden="true">9</span><a href="#reviewFaq">常见问题</a></li></ol>
+                <ol><li class="is-active"><span class="review-toc-num" aria-hidden="true">1</span><a href="#reviewKeyPoints">30 秒结论</a></li><li><span class="review-toc-num" aria-hidden="true">2</span><a href="#reviewAudience">适用与不适用</a></li><li><span class="review-toc-num" aria-hidden="true">3</span><a href="#reviewCosPlan">资源包类型：容量包加请求与流量包</a></li><li><span class="review-toc-num" aria-hidden="true">4</span><a href="#reviewCosRestrict">多 AZ 与适用地域限制</a></li><li><span class="review-toc-num" aria-hidden="true">5</span><a href="#reviewCosExpiry">到期、免费额度与结算顺序</a></li><li><span class="review-toc-num" aria-hidden="true">6</span><a href="#reviewCosCost">成本核对：按计费项逐条对</a></li><li><span class="review-toc-num" aria-hidden="true">7</span><a href="#reviewConditions">证据来源与限制</a></li><li><span class="review-toc-num" aria-hidden="true">8</span><a href="#reviewAlternatives">替代方案</a></li><li><span class="review-toc-num" aria-hidden="true">9</span><a href="#reviewFaq">常见问题</a></li></ol>
               </nav>
               <section class="review-side-card">
                 <p class="review-side-title"><span class="review-side-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7.6"/><circle cx="12" cy="12" r="3.2"/><path d="M12 2.4v2.6M12 19v2.6M2.4 12h2.6M19 12h2.6"/></svg></span>适合场景</p>

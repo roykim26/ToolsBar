@@ -417,7 +417,7 @@
 
 - **基线**：`data/seo/seo-monitor-baseline.json`，起始日 2026-11-09；基线值取自 `data/traffic/2026-11-09.json`（点击 443.6/天、展现 3,825.9/天、domain 点击占比 98.36%、纯 IP 意图 CTR 0.82%、域名查询第 6 位/CTR 4.22%、www 展现 5.29%、有展现 URL 21、k80 17）。
 - **检查点**：第 14 天（2026-11-23，只观察）、第 28 天（2026-12-07，首次达标判定）、第 56 天（2027-01-04，二次判定）；目标值写在配置文件的 `targets` 中。
-- **数据来源**：每次运行 SSH 拉取服务器 `/www/wwwroot/toolsbar_traffic/data` 下最新快照到本地 `data/traffic/`，再本地计算，不在服务器执行新脚本。
+- **数据来源**：每次运行 SSH 拉取服务器 `/www/wwwroot/toolsbar_traffic/data` 下最新快照到本地 `data/traffic/`，再本地计算，不在服务器执行新脚本；SSH 目标从本机 `.env` 的 `TOOLSBAR_SSH_HOST`（或同名环境变量）读取，仓库内不保存服务器地址。
 - **手动运行**：`powershell -NoProfile -ExecutionPolicy Bypass -File deploy\seo-monitor-push.ps1`；加 `-NoPush` 只打印报告不发送。
 - **本地预览**：`node scripts/seo-monitor.js --no-live`；`--today 2026-12-07` 可模拟检查点。
 - **定时任务**：Windows 计划任务 `ToolsBar SEO Monitor`，每日 04:25 运行，随服务器 03:20 抓取之后取数。

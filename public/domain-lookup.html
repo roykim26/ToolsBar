@@ -139,7 +139,7 @@
 
         <h2>和其他诊断工具怎么配合</h2>
         <p>域名查询负责解析层，其余环节可以接着用现成工具：需要看 MX、TXT、NS、SOA 等更多记录类型时用 <a href="/tools/dns-lookup">DNS 查询</a>；需要看状态码、重定向链路和安全响应头时用 <a href="/tools/http-headers">HTTP Headers 检测</a>；需要看证书有效期和域名匹配时用 <a href="/tools/ssl-certificate">SSL 证书检测</a>；需要把解析、HTTP、SSL 放在一起给结论时用 <a href="/tools/site-check">网站综合诊断</a>。顺序上建议先确认解析，再检查连接和证书，最后再看应用层。</p>
-      </article><aside class="side-panel" aria-label="相关工具"><h2>相关工具</h2><a href="/tools/ip-lookup">IP 归属地查询</a><a href="/tools/dns-lookup">DNS 查询</a><a href="/tools/http-headers">HTTP Headers 检测</a><a href="/tools/ssl-certificate">SSL 证书检测</a><a href="/about#contact">联系与反馈</a></aside></div></section>
+      </article><aside class="side-panel" aria-label="相关工具"><h2>相关工具</h2><a href="/tools/ip-lookup">IP 归属地查询</a><a href="/tools/dns-lookup">DNS 查询</a><a href="/tools/http-headers">HTTP Headers 检测</a><a href="/tools/ssl-certificate">SSL 证书检测</a><a href="/about#contact">联系与反馈</a><h2>相关测评</h2><a href="/reviews/guide/lightweight-server-or-cloud-server">轻量服务器还是云服务器</a><a href="/reviews/compare/aliyun-swas-vs-tencent-lighthouse">阿里云轻量与腾讯云轻量对比</a><a href="/reviews/aliyun-swas">阿里云轻量应用服务器核对笔记</a></aside></div></section>
       <section id="faq" class="section faq-section"><div class="section-title"><p class="eyebrow">常见问题</p><h2>关于域名查询工具</h2></div><div class="faq-list">
         <details open><summary>域名查询可以查什么？</summary><p>可以查看 A、AAAA、CNAME 记录，以及解析 IP 的归属地、运营商参考；同时给出 HTTP 与 SSL 的基础摘要，但不能代替专项检测。</p></details>
         <details><summary>为什么同一域名在不同网络查到不同 IP？</summary><p>常见于 CDN 就近调度、智能 DNS 和递归解析器缓存。不同解析器拿到不同节点属于正常现象，对比时应固定一个解析器。</p></details>

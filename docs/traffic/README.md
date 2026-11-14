@@ -236,14 +236,17 @@ powershell -NoProfile -ExecutionPolicy Bypass -File deploy\traffic-digest-push.p
 
 ### 7.4 凭据
 
-接收人 open_id 放在本机 `.env`：
+接收人 open_id 与 SSH 目标都放在本机 `.env`：
 
 ```text
 TRAFFIC_DIGEST_LARK_OPEN_ID=ou_xxx
+TOOLSBAR_SSH_HOST=user@your-server
 ```
 
-`.env` 已被 git 忽略，日志与报告中不会输出该值。`lark-cli` 使用 bot 身份发送，
-脚本会优先从 PATH 查找，找不到时回退到 Trae 插件目录。
+`.env` 已被 git 忽略，日志与报告中不会输出这些值；两个脚本也接受对应环境变量
+（`TRAFFIC_DIGEST_LARK_OPEN_ID`、`TOOLSBAR_SSH_HOST`）或命令行 `-SshHost` 覆盖。
+缺少 SSH 目标时脚本直接失败并记日志，不会回退到任何硬编码地址。
+`lark-cli` 使用 bot 身份发送，脚本会优先从 PATH 查找，找不到时回退到 Trae 插件目录。
 
 ### 7.5 失败如何发现
 

@@ -5,10 +5,32 @@ const {
   articleCategories,
   toolCatalog,
   articles,
+  articleReviewLinks,
   allArticles,
   getCategoryById
 } = require("../src/content/articles");
+const { reviews } = require("../src/content/reviews");
+const { compares } = require("../src/content/compare");
+const { reviewSection, getReviewPath, getReviewGrade } = require("../src/config/reviews");
 const { toolsSeo } = require("../src/config/toolsSeo");
+
+/**
+ * 测评路由 → 标题与分级标签。文章页的「相关选型测评」只从这张表取文案，
+ * 映射里写错路由会在 validateContent 阶段直接构建失败，不会产出死链。
+ */
+const articleReviewCatalog = new Map();
+for (const review of reviews) {
+  articleReviewCatalog.set(getReviewPath(review.slug), {
+    title: review.title,
+    note: getReviewGrade(review.isRealTest, review.measuredScope).label
+  });
+}
+for (const compare of compares) {
+  articleReviewCatalog.set(`${reviewSection.route}/compare/${compare.pair}`, {
+    title: compare.title,
+    note: "横向对比"
+  });
+}
 
 const seoToolCatalog = Object.fromEntries(toolsSeo.map((tool) => [
   tool.route,
@@ -79,6 +101,21 @@ console.log(`Generated article index and ${allArticles.length} article pages (${
 
 function validateContent() {
   const slugs = new Set();
+  const articleSlugs = new Set(allArticles.map((article) => article.slug));
+
+  for (const [articleSlug, routes] of Object.entries(articleReviewLinks)) {
+    if (!articleSlugs.has(articleSlug)) {
+      throw new Error(`Unknown article in articleReviewLinks: ${articleSlug}`);
+    }
+    if (!Array.isArray(routes) || routes.length < 2) {
+      throw new Error(`articleReviewLinks.${articleSlug} needs at least two review routes`);
+    }
+    for (const route of routes) {
+      if (!articleReviewCatalog.has(route)) {
+        throw new Error(`Unknown review route ${route} in articleReviewLinks.${articleSlug}`);
+      }
+    }
+  }
 
   for (const article of allArticles) {
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(article.slug)) {
@@ -196,6 +233,8 @@ function renderArticlePage(article) {
     const tool = seoToolCatalog[toolPath] || toolCatalog[toolPath];
     return `<a href="${escapeHtml(toolPath)}"><strong>${escapeHtml(tool.shortLabel)}</strong><span>${escapeHtml(tool.description || tool.label)}</span></a>`;
   }).join("");
+  const reviewLinks = (articleReviewLinks[article.slug] || [])
+    .map((route) => ({ route, ...articleReviewCatalog.get(route) }));
   const relatedToolEntities = article.relatedTools.map((toolPath) => {
     const tool = seoToolCatalog[toolPath] || toolCatalog[toolPath];
     return {
@@ -265,6 +304,7 @@ function renderArticlePage(article) {
               <p class="article-answer">${escapeHtml(article.summary)}</p>
               ${sections}
               <section class="article-tool-cta" aria-labelledby="articleToolsTitle"><p class="eyebrow">立即处理</p><h2 id="articleToolsTitle">使用相关工具</h2><div>${tools}</div></section>
+              ${reviewLinks.length ? `<section class="article-tool-cta article-review-cta" aria-labelledby="articleReviewsTitle"><p class="eyebrow">选购参考</p><h2 id="articleReviewsTitle">相关选型测评</h2><div>${reviewLinks.map(renderReviewLink).join("")}</div></section>` : ""}
               <section class="article-faq" aria-labelledby="articleFaqTitle"><p class="eyebrow">常见问题</p><h2 id="articleFaqTitle">关于这个问题</h2><div>${faq}</div></section>
               <!-- AD_SLOT:article-end-01 -->
             </div>
@@ -274,6 +314,10 @@ function renderArticlePage(article) {
       </main>
     `
   });
+}
+
+function renderReviewLink(link) {
+  return `<a href="${escapeHtml(link.route)}"><strong>${escapeHtml(link.title)}</strong><span>${escapeHtml(link.note)}</span></a>`;
 }
 
 function renderArticleCard(article) {

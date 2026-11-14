@@ -9,7 +9,7 @@
     <meta name="robots" content="index,follow" />
     <link rel="canonical" href="{{SITE_ORIGIN}}/reviews/tencent-cloud-cvm" />
     <link rel="stylesheet" href="/assets/styles.css?v=20260720articles1" />
-    <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Article","headline":"腾讯云云服务器 CVM 选型指南：计费方式与续费折扣怎么看","description":"整理腾讯云云服务器 CVM 的计费方式、官方价格总览里公开的购买与续费时长折扣、升降配次数限制、公网带宽计费口径、快照免费额度与自定义镜像计费，以及退款与到期释放规则，并按成本结构、控制粒度与迁移路径给出适用与不适用人群，帮助你核对续费价后再决定买多久。买多久更划算，文末有按使用时长的建议。","datePublished":"2026-10-01","dateModified":"2026-10-01","inLanguage":"zh-CN","mainEntityOfPage":"{{SITE_ORIGIN}}/reviews/tencent-cloud-cvm","author":{"@type":"Organization","name":"实用工具吧编辑部"},"publisher":{"@type":"Organization","name":"{{SITE_NAME}}"},"reviewGrade":{"@type":"DefinedTerm","name":"基于公开资料整理","description":"本文基于官方文档与公开资料整理，未做自购实测，不宣称实测结论。"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"{{SITE_ORIGIN}}/"},{"@type":"ListItem","position":2,"name":"选型测评","item":"{{SITE_ORIGIN}}/reviews"},{"@type":"ListItem","position":3,"name":"腾讯云云服务器 CVM 选型指南：计费方式与续费折扣怎么看","item":"{{SITE_ORIGIN}}/reviews/tencent-cloud-cvm"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"这篇指南是实测吗？","acceptedAnswer":{"@type":"Answer","text":"不是。本文基于腾讯云官方计费文档、价格总览与产品文档整理，没有购买实例做自购实测，也不给出缺乏依据的性能排名。上方证据表的每一行都标注了「官方宣称」来源，价格与条款的核对时间为 2026-10-01。"}},{"@type":"Question","name":"续费折扣是长期有效的吗？","acceptedAnswer":{"@type":"Answer","text":"折扣是官方价格总览的公开表述，覆盖的机型与档位有限，并且会随活动调整，不属于长期固定承诺。下单与续费前请以价格计算器与购买页显示的金额为准。"}},{"@type":"Question","name":"CVM 和轻量应用服务器怎么选？","acceptedAnswer":{"@type":"Answer","text":"单机建站、个人项目与开发测试用轻量应用服务器更省事，套餐内已经包含带宽与月流量。需要自定义私有网络与安全组、按量计费、弹性升降配或更高网络能力时，应改用 CVM。"}}]}]</script>
+    <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Article","headline":"腾讯云云服务器 CVM 选型指南：计费方式与续费折扣怎么看","description":"整理腾讯云云服务器 CVM 的计费方式、官方价格总览里公开的购买与续费时长折扣、升降配次数限制、公网带宽计费口径、快照免费额度与自定义镜像计费，以及退款与到期释放规则，并按成本结构、控制粒度与迁移路径给出适用与不适用人群，帮助你核对续费价后再决定买多久。买多久更划算，文末有按使用时长的建议。","datePublished":"2026-10-01","dateModified":"2026-11-14","inLanguage":"zh-CN","mainEntityOfPage":"{{SITE_ORIGIN}}/reviews/tencent-cloud-cvm","author":{"@type":"Organization","name":"实用工具吧编辑部"},"publisher":{"@type":"Organization","name":"{{SITE_NAME}}"},"reviewGrade":{"@type":"DefinedTerm","name":"L2 · 官方文档核对","description":"结论逐项对应服务商官方产品页、计费文档或帮助文档，并在证据表标注来源与核对日期；未做实例性能压测，性能类表述只复述官方公开口径。"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"{{SITE_ORIGIN}}/"},{"@type":"ListItem","position":2,"name":"选型测评","item":"{{SITE_ORIGIN}}/reviews"},{"@type":"ListItem","position":3,"name":"腾讯云云服务器 CVM 选型指南：计费方式与续费折扣怎么看","item":"{{SITE_ORIGIN}}/reviews/tencent-cloud-cvm"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"这篇指南的依据是什么？","acceptedAnswer":{"@type":"Answer","text":"依据是下方「证据表」：每条结论对应一行来源，均来自服务商官方产品页、计费文档或帮助文档，核对日期为 2026-10-01。价格、规格与计费规则以核对当日官方页面为准；本文未做实例性能压测，因此不给性能排名，也不对官方未公开的指标做推断。"}},{"@type":"Question","name":"续费折扣是长期有效的吗？","acceptedAnswer":{"@type":"Answer","text":"折扣是官方价格总览的公开表述，覆盖的机型与档位有限，并且会随活动调整，不属于长期固定承诺。下单与续费前请以价格计算器与购买页显示的金额为准。"}},{"@type":"Question","name":"CVM 和轻量应用服务器怎么选？","acceptedAnswer":{"@type":"Answer","text":"单机建站、个人项目与开发测试用轻量应用服务器更省事，套餐内已经包含带宽与月流量。需要自定义私有网络与安全组、按量计费、弹性升降配或更高网络能力时，应改用 CVM。"}}]}]</script>
   </head>
   <body class="review-detail-page">
     <header class="site-header"><div class="header-inner"><a class="brand" href="/" aria-label="{{SITE_NAME}} 首页"><span class="brand-mark">{{SITE_BRAND_MARK}}</span><span class="brand-name">{{SITE_NAME}}</span></a><nav class="primary-nav" aria-label="主导航"><a href="/">首页</a><a href="/articles">文章指南</a><a class="active" href="/reviews">选型测评</a></nav><div class="header-actions"><details class="nav-menu"><summary>全部工具</summary><div class="menu-panel" aria-label="工具分类菜单"></div></details><a class="about-link" href="/about">关于本站</a></div></div></header>
@@ -35,8 +35,8 @@
               <div class="review-detail-byline">
                 <span class="review-detail-avatar" aria-hidden="true">实</span>
                 <div class="review-detail-author"><strong>实用工具吧编辑部</strong><small>编辑与测试团队</small></div>
-                <span class="review-grade is-curated review-detail-grade">基于公开资料整理</span>
-                <dl class="review-detail-dates"><div><dt>发布于</dt><dd><time datetime="2026-10-01">2026 年 10 月 1 日</time></dd></div><div><dt>最后更新</dt><dd><time datetime="2026-10-01">2026 年 10 月 1 日</time></dd></div><div><dt>价格核对</dt><dd><time datetime="2026-10-01">2026 年 10 月 1 日</time></dd></div></dl>
+                <span class="review-grade is-curated review-detail-grade">L2 · 官方文档核对</span>
+                <dl class="review-detail-dates"><div><dt>发布于</dt><dd><time datetime="2026-10-01">2026 年 10 月 1 日</time></dd></div><div><dt>最后更新</dt><dd><time datetime="2026-11-14">2026 年 11 月 14 日</time></dd></div><div><dt>价格核对</dt><dd><time datetime="2026-10-01">2026 年 10 月 1 日</time></dd></div></dl>
               </div>
             </div>
           </header>
@@ -110,50 +110,58 @@
               <section id="reviewConditions" class="review-block">
                 <div class="review-block-head">
                   <span class="review-block-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6 4.2 7.6v8.8L12 20.4l7.8-4V7.6z"/><path d="m4.2 7.6 7.8 4 7.8-4"/><path d="M12 11.6v8.8"/></svg></span>
-                  <div><h2>测试条件与限制</h2><p class="review-block-sub">以下为测试方法与评估范围说明，不涉及未经核实的结论。</p></div>
+                  <div><h2>证据来源与限制</h2><p class="review-block-sub">以下说明每条结论的证据来源、核对日期与适用边界。</p></div>
                 </div>
                 <div class="review-block-body">
-                  <div class="review-condition-panels"><details class="review-condition-panel" open><summary><span class="review-condition-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6 4.2 7.6v8.8L12 20.4l7.8-4V7.6z"/><path d="m4.2 7.6 7.8 4 7.8-4"/><path d="M12 11.6v8.8"/></svg></span><strong>测试场景</strong></summary><p>典型的个人博客、企业官网与小型应用场景。</p></details><details class="review-condition-panel" open><summary><span class="review-condition-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.6 19.4h14.8"/><rect x="6.6" y="11" width="2.8" height="6.4" rx="1"/><rect x="11" y="7.4" width="2.8" height="10" rx="1"/><rect x="15.4" y="13" width="2.8" height="4.4" rx="1"/></svg></span><strong>对比维度</strong></summary><p>部署难度、稳定性、网络条件、支持能力、首年成本、续费成本、迁移与退出成本。</p></details><details class="review-condition-panel" open><summary><span class="review-condition-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.2 3.6H7.6a1.8 1.8 0 0 0-1.8 1.8v13.2a1.8 1.8 0 0 0 1.8 1.8h8.8a1.8 1.8 0 0 0 1.8-1.8V7.6z"/><path d="M14.2 3.6v4h4"/><path d="M9.2 12.6h5.6M9.2 16.2h5.6"/></svg></span><strong>测试方式</strong></summary><p>基于官方文档与公开资料的对比分析，不宣称实测，也不给出缺乏依据的性能排名。</p></details><details class="review-condition-panel" open><summary><span class="review-condition-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6 5.4 6.2v5.1c0 4 2.7 7.6 6.6 9.1 3.9-1.5 6.6-5.1 6.6-9.1V6.2z"/><path d="m9.2 11.8 1.9 1.9 3.7-3.9"/></svg></span><strong>限制说明</strong></summary><p>具体数据以页面记录的测试条件为准，实际体验可能因配置与使用场景而异。</p></details></div>
-                  <ul class="review-check-list"><li>本文基于腾讯云官方计费文档、价格总览与产品文档整理，未购买实例做自购实测，证据分级为「基于公开资料整理」。</li><li>文中折扣为官方价格总览的公开表述，具体机型与档位可能随活动调整，请以价格计算器与购买页为准。</li><li>免费额度、升降配次数与退款规则可能调整，请以官方文档的当前说明为准。</li><li>价格与条款核对时间为 2026-10-01，之后可能变动，请以服务商页面为准。</li></ul>
-                  <div class="review-table-scroll"><table class="review-evidence-table"><caption>测试数据（区分本站测得与官方宣称）</caption><thead><tr><th scope="col">维度</th><th scope="col">结果</th><th scope="col">来源</th><th scope="col">说明</th></tr></thead><tbody><tr>
+                  <div class="review-condition-panels"><details class="review-condition-panel" open><summary><span class="review-condition-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6 4.2 7.6v8.8L12 20.4l7.8-4V7.6z"/><path d="m4.2 7.6 7.8 4 7.8-4"/><path d="M12 11.6v8.8"/></svg></span><strong>适用场景</strong></summary><p>典型的个人博客、企业官网与小型应用场景。</p></details><details class="review-condition-panel" open><summary><span class="review-condition-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.6 19.4h14.8"/><rect x="6.6" y="11" width="2.8" height="6.4" rx="1"/><rect x="11" y="7.4" width="2.8" height="10" rx="1"/><rect x="15.4" y="13" width="2.8" height="4.4" rx="1"/></svg></span><strong>对比维度</strong></summary><p>部署难度、稳定性、网络条件、支持能力、首年成本、续费成本、迁移与退出成本。</p></details><details class="review-condition-panel" open><summary><span class="review-condition-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.2 3.6H7.6a1.8 1.8 0 0 0-1.8 1.8v13.2a1.8 1.8 0 0 0 1.8 1.8h8.8a1.8 1.8 0 0 0 1.8-1.8V7.6z"/><path d="M14.2 3.6v4h4"/><path d="M9.2 12.6h5.6M9.2 16.2h5.6"/></svg></span><strong>证据来源</strong></summary><p>逐项对照服务商官方产品页、计费文档与帮助文档，在证据表标注来源与核对日期；未做实例性能压测，性能类表述只复述官方公开口径。</p></details><details class="review-condition-panel" open><summary><span class="review-condition-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6 5.4 6.2v5.1c0 4 2.7 7.6 6.6 9.1 3.9-1.5 6.6-5.1 6.6-9.1V6.2z"/><path d="m9.2 11.8 1.9 1.9 3.7-3.9"/></svg></span><strong>结论边界</strong></summary><p>只覆盖证据表记录的口径，未列出的指标不做推断；实际体验可能因配置与使用场景而异。</p></details></div>
+                  <ul class="review-check-list"><li>证据来源：正文每条结论都对应下方「证据表」中的一行，来源为服务商官方产品页、计费文档或帮助文档，并标注核对日期；未做实例性能压测，性能类表述只复述官方公开口径。</li><li>文中折扣为官方价格总览的公开表述，具体机型与档位可能随活动调整，请以价格计算器与购买页为准。</li><li>免费额度、升降配次数与退款规则可能调整，请以官方文档的当前说明为准。</li><li>价格与条款核对时间为 2026-10-01，之后可能变动，请以服务商页面为准。</li></ul>
+                  <div class="review-table-scroll"><table class="review-evidence-table"><caption>证据表（逐项标注来源与核对日期）</caption><thead><tr><th scope="col">维度</th><th scope="col">结果</th><th scope="col">来源</th><th scope="col">核对日期</th><th scope="col">说明</th></tr></thead><tbody><tr>
       <th scope="row">计费方式</th>
       <td>官方计费文档列出包年包月、按量计费、竞价实例（波动型与计划型）与包销计费五种</td>
-      <td>官方宣称</td>
+      <td>官方文档</td>
+      <td><time datetime="2026-10-01">2026-10-01</time></td>
       <td>长期在线看包年包月，任务型看按量或竞价</td>
     </tr><tr>
       <th scope="row">购买与续费折扣</th>
       <td>官方价格总览写明购买与续费同样享受时长折扣，例如标准型 S5 一年 64 折、五年 27 折，另有 B 类机型五年 3 折</td>
-      <td>官方宣称</td>
+      <td>官方文档</td>
+      <td><time datetime="2026-10-01">2026-10-01</time></td>
       <td>折扣覆盖规格与机型有限，且会随活动调整</td>
     </tr><tr>
       <th scope="row">升降配</th>
       <td>包年包月升配不限次数、降配上限 5 次；按量计费不限次数；竞价与包销实例不可调整</td>
-      <td>官方宣称</td>
+      <td>官方文档</td>
+      <td><time datetime="2026-10-01">2026-10-01</time></td>
       <td>降配次数是硬约束，配置买高后的补救空间有限</td>
     </tr><tr>
       <th scope="row">公网带宽</th>
       <td>支持包月带宽、按小时带宽与按流量计费；私有网络、子网与安全组不额外收费</td>
-      <td>官方宣称</td>
+      <td>官方文档</td>
+      <td><time datetime="2026-10-01">2026-10-01</time></td>
       <td>按带宽适合流量平稳的站点，按流量适合峰谷明显的项目</td>
     </tr><tr>
       <th scope="row">快照免费额度</th>
       <td>中国内地地域提供 80GB 免费额度，超出部分按量计费</td>
-      <td>官方宣称</td>
+      <td>官方文档</td>
+      <td><time datetime="2026-10-01">2026-10-01</time></td>
       <td>做备份前先确认额度能否覆盖所需容量</td>
     </tr><tr>
       <th scope="row">自定义镜像</th>
       <td>创建、导入与跨地域复制官方标注暂不收费，关联快照仍按容量计费</td>
-      <td>官方宣称</td>
+      <td>官方文档</td>
+      <td><time datetime="2026-10-01">2026-10-01</time></td>
       <td>镜像本身免费不代表它占用的底层快照免费</td>
     </tr><tr>
       <th scope="row">退款</th>
       <td>五天无理由全额退款为每个主体每个产品 1 次</td>
-      <td>官方宣称</td>
+      <td>官方文档</td>
+      <td><time datetime="2026-10-01">2026-10-01</time></td>
       <td>普通自助退还按订单剩余价值计算</td>
     </tr><tr>
       <th scope="row">到期与销毁</th>
       <td>包年包月实例到期后进入回收站并保留 15 天，未恢复即自动释放</td>
-      <td>官方宣称</td>
+      <td>官方文档</td>
+      <td><time datetime="2026-10-01">2026-10-01</time></td>
       <td>重要数据不要只留在实例系统盘上</td>
     </tr></tbody></table></div>
                   <p class="review-price-note">价格与条款核对时间：2026-10-01。价格可能随时变动，请以服务商页面为准。</p>
@@ -171,10 +179,10 @@
                   <span class="review-block-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M12 11.2v5.4"/><path d="M12 7.9h.01"/></svg></span>
                   <div><h2>常见问题</h2><p class="review-block-sub">关于这篇测评的来源、时效与结论边界。</p></div>
                 </div>
-                <div class="review-block-body"><div class="review-faq-list"><details open><summary>这篇指南是实测吗？</summary><p>不是。本文基于腾讯云官方计费文档、价格总览与产品文档整理，没有购买实例做自购实测，也不给出缺乏依据的性能排名。上方证据表的每一行都标注了「官方宣称」来源，价格与条款的核对时间为 2026-10-01。</p></details><details><summary>续费折扣是长期有效的吗？</summary><p>折扣是官方价格总览的公开表述，覆盖的机型与档位有限，并且会随活动调整，不属于长期固定承诺。下单与续费前请以价格计算器与购买页显示的金额为准。</p></details><details><summary>CVM 和轻量应用服务器怎么选？</summary><p>单机建站、个人项目与开发测试用轻量应用服务器更省事，套餐内已经包含带宽与月流量。需要自定义私有网络与安全组、按量计费、弹性升降配或更高网络能力时，应改用 CVM。</p></details></div></div>
+                <div class="review-block-body"><div class="review-faq-list"><details open><summary>这篇指南的依据是什么？</summary><p>依据是下方「证据表」：每条结论对应一行来源，均来自服务商官方产品页、计费文档或帮助文档，核对日期为 2026-10-01。价格、规格与计费规则以核对当日官方页面为准；本文未做实例性能压测，因此不给性能排名，也不对官方未公开的指标做推断。</p></details><details><summary>续费折扣是长期有效的吗？</summary><p>折扣是官方价格总览的公开表述，覆盖的机型与档位有限，并且会随活动调整，不属于长期固定承诺。下单与续费前请以价格计算器与购买页显示的金额为准。</p></details><details><summary>CVM 和轻量应用服务器怎么选？</summary><p>单机建站、个人项目与开发测试用轻量应用服务器更省事，套餐内已经包含带宽与月流量。需要自定义私有网络与安全组、按量计费、弹性升降配或更高网络能力时，应改用 CVM。</p></details></div></div>
               </section>
               <section class="review-tail-note" aria-label="内容来源说明">
-                <p><strong>基于公开资料整理</strong>本文基于官方文档与公开资料整理，未做自购实测，不宣称实测结论。</p>
+                <p><strong>L2 · 官方文档核对</strong>结论逐项对应服务商官方产品页、计费文档或帮助文档，并在证据表标注来源与核对日期；未做实例性能压测，性能类表述只复述官方公开口径。</p>
                 <p>通过本文链接购买，我们可能获得佣金。佣金不会影响结论，你的购买价格不变。返佣规则以各厂商官方后台最新规则为准。</p>
               </section>
               <!-- AD_SLOT:review-end-01 -->
@@ -182,7 +190,7 @@
             <aside class="review-sidebar">
               <nav class="review-side-card review-toc" aria-label="文章目录">
                 <p class="review-side-title"><span class="review-side-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.2 6.6h10.4M9.2 12h10.4M9.2 17.4h10.4"/><circle cx="4.9" cy="6.6" r="1.1"/><circle cx="4.9" cy="12" r="1.1"/><circle cx="4.9" cy="17.4" r="1.1"/></svg></span>本文目录</p>
-                <ol><li class="is-active"><span class="review-toc-num" aria-hidden="true">1</span><a href="#reviewKeyPoints">30 秒结论</a></li><li><span class="review-toc-num" aria-hidden="true">2</span><a href="#reviewAudience">适用与不适用</a></li><li><span class="review-toc-num" aria-hidden="true">3</span><a href="#reviewCvmBilling">计费方式：五种模式怎么分</a></li><li><span class="review-toc-num" aria-hidden="true">4</span><a href="#reviewCvmRenewal">续费折扣与时长口径</a></li><li><span class="review-toc-num" aria-hidden="true">5</span><a href="#reviewCvmChange">升降配与公网带宽</a></li><li><span class="review-toc-num" aria-hidden="true">6</span><a href="#reviewCvmExit">备份、退款与到期释放</a></li><li><span class="review-toc-num" aria-hidden="true">7</span><a href="#reviewConditions">测试条件与限制</a></li><li><span class="review-toc-num" aria-hidden="true">8</span><a href="#reviewAlternatives">替代方案</a></li><li><span class="review-toc-num" aria-hidden="true">9</span><a href="#reviewFaq">常见问题</a></li></ol>
+                <ol><li class="is-active"><span class="review-toc-num" aria-hidden="true">1</span><a href="#reviewKeyPoints">30 秒结论</a></li><li><span class="review-toc-num" aria-hidden="true">2</span><a href="#reviewAudience">适用与不适用</a></li><li><span class="review-toc-num" aria-hidden="true">3</span><a href="#reviewCvmBilling">计费方式：五种模式怎么分</a></li><li><span class="review-toc-num" aria-hidden="true">4</span><a href="#reviewCvmRenewal">续费折扣与时长口径</a></li><li><span class="review-toc-num" aria-hidden="true">5</span><a href="#reviewCvmChange">升降配与公网带宽</a></li><li><span class="review-toc-num" aria-hidden="true">6</span><a href="#reviewCvmExit">备份、退款与到期释放</a></li><li><span class="review-toc-num" aria-hidden="true">7</span><a href="#reviewConditions">证据来源与限制</a></li><li><span class="review-toc-num" aria-hidden="true">8</span><a href="#reviewAlternatives">替代方案</a></li><li><span class="review-toc-num" aria-hidden="true">9</span><a href="#reviewFaq">常见问题</a></li></ol>
               </nav>
               <section class="review-side-card">
                 <p class="review-side-title"><span class="review-side-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7.6"/><circle cx="12" cy="12" r="3.2"/><path d="M12 2.4v2.6M12 19v2.6M2.4 12h2.6M19 12h2.6"/></svg></span>适合场景</p>

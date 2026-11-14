@@ -9,7 +9,7 @@
     <meta name="robots" content="index,follow" />
     <link rel="canonical" href="{{SITE_ORIGIN}}/reviews/guide/lightweight-server-or-cloud-server" />
     <link rel="stylesheet" href="/assets/styles.css?v=20260720articles1" />
-    <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Article","headline":"轻量应用服务器还是云服务器：套餐制与整机控制权怎么选","description":"对比轻量应用服务器与云服务器在产品定位、成本结构、流量超额、内网互通、升降配与迁移路径上的差异，说明什么场景选轻量更省事、什么场景应当直接上云服务器，并给出从轻量过渡到云服务器的可行路径与数据搬迁注意事项，帮助按控制粒度需求做选择。文末按网站规模、流量预期与运维能力给出了选择建议，可对照自身情况核对。","datePublished":"2026-10-01","dateModified":"2026-10-01","inLanguage":"zh-CN","mainEntityOfPage":"{{SITE_ORIGIN}}/reviews/guide/lightweight-server-or-cloud-server","author":{"@type":"Organization","name":"实用工具吧编辑部"},"publisher":{"@type":"Organization","name":"{{SITE_NAME}}"},"reviewGrade":{"@type":"DefinedTerm","name":"基于公开资料整理","description":"本文基于官方文档与公开资料整理，未做自购实测，不宣称实测结论。"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"{{SITE_ORIGIN}}/"},{"@type":"ListItem","position":2,"name":"选型测评","item":"{{SITE_ORIGIN}}/reviews"},{"@type":"ListItem","position":3,"name":"轻量应用服务器还是云服务器：套餐制与整机控制权怎么选","item":"{{SITE_ORIGIN}}/reviews/guide/lightweight-server-or-cloud-server"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"这篇指南是实测吗？","acceptedAnswer":{"@type":"Answer","text":"不是。本文基于阿里云与腾讯云官方产品文档、计费文档与帮助文档整理，没有购买轻量应用服务器或云服务器做自购实测，也不给出缺乏依据的性能排名。上方证据表的每一行都标注了「官方宣称」来源，价格与条款的核对时间为 2026-10-01。"}},{"@type":"Question","name":"轻量应用服务器以后能换成云服务器吗？","acceptedAnswer":{"@type":"Answer","text":"可以，但不是一键切换。阿里云提供控制台「升级 ECS」路径：把轻量实例做成镜像，在 ECS 购买页重建；也可以把自定义镜像共享给 ECS。腾讯云轻量迁移 CVM 可经镜像导出路径评估。迁移前先确认目标规格族支持该镜像，并把停机窗口排进计划。"}},{"@type":"Question","name":"要用云数据库的话，买轻量还是云服务器？","acceptedAnswer":{"@type":"Answer","text":"取决于你对设置工序的接受度。两家轻量默认都不与云数据库互通：阿里云要在控制台设置内网互通（同账号同地域、免费、首次约停机 1 分钟），腾讯云要关联云联网（同地域 5Gbps 以内免费）。设置一次即可长期使用；但如果系统从设计上就要多台服务器与数据库组进同一私有网络，直接用云服务器的专有网络能力更省事。"}},{"@type":"Question","name":"为什么不写具体套餐价格？","acceptedAnswer":{"@type":"Answer","text":"轻量套餐价格随地域、档位与活动变动，云服务器正式价格由官方价格计算器实时计算，都不存在可以长期复述的固定标价。本指南的选型结论不依赖具体金额，下单前请在官方购买页核对当前档位与活动，以服务商页面为准。"}}]}]</script>
+    <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Article","headline":"轻量应用服务器还是云服务器：套餐制与整机控制权怎么选","description":"对比轻量应用服务器与云服务器在产品定位、成本结构、流量超额、内网互通、升降配与迁移路径上的差异，说明什么场景选轻量更省事、什么场景应当直接上云服务器，并给出从轻量过渡到云服务器的可行路径与数据搬迁注意事项，帮助按控制粒度需求做选择。文末按网站规模、流量预期与运维能力给出了选择建议，可对照自身情况核对。","datePublished":"2026-10-01","dateModified":"2026-11-14","inLanguage":"zh-CN","mainEntityOfPage":"{{SITE_ORIGIN}}/reviews/guide/lightweight-server-or-cloud-server","author":{"@type":"Organization","name":"实用工具吧编辑部"},"publisher":{"@type":"Organization","name":"{{SITE_NAME}}"},"reviewGrade":{"@type":"DefinedTerm","name":"L2 · 官方文档核对","description":"结论逐项对应服务商官方产品页、计费文档或帮助文档，并在证据表标注来源与核对日期；未做实例性能压测，性能类表述只复述官方公开口径。"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"{{SITE_ORIGIN}}/"},{"@type":"ListItem","position":2,"name":"选型测评","item":"{{SITE_ORIGIN}}/reviews"},{"@type":"ListItem","position":3,"name":"轻量应用服务器还是云服务器：套餐制与整机控制权怎么选","item":"{{SITE_ORIGIN}}/reviews/guide/lightweight-server-or-cloud-server"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"这篇指南的依据是什么？","acceptedAnswer":{"@type":"Answer","text":"依据是下方「证据表」：每条结论对应一行来源，均来自服务商官方产品页、计费文档或帮助文档，核对日期为 2026-10-01。价格、规格与计费规则以核对当日官方页面为准；本文未做实例性能压测，因此不给性能排名，也不对官方未公开的指标做推断。"}},{"@type":"Question","name":"轻量应用服务器以后能换成云服务器吗？","acceptedAnswer":{"@type":"Answer","text":"可以，但不是一键切换。阿里云提供控制台「升级 ECS」路径：把轻量实例做成镜像，在 ECS 购买页重建；也可以把自定义镜像共享给 ECS。腾讯云轻量迁移 CVM 可经镜像导出路径评估。迁移前先确认目标规格族支持该镜像，并把停机窗口排进计划。"}},{"@type":"Question","name":"要用云数据库的话，买轻量还是云服务器？","acceptedAnswer":{"@type":"Answer","text":"取决于你对设置工序的接受度。两家轻量默认都不与云数据库互通：阿里云要在控制台设置内网互通（同账号同地域、免费、首次约停机 1 分钟），腾讯云要关联云联网（同地域 5Gbps 以内免费）。设置一次即可长期使用；但如果系统从设计上就要多台服务器与数据库组进同一私有网络，直接用云服务器的专有网络能力更省事。"}},{"@type":"Question","name":"为什么不写具体套餐价格？","acceptedAnswer":{"@type":"Answer","text":"轻量套餐价格随地域、档位与活动变动，云服务器正式价格由官方价格计算器实时计算，都不存在可以长期复述的固定标价。本指南的选型结论不依赖具体金额，下单前请在官方购买页核对当前档位与活动，以服务商页面为准。"}}]}]</script>
   </head>
   <body class="review-detail-page">
     <header class="site-header"><div class="header-inner"><a class="brand" href="/" aria-label="{{SITE_NAME}} 首页"><span class="brand-mark">{{SITE_BRAND_MARK}}</span><span class="brand-name">{{SITE_NAME}}</span></a><nav class="primary-nav" aria-label="主导航"><a href="/">首页</a><a href="/articles">文章指南</a><a class="active" href="/reviews">选型测评</a></nav><div class="header-actions"><details class="nav-menu"><summary>全部工具</summary><div class="menu-panel" aria-label="工具分类菜单"></div></details><a class="about-link" href="/about">关于本站</a></div></div></header>
@@ -35,8 +35,8 @@
               <div class="review-detail-byline">
                 <span class="review-detail-avatar" aria-hidden="true">实</span>
                 <div class="review-detail-author"><strong>实用工具吧编辑部</strong><small>编辑与测试团队</small></div>
-                <span class="review-grade is-curated review-detail-grade">基于公开资料整理</span>
-                <dl class="review-detail-dates"><div><dt>发布于</dt><dd><time datetime="2026-10-01">2026 年 10 月 1 日</time></dd></div><div><dt>最后更新</dt><dd><time datetime="2026-10-01">2026 年 10 月 1 日</time></dd></div><div><dt>价格核对</dt><dd><time datetime="2026-10-01">2026 年 10 月 1 日</time></dd></div></dl>
+                <span class="review-grade is-curated review-detail-grade">L2 · 官方文档核对</span>
+                <dl class="review-detail-dates"><div><dt>发布于</dt><dd><time datetime="2026-10-01">2026 年 10 月 1 日</time></dd></div><div><dt>最后更新</dt><dd><time datetime="2026-11-14">2026 年 11 月 14 日</time></dd></div><div><dt>价格核对</dt><dd><time datetime="2026-10-01">2026 年 10 月 1 日</time></dd></div></dl>
               </div>
             </div>
           </header>
@@ -126,55 +126,64 @@
               <section id="reviewConditions" class="review-block">
                 <div class="review-block-head">
                   <span class="review-block-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6 4.2 7.6v8.8L12 20.4l7.8-4V7.6z"/><path d="m4.2 7.6 7.8 4 7.8-4"/><path d="M12 11.6v8.8"/></svg></span>
-                  <div><h2>测试条件与限制</h2><p class="review-block-sub">以下为测试方法与评估范围说明，不涉及未经核实的结论。</p></div>
+                  <div><h2>证据来源与限制</h2><p class="review-block-sub">以下说明每条结论的证据来源、核对日期与适用边界。</p></div>
                 </div>
                 <div class="review-block-body">
-                  <div class="review-condition-panels"><details class="review-condition-panel" open><summary><span class="review-condition-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6 4.2 7.6v8.8L12 20.4l7.8-4V7.6z"/><path d="m4.2 7.6 7.8 4 7.8-4"/><path d="M12 11.6v8.8"/></svg></span><strong>测试场景</strong></summary><p>典型的个人博客、企业官网与小型应用场景。</p></details><details class="review-condition-panel" open><summary><span class="review-condition-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.6 19.4h14.8"/><rect x="6.6" y="11" width="2.8" height="6.4" rx="1"/><rect x="11" y="7.4" width="2.8" height="10" rx="1"/><rect x="15.4" y="13" width="2.8" height="4.4" rx="1"/></svg></span><strong>对比维度</strong></summary><p>部署难度、稳定性、网络条件、支持能力、首年成本、续费成本、迁移与退出成本。</p></details><details class="review-condition-panel" open><summary><span class="review-condition-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.2 3.6H7.6a1.8 1.8 0 0 0-1.8 1.8v13.2a1.8 1.8 0 0 0 1.8 1.8h8.8a1.8 1.8 0 0 0 1.8-1.8V7.6z"/><path d="M14.2 3.6v4h4"/><path d="M9.2 12.6h5.6M9.2 16.2h5.6"/></svg></span><strong>测试方式</strong></summary><p>基于官方文档与公开资料的对比分析，不宣称实测，也不给出缺乏依据的性能排名。</p></details><details class="review-condition-panel" open><summary><span class="review-condition-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6 5.4 6.2v5.1c0 4 2.7 7.6 6.6 9.1 3.9-1.5 6.6-5.1 6.6-9.1V6.2z"/><path d="m9.2 11.8 1.9 1.9 3.7-3.9"/></svg></span><strong>限制说明</strong></summary><p>具体数据以页面记录的测试条件为准，实际体验可能因配置与使用场景而异。</p></details></div>
-                  <ul class="review-check-list"><li>本文基于阿里云与腾讯云官方产品文档、计费文档与帮助文档整理，未购买轻量应用服务器或云服务器做自购实测，证据分级为「基于公开资料整理」。</li><li>文中引用的套餐构成、超额规则与互通机制均以官方页面标注为准；套餐价格随地域与活动变动，请以官方购买页为准。</li><li>免费快照额度、互通机制的费用规则可能调整，请以官方文档的当前说明为准。</li><li>价格与条款核对时间为 2026-10-01，之后可能变动，请以服务商页面为准。</li></ul>
-                  <div class="review-table-scroll"><table class="review-evidence-table"><caption>测试数据（区分本站测得与官方宣称）</caption><thead><tr><th scope="col">维度</th><th scope="col">结果</th><th scope="col">来源</th><th scope="col">说明</th></tr></thead><tbody><tr>
+                  <div class="review-condition-panels"><details class="review-condition-panel" open><summary><span class="review-condition-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6 4.2 7.6v8.8L12 20.4l7.8-4V7.6z"/><path d="m4.2 7.6 7.8 4 7.8-4"/><path d="M12 11.6v8.8"/></svg></span><strong>适用场景</strong></summary><p>典型的个人博客、企业官网与小型应用场景。</p></details><details class="review-condition-panel" open><summary><span class="review-condition-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.6 19.4h14.8"/><rect x="6.6" y="11" width="2.8" height="6.4" rx="1"/><rect x="11" y="7.4" width="2.8" height="10" rx="1"/><rect x="15.4" y="13" width="2.8" height="4.4" rx="1"/></svg></span><strong>对比维度</strong></summary><p>部署难度、稳定性、网络条件、支持能力、首年成本、续费成本、迁移与退出成本。</p></details><details class="review-condition-panel" open><summary><span class="review-condition-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.2 3.6H7.6a1.8 1.8 0 0 0-1.8 1.8v13.2a1.8 1.8 0 0 0 1.8 1.8h8.8a1.8 1.8 0 0 0 1.8-1.8V7.6z"/><path d="M14.2 3.6v4h4"/><path d="M9.2 12.6h5.6M9.2 16.2h5.6"/></svg></span><strong>证据来源</strong></summary><p>逐项对照服务商官方产品页、计费文档与帮助文档，在证据表标注来源与核对日期；未做实例性能压测，性能类表述只复述官方公开口径。</p></details><details class="review-condition-panel" open><summary><span class="review-condition-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6 5.4 6.2v5.1c0 4 2.7 7.6 6.6 9.1 3.9-1.5 6.6-5.1 6.6-9.1V6.2z"/><path d="m9.2 11.8 1.9 1.9 3.7-3.9"/></svg></span><strong>结论边界</strong></summary><p>只覆盖证据表记录的口径，未列出的指标不做推断；实际体验可能因配置与使用场景而异。</p></details></div>
+                  <ul class="review-check-list"><li>证据来源：正文每条结论都对应下方「证据表」中的一行，来源为服务商官方产品页、计费文档或帮助文档，并标注核对日期；未做实例性能压测，性能类表述只复述官方公开口径。</li><li>文中引用的套餐构成、超额规则与互通机制均以官方页面标注为准；套餐价格随地域与活动变动，请以官方购买页为准。</li><li>免费快照额度、互通机制的费用规则可能调整，请以官方文档的当前说明为准。</li><li>价格与条款核对时间为 2026-10-01，之后可能变动，请以服务商页面为准。</li></ul>
+                  <div class="review-table-scroll"><table class="review-evidence-table"><caption>证据表（逐项标注来源与核对日期）</caption><thead><tr><th scope="col">维度</th><th scope="col">结果</th><th scope="col">来源</th><th scope="col">核对日期</th><th scope="col">说明</th></tr></thead><tbody><tr>
       <th scope="row">产品定位</th>
       <td>轻量应用服务器面向单台服务器快速搭建简单应用，按套餐制售卖；云服务器提供整机控制权与自定义网络</td>
-      <td>官方宣称</td>
+      <td>官方文档</td>
+      <td><time datetime="2026-10-01">2026-10-01</time></td>
       <td>两家官方文档均将轻量定位为入门与轻量应用场景</td>
     </tr><tr>
       <th scope="row">套餐制口径</th>
       <td>阿里云轻量套餐按包年包月售卖，内含 vCPU、内存、SSD、峰值带宽与月流量配额，不支持按量付费</td>
-      <td>官方宣称</td>
+      <td>官方文档</td>
+      <td><time datetime="2026-10-01">2026-10-01</time></td>
       <td>腾讯云轻量同为套餐预付费，含月流量包</td>
     </tr><tr>
       <th scope="row">流量超额规则</th>
       <td>阿里云轻量固定流量配额超出后按量计费（中国内地约 0.8 元/GB），每月 1 日重置；腾讯云轻量超额流量按出流量计费、每小时结算，不支持另购流量包</td>
-      <td>官方宣称</td>
+      <td>官方文档</td>
+      <td><time datetime="2026-10-01">2026-10-01</time></td>
       <td>超额单价随地域变动，以官方计费文档为准</td>
     </tr><tr>
       <th scope="row">快照口径</th>
       <td>阿里云轻量快照与自定义镜像免费，每台最多 3 个、账号上限 15 个；腾讯云轻量提供免费快照配额，具体额度以官方文档为准</td>
-      <td>官方宣称</td>
+      <td>官方文档</td>
+      <td><time datetime="2026-10-01">2026-10-01</time></td>
       <td>云服务器侧：ECS 快照按容量与时长计费，CVM 中国内地地域有 80GB 免费额度</td>
     </tr><tr>
       <th scope="row">升降配规则</th>
       <td>两家轻量均仅支持升级套餐、不支持降配；阿里云轻量六种规格族之间不能互升；腾讯云轻量升级费用按新旧套餐月价差与剩余月数计算</td>
-      <td>官方宣称</td>
+      <td>官方文档</td>
+      <td><time datetime="2026-10-01">2026-10-01</time></td>
       <td>云服务器侧：ECS 升降配均支持（变更需重启），CVM 包年包月升配不限次、降配上限 5 次</td>
     </tr><tr>
       <th scope="row">内网互通（默认）</th>
       <td>阿里云轻量默认不与 ECS、云数据库互通，需在控制台设置内网互通；腾讯云轻量默认不与 CVM、云数据库互通，需关联云联网</td>
-      <td>官方宣称</td>
+      <td>官方文档</td>
+      <td><time datetime="2026-10-01">2026-10-01</time></td>
       <td>两家同账号同地域的轻量实例之间默认互通</td>
     </tr><tr>
       <th scope="row">内网互通（开通后）</th>
       <td>阿里云轻量内网互通要求同账号同地域、功能免费、首次互通约停机 1 分钟；腾讯云轻量关联云联网同地域 5Gbps 以内免费、不支持跨境，与对象存储 COS 同地域默认互通</td>
-      <td>官方宣称</td>
+      <td>官方文档</td>
+      <td><time datetime="2026-10-01">2026-10-01</time></td>
       <td>互通设置是轻量路线组系统的主要额外成本</td>
     </tr><tr>
       <th scope="row">迁移路径</th>
       <td>阿里云轻量提供控制台「升级 ECS」路径，经镜像在 ECS 购买页重建，或把自定义镜像共享给 ECS 使用</td>
-      <td>官方宣称</td>
+      <td>官方文档</td>
+      <td><time datetime="2026-10-01">2026-10-01</time></td>
       <td>腾讯云轻量迁移 CVM 的官方指引未在文档中检索到，可经镜像导出路径评估</td>
     </tr><tr>
       <th scope="row">镜像形态</th>
       <td>轻量应用服务器分应用镜像（预置应用环境）与系统镜像（纯净操作系统）；云服务器提供公共镜像与自定义镜像，运行环境自行安装</td>
-      <td>官方宣称</td>
+      <td>官方文档</td>
+      <td><time datetime="2026-10-01">2026-10-01</time></td>
       <td>应用镜像换来的是起步省事，边界是预置环境的版本</td>
     </tr></tbody></table></div>
                   <p class="review-price-note">价格与条款核对时间：2026-10-01。价格可能随时变动，请以服务商页面为准。</p>
@@ -192,10 +201,10 @@
                   <span class="review-block-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M12 11.2v5.4"/><path d="M12 7.9h.01"/></svg></span>
                   <div><h2>常见问题</h2><p class="review-block-sub">关于这篇测评的来源、时效与结论边界。</p></div>
                 </div>
-                <div class="review-block-body"><div class="review-faq-list"><details open><summary>这篇指南是实测吗？</summary><p>不是。本文基于阿里云与腾讯云官方产品文档、计费文档与帮助文档整理，没有购买轻量应用服务器或云服务器做自购实测，也不给出缺乏依据的性能排名。上方证据表的每一行都标注了「官方宣称」来源，价格与条款的核对时间为 2026-10-01。</p></details><details><summary>轻量应用服务器以后能换成云服务器吗？</summary><p>可以，但不是一键切换。阿里云提供控制台「升级 ECS」路径：把轻量实例做成镜像，在 ECS 购买页重建；也可以把自定义镜像共享给 ECS。腾讯云轻量迁移 CVM 可经镜像导出路径评估。迁移前先确认目标规格族支持该镜像，并把停机窗口排进计划。</p></details><details><summary>要用云数据库的话，买轻量还是云服务器？</summary><p>取决于你对设置工序的接受度。两家轻量默认都不与云数据库互通：阿里云要在控制台设置内网互通（同账号同地域、免费、首次约停机 1 分钟），腾讯云要关联云联网（同地域 5Gbps 以内免费）。设置一次即可长期使用；但如果系统从设计上就要多台服务器与数据库组进同一私有网络，直接用云服务器的专有网络能力更省事。</p></details><details><summary>为什么不写具体套餐价格？</summary><p>轻量套餐价格随地域、档位与活动变动，云服务器正式价格由官方价格计算器实时计算，都不存在可以长期复述的固定标价。本指南的选型结论不依赖具体金额，下单前请在官方购买页核对当前档位与活动，以服务商页面为准。</p></details></div></div>
+                <div class="review-block-body"><div class="review-faq-list"><details open><summary>这篇指南的依据是什么？</summary><p>依据是下方「证据表」：每条结论对应一行来源，均来自服务商官方产品页、计费文档或帮助文档，核对日期为 2026-10-01。价格、规格与计费规则以核对当日官方页面为准；本文未做实例性能压测，因此不给性能排名，也不对官方未公开的指标做推断。</p></details><details><summary>轻量应用服务器以后能换成云服务器吗？</summary><p>可以，但不是一键切换。阿里云提供控制台「升级 ECS」路径：把轻量实例做成镜像，在 ECS 购买页重建；也可以把自定义镜像共享给 ECS。腾讯云轻量迁移 CVM 可经镜像导出路径评估。迁移前先确认目标规格族支持该镜像，并把停机窗口排进计划。</p></details><details><summary>要用云数据库的话，买轻量还是云服务器？</summary><p>取决于你对设置工序的接受度。两家轻量默认都不与云数据库互通：阿里云要在控制台设置内网互通（同账号同地域、免费、首次约停机 1 分钟），腾讯云要关联云联网（同地域 5Gbps 以内免费）。设置一次即可长期使用；但如果系统从设计上就要多台服务器与数据库组进同一私有网络，直接用云服务器的专有网络能力更省事。</p></details><details><summary>为什么不写具体套餐价格？</summary><p>轻量套餐价格随地域、档位与活动变动，云服务器正式价格由官方价格计算器实时计算，都不存在可以长期复述的固定标价。本指南的选型结论不依赖具体金额，下单前请在官方购买页核对当前档位与活动，以服务商页面为准。</p></details></div></div>
               </section>
               <section class="review-tail-note" aria-label="内容来源说明">
-                <p><strong>基于公开资料整理</strong>本文基于官方文档与公开资料整理，未做自购实测，不宣称实测结论。</p>
+                <p><strong>L2 · 官方文档核对</strong>结论逐项对应服务商官方产品页、计费文档或帮助文档，并在证据表标注来源与核对日期；未做实例性能压测，性能类表述只复述官方公开口径。</p>
                 <p>通过本文链接购买，我们可能获得佣金。佣金不会影响结论，你的购买价格不变。返佣规则以各厂商官方后台最新规则为准。</p>
               </section>
               <!-- AD_SLOT:review-end-01 -->
@@ -203,7 +212,7 @@
             <aside class="review-sidebar">
               <nav class="review-side-card review-toc" aria-label="文章目录">
                 <p class="review-side-title"><span class="review-side-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.2 6.6h10.4M9.2 12h10.4M9.2 17.4h10.4"/><circle cx="4.9" cy="6.6" r="1.1"/><circle cx="4.9" cy="12" r="1.1"/><circle cx="4.9" cy="17.4" r="1.1"/></svg></span>本文目录</p>
-                <ol><li class="is-active"><span class="review-toc-num" aria-hidden="true">1</span><a href="#reviewKeyPoints">30 秒结论</a></li><li><span class="review-toc-num" aria-hidden="true">2</span><a href="#reviewAudience">适用与不适用</a></li><li><span class="review-toc-num" aria-hidden="true">3</span><a href="#reviewLwPositioning">定位差异：套餐制与整机控制权</a></li><li><span class="review-toc-num" aria-hidden="true">4</span><a href="#reviewLwTraffic">成本结构：套餐、流量超额与带宽计费</a></li><li><span class="review-toc-num" aria-hidden="true">5</span><a href="#reviewLwNetwork">内网互通：能否组系统的分水岭</a></li><li><span class="review-toc-num" aria-hidden="true">6</span><a href="#reviewLwScaling">升降配与迁移路径</a></li><li><span class="review-toc-num" aria-hidden="true">7</span><a href="#reviewLwDecision">按场景给出选型结论</a></li><li><span class="review-toc-num" aria-hidden="true">8</span><a href="#reviewConditions">测试条件与限制</a></li><li><span class="review-toc-num" aria-hidden="true">9</span><a href="#reviewAlternatives">替代方案</a></li><li><span class="review-toc-num" aria-hidden="true">10</span><a href="#reviewFaq">常见问题</a></li></ol>
+                <ol><li class="is-active"><span class="review-toc-num" aria-hidden="true">1</span><a href="#reviewKeyPoints">30 秒结论</a></li><li><span class="review-toc-num" aria-hidden="true">2</span><a href="#reviewAudience">适用与不适用</a></li><li><span class="review-toc-num" aria-hidden="true">3</span><a href="#reviewLwPositioning">定位差异：套餐制与整机控制权</a></li><li><span class="review-toc-num" aria-hidden="true">4</span><a href="#reviewLwTraffic">成本结构：套餐、流量超额与带宽计费</a></li><li><span class="review-toc-num" aria-hidden="true">5</span><a href="#reviewLwNetwork">内网互通：能否组系统的分水岭</a></li><li><span class="review-toc-num" aria-hidden="true">6</span><a href="#reviewLwScaling">升降配与迁移路径</a></li><li><span class="review-toc-num" aria-hidden="true">7</span><a href="#reviewLwDecision">按场景给出选型结论</a></li><li><span class="review-toc-num" aria-hidden="true">8</span><a href="#reviewConditions">证据来源与限制</a></li><li><span class="review-toc-num" aria-hidden="true">9</span><a href="#reviewAlternatives">替代方案</a></li><li><span class="review-toc-num" aria-hidden="true">10</span><a href="#reviewFaq">常见问题</a></li></ol>
               </nav>
               <section class="review-side-card">
                 <p class="review-side-title"><span class="review-side-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7.6"/><circle cx="12" cy="12" r="3.2"/><path d="M12 2.4v2.6M12 19v2.6M2.4 12h2.6M19 12h2.6"/></svg></span>适合场景</p>

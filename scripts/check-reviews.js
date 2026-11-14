@@ -255,7 +255,8 @@ function checkReviews() {
       errors.push(`${id} 的 disclosure 非法：${review?.disclosure}`);
     }
 
-    // 证据分级：isRealTest 是唯一真源，testedAt 的必填条件据此判定。
+    // 证据分级：isRealTest 仍是「自购实例实测」的唯一真源，testedAt 的必填条件据此判定；
+    // measuredScope 只描述更窄的一手证据（如账号实操 + 公开端点实测），不改变 isRealTest 语义。
     if (typeof review?.isRealTest !== "boolean") {
       errors.push(`${id} 的 isRealTest 必须是布尔值（证据分级的唯一真源）。`);
     } else if (review.isRealTest) {
@@ -431,7 +432,7 @@ function checkCompares() {
       }
     }
 
-    // 证据分级：与详情页共用 isRealTest 语义，testedAt 的必填条件据此判定。
+    // 证据分级：与详情页共用 isRealTest 语义，testedAt 的必填条件据此判定；measuredScope 为更窄的一手证据标记。
     if (typeof compare?.isRealTest !== "boolean") {
       errors.push(`对比页 ${id} 的 isRealTest 必须是布尔值（证据分级的唯一真源）。`);
     } else if (compare.isRealTest) {

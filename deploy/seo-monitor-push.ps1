@@ -3,10 +3,12 @@
 # - 只读取服务器已生成的快照，不在服务器执行新脚本，避免影响现有抓取任务。
 # - 每次运行都会拉取最新快照并记录指标；只有基线、检查点和异常才推送，避免每天刷屏。
 # - 同一检查点只推送一次，状态保存在 logs/.seo-monitor-sent.json。
-# - open_id 从环境变量 TRAFFIC_DIGEST_LARK_OPEN_ID 或本机 .env 读取，不写入日志。
+# - open_id 与服务器地址均不硬编码：open_id 从环境变量 TRAFFIC_DIGEST_LARK_OPEN_ID 或
+#   本机 .env 读取；SSH 目标从环境变量 TOOLSBAR_SSH_HOST 或本机 .env 读取（user@host），
+#   都不写入日志、不提交到仓库。
 
 param(
-  [string]$SshHost = "root@120.55.190.32",
+  [string]$SshHost = "",
   [string]$KeyPath = "$env:USERPROFILE\.ssh\id_ed25519",
   [string]$RemoteDir = "/www/wwwroot/toolsbar_traffic",
   [string]$RepoRoot = (Split-Path -Parent $PSScriptRoot),
@@ -49,6 +51,19 @@ function Resolve-OpenId {
     $envFile = Join-Path $RepoRoot ".env"
     if (Test-Path $envFile) {
       $line = Get-Content $envFile | Where-Object { $_ -match '^TRAFFIC_DIGEST_LARK_OPEN_ID=' } | Select-Object -First 1
+      if ($line) { $value = $line.Substring($line.IndexOf('=') + 1).Trim() }
+    }
+  }
+  return $value
+}
+
+function Resolve-SshHost {
+  if ($SshHost) { return $SshHost }
+  $value = $env:TOOLSBAR_SSH_HOST
+  if (-not $value) {
+    $envFile = Join-Path $RepoRoot ".env"
+    if (Test-Path $envFile) {
+      $line = Get-Content $envFile | Where-Object { $_ -match '^TOOLSBAR_SSH_HOST=' } | Select-Object -First 1
       if ($line) { $value = $line.Substring($line.IndexOf('=') + 1).Trim() }
     }
   }
@@ -100,7 +115,12 @@ function Send-Lark {
   return $true
 }
 
-# 1. 读取服务器日期和最新快照文件名
+# 1. 解析 SSH 目标并读取服务器日期和最新快照文件名
+$SshHost = Resolve-SshHost
+if (-not $SshHost) {
+  Write-Log "failed: TOOLSBAR_SSH_HOST is not configured (set env var or add TOOLSBAR_SSH_HOST=user@host in .env)"
+  exit 1
+}
 $remoteCommand = "date '+%F'; cd $RemoteDir && ls -1t data | grep -E '^[0-9]{4}-[0-9]{2}-[0-9]{2}\.json$' | head -n 1"
 $head = (& ssh -o BatchMode=yes -o ConnectTimeout=15 -i $KeyPath $SshHost $remoteCommand 2>> $logFile) -join "`n"
 if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($head)) {

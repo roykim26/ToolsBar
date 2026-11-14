@@ -53,7 +53,7 @@ const compares = [
     isRealTest: false,
     author: "实用工具吧编辑部",
     publishedAt: "2026-09-29",
-    updatedAt: "2026-09-29",
+    updatedAt: "2026-11-14",
     priceCheckedAt: "2026-09-29",
     homePriority: 1,
     vendors: [
@@ -160,8 +160,8 @@ const compares = [
     disclosure: "affiliate",
     faqs: [
       {
-        question: "这篇对比是实测吗？",
-        answer: "不是。本文基于两家的官方文档与产品页公开资料整理，分级为「基于公开资料整理」，没有自购实例实测，也不给出缺乏依据的性能排名。价格与条款的核对时间为 2026-09-29。"
+        question: "这组对比的依据是什么？",
+        answer: "依据是对比表与逐行说明：两侧产品的规格、计费与限制条款分别对应各自官方文档，核对日期为 2026-09-29。本文未做实例性能压测，因此不给性能排名，也不对官方未公开的指标做推断。"
       },
       {
         question: "为什么不直接写出两家的续费价数字？",
@@ -184,7 +184,7 @@ const compares = [
     isRealTest: false,
     author: "实用工具吧编辑部",
     publishedAt: "2026-09-29",
-    updatedAt: "2026-09-29",
+    updatedAt: "2026-11-14",
     priceCheckedAt: "2026-09-29",
     homePriority: 2,
     vendors: [
@@ -297,7 +297,7 @@ const compares = [
     isRealTest: false,
     author: "实用工具吧编辑部",
     publishedAt: "2026-10-01",
-    updatedAt: "2026-10-01",
+    updatedAt: "2026-11-14",
     priceCheckedAt: "2026-10-01",
     homePriority: 1,
     vendors: [
@@ -395,8 +395,8 @@ const compares = [
     disclosure: "affiliate",
     faqs: [
       {
-        question: "这篇对比是实测吗？",
-        answer: "不是。本文基于两家官方文档与产品页的公开资料整理，分级为「基于公开资料整理」，没有自购实例实测，也不给出缺乏依据的性能排名。计费规则与条款的核对时间为 2026-10-01。"
+        question: "这组对比的依据是什么？",
+        answer: "依据是对比表与逐行说明：两侧产品的规格、计费与限制条款分别对应各自官方文档，核对日期为 2026-10-01。本文未做实例性能压测，因此不给性能排名，也不对官方未公开的指标做推断。"
       },
       {
         question: "为什么不直接写出两家的入门档价格？",

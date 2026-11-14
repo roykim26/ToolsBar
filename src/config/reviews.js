@@ -71,7 +71,7 @@ const reviewSection = {
   h1: "按公开资料比较建站与网络服务",
   summary: "围绕建站云服务，公开资料来源、适用边界、价格核对时间和合作披露，帮助读者自行判断是否适合。",
   // SEO-01：站名走 {{SITE_NAME}} 占位符，不硬编码；原「单品实测」与「测试日期」已删除。
-  description: "实用工具吧选型测评栏目，围绕建站云服务的公开资料来源、适用边界、价格核对时间与商业合作披露，提供轻量应用服务器、云服务器、对象存储、CDN、AI 建站等产品的选型指南、横向对比与成本说明，帮助站长和开发者在选购前把口径核对清楚。栏目内容免费阅读，每篇测评都会标注资料核对时间与合作披露，结论边界逐篇说明，方便交叉核对。",
+  description: "实用工具吧选型测评栏目，围绕建站云服务的公开资料来源、适用边界、价格核对时间与商业合作披露，提供轻量应用服务器、云服务器、对象存储、AI 建站等产品的选型指南、横向对比与成本说明，帮助站长和开发者在选购前把口径核对清楚。栏目内容免费阅读，每篇测评都会标注资料核对时间与合作披露，结论边界逐篇说明，方便交叉核对。",
   methodRoute: "/reviews/method",
   methodPage: "reviews/method.html",
   methodTitle: "测评方法与商业合作说明",
@@ -111,24 +111,43 @@ const reviewUrlVendors = ["aliyun", "tencent-cloud"];
  */
 const plannedReviewSlugs = [];
 
-/** URL 登记表。新增或删除已发布 URL 时同步更新，让每一次 URL 变动都显式可审。 */
+/**
+ * URL 登记表。新增或删除已发布 URL 时同步更新，让每一次 URL 变动都显式可审。
+ *
+ * 2026-11-14 精简：Google 侧 72 条「已发现-尚未编入索引」里大量是内容同质、
+ * 无第一手证据的测评页；为降低低质页面占比，下线 5 篇单品页与 1 篇跨厂商指南，
+ * 仅保留 6 篇云基础设施单品 + 3 个对比页 + 1 篇路线指南。下线 URL 的 301 去向
+ * 见 reviewRetiredRedirects。
+ */
 const reviewUrlRegistry = {
   detail: [
-    "aliyun-cdn",
     "aliyun-ecs",
-    "aliyun-meoo-app-builder",
     "aliyun-oss",
     "aliyun-swas",
-    "aliyun-wanxiaozhi-site-builder",
-    "tencent-cloud-cdn",
     "tencent-cloud-cos",
     "tencent-cloud-cvm",
-    "tencent-cloud-imageweb-site-builder",
     "tencent-cloud-lighthouse"
   ],
-  guide: ["ai-site-builder-vs-self-hosted-server", "lightweight-server-or-cloud-server"],
+  guide: ["lightweight-server-or-cloud-server"],
   compare: ["aliyun-ecs-vs-tencent-cvm", "aliyun-oss-vs-tencent-cos", "aliyun-swas-vs-tencent-lighthouse"]
 };
+
+/**
+ * 已下线测评 URL 的永久跳转表。
+ *
+ * 本仓约定「已上线 URL 不再改拼法」，下线也不能留下 404，因此统一 301 到内容最接近
+ * 的保留页：CDN 并入讨论回源与流量包的同厂对象存储指南，AI 建站单品并入分类精选
+ * （该页的 site-building 排行仍覆盖这三款产品的价格与计费口径），跨厂商建站指南
+ * 并入保留的路线指南。删条目时同步在本表登记，避免出现无去向的死链。
+ */
+const reviewRetiredRedirects = new Map([
+  ["/reviews/aliyun-cdn", "/reviews/aliyun-oss"],
+  ["/reviews/tencent-cloud-cdn", "/reviews/tencent-cloud-cos"],
+  ["/reviews/aliyun-meoo-app-builder", "/reviews/best"],
+  ["/reviews/aliyun-wanxiaozhi-site-builder", "/reviews/best"],
+  ["/reviews/tencent-cloud-imageweb-site-builder", "/reviews/best"],
+  ["/reviews/guide/ai-site-builder-vs-self-hosted-server", "/reviews/guide/lightweight-server-or-cloud-server"]
+]);
 
 /**
  * 详情内容的 URL 家族：带厂商前缀的是单品/单厂商详情页，其余是跨厂商选型指南。
@@ -305,19 +324,30 @@ const reviewDecisionSteps = [
 const reviewGrades = {
   realTest: {
     id: "real-test",
-    label: "自购实例实测",
+    label: "L1 · 自购实例实测",
     description: "本文结论来自我们自购实例的实际测试记录。"
+  },
+  measured: {
+    id: "measured",
+    label: "L1 · 账号实操实测",
+    description: "结论含本站真实账号内的控制台实操（试用资源包开通、状态与计量观察）与公开端点网络测量，并标注核对日期；未付费购买实例，计费扣减、配额与上传下载性能未经实测。"
   },
   curated: {
     id: "curated",
-    label: "基于公开资料整理",
-    description: "本文基于官方文档与公开资料整理，未做自购实测，不宣称实测结论。"
+    label: "L2 · 官方文档核对",
+    description: "结论逐项对应服务商官方产品页、计费文档或帮助文档，并在证据表标注来源与核对日期；未做实例性能压测，性能类表述只复述官方公开口径。"
   }
 };
 
 /** 按 isRealTest 取分级配置，取不到时按 curated 处理，避免渲染出空标识。 */
-function getReviewGrade(isRealTest) {
-  return isRealTest === true ? reviewGrades.realTest : reviewGrades.curated;
+function getReviewGrade(isRealTest, measuredScope) {
+  if (isRealTest === true) {
+    return reviewGrades.realTest;
+  }
+  if (measuredScope) {
+    return reviewGrades.measured;
+  }
+  return reviewGrades.curated;
 }
 
 /**
@@ -332,8 +362,8 @@ const reviewDetailCopy = {
   suitableTitle: "适合谁",
   notSuitableTitle: "可能不适合谁",
   scenarioListTitle: "按场景建议",
-  conditionsTitle: "测试条件与限制",
-  conditionsSub: "以下为测试方法与评估范围说明，不涉及未经核实的结论。",
+  conditionsTitle: "证据来源与限制",
+  conditionsSub: "以下说明每条结论的证据来源、核对日期与适用边界。",
   alternativesTitle: "替代方案",
   alternativesSub: "如果上面的条件不符合，可以先了解这些方向。",
   faqTitle: "常见问题",
@@ -466,16 +496,19 @@ const reviewHomeCopy = {
   promoMoreLabel: "查看活动说明 →"
 };
 
-/** 详情页「测试条件与限制」的四格方法说明。第 3 格按证据分级区分描述。 */
-function getReviewConditionPanels(isRealTest) {
-  const testingMethod = isRealTest === true
-    ? "基于自购实例的实际测试记录、产品文档与实际使用体验的对比分析。"
-    : "基于官方文档与公开资料的对比分析，不宣称实测，也不给出缺乏依据的性能排名。";
+/** 详情页「证据来源与限制」的四格方法说明。第 3 格按证据分级区分描述。 */
+function getReviewConditionPanels(isRealTest, measuredScope) {
+  let testingMethod = "逐项对照服务商官方产品页、计费文档与帮助文档，在证据表标注来源与核对日期；未做实例性能压测，性能类表述只复述官方公开口径。";
+  if (isRealTest === true) {
+    testingMethod = "基于自购实例的实际测试记录、产品文档与实际使用体验的对比分析。";
+  } else if (measuredScope) {
+    testingMethod = "逐项对照服务商官方产品页、计费文档与帮助文档，并在真实账号内完成控制台实操（试用资源包开通、状态与计量出数观察）与公开端点网络测量，逐条标注来源与核对日期；未做实例性能压测，未验证计费扣减、配额与上传下载性能。";
+  }
   return [
-    { icon: "package", title: "测试场景", description: "典型的个人博客、企业官网与小型应用场景。" },
+    { icon: "package", title: "适用场景", description: "典型的个人博客、企业官网与小型应用场景。" },
     { icon: "chart", title: "对比维度", description: `${reviewDimensions.join("、")}。` },
-    { icon: "doc", title: "测试方式", description: testingMethod },
-    { icon: "shield", title: "限制说明", description: "具体数据以页面记录的测试条件为准，实际体验可能因配置与使用场景而异。" }
+    { icon: "doc", title: "证据来源", description: testingMethod },
+    { icon: "shield", title: "结论边界", description: "只覆盖证据表记录的口径，未列出的指标不做推断；实际体验可能因配置与使用场景而异。" }
   ];
 }
 
@@ -538,6 +571,7 @@ module.exports = {
   reviewUrlVendors,
   plannedReviewSlugs,
   reviewUrlRegistry,
+  reviewRetiredRedirects,
   getReviewUrlFamily,
   getReviewPath,
   getReviewPageFile,

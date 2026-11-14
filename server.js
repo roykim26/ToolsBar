@@ -15,7 +15,7 @@ const { siteConfig, renderTemplate } = require("./src/config/siteConfig");
 const { publicRoutes } = require("./src/config/publicRoutes");
 const { allArticles, isArticleLive } = require("./src/content/articles");
 const { vendorAssets, vendorVersion } = require("./src/config/vendorAssets");
-const { REVIEWS_PUBLISHED, reviewSection } = require("./src/config/reviews");
+const { REVIEWS_PUBLISHED, reviewSection, reviewRetiredRedirects } = require("./src/config/reviews");
 const { affiliateLinks } = require("./src/config/affiliateLinks");
 
 const PORT = siteConfig.port;
@@ -1023,6 +1023,16 @@ function createServer() {
       // Invalid percent-encoding still converges on the canonical IP tool page.
     }
     sendRedirect(res, target);
+    return;
+  }
+
+  // 已下线测评页：保留 301 去向，避免精简测评条目后留下死链或 404。
+  const retiredPath = url.pathname.length > 1 && url.pathname.endsWith("/")
+    ? url.pathname.slice(0, -1)
+    : url.pathname;
+  const retiredTarget = reviewRetiredRedirects.get(retiredPath);
+  if (retiredTarget) {
+    sendRedirect(res, retiredTarget);
     return;
   }
 

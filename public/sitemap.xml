@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>{{SITE_ORIGIN}}/</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-11-14</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/articles</loc>
@@ -386,78 +386,54 @@
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/reviews</loc>
-    <lastmod>2026-10-01</lastmod>
+    <lastmod>2026-11-14</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/reviews/method</loc>
-    <lastmod>2026-10-01</lastmod>
+    <lastmod>2026-11-14</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/reviews/best</loc>
-    <lastmod>2026-10-01</lastmod>
+    <lastmod>2026-11-14</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/reviews/tencent-cloud-lighthouse</loc>
-    <lastmod>2026-09-29</lastmod>
-  </url>
-  <url>
-    <loc>{{SITE_ORIGIN}}/reviews/aliyun-wanxiaozhi-site-builder</loc>
-    <lastmod>2026-09-30</lastmod>
-  </url>
-  <url>
-    <loc>{{SITE_ORIGIN}}/reviews/aliyun-meoo-app-builder</loc>
-    <lastmod>2026-09-30</lastmod>
-  </url>
-  <url>
-    <loc>{{SITE_ORIGIN}}/reviews/tencent-cloud-imageweb-site-builder</loc>
-    <lastmod>2026-09-30</lastmod>
+    <lastmod>2026-11-14</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/reviews/aliyun-swas</loc>
-    <lastmod>2026-10-01</lastmod>
-  </url>
-  <url>
-    <loc>{{SITE_ORIGIN}}/reviews/guide/ai-site-builder-vs-self-hosted-server</loc>
-    <lastmod>2026-10-01</lastmod>
+    <lastmod>2026-11-14</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/reviews/guide/lightweight-server-or-cloud-server</loc>
-    <lastmod>2026-10-01</lastmod>
+    <lastmod>2026-11-14</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/reviews/aliyun-ecs</loc>
-    <lastmod>2026-10-01</lastmod>
+    <lastmod>2026-11-14</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/reviews/tencent-cloud-cvm</loc>
-    <lastmod>2026-10-01</lastmod>
+    <lastmod>2026-11-14</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/reviews/aliyun-oss</loc>
-    <lastmod>2026-10-01</lastmod>
+    <lastmod>2026-11-14</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/reviews/tencent-cloud-cos</loc>
-    <lastmod>2026-10-01</lastmod>
-  </url>
-  <url>
-    <loc>{{SITE_ORIGIN}}/reviews/aliyun-cdn</loc>
-    <lastmod>2026-10-01</lastmod>
-  </url>
-  <url>
-    <loc>{{SITE_ORIGIN}}/reviews/tencent-cloud-cdn</loc>
-    <lastmod>2026-10-01</lastmod>
+    <lastmod>2026-11-14</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/reviews/compare/aliyun-swas-vs-tencent-lighthouse</loc>
-    <lastmod>2026-09-29</lastmod>
+    <lastmod>2026-11-14</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/reviews/compare/aliyun-oss-vs-tencent-cos</loc>
-    <lastmod>2026-09-29</lastmod>
+    <lastmod>2026-11-14</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/reviews/compare/aliyun-ecs-vs-tencent-cvm</loc>
-    <lastmod>2026-10-01</lastmod>
+    <lastmod>2026-11-14</lastmod>
   </url>
 </urlset>

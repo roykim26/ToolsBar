@@ -3,10 +3,12 @@
 # - 推送与抓取解耦：服务器只负责抓取、完整报告和摘要落盘；本脚本失败不影响服务器任务。
 # - 发送前校验 last-run.json（fetchStatus/analyzeStatus/digestStatus 均为 0 且为服务器当天），避免推送旧摘要。
 # - 同一个摘要只发送一次，重复执行会跳过。
-# - open_id 从环境变量 TRAFFIC_DIGEST_LARK_OPEN_ID 或本机 .env 读取，不写入日志。
+# - open_id 与服务器地址均不硬编码：open_id 从环境变量 TRAFFIC_DIGEST_LARK_OPEN_ID 或
+#   本机 .env 读取；SSH 目标从环境变量 TOOLSBAR_SSH_HOST 或本机 .env 读取（user@host），
+#   都不写入日志、不提交到仓库。
 
 param(
-  [string]$SshHost = "root@120.55.190.32",
+  [string]$SshHost = "",
   [string]$KeyPath = "$env:USERPROFILE\.ssh\id_ed25519",
   [string]$RemoteDir = "/www/wwwroot/toolsbar_traffic",
   [string]$RepoRoot = (Split-Path -Parent $PSScriptRoot)
@@ -27,9 +29,10 @@ function Write-Log {
   Add-Content -Path $logFile -Value $line -Encoding UTF8
 }
 
+$envFile = Join-Path $RepoRoot ".env"
+
 $openId = $env:TRAFFIC_DIGEST_LARK_OPEN_ID
 if (-not $openId) {
-  $envFile = Join-Path $RepoRoot ".env"
   if (Test-Path $envFile) {
     $line = Get-Content $envFile | Where-Object { $_ -match '^TRAFFIC_DIGEST_LARK_OPEN_ID=' } | Select-Object -First 1
     if ($line) { $openId = $line.Substring($line.IndexOf('=') + 1).Trim() }
@@ -37,6 +40,16 @@ if (-not $openId) {
 }
 if (-not $openId) {
   Write-Log "failed: TRAFFIC_DIGEST_LARK_OPEN_ID is not configured"
+  exit 1
+}
+
+if (-not $SshHost) { $SshHost = $env:TOOLSBAR_SSH_HOST }
+if (-not $SshHost -and (Test-Path $envFile)) {
+  $line = Get-Content $envFile | Where-Object { $_ -match '^TOOLSBAR_SSH_HOST=' } | Select-Object -First 1
+  if ($line) { $SshHost = $line.Substring($line.IndexOf('=') + 1).Trim() }
+}
+if (-not $SshHost) {
+  Write-Log "failed: TOOLSBAR_SSH_HOST is not configured (set env var or add TOOLSBAR_SSH_HOST=user@host in .env)"
   exit 1
 }
 
