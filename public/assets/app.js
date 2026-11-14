@@ -1,3 +1,15 @@
+// 后缀清单与页面正文公开的识别说明保持一致，仅用于判断推广位与本次查询是否相关。
+const TENCENT_CLOUD_SUFFIXES = [
+  "cdn.dnsv1.com",
+  "dsa.dnsv1.com",
+  "eo.dnse0.com",
+  "eo.dnse3.com",
+  "eo.dnse5.com",
+  "vedcdnlb.com",
+  "myqcloud.com",
+  "dnspod.net"
+];
+
 initIpTool();
 
 initAdSlots();
@@ -673,6 +685,25 @@ function isCurrentNavItem(item, currentPath, currentCategory = "") {
   });
 }
 
+// 深链参数是用户输入，读取后立即从地址栏移除：统计 SDK 的页面浏览和 51la 点击事件都会上报完整 URL。
+function readAndScrubQueryParams(names) {
+  const params = new URLSearchParams(window.location.search);
+  const values = {};
+  let changed = false;
+  for (const name of names) {
+    values[name] = (params.get(name) || "").trim();
+    if (params.has(name)) {
+      params.delete(name);
+      changed = true;
+    }
+  }
+  if (changed) {
+    const query = params.toString();
+    window.history.replaceState(null, "", `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`);
+  }
+  return values;
+}
+
 function initIpTool() {
 const form = document.querySelector("#ipLookupForm");
 if (!form) return;
@@ -774,25 +805,6 @@ async function loadCurrentIp() {
     myIpMeta.hidden = true;
     trackToolEvent("current_ip_error", "ip_lookup");
   }
-}
-
-// 深链参数是用户输入，读取后立即从地址栏移除：统计 SDK 的页面浏览和 51la 点击事件都会上报完整 URL。
-function readAndScrubQueryParams(names) {
-  const params = new URLSearchParams(window.location.search);
-  const values = {};
-  let changed = false;
-  for (const name of names) {
-    values[name] = (params.get(name) || "").trim();
-    if (params.has(name)) {
-      params.delete(name);
-      changed = true;
-    }
-  }
-  if (changed) {
-    const query = params.toString();
-    window.history.replaceState(null, "", `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`);
-  }
-  return values;
 }
 
 let ipNavigationContext = { fromDomain: false, domain: "" };
@@ -1886,18 +1898,6 @@ function escapeText(value) {
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#039;");
 }
-
-// 后缀清单与页面正文公开的识别说明保持一致，仅用于判断推广位与本次查询是否相关。
-const TENCENT_CLOUD_SUFFIXES = [
-  "cdn.dnsv1.com",
-  "dsa.dnsv1.com",
-  "eo.dnse0.com",
-  "eo.dnse3.com",
-  "eo.dnse5.com",
-  "vedcdnlb.com",
-  "myqcloud.com",
-  "dnspod.net"
-];
 
 function isTencentCloudHost(value) {
   const host = String(value || "").trim().toLowerCase().replace(/\.$/, "");
