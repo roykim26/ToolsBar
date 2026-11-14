@@ -6,6 +6,7 @@
   const input = document.getElementById("siteCheckTarget");
   const status = document.getElementById("siteCheckStatus");
   const result = document.getElementById("siteCheckResult");
+  const resultPromotion = document.getElementById("siteCheckResultPromotion");
   const progress = document.getElementById("siteCheckProgress");
   const submit = form.querySelector('button[type="submit"]');
   let diagnosticRunning = false;
@@ -15,15 +16,15 @@
     if (diagnosticRunning) return;
     diagnosticRunning = true;
     const lifecycle = runtime.startDiagnostic("site_check");
-    setBusy(true); result.hidden = true; markProgress("running"); showStatus("正在分阶段检查 DNS、IP、HTTP/HTTPS 和 SSL…", "success");
+    setBusy(true); result.hidden = true; if (resultPromotion) resultPromotion.hidden = true; markProgress("running"); showStatus("正在分阶段检查 DNS、IP、HTTP/HTTPS 和 SSL…", "success");
     try {
       const data = await runtime.runQuery("site_check", async () => { const response = await fetch(`/api/site-check?target=${encodeURIComponent(input.value.trim())}`, { headers: { Accept: "application/json" } }); const body = await response.json(); if (!response.ok || !body.ok) throw new Error(body.message || "诊断失败，请稍后重试。"); return body.data; });
       lifecycle.complete(data.status === "complete" ? "complete" : "partial");
-      render(data); result.hidden = false; markProgress(data.status === "complete" ? "done" : "partial"); showStatus(data.status === "complete" ? "诊断完成。" : "诊断部分完成，已保留成功模块。", data.status === "complete" ? "success" : "error");
+      render(data); result.hidden = false; if (resultPromotion) { resultPromotion.dataset.promoRelevance = data.summary.attentionCount > 0 ? "hit" : "miss"; resultPromotion.hidden = false; } markProgress(data.status === "complete" ? "done" : "partial"); showStatus(data.status === "complete" ? "诊断完成。" : "诊断部分完成，已保留成功模块。", data.status === "complete" ? "success" : "error");
     } catch (error) { lifecycle.complete("error", error && error.name ? error.name : "Error"); markProgress("error"); showStatus(error.message || "诊断失败，请稍后重试。", "error"); } finally { diagnosticRunning = false; setBusy(false); }
   });
   document.getElementById("siteCheckSample").addEventListener("click", () => { input.value = "example.com"; input.focus(); });
-  document.getElementById("siteCheckClear").addEventListener("click", () => { input.value = ""; result.hidden = true; status.hidden = true; markProgress(""); input.focus(); });
+  document.getElementById("siteCheckClear").addEventListener("click", () => { input.value = ""; result.hidden = true; if (resultPromotion) resultPromotion.hidden = true; status.hidden = true; markProgress(""); input.focus(); });
   const presetTarget = window.ToolsBar.scrubQueryParams(["target"]).target;
   if (presetTarget) input.value = presetTarget;
 

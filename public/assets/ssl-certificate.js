@@ -8,6 +8,7 @@
   const input = document.getElementById("sslTarget");
   const status = document.getElementById("sslStatus");
   const resultPanel = document.getElementById("sslResult");
+  const resultPromotion = document.getElementById("sslResultPromotion");
   const submitButton = form.querySelector('button[type="submit"]');
   const sampleButton = document.getElementById("sslSample");
   const copyButton = document.getElementById("sslCopy");
@@ -27,6 +28,7 @@
     setBusy(true);
     currentData = null;
     resultPanel.hidden = true;
+    if (resultPromotion) resultPromotion.hidden = true;
     copyButton.disabled = true;
     showStatus("正在安全连接目标的 443 端口…", "success");
 
@@ -46,6 +48,10 @@
       currentData = data;
       render(data);
       resultPanel.hidden = false;
+      if (resultPromotion) {
+        resultPromotion.dataset.promoRelevance = needsCertificate(data) ? "hit" : "miss";
+        resultPromotion.hidden = false;
+      }
       copyButton.disabled = false;
       showStatus(expiryMessage(data), data.expiryStatus === "healthy" ? "success" : "error");
     } catch (error) {
@@ -65,6 +71,7 @@
     input.value = "";
     currentData = null;
     resultPanel.hidden = true;
+    if (resultPromotion) resultPromotion.hidden = true;
     status.hidden = true;
     copyButton.disabled = true;
     try { localStorage.removeItem(storageKey); } catch (error) {}
@@ -176,6 +183,11 @@
     if (data.expiryStatus === "critical") return `警告：证书将在 ${data.remainingDays} 天内过期。`;
     if (data.expiryStatus === "warning") return `提醒：证书剩余 ${data.remainingDays} 天，请安排续期。`;
     return `证书检测完成，剩余 ${data.remainingDays} 天。`;
+  }
+
+  // 证书异常才把推广位标记为相关，避免对证书状态健康的访客硬推。
+  function needsCertificate(data) {
+    return !data.authorized || !data.domainMatches || data.expiryStatus !== "healthy";
   }
 
   function toPlainText(data) {

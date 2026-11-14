@@ -73,6 +73,7 @@ initRecentToolTracking();
 initToolFavorites();
 initHomeEntryTracking();
 init51laButtonTracking();
+initPromotionTracking();
 
 const LA51_WATCH_BUTTONS = new Set([
   "开始诊断",
@@ -138,6 +139,51 @@ function init51laButtonTracking() {
     window._51la = window._51la || [];
     window._51la.push(["trackEvent", "btn_click", "页面按钮点击", eventData]);
   });
+}
+
+function initPromotionTracking() {
+  const placements = Array.from(document.querySelectorAll("[data-promo-id]"));
+  if (!placements.length) return;
+
+  document.addEventListener("click", (event) => {
+    const link = event.target.closest?.("a[data-promo-link]");
+    if (!link) return;
+    trackPromotionEvent("promo_click", link.closest("[data-promo-id]"));
+  }, true);
+
+  if (!("IntersectionObserver" in window)) return;
+  const seen = new WeakSet();
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting || seen.has(entry.target)) return;
+      seen.add(entry.target);
+      observer.unobserve(entry.target);
+      trackPromotionEvent("promo_impression", entry.target);
+    });
+  }, { threshold: 0.5 });
+  placements.forEach((node) => observer.observe(node));
+}
+
+// 推广位只上报版位、设备、厂商与相关性，不携带查询到的域名或 IP。
+function trackPromotionEvent(action, placement) {
+  const promoId = placement?.dataset?.promoId || "";
+  if (!/^[a-z0-9-]{1,40}$/.test(promoId)) return;
+
+  const detail = {
+    placement: promoId,
+    device: window.matchMedia("(max-width: 620px)").matches ? "mobile" : "desktop",
+    vendor: placement.dataset.promoVendor || "unknown",
+    relevance: placement.dataset.promoRelevance || "unknown"
+  };
+
+  window._hmt = window._hmt || [];
+  if (typeof window._hmt.push === "function") {
+    window._hmt.push(["_trackEvent", "promotion", action, `${promoId}|${detail.device}|${detail.relevance}`, 1]);
+  }
+  if (window.LA && typeof window.LA.track === "function") {
+    window.LA.track(action, detail);
+  }
+  window.dispatchEvent(new CustomEvent("toolsbar:promotion-event", { detail }));
 }
 
 function initHomeEntryTracking() {
@@ -1643,6 +1689,7 @@ function initDnsTool() {
   const domainInput = document.querySelector("#dnsDomainInput");
   const typeSelect = document.querySelector("#dnsTypeSelect");
   const resultBox = document.querySelector("#dnsResultBox");
+  const resultPromotion = document.querySelector("#dnsResultPromotion");
   const errorBox = document.querySelector("#dnsErrorBox");
   const tbody = document.querySelector("#dnsResultBody");
   const resultTitle = document.querySelector("#dnsResultTitle");
@@ -1674,6 +1721,7 @@ function initDnsTool() {
     const type = typeSelect.value;
     setDnsError("");
     resultBox.hidden = true;
+    if (resultPromotion) resultPromotion.hidden = true;
     tbody.textContent = "";
     lastRecordsText = "";
     mailPolicy.hidden = true;
@@ -1736,6 +1784,7 @@ function initDnsTool() {
     mailPolicy.hidden = true;
     mailPolicy.replaceChildren();
     resultBox.hidden = true;
+    if (resultPromotion) resultPromotion.hidden = true;
     setDnsError("");
     domainInput.focus();
   }
@@ -1806,11 +1855,26 @@ function initDnsTool() {
     }
     updateCopyState();
     resultBox.hidden = false;
+    if (resultPromotion) {
+      resultPromotion.dataset.promoRelevance = dnsResultNeedsCloud(data) ? "hit" : "miss";
+      resultPromotion.hidden = false;
+    }
   }
 
   function setDnsError(message) {
     errorBox.textContent = message;
     errorBox.hidden = !message;
+  }
+
+  // 无记录、查询超时/失败，或记录已指向腾讯云系服务时，把推广位标记为相关。
+  function dnsResultNeedsCloud(data) {
+    const entries = data.type === "ALL"
+      ? Object.values(data.records || {})
+      : [{ status: "ok", records: data.records || [] }];
+    if (entries.some((item) => item && (item.status === "timeout" || item.status === "error"))) return true;
+    const values = entries.flatMap((item) => (item?.records || []).map((record) => record.value));
+    if (values.length === 0) return true;
+    return values.some((value) => isTencentCloudHost(value));
   }
 }
 
@@ -1821,6 +1885,33 @@ function escapeText(value) {
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#039;");
+}
+
+// 后缀清单与页面正文公开的识别说明保持一致，仅用于判断推广位与本次查询是否相关。
+const TENCENT_CLOUD_SUFFIXES = [
+  "cdn.dnsv1.com",
+  "dsa.dnsv1.com",
+  "eo.dnse0.com",
+  "eo.dnse3.com",
+  "eo.dnse5.com",
+  "vedcdnlb.com",
+  "myqcloud.com",
+  "dnspod.net"
+];
+
+function isTencentCloudHost(value) {
+  const host = String(value || "").trim().toLowerCase().replace(/\.$/, "");
+  return Boolean(host) && TENCENT_CLOUD_SUFFIXES.some((suffix) => host === suffix || host.endsWith(`.${suffix}`));
+}
+
+function isTencentCloudRecord(data) {
+  for (const type of ["CNAME", "A", "AAAA"]) {
+    for (const item of data.records?.[type]?.values || []) {
+      const value = typeof item === "string" ? item : item?.value;
+      if (isTencentCloudHost(value)) return true;
+    }
+  }
+  return (data.ipLocations || []).some((entry) => /腾讯云/.test(entry.isp || ""));
 }
 
 function initDomainTool() {
@@ -1986,7 +2077,10 @@ function initDomainTool() {
     ].filter(Boolean);
     renderResultNextActions(resultBox, nextActions);
     resultBox.hidden = false;
-    if (resultPromotion) resultPromotion.hidden = false;
+    if (resultPromotion) {
+      resultPromotion.dataset.promoRelevance = isTencentCloudRecord(data) ? "hit" : "miss";
+      resultPromotion.hidden = false;
+    }
   }
 
   function renderDomainDiagnostics(data) {
