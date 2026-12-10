@@ -47,21 +47,21 @@
 
 ### 2) 说明文案上移到按钮上方
 
- 在 / 这类没有 RDAP 的域名上，先在推荐链接**上方**给一句原因：
+`showError()` 在 `.cn`/`.io` 这类没有 RDAP 的域名上，先在推荐链接**上方**给一句原因：
 
 > .cn / .io 等后缀的注册数据只由各自注册局维护，RDAP 未覆盖；下面是能直接查到注册信息的页面。
 
-原来只有「查询失败，请稍后重试…」+ 按钮，用户读完提示可能直接关页。改动只在  一处，未动 HTML、未动 CSS。
+原来只有「查询失败，请稍后重试…」+ 按钮，用户读完提示可能直接关页。改动只在 `public/assets/whois-lookup.js` 一处，未动 HTML、未动 CSS。
 
 ### 1) 12-17 复查改成「每天都有数据」
 
 单点复查只能回答「还是不是第 9 位」，看不出是稳住了还是新鲜度衰退。所以加了每日探测：
 
-- 新增 ：查 Bing，解析  结果，记录 4 个词的  位置
-  - 词表：、、、
-  - 结果追加到 （），同日同词不重复写
-- 挂进 （每日 8:30 的任务）：报告里多一节「二·附二、whois 承接页排名」
-- 已实测：runner 跑完  第 49 行起出现该节
+- 新增 `scripts/whois-rank-probe.js`：查 Bing，解析 `b_algo` 结果，记录 4 个词的 `toolsbar.cn` 位置
+  - 词表：`域名注册信息查询`、`域名whois查询`、`域名到期时间查询`、`whois查询`
+  - 结果追加到 `docs/traffic/whois-rank.csv`（`date,query,position,total,hit`），同日同词不重复写
+- 挂进 `scripts/plan-runner.js`（每日 8:30 的任务）：报告里多一节「二·附二、whois 承接页排名」
+- 已实测：runner 跑完 `docs/traffic/plan-log/2026-12-10.md` 第 49 行起出现该节
 
 首日读数（2026-12-10 17:00）：
 
@@ -76,6 +76,7 @@
 
 ### 部署
 
-- release （上一版  可回滚）
--  version = 
-- 生产 JS 已含  与说明文案；页面 200 / 20,992B
+- release **toolsbar_release_20261210_170405**（上一版 **toolsbar_release_20261210_164856** 可回滚）
+- `GET /healthz` version = **d5a6364755fea553c42e884cff39641bbc0e9943**
+- 生产 `/assets/whois-lookup.js` 已含 `whois-fallback-hint` 类名与说明文案；`/tools/whois-lookup` 200 / 20,992B
+- 门禁：`npm run check` 15 项绿、`npm run preflight` passed
