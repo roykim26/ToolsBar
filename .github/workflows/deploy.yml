@@ -78,9 +78,11 @@ jobs:
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
         run: |
           set -euo pipefail
+          # 仓库是私有的，服务器上用既有部署密钥走 SSH 取 SHA（HTTPS 匿名拉不到）
           REMOTE_SHA="$(ssh -i "$HOME/.ssh/deploy_key" -p "$SSH_PORT" -o BatchMode=yes \
             "$DEPLOY_USER@$DEPLOY_HOST" \
-            "git ls-remote https://github.com/${GITHUB_REPOSITORY}.git refs/heads/$DEPLOY_BRANCH | cut -f1")"
+            "GIT_SSH_COMMAND='ssh -i ${DEPLOY_GIT_KEY:-/root/.ssh/toolsbar_deploy} -o StrictHostKeyChecking=no -o BatchMode=yes' \
+             git ls-remote git@github.com:${GITHUB_REPOSITORY}.git refs/heads/$DEPLOY_BRANCH | cut -f1")"
           echo "服务器将要部署的提交：$REMOTE_SHA"
           echo "本次工作流的提交：    $GITHUB_SHA"
           if [ "$REMOTE_SHA" != "$GITHUB_SHA" ]; then
