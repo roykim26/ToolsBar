@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "project": "toolsbar.cn",
   "createdAt": "2026-12-09",
-  "updatedAt": "2026-12-10T07:38:24.260Z",
+  "updatedAt": "2026-12-10",
   "goal": {
     "metric": "工作日日均点击",
     "from": 349,
@@ -309,7 +309,7 @@
     }
   ],
   "lastRun": {
-    "at": "2026-12-10T07:22:15.779Z",
+    "at": "2026-12-10T09:02:57.389Z",
     "snapshot": "2026-12-10",
     "fetch": "skip"
   },

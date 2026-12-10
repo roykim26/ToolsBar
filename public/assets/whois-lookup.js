@@ -94,7 +94,15 @@
       href: "https://lookup.icann.org/lookup",
     });
 
+    const hint = document.createElement("p");
+    hint.className = "whois-fallback-hint";
+    hint.style.margin = "8px 0 0";
+    hint.style.fontSize = "14px";
+    hint.textContent =
+      ".cn / .io 等后缀的注册数据只由各自注册局维护，RDAP 未覆盖；下面是能直接查到注册信息的页面。";
+
     fallbackBox.replaceChildren(
+      hint,
       ...links.map((link) => {
         const anchor = document.createElement("a");
         anchor.className = "secondary-button";
