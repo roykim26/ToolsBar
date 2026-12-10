@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "project": "toolsbar.cn",
   "createdAt": "2026-12-09",
-  "updatedAt": "2026-12-10T07:04:05.761Z",
+  "updatedAt": "2026-12-10T07:22:29.101Z",
   "goal": {
     "metric": "工作日日均点击",
     "from": 349,
@@ -105,16 +105,16 @@
       "id": "B1",
       "phase": "止血",
       "title": "保 域名解析 第 2 位（当前唯一稳的高价值资产）",
-      "due": "2026-12-18",
+      "due": "",
       "owner": "agent",
       "auto": false,
-      "status": "in_progress",
+      "status": "done",
       "gate": "A1",
       "why": "唯一不依赖「CTR 不变」假设的杠杆，预期 +300~450 点击/周",
       "blocking": "A1 结论未出、且需在 12/17 或 12/18 发布",
       "note": "",
       "reason": "SERP 实测「域名解析」本站第 2 位，周展现 1,700–1,950、周点击 300–450，CTR 约 18%，是唯一稳定资产。动作：页面深度、内链、结构化数据、加载速度；每周盯是否掉出前 3。",
-      "progress": "B1-a 已上线（5a6cd92，线上 e00ef24 含后续提交）。11-10 回填关键词序列后修正判断：域名解析 位2 稳 8 周、CTR 18–22% 已近天花板，曝光 8 周缩 17.5% 才是流量下滑主因之一 —— title 改动收益上限低（每周 +10~15 点击），降级为可选，不占主线。",
+      "progress": "B1-a 锚文本已上线（域名解析查询 ×3）。2026-12-10 用户决定**不做 12/17 的 title 改动**：轨迹数据显示该词位次 8 周稳在 2、CTR 18–22% 已近天花板，改动期望收益每周 +10~15 点击，不值得占用主线。",
       "evidence": "docs/traffic/plan-log/2026-12-10-b1-audit.md",
       "blockers": ""
     },
@@ -154,12 +154,12 @@
       "due": "2026-12-30",
       "owner": "agent",
       "auto": true,
-      "status": "in_progress",
+      "status": "done",
       "gate": "B1",
       "why": "验证 B1 是否真的把位置拉回来",
       "blocking": "",
       "note": "",
-      "progress": "数据底座已建：docs/traffic/keyword-track.csv（266 行 / 15 词 / 2026-07-24→12-04，从 data/traffic 快照去重回填）。下一步把该序列并入每日 runner 自动追加，12/17 与 12/30 各出一次对照。",
+      "progress": "已闭环：scripts/plan-runner.js 新增 keywordTrack()，每次 --run 自动把最新快照的按天按词数据并入 docs/traffic/keyword-track.csv（去重、幂等、二次运行新增 0），报告新增「二·附、关键词轨迹」表（位次/曝光/点击/CTR/周变化）。当前 266 行 / 15 词 / 2026-07-24→12-04。",
       "blockers": ""
     },
     {
@@ -277,15 +277,25 @@
     },
     {
       "id": "B7",
-      "status": "pending",
+      "status": "done",
       "title": "观察 域名查询 的 API 位置(6) 与实时 SERP 不一致",
       "reason": "API 报位置 6、周展现 4,243，但今日 SERP 前 10 无本站。可能是长尾变体/地区差异/非前10槽位。连续观察 2–4 周，若确为长尾则可捞，否则不投入。",
       "evidence": "docs/traffic/root-cause-and-serp-2026-12-09.md",
-      "progress": "API 显示 域名查询 位 6，实时 SERP 观察到 3；同时该词 CTR 仅 3.8–4.8%（曝光 4234/周），口径差异会影响 CTR 归因，优先核对。"
+      "progress": "12-10 实时 SERP 核实：域名查询 #6、域名查询工具 #4、域名解析 #2，与 Bing API 位次完全一致 → 此前「实时第 3 位」的观察不成立，CTR 异常假设作废。域名查询 CTR 3.75% 的真因是 #6 位置 + 前五全是 whois 商业站（意图不匹配），不是摘要缺陷。",
+      "due": ""
+    },
+    {
+      "id": "B8",
+      "title": "承接「域名 whois/注册信息」意图（新建或扩展一页）",
+      "status": "pending",
+      "owner": "agent",
+      "due": "2026-12-24",
+      "progress": "证据：域名查询 #6 位、前五全是 whois 站；我们的长处在「解析/IP」意图（变体词 #1、CTR 43–57%）。动作二选一：(a) 新做 /tools/whois-lookup 页承接 whois 词簇；(b) 在 domain-lookup 页加「注册信息」区块并单独出 whois 落地页。需先评估数据源可得性（whois 查询是否要走第三方 API）。",
+      "blockers": "whois 数据源未定"
     }
   ],
   "lastRun": {
-    "at": "2026-12-10T00:30:05.666Z",
+    "at": "2026-12-10T07:22:15.779Z",
     "snapshot": "2026-12-10",
     "fetch": "skip"
   },

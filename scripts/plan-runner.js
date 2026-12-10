@@ -24,6 +24,7 @@ const ROOT = path.resolve(__dirname, "..");
 const STATE_FILE = path.join(ROOT, "docs", "traffic", "plan-state.json");
 const LOG_DIR = path.join(ROOT, "docs", "traffic", "plan-log");
 const DATA_DIR = path.join(ROOT, "data", "traffic");
+const KEYWORD_CSV = path.join(ROOT, "docs", "traffic", "keyword-track.csv");
 const NODE = process.execPath;
 
 const argv = process.argv.slice(2);
@@ -229,7 +230,75 @@ function health(view, state) {
 }
 
 // ---------- 报告 ----------
-function buildReport({ state, snap, kpi, checks, due, soon }) {
+// ---------- 关键词轨迹（跨快照增量维护 keyword-track.csv） ----------
+function keywordTrack(snap) {
+  const rows = (snap.data && snap.data.queries) || [];
+  const merged = new Map();
+  if (fs.existsSync(KEYWORD_CSV)) {
+    for (const line of fs.readFileSync(KEYWORD_CSV, "utf8").split(/\r?\n/).slice(1)) {
+      const cols = line.split(",");
+      if (cols.length < 6 || !cols[0] || !cols[1]) continue;
+      merged.set(cols[0] + "|" + cols[1], {
+        date: cols[0],
+        query: cols[1],
+        position: num(cols[2]),
+        impressions: num(cols[3]),
+        clicks: num(cols[4]),
+        ctr: cols[5],
+      });
+    }
+  }
+  const csvQueries = new Set([...merged.values()].map((r) => r.query));
+  const beforeKeys = new Set(merged.keys());
+  for (const r of rows) {
+    if (!r || !r.date || !r.query) continue;
+    const k = r.date + "|" + r.query;
+    const prev = merged.get(k);
+    if (!prev || num(r.impressions) >= prev.impressions) {
+      merged.set(k, {
+        date: r.date,
+        query: r.query,
+        position: num(r.avgImpressionPosition),
+        impressions: num(r.impressions),
+        clicks: num(r.clicks),
+        ctr: (num(r.ctr) * 100).toFixed(2) + "%",
+      });
+    }
+  }
+  const tot = {};
+  for (const r of rows) tot[r.query] = (tot[r.query] || 0) + num(r.clicks);
+  const top = Object.entries(tot).sort((a, b) => b[1] - a[1]).slice(0, 15).map((x) => x[0]);
+  const watch = new Set([...top, ...csvQueries]);
+  const kept = [...merged.values()]
+    .filter((r) => watch.has(r.query))
+    .sort((a, b) => a.date.localeCompare(b.date) || a.query.localeCompare(b.query));
+  const csv = ["date,query,avg_position,impressions,clicks,ctr"];
+  for (const r of kept) csv.push([r.date, r.query, r.position, r.impressions, r.clicks, r.ctr].join(","));
+  fs.writeFileSync(KEYWORD_CSV, csv.join("\n") + "\n", "utf8");
+  const series = [];
+  for (const q of top.slice(0, 8)) {
+    const rs = kept.filter((r) => r.query === q);
+    if (!rs.length) continue;
+    const last = rs[rs.length - 1];
+    const prev = rs.length > 1 ? rs[rs.length - 2] : null;
+    series.push({
+      query: q,
+      last,
+      prev,
+      posDelta: prev ? last.position - prev.position : null,
+      clickDelta: prev ? last.clicks - prev.clicks : null,
+    });
+  }
+  return {
+    rows: kept.length,
+    watch: watch.size,
+    added: kept.filter((r) => !beforeKeys.has(r.date + "|" + r.query)).length,
+    series,
+    latestDate: kept.length ? kept[kept.length - 1].date : null,
+  };
+}
+
+function buildReport({ state, snap, kpi, checks, due, soon, track }) {
   const t = today();
   const b = state.baseline || {};
   const L = [];
@@ -275,6 +344,21 @@ function buildReport({ state, snap, kpi, checks, due, soon }) {
     L.push(`- ${mark} ${c.text}`);
   }
   L.push("");
+
+  if (track && track.series && track.series.length) {
+    L.push("## 二·附、关键词轨迹（自动同步 docs/traffic/keyword-track.csv）");
+    L.push("");
+    L.push(`轨迹累计 ${track.rows} 行 / ${track.watch} 个词｜本次快照新增 ${track.added} 个点｜最近数据日 ${track.latestDate}`);
+    L.push("");
+    L.push("| 关键词 | 最近日期 | 位次 | 曝光 | 点击 | CTR | 位次变化 | 点击变化 |");
+    L.push("| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |");
+    for (const s0 of track.series) {
+      const p = s0.posDelta === null ? "—" : (s0.posDelta > 0 ? `+${s0.posDelta}` : `${s0.posDelta}`);
+      const c = s0.clickDelta === null ? "—" : (s0.clickDelta >= 0 ? `+${s0.clickDelta}` : `${s0.clickDelta}`);
+      L.push(`| ${s0.query} | ${s0.last.date} | ${fmt(s0.last.position, 1)} | ${fmt(s0.last.impressions)} | ${fmt(s0.last.clicks)} | ${s0.last.ctr} | ${p} | ${c} |`);
+    }
+    L.push("");
+  }
 
   L.push("## 三、计划状态");
   L.push("");
@@ -432,6 +516,8 @@ function main() {
     zeroClick: topZeroClickQueries(snap.data.queries || []),
   };
 
+  const track = keywordTrack(snap);
+
   if (has("--item")) {
     const id = argOf("--item");
     const item = state.items.find((x) => x.id === id);
@@ -475,7 +561,7 @@ function main() {
     },
     state
   );
-  const report = buildReport({ state, snap, kpi, checks, due, soon });
+  const report = buildReport({ state, snap, kpi, checks, due, soon, track });
 
   const outFile = path.join(LOG_DIR, `${t}.md`);
   fs.writeFileSync(outFile, report, "utf8");
