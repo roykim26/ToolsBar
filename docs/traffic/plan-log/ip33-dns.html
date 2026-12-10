@@ -1,0 +1,283 @@
+﻿
+<!DOCTYPE html>
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <title>在线DNS解析_ip33.com</title>
+    <meta http-equiv="content-type" content="text/html;charset=utf-8" />
+    <meta name="description" content="在线查看域名在各地DNS解析情况" />
+    <meta name="keywords" content="域名 DNS 解析 多节点" />
+    <link href="favicon.ico" rel="shortcut icon" />
+    <link href="/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="/css/v4.css" rel="stylesheet" />
+</head>
+<body>
+
+    <!--head-->
+    <div class="head">
+        <h2>ip33.com</h2>
+        <div class="form-inline">
+            <input type="text" placeholder="搜索其他工具" class="form-control" id="name" />
+            <input type="button" value=" 搜 索 " class="btn btn-success" id="search" />
+        </div>
+    </div>
+
+    <!--wrap-->
+    <div class="wrap">
+
+        <!--title-->
+        <h2 class="title">DNS在线解析</h2>
+
+        <div class="row">
+            <div class="col-md-4 text-right" style="line-height:35px;">
+                域名：
+            </div>
+            <div class="col-md-4">
+                <input name="txtDomain" type="text" id="txtDomain" class="form-control" placeholder="请输入要检测域名" value="www.baidu.com" />
+            </div>
+            <div class="col-md-4">
+                <input type="button" value="　查　询　" class="btn btn-success" id="btnSearch" />
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-4 text-right" style="line-height:35px;">
+                DNS服务器IP：
+            </div>
+            <div class="col-md-4">
+                <input name="txtDns" type="text" id="txtDns" class="form-control" placeholder="如果需要指定DNS服务器IP，请填写此项" />
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-4 text-right" style="line-height:35px;">
+                检测类型：
+            </div>
+            <div class="col-md-4">
+                <div class="ctype" style="line-height:35px;">
+                    <input type="radio" id="radioA" name="ctype" value="A" checked="checked" />
+                    <label for="radioA">A记录</label>
+                    <input type="radio" id="radioCNAME" name="ctype" value="CNAME" />
+                    <label for="radioCNAME">CNAME记录</label>
+                </div>
+            </div>
+        </div>
+
+        <table class="table table-striped table-bordered table-hover bg_white" style="margin-top:50px;">
+            <thead>
+                <tr>
+                    <th>DNS服务商</th>
+                    <th>响应类型</th>
+                    <th>响应IP</th>
+                    <th>TTL值</th>
+                    <th>赞助商</th>
+                </tr>
+            </thead>
+            <tbody id="ret">
+                <tr>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>-</td>
+                    <td>-</td>
+                </tr>
+            </tbody>
+        </table>
+
+
+
+        <table class="table table-striped table-bordered table-hover bg_white" title="优秀免费公共DNS">
+            <caption>优秀免费公共DNS</caption>
+            <thead>
+                <tr>
+                    <th>DNS</th>
+                    <th>IP地址</th>
+                    <th>官网</th>
+                    <th>备注</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>百度DNS</td>
+                    <td>180.76.76.76</td>
+                    <td><a rel="nofollow" href="http://dudns.baidu.com/" target="_blank">http://dudns.baidu.com/</a></td>
+                    <td>-</td>
+                </tr>
+                <tr>
+                    <td>阿里DNS</td>
+                    <td>223.5.5.5<br />223.6.6.6</td>
+                    <td><a rel="nofollow" href="http://www.alidns.com/" target="_blank">http://www.alidns.com/</a></td>
+                    <td>-</td>
+                </tr>
+                <tr>
+                    <td>DNSPod</td>
+                    <td>119.29.29.29</td>
+                    <td><a rel="nofollow" href="https://www.dnspod.cn/Products/Public.DNS" target="_blank">https://www.dnspod.cn/Products/Public.DNS</a></td>
+                    <td>腾讯旗下</td>
+                </tr>
+                <tr>
+                    <td>114 DNS</td>
+                    <td>114.114.114.114<br />114.114.115.115</td>
+                    <td><a rel="nofollow" href="http://www.114dns.com/" target="_blank">http://www.114dns.com/</a></td>
+                    <td>电信合作商</td>
+                </tr>
+                <tr>
+                    <td>Google DNS</td>
+                    <td>8.8.8.8<br />8.8.4.4</td>
+                    <td><a rel="nofollow" href="https://developers.google.com/speed/public-dns/" target="_blank">https://developers.google.com/speed/public-dns/</a></td>
+                    <td>纯净无污染，注意墙</td>
+                </tr>
+                <tr>
+                    <td>SDNS</td>
+                    <td>1.2.4.8<br />210.2.4.8</td>
+                    <td><a rel="nofollow" href="http://www.sdns.cn/" target="_blank">http://www.sdns.cn/</a></td>
+                    <td>中国互联网络信息中心提供</td>
+                </tr>
+                <tr>
+                    <td>OpenDNS</td>
+                    <td>208.67.220.220<br />208.67.222.222</td>
+                    <td><a rel="nofollow" href="http://www.opendns.com/" target="_blank">http://www.opendns.com/</a></td>
+                    <td>资深、专业的公众DNS</td>
+                </tr>
+            </tbody>
+        </table>
+
+    </div>
+
+    <!--ad-->
+    <div class="ad">
+        <!--20250925-->
+    </div>
+
+    <!--foot-->
+    <div class="foot">
+        ip33.com &copy; Copyright
+        <br />
+        商务合作：freethy#126.com  (这里为什么是#我想你懂的)　　　　　　如果可以请扫描右侧二维码给我们捐助→→→
+        <br />
+        <script src="/api/ip/show"></script>
+        <br />
+        <a href="http://www.supersz.cn" target="_blank">苏州软件定制</a>
+		<a href="http://www.freethy.cn" target="_blank">freethy's blog</a>
+        <a href="http://www.rabbit8.cn" target="_blank">rabbot8's blog</a>
+        <a href="http://tongji.baidu.com/web/welcome/ico?s=4160757ad507e7c407d858938df362d6" target="_blank">网站统计</a>
+        <a href="http://beian.miit.gov.cn" target="_blank">苏ICP备11013505号-5</a>
+
+
+
+        <div class="qrcode">
+            <div>
+                <img src="/img/wx.png" alt="微信捐助" />
+                微信
+            </div>
+            <div>
+                <img src="/img/ap.png" alt="支付宝捐助" />
+                支付宝
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/jquery.min.js"></script>
+    
+
+    <script>
+        $(function () {
+            $("#txtDomain").bind("input propertychange", function () {
+                val = $(this).val();
+                index = val.indexOf("//");
+                if (index >= 0) {
+                    val = val.substr(index + 2);
+                    $(this).val(val);
+                }
+                index = val.indexOf("/");
+                if (index >= 0) {
+                    val = val.substr(0, index);
+                    $(this).val(val);
+                }
+            });
+        });
+    </script>
+
+    <script type="text/javascript">
+        $(function () {
+            $('#btnSearch').click(function () {
+
+                $('#btnSearch').prop("disabled", true);
+                setTimeout(function () {
+                    $('#btnSearch').prop("disabled", false);
+                }, 10000);
+
+                var domain = $('#txtDomain').val();
+                var dns = $('#txtDns').val();
+                var type = $("input[name='ctype']:checked").val();
+                var arr;
+
+                if (dns) {
+                    arr = [{ dns: dns, name: "自定义DNS服务器" }];
+                } else {
+                    arr = [
+                        { dns: "180.76.76.76", name: "百度公共DNS" },
+                        { dns: "223.5.5.5", name: "阿里公共DNS(1)" },
+                        { dns: "223.6.6.6", name: "阿里公共DNS(2)" },
+                        { dns: "119.29.29.29", name: "DNSPod(腾讯)" },
+                        { dns: "114.114.114.114", name: "114 DNS" },
+                        { dns: "8.8.8.8", name: "Google Dns" },
+                        { dns: "208.67.222.222", name: "Open Dns" },
+                        { dns: "216.146.35.35", name: "Dyn DNS" },
+                        { dns: "8.26.56.26", name: "Comodo Secure" },
+                        { dns: "156.154.70.1", name: "Ultra DNS" },
+                        { dns: "101.226.4.6", name: "Dns派" },
+                        { dns: "1.2.4.8", name: "SDNS" }
+                    ];
+                }
+
+                $("#ret").empty();
+                for (var i = 0; i < arr.length; i++) {
+                    var tr = "<tr dns='" + arr[i].dns + "'><td>" + arr[i].name + "</td><td>-</td><td><img src='/img/loading.gif' alt='loading' /></td><td>-</td><td>-</td></tr>";
+                    $("#ret").append(tr);
+                }
+
+                var index = 0;
+                var cb = function (data) {
+                    if (data.state) {
+                        $("tr[dns='" + data.dns + "'] td").eq(1).html(type);
+                        var ips = "";
+                        for (var i = 0; i < data.record.length; i++) {
+                            ips += data.record[i].ip;
+                            if (i != data.record.length - 1) {
+                                ips += "<br />";
+                            }
+                        }
+                        var ttls = "";
+                        for (var i = 0; i < data.record.length; i++) {
+                            ttls += data.record[i].ttl;
+                            if (i != data.record.length - 1) {
+                                ttls += "<br />";
+                            }
+                        }
+                        $("tr[dns='" + data.dns + "'] td").eq(2).removeClass();
+                        $("tr[dns='" + data.dns + "'] td").eq(2).html(ips);
+                        $("tr[dns='" + data.dns + "'] td").eq(3).html(ttls);
+                    } else {
+                        $("tr[dns='" + data.dns + "'] td").eq(2).removeClass();
+                        $("tr[dns='" + data.dns + "'] td").eq(2).addClass("text-danger");
+                        $("tr[dns='" + data.dns + "'] td").eq(2).html(data.text);
+                        $("tr[dns='" + data.dns + "'] td").eq(3).html("-");
+                    }
+                }
+                var si = setInterval(function () {
+                    var data = { domain: domain, type: type, dns: arr[index].dns };
+                    $.Invoke("dns", "resolver", data, cb);
+                    index++;
+                    if (index >= arr.length) {
+                        clearInterval(si);
+                    }
+                }, 1000);
+            });
+        });
+    </script>
+
+
+    <script src="/js/ip33.js"></script>
+</body>
+</html>

@@ -1,0 +1,196 @@
+﻿
+<!DOCTYPE html>
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <title>ip33.com_专注互联网小工具</title>
+    <meta http-equiv="content-type" content="text/html;charset=utf-8" />
+    <meta name="description" content="ip33.com_专注互联网小工具" />
+    <meta name="keywords" content="ip33.com ip归属地 查询" />
+    <link href="favicon.ico" rel="shortcut icon" />
+    <link href="/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="/css/v4.css?v=22" rel="stylesheet" />
+</head>
+<body class="index">
+
+    <!--logo-->
+    <h1 class="logo">ip33.com</h1>
+
+    <!--form-->
+    <div class="search form-inline">
+        <input type="text" name="name" placeholder="输入地址或域名即可查询归属地" class="form-control" id="text" />
+        <input type="button" value=" 查 询 " class="btn btn-success" id="btn" />
+    </div>
+
+    <!--info-->
+    <div class="info">
+        您的IP是：[  ]　　来自：
+    </div>
+
+    <!--常用-->
+    <div class="hot">
+        <h5>常用工具推荐</h5>
+
+        <span>编码转换</span>
+        <div>
+            <a href="unicode.html" target="_blank">Unicode</a>
+            <a href="urlencode.html" target="_blank">URLEncode</a>
+            <a href="base64.html" target="_blank">Base64</a>
+            <a href="punycode.html" target="_blank">Punycode</a>
+            <a href="timestamp.html" target="_blank">Unix时间戳转换</a>
+            <a href="img_base64.html" target="_blank">图片转Base64</a>
+            <a href="punycode.html" target="_blank">中文域名编码</a>
+            <a href="md5.html" target="_blank">MD5加密解密</a>
+            <a href="crypto/aes.html" target="_blank">AES加密解密</a>
+            <a href="crypto.html" target="_blank">加密解密合集</a>
+            <a href="hash.html" target="_blank">散列哈希合集</a>
+        </div>
+
+        <br />
+
+        <span>网络工具</span>
+        <div>
+            <a href="http_status.html" target="_blank">网页状态查询</a>
+            <a href="ping.html" target="_blank">超级Ping</a>
+            <a href="dns.html" target="_blank">DNS解析</a>
+            <a href="nslookup.html" target="_blank">Nslookup查询</a>
+            <a href="browser.html" target="_blank">浏览器检测</a>
+            <a href="json.html" target="_blank">JSON在线格式化</a>
+            <a href="port_scan.html" target="_blank">端口扫描</a>
+            <a href="filehash.html" target="_blank">文件HASH计算器</a>
+            <a href="ascii.html" target="_blank">ASCII码对照表</a>
+        </div>
+
+        <br />
+
+        <span>其他工具</span>
+        <div>
+            <a href="ppi.html" target="_blank">PPI计算</a>
+            <a href="date_calc.html" target="_blank">日期计算器</a>
+            <a href="shenfenzheng.html" target="_blank">身份证号码验证</a>
+            <a href="bmi.html" target="_blank">BMI计算器</a>
+            <a href="torrent.html" target="_blank">种子在线解析</a>
+            <a href="mobile.html" target="_blank">手机号段归属地查询</a>
+            <a href="lrc.html" target="_blank">LRC校验</a>
+            <a href="bcc.html" target="_blank">BCC校验</a>
+            <a href="crc.html" target="_blank">CRC校验</a>
+            <a href="color_rgb_16.html" target="_blank">RGB颜色格式转换</a>
+            <a href="/rubik/index.html" target="_blank">在线魔方</a>
+        </div>
+
+        <br />
+
+        <span>相关资料</span>
+        <div>
+            <a href="encode/gbk.html" target="_blank">GBK汉字内码扩展规范编码表(二)</a>
+            <a href="mathc/index.html" target="_blank">小学数学试题在线生成</a>
+            <a href="area/2020.html" target="_blank">2020年中国省市县镇村数据</a>
+        </div>
+
+    </div>
+
+    <!--ad-->
+    <div class="ad">
+        <!--20250925-->
+    </div>
+
+    <!--foot-->
+    <div class="foot">
+        ip33.com &copy; 版权所有
+        <br />
+        商务合作：freethy#126.com  (这里为什么是#我想你懂的)　　　　　　如果可以请扫描右侧二维码给我们捐助→→→
+        <br />
+        <script src="/api/ip/show"></script>
+        <br />
+        <a href="http://www.supersz.cn" target="_blank">苏州软件定制</a>
+        <a href="http://www.rabbit8.cn" target="_blank">rabbot8's blog</a>
+        <a href="http://tongji.baidu.com/web/welcome/ico?s=4160757ad507e7c407d858938df362d6" target="_blank">网站统计</a>
+        <a href="http://beian.miit.gov.cn" target="_blank">苏ICP备11013505号-5</a>
+        <a href="showip.html" target="_blank">嵌入本站代码</a>
+
+        <div class="qrcode">
+            <div>
+                <img src="/img/wx.png" alt="微信捐助" />
+                微信
+            </div>
+            <div>
+                <img src="/img/ap.png" alt="支付宝捐助" />
+                支付宝
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/jquery.min.js"></script>
+    <script src="/js/clipboard.min.js"></script>
+    
+    <script>
+        $(function () {
+            $("#text").bind("input propertychange", function () {
+                val = $(this).val();
+                index = val.indexOf("//");
+                if (index >= 0) {
+                    val = val.substr(index + 2);
+                }
+                index1 = val.indexOf("/");
+                index2 = val.indexOf(":");
+                if (index1 < 0 && index2 > 0) {
+                    index = index2;
+                } else if (index1 > 0 && index2 < 0) {
+                    index = index1;
+                } else if (index1 > 0 && index2 > 0) {
+                    index = index1 > index2 ? index2 : index1;
+                } else {
+                    index = -1;
+                }
+                if (index > 0) {
+                    val = val.substr(0, index);
+                }
+                $(this).val(val);
+            });
+        });
+    </script>
+
+    <script type="text/javascript">
+
+        function search() {
+            $(".info").html("<img src='/img/loading.gif' alt='loading' />");
+            var s = $("#text").val();
+
+            var data = { s: s };
+            $.Invoke("/ip/search", data, function (data) {
+                if (data.type == 1) {
+                    var html = "您的IP是：[ <span data-clipboard-text='" + data.ip + "'>" + data.ip + "</span> ]　　来自：" + data.area;
+                    $(".info").html(html);
+                } else if (data.type == 2) {
+                    var html = "您查询的IP是：[ <span data-clipboard-text='" + data.ip + "'>" + data.ip + "</span> ]　　来自：" + data.area;
+                    $(".info").html(html);
+                } else if (data.type == 3) {
+                    var html = "您查询的域名是：" + s;
+                    html += "<br />";
+                    for (var i = 0; i < data.ips.length; i++) {
+                        html += "IP：[ <span data-clipboard-text='" + data.ips[i].ip + "'>" + data.ips[i].ip + "</span> ]　　来自：" + data.ips[i].area;
+                        html += "<br />";
+                    }
+                    $(".info").html(html);
+                } else {
+                    var html = "无法解析您输入的IP或域名";
+                    $(".info").html(html);
+                }
+            });
+        }
+
+        $(function () {
+            search();
+            $("#btn").click(search);
+            $("body").keypress(function (e) {
+                var e = e || window.event;
+                if (e.keyCode == 13) {
+                    search();
+                }
+            })
+        });
+    </script>
+
+    <script src="/js/ip33.js?v=22"></script>
+</body>
+</html>
