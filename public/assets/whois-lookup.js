@@ -14,6 +14,7 @@
   const nameserverList = document.getElementById("whoisNameserverList");
   const sourceNote = document.getElementById("whoisSourceNote");
   const errorBox = document.getElementById("whoisErrorBox");
+  const fallbackBox = document.getElementById("whoisFallbackBox");
   const sampleButton = document.getElementById("whoisSampleButton");
   const clearButton = document.getElementById("whoisClearButton");
   const submitButton = form
@@ -53,6 +54,8 @@
   function reset() {
     errorBox.hidden = true;
     errorBox.textContent = "";
+    fallbackBox.hidden = true;
+    fallbackBox.replaceChildren();
     resultBox.hidden = true;
     metaGrid.replaceChildren();
     statusList.replaceChildren();
@@ -62,10 +65,50 @@
     sourceNote.textContent = "";
   }
 
-  function showError(message) {
+  const REGISTRY_WHOIS = {
+    cn: { label: ".cn 注册局 WHOIS（CNNIC）", href: "https://whois.cnnic.cn/" },
+    io: { label: ".io 注册局 WHOIS（NIC.IO）", href: "https://www.nic.io/" },
+  };
+
+  function showError(message, options = {}) {
     resultBox.hidden = true;
     errorBox.hidden = false;
     errorBox.textContent = message;
+    fallbackBox.replaceChildren();
+
+    const domain = String(options.domain || "").trim();
+    if (!domain) {
+      fallbackBox.hidden = true;
+      return;
+    }
+
+    const tld = domain.split(".").pop();
+    const links = [];
+    if (REGISTRY_WHOIS[tld]) links.push(REGISTRY_WHOIS[tld]);
+    links.push({
+      label: "在 whois.com 查询",
+      href: `https://www.whois.com/whois/${encodeURIComponent(domain)}`,
+    });
+    links.push({
+      label: "ICANN Lookup",
+      href: "https://lookup.icann.org/lookup",
+    });
+
+    fallbackBox.replaceChildren(
+      ...links.map((link) => {
+        const anchor = document.createElement("a");
+        anchor.className = "secondary-button";
+        anchor.href = link.href;
+        anchor.target = "_blank";
+        anchor.rel = "noopener noreferrer";
+        anchor.style.marginRight = "12px";
+        anchor.style.marginTop = "8px";
+        anchor.style.display = "inline-block";
+        anchor.textContent = link.label;
+        return anchor;
+      }),
+    );
+    fallbackBox.hidden = false;
   }
 
   function render(data) {
@@ -147,6 +190,9 @@
         showError(
           (payload && payload.message) ||
             "查询失败，请稍后重试。部分后缀（如 .cn、.io）暂未提供 RDAP 数据，可改用注册局 WHOIS 页面查询。",
+          {
+            domain: payload && payload.code === "RDAP_NOT_FOUND" ? domain : "",
+          },
         );
       }
     } catch (error) {
