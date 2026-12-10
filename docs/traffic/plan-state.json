@@ -303,8 +303,9 @@
       "status": "pending",
       "gate": "B8",
       "why": "whois 词簇是 域名查询 #6 的直接对手场，前五全是 whois 商业站；新页能否拿到曝光要看收录与排名",
-      "progress": "检查项：① Bing Webmaster 抓取/索引数是否包含 /tools/whois-lookup；② keyword-track 里 whois/注册信息 词是否出现曝光；③ 站点扫描下次结果。",
-      "blockers": ""
+      "progress": "2026-12-10 首次观测：GetCrawlIssues 无错误；目标词「域名注册信息查询」Bing 第 9 位（上线约5h）；WMT GetQueryStats 无 whois 类查询（数据滞后）；site: 操作符不可靠已弃用。12-17 复查 keyword-track.csv。",
+      "blockers": "",
+      "updated": "2026-12-10"
     }
   ],
   "lastRun": {
