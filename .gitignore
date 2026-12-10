@@ -7,5 +7,7 @@ output/
 .trae/
 .env
 data/seo/seo-monitor-history.json
+# 每日流量快照（脚本派生数据，单个约 590KB，可从 Bing API 重取；精选快照见 docs/traffic/api-snapshots/）
+data/traffic/
 npm-debug.log*
 currency-mobile*.png
