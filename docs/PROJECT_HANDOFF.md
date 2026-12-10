@@ -262,6 +262,14 @@ sitemap 有新 URL 后用 `npm run indexnow` 提交（读 `public/sitemap.xml`�
 
 CI（`.github/workflows/deploy.yml`）是同一条服务器脚本的远端包装，五个 secret 见 6.3；只在这台机器不可用时才需要。两条路最终都落到 `/root/deploy-toolsbar.sh`，**不要手写 rsync/scp 部署**，也不要使用 `deploy/deploy.sh`（布局与线上不一致）。
 
+**换机器时必须配齐的三个变量**（`.env` 不入库，`.env.example` 只是模板；值从原机器 `.env` 手工搬）：
+
+| 变量 | 缺了会怎样 |
+| --- | --- |
+| `TOOLSBAR_SSH_HOST` | 6.4 的一条龙发布直接失败：`grep` 取空 → `ssh` 目标为空 |
+| `BING_WEBMASTER_KEY` | `scripts/plan-runner.js` 拉 Bing 数据的部分整体失败，日报只剩日志章节 |
+| `TRAFFIC_DIGEST_LARK_OPEN_ID` | 飞书日报内容照常生成但**静默不送达**，最容易漏 |
+
 本机另有三类会自动读写仓库的定时任务，改动前先看 `docs/traffic/plan-state.json`：
 
 - Windows 计划任务：`ToolsBar Plan Runner`（每日 08:30，跑 `scripts/plan-runner.js`）、`ToolsBar SEO Monitor`（04:25）、`ToolsBar Traffic Digest`（04:10）；产物在 `docs/traffic/plan-log/`。
@@ -319,6 +327,10 @@ CI（`.github/workflows/deploy.yml`）是同一条服务器脚本的远端包装
 | 只因旧文档写“当前基线”就相信它 | `docs/project-archive-2026-09-22.md` 已滞后于当前 `b9bb739`，仅作历史记录。 |
 | 把工作区当前状态等同生产状态 | 通过生产 `/healthz` 的 SHA、PM2 和真实页面/API 验证。 |
 | 为测评先写推荐/价格/购买按钮 | 先有可复现测试、披露和合规输入；没有证据只能写范围受限的指南。 |
+| 对 `server.js`、`src/content/articles.js` 这类巨文件跑 `prettier --write` | 只手工改需要改的几行，改完看 `git diff --stat`；整文件重排会产生上千行假差异（实测 1868+/437−）并可能连带触发其它门禁。 |
+| 对 `public/*.html` 共享外壳页跑 `prettier --write` | 页头/页脚由脚本统一注入，格式化会重排共享片段，`preflight` 报 `missing or inconsistent shared footer`；用 `git checkout -- <page>` 回退后再手工最小插入。 |
+| 部署后用不带参数的 URL 校验页面 | 站点有约 5 分钟的 URL 级缓存，必须带 `?v=$(date +%s)` 再读，否则会把旧 HTML 当成部署失败。 |
+| 用双引号包 `node -e "..."` 生成含反引号的 Markdown | 反引号会被 shell 当命令替换执行，正文被吞并刷出 `command not found`；把段落写成脚本/临时文件再拼接，或用单引号包脚本。 |
 
 ## 10. 必读资料索引（按接手顺序）
 
