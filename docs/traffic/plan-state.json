@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "project": "toolsbar.cn",
   "createdAt": "2026-12-09",
-  "updatedAt": "2026-12-10T07:22:29.101Z",
+  "updatedAt": "2026-12-10T07:38:24.260Z",
   "goal": {
     "metric": "工作日日均点击",
     "from": 349,
@@ -287,11 +287,24 @@
     {
       "id": "B8",
       "title": "承接「域名 whois/注册信息」意图（新建或扩展一页）",
-      "status": "pending",
+      "status": "done",
       "owner": "agent",
       "due": "2026-12-24",
-      "progress": "证据：域名查询 #6 位、前五全是 whois 站；我们的长处在「解析/IP」意图（变体词 #1、CTR 43–57%）。动作二选一：(a) 新做 /tools/whois-lookup 页承接 whois 词簇；(b) 在 domain-lookup 页加「注册信息」区块并单独出 whois 落地页。需先评估数据源可得性（whois 查询是否要走第三方 API）。",
-      "blockers": "whois 数据源未定"
+      "progress": "已上线。数据源定为 RDAP（注册局公开接口）：src/services/whoisLookup.js 走 IANA bootstrap（12h 缓存）→ 注册局 RDAP，未覆盖的后缀退 rdap.org 网关；8s 超时、512KB 上限、最多 3 跳重定向、连接地址钉住防 SSRF、10 分钟 LRU 缓存。新页 /tools/whois-lookup + 接口 /api/whois-lookup，.cn/.io 返回 404 并明确提示改用注册局 WHOIS（不做假数据）。实测 example.com 2.4s、wikipedia.org 1.0s 可查。",
+      "blockers": "",
+      "note": "提交 7404eb7（功能）+ 84380e4（共享页脚修复）；release toolsbar_release_20261210_153716；healthz=84380e4；页面 200/0.18s/28.7KB；IndexNow 111 URL 提交 200。门禁 15 项全绿 + seo:final 42 tools/112 routes。"
+    },
+    {
+      "id": "B9",
+      "phase": "增长",
+      "title": "观察 whois 页收录与曝光（12-17 起查）",
+      "due": "2026-12-17",
+      "owner": "agent",
+      "status": "pending",
+      "gate": "B8",
+      "why": "whois 词簇是 域名查询 #6 的直接对手场，前五全是 whois 商业站；新页能否拿到曝光要看收录与排名",
+      "progress": "检查项：① Bing Webmaster 抓取/索引数是否包含 /tools/whois-lookup；② keyword-track 里 whois/注册信息 词是否出现曝光；③ 站点扫描下次结果。",
+      "blockers": ""
     }
   ],
   "lastRun": {
