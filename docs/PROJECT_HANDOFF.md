@@ -219,8 +219,15 @@ npm run sitemap
   → 本机 + 公网 /healthz SHA 校验
   → 失败则回滚 previous release
 
-注：.github/workflows/deploy.yml 为 workflow_dispatch，但 DEPLOY_SSH_KEY /
-DEPLOY_KNOWN_HOSTS 两个 secret 未配置，当前不可用；实际发布走上面的服务器脚本。
+CI 入口（2026-12-10 修复可用）：.github/workflows/deploy.yml 为 workflow_dispatch，
+先在本机跑 preflight + check，再 SSH 到服务器执行 /root/deploy-toolsbar.sh，
+最后从公网校验 /healthz 报告的就是本次 SHA。依赖 5 个 secret：
+DEPLOY_SSH_KEY / DEPLOY_KNOWN_HOSTS / DEPLOY_HOST / DEPLOY_USER / DEPLOY_PORT。
+专用部署密钥为 ~/.ssh/toolsbar_ci_deploy（公钥已写入服务器 /root/.ssh/authorized_keys），
+换机器或轮换密钥时同步更新 DEPLOY_SSH_KEY。
+注意：deploy/deploy.sh（假设 /srv/toolsbar/releases 布局）与线上实际布局
+（/www/wwwroot/toolsbar 软链 + toolsbar_release_* + PM2 进程名 toolsbar）不一致，
+不要直接用它，以免在 3000 端口起第二个进程。
 ```
 
 - 工作流：`.github/workflows/deploy.yml`（仅手动触发）。

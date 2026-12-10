@@ -1,7 +1,20 @@
 name: Test and deploy production
 
+# 部署真源：服务器上的 /root/deploy-toolsbar.sh
+#   克隆 codex/tool-platform 最新提交 → 独立 release 目录 → 装依赖 →
+#   生成文章与 sitemap → 跑门禁 → 原子切软链 → PM2 reload →
+#   /healthz SHA 校验 → 不符自动回滚
+# 本工作流负责：在同一台 runner 上前置校验、确认服务器将要拉到的提交就是本次 SHA、
+#   触发服务器脚本、再从公网校验 /healthz 报告的是本次 SHA。
+
 on:
   workflow_dispatch:
+    inputs:
+      keep:
+        description: 服务器保留的历史 release 数量
+        type: string
+        default: '3'
+        required: false
 
 permissions:
   contents: read
@@ -11,17 +24,17 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  DEPLOY_PATH: ${{ vars.DEPLOY_PATH || '/srv/toolsbar' }}
   PRODUCTION_URL: ${{ vars.PRODUCTION_URL || 'https://toolsbar.cn' }}
-  APP_PORT: ${{ vars.APP_PORT || '3000' }}
   SSH_PORT: ${{ secrets.DEPLOY_PORT || '22' }}
+  DEPLOY_BRANCH: ${{ vars.DEPLOY_BRANCH || 'codex/tool-platform' }}
+  DEPLOY_SCRIPT: ${{ vars.DEPLOY_SCRIPT || '/root/deploy-toolsbar.sh' }}
 
 jobs:
   deploy:
     name: Verify and deploy
     runs-on: ubuntu-latest
     environment: production
-    timeout-minutes: 20
+    timeout-minutes: 30
 
     steps:
       - name: Check out the exact commit
@@ -42,19 +55,6 @@ jobs:
       - name: Run smoke tests
         run: npm run check
 
-      - name: Build release archive
-        id: package
-        shell: bash
-        run: |
-          archive="$RUNNER_TEMP/toolsbar-$GITHUB_SHA.tar.gz"
-          tar \
-            --exclude=.git \
-            --exclude=node_modules \
-            --exclude=.env \
-            --exclude=logs \
-            -czf "$archive" .
-          echo "archive=$archive" >> "$GITHUB_OUTPUT"
-
       - name: Prepare SSH
         id: prepare_ssh
         shell: bash
@@ -62,6 +62,7 @@ jobs:
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
           DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
         run: |
+          set -euo pipefail
           test -n "$DEPLOY_SSH_KEY"
           test -n "$DEPLOY_KNOWN_HOSTS"
           install -m 700 -d "$HOME/.ssh"
@@ -69,30 +70,36 @@ jobs:
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" | tr -d '\r' > "$HOME/.ssh/known_hosts"
           chmod 600 "$HOME/.ssh/deploy_key" "$HOME/.ssh/known_hosts"
 
-      - name: Upload release
+      - name: Confirm the server will fetch this commit
+        id: remote_sha
         shell: bash
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
-          ARCHIVE: ${{ steps.package.outputs.archive }}
         run: |
-          test -n "$DEPLOY_HOST"
-          test -n "$DEPLOY_USER"
-          scp -i "$HOME/.ssh/deploy_key" -P "$SSH_PORT" \
-            "$ARCHIVE" "$DEPLOY_USER@$DEPLOY_HOST:/tmp/toolsbar-$GITHUB_SHA.tar.gz"
-          scp -i "$HOME/.ssh/deploy_key" -P "$SSH_PORT" \
-            deploy/deploy.sh "$DEPLOY_USER@$DEPLOY_HOST:/tmp/toolsbar-deploy-$GITHUB_SHA.sh"
+          set -euo pipefail
+          REMOTE_SHA="$(ssh -i "$HOME/.ssh/deploy_key" -p "$SSH_PORT" -o BatchMode=yes \
+            "$DEPLOY_USER@$DEPLOY_HOST" \
+            "git ls-remote https://github.com/${GITHUB_REPOSITORY}.git refs/heads/$DEPLOY_BRANCH | cut -f1")"
+          echo "服务器将要部署的提交：$REMOTE_SHA"
+          echo "本次工作流的提交：    $GITHUB_SHA"
+          if [ "$REMOTE_SHA" != "$GITHUB_SHA" ]; then
+            echo "::error::服务器 HEAD($REMOTE_SHA) 与本次提交($GITHUB_SHA) 不一致，拒绝部署"
+            exit 1
+          fi
 
-      - name: Deploy and run local health check
+      - name: Run the server deploy script
         id: deploy
         shell: bash
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
         run: |
-          ssh -i "$HOME/.ssh/deploy_key" -p "$SSH_PORT" "$DEPLOY_USER@$DEPLOY_HOST" \
-            bash "/tmp/toolsbar-deploy-$GITHUB_SHA.sh" deploy "$GITHUB_SHA" \
-            "/tmp/toolsbar-$GITHUB_SHA.tar.gz" "$DEPLOY_PATH" "$PRODUCTION_URL" "$APP_PORT"
+          set -euo pipefail
+          ssh -i "$HOME/.ssh/deploy_key" -p "$SSH_PORT" -o BatchMode=yes \
+            -o ServerAliveInterval=20 -o ServerAliveCountMax=18 \
+            "$DEPLOY_USER@$DEPLOY_HOST" \
+            "bash '$DEPLOY_SCRIPT' --keep '${{ inputs.keep }}' --branch '$DEPLOY_BRANCH'"
 
       - name: Verify the public version
         id: public_health
@@ -103,45 +110,23 @@ jobs:
               -H 'Cache-Control: no-cache' \
               "$PRODUCTION_URL/healthz?expected=$GITHUB_SHA&cacheBust=$(date +%s)")" || true
             if [[ "$response" == *'"ok":true'* && "$response" == *"\"version\":\"$GITHUB_SHA\""* ]]; then
-              echo "Production is serving $GITHUB_SHA"
+              echo "生产已服务 $GITHUB_SHA"
               exit 0
             fi
-            echo "Public health check $attempt/12 has not reported $GITHUB_SHA yet"
+            echo "公网健康检查 $attempt/12 尚未报告 $GITHUB_SHA"
             sleep 5
           done
-          echo "Production did not report the expected commit" >&2
+          echo "生产未报告期望的提交，请检查服务器：" >&2
+          echo "  ssh $DEPLOY_USER@$DEPLOY_HOST 'cat /root/toolsbar_current_release.txt'" >&2
           exit 1
 
-      - name: Confirm release
-        id: confirm
+      - name: Summarize
+        if: always()
         shell: bash
-        env:
-          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
-          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
         run: |
-          ssh -i "$HOME/.ssh/deploy_key" -p "$SSH_PORT" "$DEPLOY_USER@$DEPLOY_HOST" \
-            bash "/tmp/toolsbar-deploy-$GITHUB_SHA.sh" confirm "$GITHUB_SHA" \
-            "$DEPLOY_PATH" "$PRODUCTION_URL" "$APP_PORT"
-
-      - name: Roll back an unconfirmed release
-        if: ${{ failure() && steps.deploy.outcome == 'success' && steps.confirm.outcome != 'success' }}
-        continue-on-error: true
-        shell: bash
-        env:
-          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
-          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
-        run: |
-          ssh -i "$HOME/.ssh/deploy_key" -p "$SSH_PORT" "$DEPLOY_USER@$DEPLOY_HOST" \
-            bash "/tmp/toolsbar-deploy-$GITHUB_SHA.sh" rollback "$GITHUB_SHA" \
-            "$DEPLOY_PATH" "$PRODUCTION_URL" "$APP_PORT"
-
-      - name: Remove temporary server files
-        if: ${{ always() && steps.prepare_ssh.outcome == 'success' }}
-        continue-on-error: true
-        shell: bash
-        env:
-          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
-          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
-        run: |
-          ssh -i "$HOME/.ssh/deploy_key" -p "$SSH_PORT" "$DEPLOY_USER@$DEPLOY_HOST" \
-            rm -f "/tmp/toolsbar-$GITHUB_SHA.tar.gz" "/tmp/toolsbar-deploy-$GITHUB_SHA.sh"
+          echo "### 部署结果" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "- 提交：\`$GITHUB_SHA\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- 分支：\`$DEPLOY_BRANCH\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- 服务器脚本：\`$DEPLOY_SCRIPT\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- 本步结果：${{ steps.deploy.outcome || 'skipped' }} / 公网校验：${{ steps.public_health.outcome || 'skipped' }}" >> "$GITHUB_STEP_SUMMARY"
