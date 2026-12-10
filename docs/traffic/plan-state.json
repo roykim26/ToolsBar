@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "project": "toolsbar.cn",
   "createdAt": "2026-12-09",
-  "updatedAt": "2026-12-10T03:39:51.277Z",
+  "updatedAt": "2026-12-10T07:04:05.761Z",
   "goal": {
     "metric": "工作日日均点击",
     "from": 349,
@@ -114,7 +114,7 @@
       "blocking": "A1 结论未出、且需在 12/17 或 12/18 发布",
       "note": "",
       "reason": "SERP 实测「域名解析」本站第 2 位，周展现 1,700–1,950、周点击 300–450，CTR 约 18%，是唯一稳定资产。动作：页面深度、内链、结构化数据、加载速度；每周盯是否掉出前 3。",
-      "progress": "B1-a 已上线：提交 5a6cd92 于 12-10 11:39 经 /root/deploy-toolsbar.sh 部署成功，/healthz 返回 5a6cd92，锚文本 域名解析查询 上线 3 处（原 0）、域名查询 40→37，sitemap 111 条含 2 篇新指南，首页文章区块已更新。进入观察期，12/17 决策 title 与是否回退。",
+      "progress": "B1-a 已上线（5a6cd92，线上 e00ef24 含后续提交）。11-10 回填关键词序列后修正判断：域名解析 位2 稳 8 周、CTR 18–22% 已近天花板，曝光 8 周缩 17.5% 才是流量下滑主因之一 —— title 改动收益上限低（每周 +10~15 点击），降级为可选，不占主线。",
       "evidence": "docs/traffic/plan-log/2026-12-10-b1-audit.md",
       "blockers": ""
     },
@@ -154,11 +154,13 @@
       "due": "2026-12-30",
       "owner": "agent",
       "auto": true,
-      "status": "pending",
+      "status": "in_progress",
       "gate": "B1",
       "why": "验证 B1 是否真的把位置拉回来",
       "blocking": "",
-      "note": ""
+      "note": "",
+      "progress": "数据底座已建：docs/traffic/keyword-track.csv（266 行 / 15 词 / 2026-07-24→12-04，从 data/traffic 快照去重回填）。下一步把该序列并入每日 runner 自动追加，12/17 与 12/30 各出一次对照。",
+      "blockers": ""
     },
     {
       "id": "B5",
@@ -278,7 +280,8 @@
       "status": "pending",
       "title": "观察 域名查询 的 API 位置(6) 与实时 SERP 不一致",
       "reason": "API 报位置 6、周展现 4,243，但今日 SERP 前 10 无本站。可能是长尾变体/地区差异/非前10槽位。连续观察 2–4 周，若确为长尾则可捞，否则不投入。",
-      "evidence": "docs/traffic/root-cause-and-serp-2026-12-09.md"
+      "evidence": "docs/traffic/root-cause-and-serp-2026-12-09.md",
+      "progress": "API 显示 域名查询 位 6，实时 SERP 观察到 3；同时该词 CTR 仅 3.8–4.8%（曝光 4234/周），口径差异会影响 CTR 归因，优先核对。"
     }
   ],
   "lastRun": {
