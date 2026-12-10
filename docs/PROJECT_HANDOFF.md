@@ -200,9 +200,12 @@ npm run analytics:check
 npm run teleprompter:check
 npm run tool:check
 npm run env:check
+npm run env:history
 npm run articles
 npm run sitemap
 ```
+
+`npm run env:history` 是只读审计：扫全部提交与工作区，确认真实密钥从未进入 git 历史（值一律打码）。
 
 注意：`npm run check` 已包含 `env:check`——`.env.example` 里出现真实凭据（32 位 hex 密钥、`ou_` 开头的飞书 ID、真实 `user@IP`）会直接失败，并只回显掩码后的长度。
 

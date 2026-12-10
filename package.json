@@ -38,7 +38,8 @@
     "sitemap:audit": "node scripts/check-sitemap-urls.js",
     "indexnow": "node scripts/submit-indexnow.js",
     "preflight": "node scripts/preflight.js",
-    "env:check": "node scripts/check-env-template.js"
+    "env:check": "node scripts/check-env-template.js",
+    "env:history": "node scripts/scan-secret-history.js"
   },
   "engines": {
     "node": ">=18"
