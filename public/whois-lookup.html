@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>
+      域名注册信息查询（Whois）- 查注册商、到期时间与域名状态 | {{SITE_NAME}}
+    </title>
+    <meta name="description" content="输入域名即可查询注册局 RDAP 记录，查看注册商、注册与到期时间、域名状态、DNS 服务器与 DNSSEC 状态，用于核对域名归属与到期续费风险；未被 RDAP 覆盖的后缀（如 .cn、.io）会明确提示改用注册商或注册局 WHOIS 页面查询。结果来自公开数据，仅供参考，请以注册商后台为准。" />
+    <meta
+      name="keywords"
+      content="whois查询,域名注册信息,域名到期查询,域名注册商,{{SITE_NAME}}"
+    />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="{{SITE_ORIGIN}}/tools/whois-lookup" />
+    <link rel="stylesheet" href="/assets/styles.css?v=20260711layerfix" />
+    <meta name="google-adsense-account" content="ca-pub-9280880914358196" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="/" aria-label="{{SITE_NAME}} 首页"
+          ><span class="brand-mark">{{SITE_BRAND_MARK}}</span
+          ><span class="brand-name">{{SITE_NAME}}</span></a
+        >
+        <nav class="primary-nav" aria-label="主导航">
+          <a href="/tools/ip-lookup">IP查询</a>
+          <a href="/tools/domain-lookup">域名查询</a>
+          <a href="/tools/dns-lookup">DNS查询</a>
+          <a href="/tools/json-format">JSON格式化</a>
+          <a href="/tools/timestamp">时间戳</a>
+        </nav>
+        <div class="header-actions">
+          <details class="nav-menu">
+            <summary>工具菜单</summary>
+            <div class="menu-panel" aria-label="工具分类菜单">
+              <section>
+                <h2>网络查询</h2>
+                <a href="/tools/ip-lookup">IP归属地查询</a
+                ><a href="/tools/domain-lookup">域名查询</a
+                ><a href="/tools/dns-lookup">DNS查询</a
+                ><a class="active" href="/tools/whois-lookup">域名注册信息</a
+                ><a href="/tools/postcode-lookup">邮政编码查询</a>
+              </section>
+              <section>
+                <h2>文本工具</h2>
+                <a href="/tools/json-format">JSON格式化</a
+                ><a href="/tools/url-encode">URL编码</a
+                ><a href="/tools/base64">Base64转换</a
+                ><a href="/tools/timestamp">时间戳转换</a
+                ><a href="/tools/uuid-generator">UUID生成器</a
+                ><a href="/tools/hash-generator">哈希生成</a
+                ><a href="/tools/utm-builder">UTM链接生成</a>
+              </section>
+              <section>
+                <h2>生活查询</h2>
+                <a href="/tools/currency-converter">货币换算</a
+                ><a href="/tools/postcode-lookup">邮政编码查询</a
+                ><span>手机号归属地</span><span>身份证归属地</span>
+              </section>
+            </div>
+          </details>
+          <a class="about-link" href="/about">关于本站</a>
+        </div>
+      </div>
+    </header>
+    <main>
+      <section class="tool-hero">
+        <div class="section hero-shell">
+          <div class="hero-title">
+            <p class="eyebrow">网络查询工具</p>
+            <h1>域名注册信息查询（Whois）</h1>
+            <p>
+              输入域名，查看它在注册局登记的注册商、注册与到期时间、域名状态、DNS
+              服务器和 DNSSEC 状态。数据来自注册局公开的 RDAP 接口。
+            </p>
+          </div>
+          <section
+            class="tool-panel json-workbench"
+            aria-label="域名注册信息查询工具"
+          >
+            <form id="whoisForm" class="json-workbench">
+              <div class="lookup-form">
+                <label for="whoisDomainInput">域名</label>
+                <div class="search-row">
+                  <input
+                    id="whoisDomainInput"
+                    type="text"
+                    inputmode="url"
+                    placeholder="请输入域名，例如：example.com"
+                    autocomplete="off"
+                  />
+                  <button type="submit">查询</button>
+                </div>
+              </div>
+              <div class="json-toolbar" aria-label="域名操作">
+                <button
+                  id="whoisSampleButton"
+                  class="secondary-button"
+                  type="button"
+                >
+                  示例域名
+                </button>
+                <button
+                  id="whoisClearButton"
+                  class="secondary-button"
+                  type="button"
+                >
+                  清空
+                </button>
+              </div>
+              <p class="form-tip">
+                查询结果来自注册局公开数据，部分注册局响应较慢（可能 5–10
+                秒）；未覆盖 RDAP 的后缀（如 .cn、.io）会提示改用注册局 WHOIS
+                页面。
+              </p>
+            </form>
+            <section id="whoisResultBox" class="result-panel" hidden>
+              <div class="result-title">
+                <span class="status-dot" aria-hidden="true"></span
+                ><strong id="whoisResultTitle">查询结果</strong>
+              </div>
+              <div id="whoisMetaGrid" class="http-summary-grid"></div>
+              <div
+                id="whoisStatusBlock"
+                class="diagnostic-section"
+                aria-labelledby="whoisStatusTitle"
+                hidden
+              >
+                <div class="http-result-heading">
+                  <div>
+                    <p class="eyebrow">域名状态</p>
+                    <h2 id="whoisStatusTitle">注册局状态码</h2>
+                  </div>
+                </div>
+                <div id="whoisStatusList" class="http-summary-grid"></div>
+              </div>
+              <div
+                id="whoisNameserverBlock"
+                class="diagnostic-section"
+                aria-labelledby="whoisNameserverTitle"
+                hidden
+              >
+                <div class="http-result-heading">
+                  <div>
+                    <p class="eyebrow">DNS 服务器</p>
+                    <h2 id="whoisNameserverTitle">域名委派的 DNS 服务器</h2>
+                  </div>
+                </div>
+                <ul id="whoisNameserverList" class="nameserver-list"></ul>
+              </div>
+              <p id="whoisSourceNote" class="form-tip"></p>
+            </section>
+            <p id="whoisErrorBox" class="error-box" hidden></p>
+          </section>
+        </div>
+      </section>
+      <section class="section content-grid">
+        <article class="content-card card-data">
+          <span class="card-icon">REG</span>
+          <h2>注册商</h2>
+          <p>查看域名当前登记的注册商名称。</p>
+        </article>
+        <article class="content-card card-use">
+          <span class="card-icon">DATE</span>
+          <h2>注册与到期</h2>
+          <p>确认首次注册时间和下一个到期日。</p>
+        </article>
+        <article class="content-card card-safe">
+          <span class="card-icon">STATUS</span>
+          <h2>域名状态</h2>
+          <p>识别禁止转移、暂停解析等状态码。</p>
+        </article>
+      </section>
+      <section class="article-band">
+        <div class="section article-layout">
+          <article class="main-article">
+            <h2>查询结果怎么读</h2>
+            <p>
+              域名注册信息回答的是「这个域名在注册局登记了什么」，和 DNS
+              解析、网站能否访问是三件不同的事。先看注册商与到期时间，再看状态码，最后才是
+              DNS 服务器。
+            </p>
+
+            <h3>注册商是帮你管理这个域名的公司</h3>
+            <p>
+              注册商负责续费、修改 DNS
+              和转移域名，注册局只记录结果。同一域名换过注册商时，历史记录不会保留在这里，只显示当前登记的那一家。
+            </p>
+
+            <h3>到期时间看的是下一个续费节点</h3>
+            <p>
+              域名到期前通常有 30
+              天左右的续费提醒期，之后进入赎回期，赎回期内解析会被暂停。看到到期时间临近时，应先确认注册商后台是否已自动续费，而不是只看解析是否还在工作。
+            </p>
+
+            <h3>状态码说明能不能转移、能不能解析</h3>
+            <p>
+              「clientTransferProhibited」表示注册商禁止转移，这是多数域名的默认保护；「clientHold」或「serverHold」会让域名停止解析，常见于未验证邮箱或投诉处理中。状态码是排查「解析明明配置了却不生效」的第一入口。
+            </p>
+
+            <h3>DNS 服务器来自注册局委派</h3>
+            <p>
+              这里列出的是注册局记录的权威服务器，通常就是你在注册商后台填的那两条或四条。它们和域名当前实际解析到的
+              IP 没有关系，要看解析结果请用 DNS 查询或域名查询工具。
+            </p>
+          </article>
+        </div>
+      </section>
+      <section class="article-band">
+        <div class="section article-layout">
+          <article class="main-article">
+            <h2>RDAP 与 WHOIS 有什么区别</h2>
+            <p>
+              RDAP 是 WHOIS 的结构化替代协议，返回 JSON
+              而不是自由文本，字段命名统一，因此更适合自动化读取。本工具优先走注册局的
+              RDAP 接口，拿不到时再退到公共网关。
+            </p>
+            <p>
+              RDAP 的覆盖率仍不完整：通用后缀（.com、.org、.net
+              等）基本都能查，部分国家后缀（例如 .cn、.io）暂未提供 RDAP
+              服务，查询会明确提示改用注册局或注册商的 WHOIS
+              页面，而不是返回空白。
+            </p>
+            <p>
+              另外，受隐私保护政策影响，注册人姓名、邮箱、电话通常被隐藏，本工具也不展示这些字段，只保留可用于判断域名归属和风险的注册商、时间与状态信息。
+            </p>
+
+            <h2>常见问题</h2>
+            <h3>为什么有的域名查不到？</h3>
+            <p>
+              三种可能：后缀未被 RDAP
+              覆盖；域名本身未注册；注册局临时限流或超时。可以先换用注册商的
+              WHOIS 页面确认，再回到这里重试。
+            </p>
+            <h3>查询会消耗配额吗？</h3>
+            <p>
+              本站对同一域名做 10
+              分钟缓存，重复查询不会再次请求注册局；注册局侧也有自己的频率限制，短时间内大量查询可能被临时拒绝。
+            </p>
+            <h3>为什么显示的时间和注册商后台不一致？</h3>
+            <p>
+              注册局记录的是注册层面的时间，注册商后台可能显示本地时区或促销期时间。以注册局返回的
+              UTC 时间为准，再做时区换算。
+            </p>
+            <h3>能查到域名历史持有人吗？</h3>
+            <p>
+              不能。RDAP
+              只提供当前登记信息，历史持有人需要第三方存档服务，且多数受隐私政策限制。
+            </p>
+            <p>
+              需要继续排查解析时，可以配合
+              <a href="/tools/domain-lookup">域名查询</a>、<a
+                href="/tools/dns-lookup"
+                >DNS 查询</a
+              >
+              和 <a href="/tools/ssl-certificate">SSL 证书检测</a> 一起看。
+            </p>
+          </article>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div class="section footer-inner">
+        <p>
+          © 2026 {{SITE_NAME}} · 查询结果来自注册局公开 RDAP 数据，仅供参考。
+        </p>
+      </div>
+    </footer>
+    <script src="/assets/app.js?v=20261113promo-p0" defer></script>
+    <script src="/assets/whois-lookup.js?v=20261210whois1" defer></script>
+  </body>
+</html>

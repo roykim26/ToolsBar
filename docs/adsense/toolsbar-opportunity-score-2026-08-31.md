@@ -98,6 +98,7 @@
 | 37 | `/tools/qr-generator` | C | N/A | N/A | N/A | N/A | 外围 | 不扩张；收集数据 |
 | 38 | `/tools/password-generator` | C | N/A | N/A | N/A | N/A | 外围 | 不扩张；收集数据 |
 | 39 | `/tools/mbti-test` | C | N/A | N/A | N/A | N/A | 外围 | 不扩张；收集数据 |
+| 42 | `/tools/whois-lookup` | C | N/A | N/A | N/A | N/A | 核心 | 不扩张；收集数据 |
 | 40 | `/tools/running-pace-calculator` | C | N/A | N/A | N/A | N/A | 外围 | 不扩张；收集数据 |
 | 41 | `/tools/teleprompter` | C | N/A | N/A | N/A | N/A | 外围 | 不扩张；收集数据 |
 

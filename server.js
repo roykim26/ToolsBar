@@ -5,6 +5,7 @@ const path = require("node:path");
 const dns = require("node:dns").promises;
 const { URL, domainToASCII } = require("node:url");
 const { lookupIp } = require("./src/services/ipLookup");
+const { lookupWhois } = require("./src/services/whoisLookup");
 const { inspectHttpHeaders } = require("./src/services/httpHeadersInspector");
 const { inspectSslCertificate } = require("./src/services/sslCertificateInspector");
 const { runSiteDiagnostics } = require("./src/services/siteDiagnostics");
@@ -259,6 +260,13 @@ async function handleApi(req, res, url) {
 
     const result = await lookupDomain(domain);
     sendJson(res, result.ok ? 200 : result.code === "DNS_LOOKUP_TIMEOUT" ? 504 : 400, result);
+    return;
+  }
+
+  if (url.pathname === "/api/whois-lookup") {
+    const result = await lookupWhois(url.searchParams.get("domain") || "");
+    const status = result.ok ? 200 : result.code === "INVALID_DOMAIN" ? 400 : result.code === "RDAP_TIMEOUT" ? 504 : result.code === "RDAP_NOT_FOUND" ? 404 : 502;
+    sendJson(res, status, result);
     return;
   }
 

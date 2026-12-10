@@ -53,7 +53,7 @@ function checkAnalyticsAndMainCta() {
 function checkOtherToolsRemainAccessible() {
   assert(homeSource.includes('id="all-tools"') && homeSource.includes('class="all-tools-grid"'), "The complete tool directory was removed.");
   assert(homeSource.includes('href="/tools/json-format"') && homeSource.includes('href="/tools/ip-lookup"'), "Existing high-frequency entries were removed from the lower section.");
-  assert(toolsSeo.length === 41 && toolsSeo.every((tool) => tool.enabled && tool.route.startsWith("/tools/")), "The enabled tool catalog changed during homepage reprioritization.");
+  assert(toolsSeo.length === 42 && toolsSeo.every((tool) => tool.enabled && tool.route.startsWith("/tools/")), "The enabled tool catalog changed during homepage reprioritization.");
 }
 
 // HOME-03：首页工具入口收敛为 2 处，「其他常用工具」「代码处理专题」「工具分类入口」

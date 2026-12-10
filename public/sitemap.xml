@@ -49,6 +49,10 @@
     <lastmod>2026-10-25</lastmod>
   </url>
   <url>
+    <loc>{{SITE_ORIGIN}}/tools/whois-lookup</loc>
+    <lastmod>2026-08-14</lastmod>
+  </url>
+  <url>
     <loc>{{SITE_ORIGIN}}/tools/dns-lookup</loc>
     <lastmod>2026-08-28</lastmod>
   </url>
