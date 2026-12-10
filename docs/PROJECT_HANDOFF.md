@@ -199,9 +199,12 @@ npm run site-check:check
 npm run analytics:check
 npm run teleprompter:check
 npm run tool:check
+npm run env:check
 npm run articles
 npm run sitemap
 ```
+
+注意：`npm run check` 已包含 `env:check`——`.env.example` 里出现真实凭据（32 位 hex 密钥、`ou_` 开头的飞书 ID、真实 `user@IP`）会直接失败，并只回显掩码后的长度。
 
 注意：`articles` 和 `sitemap` 会改写受管静态文件；运行前后均查看 `git status`，只提交预期差异。
 
@@ -327,6 +330,7 @@ CI（`.github/workflows/deploy.yml`）是同一条服务器脚本的远端包装
 | 只因旧文档写“当前基线”就相信它 | `docs/project-archive-2026-09-22.md` 已滞后于当前 `b9bb739`，仅作历史记录。 |
 | 把工作区当前状态等同生产状态 | 通过生产 `/healthz` 的 SHA、PM2 和真实页面/API 验证。 |
 | 为测评先写推荐/价格/购买按钮 | 先有可复现测试、披露和合规输入；没有证据只能写范围受限的指南。 |
+| 把 `.env` 的真实值拷进 `.env.example`、文档或提交信息 | 模板只写占位符（`KEY=<your-key>`）或留空；`npm run check` 的 `env:check` 会按密钥形态拦截并打印掩码，但**已进入 git 历史的值无法撤销**，必要时轮换密钥。 |
 | 对 `server.js`、`src/content/articles.js` 这类巨文件跑 `prettier --write` | 只手工改需要改的几行，改完看 `git diff --stat`；整文件重排会产生上千行假差异（实测 1868+/437−）并可能连带触发其它门禁。 |
 | 对 `public/*.html` 共享外壳页跑 `prettier --write` | 页头/页脚由脚本统一注入，格式化会重排共享片段，`preflight` 报 `missing or inconsistent shared footer`；用 `git checkout -- <page>` 回退后再手工最小插入。 |
 | 部署后用不带参数的 URL 校验页面 | 站点有约 5 分钟的 URL 级缓存，必须带 `?v=$(date +%s)` 再读，否则会把旧 HTML 当成部署失败。 |
