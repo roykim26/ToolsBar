@@ -1,5 +1,6 @@
 const { articleExpansions } = require("./articleExpansions");
 const { scheduledArticles } = require("./scheduledArticles");
+const { whoisArticles } = require("./articles-whois-2026-12");
 
 const articleCategories = [
   { id: "development", label: "开发与数据", description: "接口调试、格式转换与开发常见问题" },
@@ -1383,7 +1384,7 @@ const authoredArticles = [
 
 // 定时发布：allArticles 含预排文章，用于构建全部详情页与校验内容；
 // articles 只保留已到发布日期的文章，列表页、首页推荐、sitemap 与路由都以它为准。
-const allArticles = [...authoredArticles, ...scheduledArticles];
+const allArticles = [...authoredArticles, ...scheduledArticles, ...whoisArticles];
 
 for (const article of allArticles) {
   article.sections.push(...(articleExpansions[article.slug] || []));
