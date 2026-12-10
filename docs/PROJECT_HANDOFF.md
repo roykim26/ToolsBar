@@ -212,13 +212,15 @@ npm run sitemap
 生产体系：
 
 ```text
-GitHub Actions workflow_dispatch
-  → npm ci + 本地检查
-  → 打包上传
-  → 服务器 /srv/toolsbar 原子 release
-  → PM2 reload
+服务器 /root/deploy-toolsbar.sh（2026-12-10 实测可用）
+  → 克隆 codex/tool-platform 最新提交到 /www/wwwroot/toolsbar_release_<stamp>
+  → 装依赖 + 生成文章与 sitemap + 跑门禁
+  → 原子切换软链 → PM2 reload
   → 本机 + 公网 /healthz SHA 校验
   → 失败则回滚 previous release
+
+注：.github/workflows/deploy.yml 为 workflow_dispatch，但 DEPLOY_SSH_KEY /
+DEPLOY_KNOWN_HOSTS 两个 secret 未配置，当前不可用；实际发布走上面的服务器脚本。
 ```
 
 - 工作流：`.github/workflows/deploy.yml`（仅手动触发）。
