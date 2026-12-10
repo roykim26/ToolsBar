@@ -201,9 +201,13 @@ npm run teleprompter:check
 npm run tool:check
 npm run env:check
 npm run env:history
+
+npm run hooks:install   # 把 core.hooksPath 指到 .githooks/，安装 pre-commit 凭据拦截
 npm run articles
 npm run sitemap
 ```
+
+提交前钩子：`npm run hooks:install` 之后，`pre-commit` 会扫**本次暂存内容**（含「是否包含本地 `.env` 的真实值」这一条最强的判据），命中即拒绝提交。换机器或重装 git 后必须重跑一次；`git config core.hooksPath` 应等于 `.githooks`。
 
 `npm run env:history` 是只读审计：扫全部提交与工作区，确认真实密钥从未进入 git 历史（值一律打码）。
 
@@ -333,6 +337,7 @@ CI（`.github/workflows/deploy.yml`）是同一条服务器脚本的远端包装
 | 只因旧文档写“当前基线”就相信它 | `docs/project-archive-2026-09-22.md` 已滞后于当前 `b9bb739`，仅作历史记录。 |
 | 把工作区当前状态等同生产状态 | 通过生产 `/healthz` 的 SHA、PM2 和真实页面/API 验证。 |
 | 为测评先写推荐/价格/购买按钮 | 先有可复现测试、披露和合规输入；没有证据只能写范围受限的指南。 |
+| 以为开了 GitHub push protection 就万事大吉 | 私有仓库未购买 Secret Protection 时该能力不可用（API 返回 422 `Secret scanning is not available for this repository`）；本地靠 `.githooks/pre-commit` 兜底，远端靠每周 `env:history` 审计。 |
 | 把 `.env` 的真实值拷进 `.env.example`、文档或提交信息 | 模板只写占位符（`KEY=<your-key>`）或留空；`npm run check` 的 `env:check` 会按密钥形态拦截并打印掩码，但**已进入 git 历史的值无法撤销**，必要时轮换密钥。 |
 | 对 `server.js`、`src/content/articles.js` 这类巨文件跑 `prettier --write` | 只手工改需要改的几行，改完看 `git diff --stat`；整文件重排会产生上千行假差异（实测 1868+/437−）并可能连带触发其它门禁。 |
 | 对 `public/*.html` 共享外壳页跑 `prettier --write` | 页头/页脚由脚本统一注入，格式化会重排共享片段，`preflight` 报 `missing or inconsistent shared footer`；用 `git checkout -- <page>` 回退后再手工最小插入。 |

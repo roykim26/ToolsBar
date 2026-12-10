@@ -39,7 +39,9 @@
     "indexnow": "node scripts/submit-indexnow.js",
     "preflight": "node scripts/preflight.js",
     "env:check": "node scripts/check-env-template.js",
-    "env:history": "node scripts/scan-secret-history.js"
+    "env:history": "node scripts/scan-secret-history.js",
+    "hooks:install": "git config core.hooksPath .githooks",
+    "secrets:precommit": "node scripts/pre-commit-secrets.js"
   },
   "engines": {
     "node": ">=18"

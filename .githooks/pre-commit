@@ -1,0 +1,4 @@
+#!/bin/sh
+# 提交前凭据拦截：只扫本次暂存内容，秒级返回；判据与 npm run env:check / env:history 共用
+root="$(git rev-parse --show-toplevel)"
+exec node "$root/scripts/pre-commit-secrets.js"
