@@ -235,6 +235,39 @@ DEPLOY_SSH_KEY / DEPLOY_KNOWN_HOSTS / DEPLOY_HOST / DEPLOY_USER / DEPLOY_PORT。
 - 反代示例：`deploy/nginx.toolsbar.conf.example`；必须传递 `Host`、`X-Real-IP`、`X-Forwarded-For`、`X-Forwarded-Proto`。
 - PM2 配置：`ecosystem.config.cjs`；日志在 `logs/pm2-*.log`，应用错误日志由 `ERROR_LOG_DIR` 指定（生产为 `/www/wwwroot/toolsbar_logs/error.log`，未设置时回落到 `logs/error.log`）。
 - 生产验证至少检查目标 SHA、核心工具 200、真实查询、canonical/robots/sitemap、HTTP→HTTPS 和 www 收敛、PM2 状态与回滚路径。
+- 日常实际发布用法（本机 SSH 一条龙、缓存穿透校验、回滚）：见 6.4。
+
+### 6.4 本机一条龙发布（日常实际用法，2026-12-10 实测）
+
+日常发布**不走 CI**：本机 git-bash 里提交、push，再通过 `.env` 的 `TOOLSBAR_SSH_HOST` 免交互 SSH 调服务器部署脚本。前提是 SSH 密钥可用（`ssh -o BatchMode=yes "$(grep TOOLSBAR_SSH_HOST .env | cut -d= -f2-)" 'echo ssh_ok'` 应返回 `ssh_ok`），本机 Node 为 `D:/Program Files/nodejs/node.exe`（v24.14.0）。
+
+```bash
+cd /e/自建程序/Check_Tools_Hub_git
+npm run check && npm run preflight && npm run seo:final        # 门禁
+git add -A && git commit -m "<type>(<scope>): <what>" && git push origin codex/tool-platform
+ssh "$(grep TOOLSBAR_SSH_HOST .env | cut -d= -f2-)" 'bash /root/deploy-toolsbar.sh --keep 3'
+```
+
+脚本输出会给出：新 release 目录 `/www/wwwroot/toolsbar_release_<stamp>`、应用错误日志路径、**上一版目录与可直接复制的回滚命令**。回滚即复制那条 `ln -sfn … && pm2 delete toolsbar; pm2 start ecosystem.config.cjs --only toolsbar --update-env && pm2 save`。
+
+**校验必须带缓存穿透参数**，否则会读到旧 HTML 而误判「部署没生效」（真实踩过：站点页面存在约 5 分钟的 URL 级缓存）：
+
+```bash
+V=$(date +%s)
+curl -s "https://toolsbar.cn/healthz?v=$V"        # version 应等于本次 commit SHA
+curl -s -o /dev/null -w "%{http_code}\n" "https://toolsbar.cn/tools/<slug>?v=$V"
+```
+
+sitemap 有新 URL 后用 `npm run indexnow` 提交（读 `public/sitemap.xml`，打印提交数量与 HTTP 状态）。
+
+CI（`.github/workflows/deploy.yml`）是同一条服务器脚本的远端包装，五个 secret 见 6.3；只在这台机器不可用时才需要。两条路最终都落到 `/root/deploy-toolsbar.sh`，**不要手写 rsync/scp 部署**，也不要使用 `deploy/deploy.sh`（布局与线上不一致）。
+
+本机另有三类会自动读写仓库的定时任务，改动前先看 `docs/traffic/plan-state.json`：
+
+- Windows 计划任务：`ToolsBar Plan Runner`（每日 08:30，跑 `scripts/plan-runner.js`）、`ToolsBar SEO Monitor`（04:25）、`ToolsBar Traffic Digest`（04:10）；产物在 `docs/traffic/plan-log/`。
+- DSH 定时任务：如 `schedule-997a0bd2-26f1-4ce7-ac77-b3a3a23e5bf2`（2026-12-17 09:00 复查 whois 收录），到点在原会话执行。
+- 这些任务会自己 `git commit` 素材文件；动手改代码前先 `git status`，避免把自动提交混进功能提交。
+
 
 ## 7. 后期工作队列（截至本快照）
 
