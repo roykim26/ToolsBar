@@ -26,7 +26,7 @@ function renderHeader(activePath = "") {
           <details class="nav-menu">
             <summary>工具菜单</summary>
             <div class="menu-panel" aria-label="工具分类菜单">
-              <section><h2>网络查询</h2><a href="/tools/ip-lookup">IP归属地查询</a><a href="/tools/domain-lookup">域名查询</a><a href="/tools/dns-lookup">DNS查询</a><a href="/tools/postcode-lookup">邮政编码查询</a></section>
+              <section><h2>网络查询</h2><a href="/tools/ip-lookup">IP归属地查询</a><a href="/tools/domain-lookup">域名解析查询</a><a href="/tools/dns-lookup">DNS查询</a><a href="/tools/postcode-lookup">邮政编码查询</a></section>
               <section><h2>文本工具</h2><a href="/tools/json-format">JSON格式化</a><a href="/tools/url-encode">URL编码</a><a href="/tools/base64">Base64转换</a><a href="/tools/timestamp">时间戳转换</a><a href="/tools/uuid-generator">UUID生成器</a><a href="/tools/hash-generator">哈希生成</a><a href="/tools/utm-builder">UTM链接生成</a></section>
               <section><h2>生活查询</h2><a href="/tools/currency-converter">货币换算</a><a href="/tools/postcode-lookup">邮政编码查询</a><span>手机号归属地</span><span>身份证归属地</span></section>
             </div>
@@ -57,7 +57,7 @@ function featureCards(items) {
 function articleBlock(headings) {
   return `<section class="article-band"><div class="section article-layout"><article class="main-article">
         ${headings.map(([title, text]) => `<h2>${title}</h2><p>${text}</p>`).join("\n        ")}
-      </article><aside class="side-panel" aria-label="相关工具"><h2>相关工具</h2><a href="/tools/ip-lookup">IP查询</a><a href="/tools/domain-lookup">域名查询</a><a href="/tools/dns-lookup">DNS查询</a><a href="/tools/json-format">JSON格式化</a><a href="/tools/url-encode">URL编码</a><a href="/tools/base64">Base64转换</a><a href="/tools/timestamp">时间戳转换</a><a href="/tools/uuid-generator">UUID生成器</a><a href="/tools/hash-generator">哈希生成</a><a href="/tools/currency-converter">货币换算</a><a href="/tools/postcode-lookup">邮政编码查询</a></aside></div></section>`;
+      </article><aside class="side-panel" aria-label="相关工具"><h2>相关工具</h2><a href="/tools/ip-lookup">IP查询</a><a href="/tools/domain-lookup">域名解析查询</a><a href="/tools/dns-lookup">DNS查询</a><a href="/tools/json-format">JSON格式化</a><a href="/tools/url-encode">URL编码</a><a href="/tools/base64">Base64转换</a><a href="/tools/timestamp">时间戳转换</a><a href="/tools/uuid-generator">UUID生成器</a><a href="/tools/hash-generator">哈希生成</a><a href="/tools/currency-converter">货币换算</a><a href="/tools/postcode-lookup">邮政编码查询</a></aside></div></section>`;
 }
 
 function faqBlock(title, items) {
