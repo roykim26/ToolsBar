@@ -305,7 +305,8 @@
       "why": "whois 词簇是 域名查询 #6 的直接对手场，前五全是 whois 商业站；新页能否拿到曝光要看收录与排名",
       "progress": "2026-12-10 首次观测：GetCrawlIssues 无错误；目标词「域名注册信息查询」Bing 第 9 位（上线约5h）；WMT GetQueryStats 无 whois 类查询（数据滞后）；site: 操作符不可靠已弃用。12-17 复查 keyword-track.csv。 17:04 已完成说明文案上移；每日排名探测已挂进 plan-runner（scripts/whois-rank-probe.js → docs/traffic/whois-rank.csv），12-17 直接用趋势对比。",
       "blockers": "",
-      "updated": "2026-12-10"
+      "updated": "2026-12-10",
+      "note": "12-10 已上线承接文章 /articles/whois-lookup-results-guide（内链指向 whois 页），提交 cbf5e31；12-17 复查时连同文章曝光一起看。"
     }
   ],
   "lastRun": {
