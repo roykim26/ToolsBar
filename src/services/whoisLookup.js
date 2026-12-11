@@ -15,6 +15,11 @@ const {
   validatePublicHostname,
   validateResolvedAddresses,
 } = require("./networkTargetPolicy");
+const {
+  isCnTld,
+  lookupCnWhois,
+  probeNsDelegation,
+} = require("./registryFallback");
 
 const BOOTSTRAP_URL = "https://data.iana.org/rdap/dns.json";
 const GATEWAY_BASE = "https://rdap.org/domain/";
@@ -282,7 +287,7 @@ const STATUS_LABELS = {
   associated: "已关联",
 };
 
-function friendlyFailure(error, domain) {
+async function friendlyFailure(error, domain, context = {}) {
   const code = error?.publicCode || "RDAP_UPSTREAM_FAILED";
   if (code === "RDAP_TIMEOUT") {
     return {
@@ -292,16 +297,60 @@ function friendlyFailure(error, domain) {
     };
   }
   if (code === "RDAP_NOT_FOUND") {
-    return {
-      ok: false,
-      code,
-      message: `该域名没有可用的 RDAP 记录：${domain} 的后缀可能尚未被 RDAP 覆盖（例如 .cn、.io），或域名本身未注册。可改用注册商或注册局的 WHOIS 页面查询。`,
-    };
+    return judgeMissingRecord(domain, context);
+  }
+  if (
+    (code === "RDAP_UPSTREAM_FAILED" || code === "RDAP_RATE_LIMITED") &&
+    context.covered === false
+  ) {
+    // 后缀本来就不在 IANA bootstrap 里，网关再挂掉也不能把结论丢给用户猜。
+    return judgeMissingRecord(domain, { ...context, gatewayUnavailable: true });
   }
   return {
     ok: false,
     code,
     message: error?.message || "查询注册信息失败，请稍后重试。",
+  };
+}
+
+// RDAP 拿不到记录时给结论，而不是含糊地说「可能未注册」。
+// - 有 bootstrap 的 gTLD：404 就是未注册；
+// - 没有 RDAP 的 ccTLD：有 NS 委派就确定已注册，没有就明说无法确认。
+async function judgeMissingRecord(domain, context = {}) {
+  const tld = domain.split(".").pop() || "";
+  const suffix = tld ? `.${tld}` : "该后缀";
+
+  if (context.covered) {
+    return {
+      ok: false,
+      code: "RDAP_NOT_FOUND",
+      message: `${suffix} 注册局的 RDAP 数据库里没有 ${domain} 的记录，说明该域名当前未注册。`,
+    };
+  }
+
+  const probe = await probeNsDelegation(domain);
+
+  if (probe.status === "delegated") {
+    const detail = `DNS 里存在该域名的 NS 委派记录（${probe.nameservers[0]} 等）`;
+    return {
+      ok: false,
+      code: "RDAP_NOT_FOUND",
+      message: context.gatewayUnavailable
+        ? `RDAP 公共网关暂时不可用，不过 ${detail}，可以确认该域名已注册。注册商与注册时间请用注册局 WHOIS 查看。`
+        : `该域名已注册：${detail}，只是这次没有查到它的 RDAP 记录（.cn/.de/.jp 等 ccTLD 常见）。注册商与注册时间请用注册局 WHOIS 查看。`,
+    };
+  }
+  if (probe.status === "no-ns") {
+    return {
+      ok: false,
+      code: "RDAP_NOT_FOUND",
+      message: `${context.gatewayUnavailable ? "RDAP 公共网关暂时不可用，" : ""}这次没有拿到 ${domain} 的 RDAP 记录，DNS 里也没有 NS 委派记录，无法确认是否已注册（.cn/.de/.jp 等 ccTLD 常见）。请到注册局 WHOIS 页面确认。`,
+    };
+  }
+  return {
+    ok: false,
+    code: "RDAP_NOT_FOUND",
+    message: `${context.gatewayUnavailable ? "RDAP 公共网关暂时不可用，" : ""}这次没有拿到 ${domain} 的 RDAP 记录，DNS 查询也失败了，无法判断注册状态。请到注册局或注册商的 WHOIS 页面查询。`,
   };
 }
 
@@ -379,6 +428,13 @@ async function lookupWhois(rawDomain, dependencies = {}) {
     : `${GATEWAY_BASE}${domain}`;
   const source = registryBase ? "registry" : "gateway";
 
+  // .cn / .中国 不提供 RDAP，直接问 CNNIC WHOIS，省掉一次必然 404 的网关请求。
+  if (!registryBase && isCnTld(domain)) {
+    const cnnic = await lookupCnWhois(domain, startedAt);
+    if (cnnic.ok) remember(domain, cnnic);
+    return cnnic;
+  }
+
   try {
     const { payload, finalUrl } = await queryOnce(
       domain,
@@ -394,7 +450,9 @@ async function lookupWhois(rawDomain, dependencies = {}) {
     remember(domain, result);
     return result;
   } catch (error) {
-    const failure = friendlyFailure(toPublicError(error), domain);
+    const failure = await friendlyFailure(toPublicError(error), domain, {
+      covered: Boolean(registryBase),
+    });
     if (failure.code === "RDAP_NOT_FOUND") remember(domain, failure);
     return failure;
   }

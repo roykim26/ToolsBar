@@ -15,6 +15,7 @@
   const sourceNote = document.getElementById("whoisSourceNote");
   const errorBox = document.getElementById("whoisErrorBox");
   const fallbackBox = document.getElementById("whoisFallbackBox");
+  const introCards = document.getElementById("whoisIntroCards");
   const sampleButton = document.getElementById("whoisSampleButton");
   const clearButton = document.getElementById("whoisClearButton");
   const submitButton = form
@@ -99,7 +100,7 @@
     hint.style.margin = "8px 0 0";
     hint.style.fontSize = "14px";
     hint.textContent =
-      ".cn / .io 等后缀的注册数据只由各自注册局维护，RDAP 未覆盖；下面是能直接查到注册信息的页面。";
+      ".cn / .de / .jp 等 ccTLD 由各自注册局维护，RDAP 未覆盖；下面是能直接查到注册信息的页面。";
 
     fallbackBox.replaceChildren(
       hint,
@@ -122,6 +123,8 @@
   function render(data) {
     errorBox.hidden = true;
     resultBox.hidden = false;
+    // 查询成功后收起三张功能说明卡，把版面让给结果。
+    if (introCards) introCards.hidden = true;
     resultTitle.textContent = `${data.ldhName || data.domain} 的注册信息`;
 
     const items = [
@@ -168,7 +171,12 @@
       nameserverBlock.hidden = false;
     }
 
-    sourceNote.textContent = `数据来自 ${data.sourceUrl}（${data.source === "registry" ? "注册局 RDAP" : "RDAP 公共网关"}）；同一域名 10 分钟内重复查询使用缓存。`;
+    const sourceLabels = {
+      registry: "注册局 RDAP",
+      gateway: "RDAP 公共网关",
+      whois: "注册局 WHOIS",
+    };
+    sourceNote.textContent = `数据来自 ${data.sourceUrl}（${sourceLabels[data.source] || "公开注册数据"}）；同一域名 10 分钟内重复查询使用缓存。`;
   }
 
   async function lookup() {
@@ -197,7 +205,7 @@
       } else {
         showError(
           (payload && payload.message) ||
-            "查询失败，请稍后重试。部分后缀（如 .cn、.io）暂未提供 RDAP 数据，可改用注册局 WHOIS 页面查询。",
+            "查询失败，请稍后重试。.cn 等 ccTLD 的注册数据由注册局单独维护，可改用注册局 WHOIS 页面查询。",
           {
             domain: payload && payload.code === "RDAP_NOT_FOUND" ? domain : "",
           },
@@ -227,6 +235,8 @@
     clearButton.addEventListener("click", () => {
       input.value = "";
       reset();
+      // 清空后回到「查询前」的版式，三张说明卡重新出现。
+      if (introCards) introCards.hidden = false;
       input.focus();
     });
   }

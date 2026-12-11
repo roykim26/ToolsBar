@@ -6,7 +6,7 @@
     <title>
       域名注册信息查询（Whois）- 查注册商、到期时间与域名状态 | {{SITE_NAME}}
     </title>
-    <meta name="description" content="输入域名即可查询注册局 RDAP 记录，查看注册商、注册与到期时间、域名状态、DNS 服务器与 DNSSEC 状态，用于核对域名归属与到期续费风险；未被 RDAP 覆盖的后缀（如 .cn、.io）会明确提示改用注册商或注册局 WHOIS 页面查询。结果来自公开数据，仅供参考，请以注册商后台为准。" />
+    <meta name="description" content="输入域名即可查询注册局 RDAP 记录，查看注册商、注册与到期时间、域名状态、DNS 服务器与 DNSSEC 状态，用于核对域名归属与到期续费风险；未被 RDAP 覆盖的后缀（如 .cn/.de/.jp 等 ccTLD）会自动改用注册局 WHOIS 查询。结果来自公开数据，仅供参考，请以注册商后台为准。" />
     <meta
       name="keywords"
       content="whois查询,域名注册信息,域名到期查询,域名注册商,{{SITE_NAME}}"
@@ -111,8 +111,8 @@
               </div>
               <p class="form-tip">
                 查询结果来自注册局公开数据，部分注册局响应较慢（可能 5–10
-                秒）；未覆盖 RDAP 的后缀（如 .cn、.io）会提示改用注册局 WHOIS
-                页面。
+                秒）；未覆盖 RDAP 的后缀（如 .cn/.de/.jp 等 ccTLD）会自动改用注册局
+                WHOIS 查询。
               </p>
             </form>
             <section id="whoisResultBox" class="result-panel" hidden>
@@ -156,7 +156,7 @@
           </section>
         </div>
       </section>
-      <section class="section content-grid">
+      <section class="section content-grid" id="whoisIntroCards">
         <article class="content-card card-data">
           <span class="card-icon">REG</span>
           <h2>注册商</h2>
@@ -219,9 +219,9 @@
             </p>
             <p>
               RDAP 的覆盖率仍不完整：通用后缀（.com、.org、.net
-              等）基本都能查，部分国家后缀（例如 .cn、.io）暂未提供 RDAP
-              服务，查询会明确提示改用注册局或注册商的 WHOIS
-              页面，而不是返回空白。
+              等）基本都能查，.cn/.de/.jp 等 ccTLD 多数没有 RDAP
+              端点。这类后缀会走注册局 WHOIS（.cn 走 CNNIC）；查不到 NS
+              委派记录时也会直接说明，而不是返回空白或含糊的「可能未注册」。
             </p>
             <p>
               另外，受隐私保护政策影响，注册人姓名、邮箱、电话通常被隐藏，本工具也不展示这些字段，只保留可用于判断域名归属和风险的注册商、时间与状态信息。
@@ -230,9 +230,9 @@
             <h2>常见问题</h2>
             <h3>为什么有的域名查不到？</h3>
             <p>
-              三种可能：后缀未被 RDAP
-              覆盖；域名本身未注册；注册局临时限流或超时。可以先换用注册商的
-              WHOIS 页面确认，再回到这里重试。
+              先看提示怎么判断：.cn 会直接给出是否在 CNNIC
+              注册的结论；其它 ccTLD 会说明是否查到 NS
+              委派记录。只有注册局临时限流或超时，才是「稍后重试」。
             </p>
             <h3>查询会消耗配额吗？</h3>
             <p>
@@ -263,7 +263,7 @@
     </main>
     <footer class="site-footer"><span>© {{COPYRIGHT_YEAR}} {{SITE_NAME}}</span><a href="/privacy">隐私政策</a><a href="/disclaimer">免责声明</a><a href="/editorial-policy">内容方针</a><a href="/about">关于本站</a><a href="/reviews">选型测评</a><a href="/reviews/best">分类精选</a><a href="/reviews/method">测评方法</a>{{ICP_BEIAN_HTML}}{{PUBLIC_SECURITY_BEIAN_HTML}}</footer>
     <script src="/assets/app.js?v=20261113promo-p0" defer></script>
-    <script src="/assets/whois-lookup.js?v=20261210whois1" defer></script>
+    <script src="/assets/whois-lookup.js?v=20261211cnwhois2" defer></script>
   {{ANALYTICS_SNIPPET}}
   </body>
 </html>
