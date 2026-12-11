@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "project": "toolsbar.cn",
   "createdAt": "2026-12-09",
-  "updatedAt": "2026-12-10",
+  "updatedAt": "2026-12-11",
   "goal": {
     "metric": "工作日日均点击",
     "from": 349,
@@ -199,13 +199,14 @@
       "due": "2027-01-20",
       "owner": "agent",
       "auto": false,
-      "status": "pending",
+      "status": "done",
       "gate": "A4",
       "why": "预期 +200~300 点击/周",
       "blocking": "依赖 A4 定性",
-      "note": "",
+      "note": "核完：API 位次 3-7 但实时 SERP 前 10 无本站（幻影位次）；5 周仅 129 展现≈日均3.7，天花板不足以投；query 英文 vs 页面中文属语言错配，需英文页，成本≫收益。关闭，不占发布窗口。见 docs/traffic/plan-log/2026-12-11-c2-keyword-grouper.md",
       "reason": "A4 定性后：12/14 是位置 7–10 的可见性问题，改 title 无用；4 个是泛词；3 个属 ip 赛道（B3 已放弃）。仅 keyword grouper 位置 3.8、5 周有展现却 0 点击，属摘要/语言错配，值得单独核一次。",
-      "evidence": "docs/traffic/plan-log/2026-12-10-a4-zero-click.md"
+      "evidence": "docs/traffic/plan-log/2026-12-10-a4-zero-click.md",
+      "updatedAt": "2026-12-11"
     },
     {
       "id": "C3",
@@ -310,8 +311,8 @@
     }
   ],
   "lastRun": {
-    "at": "2026-12-10T09:02:57.389Z",
-    "snapshot": "2026-12-10",
+    "at": "2026-12-11T00:30:09.918Z",
+    "snapshot": "2026-12-11",
     "fetch": "skip"
   },
   "notes": "[object Object]\n{\"at\":\"2026-12-09T08:01:13.527Z\",\"text\":\"API 打通（GetUserSites/GetCrawlStats/GetRankAndTrafficStats/GetQueryStats/GetPageStats）。归因由「抓取下降」修正为「ip 查询词簇展现归零」。B5 取消，B3 重开复核。\"}"
