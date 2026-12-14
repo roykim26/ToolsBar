@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "project": "toolsbar.cn",
   "createdAt": "2026-12-09",
-  "updatedAt": "2026-12-11",
+  "updatedAt": "2026-12-14",
   "goal": {
     "metric": "工作日日均点击",
     "from": 349,
@@ -100,6 +100,18 @@
       "blocking": "",
       "note": "生成 docs/traffic/plan-log/A5-timeline.md（28 个提交，5 个标★）",
       "updatedAt": "2026-12-09"
+    },
+    {
+      "id": "A7",
+      "phase": "转化",
+      "title": "主力页摘要意图分流：description 前 80 字覆盖「域名查询」意图",
+      "due": "2026-12-17",
+      "gate": "B1",
+      "owner": "agent",
+      "status": "pending",
+      "auto": false,
+      "why": "本周点击 -14.9% 主因是 CTR 16.4%→12.9%（曝光持平）；SERP 显示摘要与「域名查询」whois 意图错配、且被截断在 80 字",
+      "note": "单变量：只改 src/config/toolsSeo.js 的 domain-lookup description 前 80 字，保留 DNS 解析后半段；不改 title。判据：域名查询 CTR 3.6%→≥4.8%，或主力页周 CTR→≥15%。窗口 12-17/12-18，12-22 冻结。"
     },
     {
       "id": "B1",
@@ -301,19 +313,19 @@
       "title": "观察 whois 页收录与曝光（12-17 起查）",
       "due": "2026-12-17",
       "owner": "agent",
-      "status": "pending",
+      "status": "done",
       "gate": "B8",
       "why": "whois 词簇是 域名查询 #6 的直接对手场，前五全是 whois 商业站；新页能否拿到曝光要看收录与排名",
-      "progress": "2026-12-10 首次观测：GetCrawlIssues 无错误；目标词「域名注册信息查询」Bing 第 9 位（上线约5h）；WMT GetQueryStats 无 whois 类查询（数据滞后）；site: 操作符不可靠已弃用。12-17 复查 keyword-track.csv。 17:04 已完成说明文案上移；每日排名探测已挂进 plan-runner（scripts/whois-rank-probe.js → docs/traffic/whois-rank.csv），12-17 直接用趋势对比。",
+      "progress": "2026-12-10 首次观测：GetCrawlIssues 无错误；目标词「域名注册信息查询」Bing 第 9 位（上线约5h）；WMT GetQueryStats 无 whois 类查询（数据滞后）；site: 操作符不可靠已弃用。12-17 复查 keyword-track.csv。 17:04 已完成说明文案上移；每日排名探测已挂进 plan-runner（scripts/whois-rank-probe.js → docs/traffic/whois-rank.csv），12-17 直接用趋势对比。 | 2026-12-14 收口：whois 页已进 Bing 前 10 —— 域名注册信息查询 #7、域名到期时间查询 #9（plan-runner 每日探测）；GetCrawlIssues 无错误。原 12-17 复查降级为止损确认。",
       "blockers": "",
       "updated": "2026-12-10",
-      "note": "12-10 已上线承接文章 /articles/whois-lookup-results-guide（内链指向 whois 页），提交 cbf5e31；12-17 复查时连同文章曝光一起看。"
+      "note": "承接页 /tools/whois-lookup 上线 5 天即拿前 10，说明 whois 意图场可进；下一步看它周曝光（WMT 数据滞后 ~3 天）。"
     }
   ],
   "lastRun": {
-    "at": "2026-12-11T00:30:09.918Z",
-    "snapshot": "2026-12-11",
-    "fetch": "skip"
+    "at": "2026-12-14T04:01:25.717Z",
+    "snapshot": "2026-12-14",
+    "fetch": "ok"
   },
   "notes": "[object Object]\n{\"at\":\"2026-12-09T08:01:13.527Z\",\"text\":\"API 打通（GetUserSites/GetCrawlStats/GetRankAndTrafficStats/GetQueryStats/GetPageStats）。归因由「抓取下降」修正为「ip 查询词簇展现归零」。B5 取消，B3 重开复核。\"}"
 }
