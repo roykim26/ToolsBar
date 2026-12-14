@@ -1554,7 +1554,7 @@ const LOCALIZED_TOOL_COPY = {
     title: "域名查询工具 - 查解析 IP、归属地与是否走 CDN | {{SITE_NAME}}",
     h1: "域名查询工具",
     description:
-      "输入域名即可查询 DNS 解析记录（A、AAAA、CNAME）、解析出的 IP 归属地与常见 CDN 识别结果，并附 www 与非 www 的解析对照；同时汇总 HTTP 响应与 SSL 证书状态摘要。免费、无需登录，适合排查解析未生效、更换主机或 CDN 后的访问异常，结果仅供参考，以服务商控制台实际配置为准。",
+      "域名查询与域名解析工具：查域名的 DNS 解析记录（A、AAAA、CNAME）、解析 IP 归属地与 CDN 识别；域名注册信息与到期时间见本站 whois 查询页。并对比 www 与非 www，附域名查询 IP 与 HTTP、SSL 摘要，免费免登录，适合排查解析未生效或换主机后的异常。",
     keywords: ["域名查询", "域名解析", "域名查询 IP", "CNAME 查询", "IP 解析"],
     howTo: [
       "输入需要查询的域名。",

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "project": "toolsbar.cn",
   "createdAt": "2026-12-09",
-  "updatedAt": "2026-12-14",
+  "updatedAt": "2026-12-14T04:08:35.433Z",
   "goal": {
     "metric": "工作日日均点击",
     "from": 349,
@@ -111,7 +111,9 @@
       "status": "pending",
       "auto": false,
       "why": "本周点击 -14.9% 主因是 CTR 16.4%→12.9%（曝光持平）；SERP 显示摘要与「域名查询」whois 意图错配、且被截断在 80 字",
-      "note": "单变量：只改 src/config/toolsSeo.js 的 domain-lookup description 前 80 字，保留 DNS 解析后半段；不改 title。判据：域名查询 CTR 3.6%→≥4.8%，或主力页周 CTR→≥15%。窗口 12-17/12-18，12-22 冻结。"
+      "note": "单变量：只改 src/config/toolsSeo.js 的 domain-lookup description 前 80 字，保留 DNS 解析后半段；不改 title。判据：域名查询 CTR 3.6%→≥4.8%，或主力页周 CTR→≥15%。窗口 12-17/12-18，12-22 冻结。 部署由两条一次性定时任务执行（12-17 09:05 主发、12-18 09:05 兜底），窗口外不得部署。",
+      "window": "2026-12-17 ~ 2026-12-18",
+      "progress": "文案与代码已就绪（2026-12-14）：description 145 字，前 80 字含「域名注册信息与到期时间→whois 页」，三处（HTML/toolsSeo/快照）一致；seo:structure、seo:final、npm run check 全绿。**尚未部署**，等 12-17 窗口。"
     },
     {
       "id": "B1",
