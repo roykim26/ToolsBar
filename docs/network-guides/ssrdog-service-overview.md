@@ -31,6 +31,7 @@ SSRDOG 是一个提供订阅式网络连接服务的平台。
 
 ### 跨地区网络连接需求
 
+<img width="1497" height="1107" alt="image" src="https://github.com/user-attachments/assets/8012e59a-c4ed-492f-92d2-9a2cd9679fa8" />
 需要连接不同地区的网络服务时，可以了解服务是否提供符合需求的网络节点。
 
 ### 多设备使用需求
@@ -68,6 +69,8 @@ SSRDOG 是一个提供订阅式网络连接服务的平台。
 
 ### 4.1 测试连接延迟
 
+<img width="1504" height="1116" alt="image" src="https://github.com/user-attachments/assets/a8b6cbf6-4015-4703-9f83-050edf3669b6" />
+
 记录不同测试条件下的网络延迟。
 
 建议至少区分：
@@ -78,6 +81,7 @@ SSRDOG 是一个提供订阅式网络连接服务的平台。
 
 ### 4.2 测试连接稳定性
 
+<img width="1498" height="1113" alt="image" src="https://github.com/user-attachments/assets/b9f4d78c-8107-4379-a412-f4f33427ff6e" />
 观察一段时间内是否出现：
 
 - 连接中断。
@@ -87,6 +91,7 @@ SSRDOG 是一个提供订阅式网络连接服务的平台。
 
 ### 4.3 检查网络出口
 
+<img width="2628" height="1516" alt="image" src="https://github.com/user-attachments/assets/66339bc7-2c68-43db-9874-8370400a041a" />
 通过 IP 查询工具检查连接前后的公网出口地址。
 
 ToolsBar IP 查询工具：
@@ -153,6 +158,8 @@ ToolsBar IP 查询工具：
 3. 流量及设备数量限制。
 4. 支持的客户端。
 5. 退款和续费政策。
+
+<img width="2637" height="1502" alt="image" src="https://github.com/user-attachments/assets/26a90b0c-bab4-4c53-8208-9d17d395a8d6" />
 
 请以实际服务页面展示的信息为准，不要只根据第三方文章中的历史套餐截图作购买决定。
 
