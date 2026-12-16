@@ -6,6 +6,10 @@ ToolsBar 是一个中文网站、域名、IP 与网络诊断工具平台，同�
 
 网络诊断是当前产品主线，优先维护 IP、域名、DNS、HTTP、SSL 和 CIDR 等工具及其排障内容。其他已有工具继续保留并维护，不删除、不更换公开 URL；没有真实使用数据或明确问题场景的新工具暂缓创建。
 
+## 文档与指南
+
+网络知识、IP 与 DNS 排查等说明文档集中在 `docs/` 目录，指南索引见 [docs/network-guides](./docs/network-guides/README.md)。
+
 ## 本地运行
 
 ```powershell
@@ -66,7 +70,7 @@ SITE_BRAND_MARK=T
 SITE_COPYRIGHT_YEAR=2026
 SITE_ICP_BEIAN=黔ICP备2026012117号-1
 SITE_PUBLIC_SECURITY_BEIAN=贵公网安备52011502010128号
-BAIDU_TONGJI_ID=fa321c88e91e8898aa92a339b2d9d854
+BAIDU_TONGJI_ID=<your-baidu-tongji-id>
 ADS_ENABLED=true
 RATE_LIMIT_MAX=120
 RATE_LIMIT_WINDOW_MS=60000
@@ -86,7 +90,7 @@ TRUST_PROXY_HEADERS=1
 - `SITE_COPYRIGHT_YEAR`：页脚版权年份。
 - `SITE_ICP_BEIAN`：ICP备案号，例如 `黔ICP备xxxxxxxx号-1`。
 - `SITE_PUBLIC_SECURITY_BEIAN`：公安备案号，例如 `贵公网安备52011502010128号`。
-- `BAIDU_TONGJI_ID`：百度统计 ID；当前默认使用站点已配置的统计 ID，如需停用可在环境变量中留空并同步调整默认配置。
+- `BAIDU_TONGJI_ID`：百度统计 ID；不填时使用代码里的默认统计 ID，如需停用可留空并同步调整默认配置。
 - `ADS_ENABLED`：广告位总开关，默认开启；设置为 `false` 时不渲染广告容器，也不占用页面空间。
 - `RATE_LIMIT_MAX`：同一个访问 IP 在限流窗口内最多请求普通 API 的次数。
 - `RATE_LIMIT_WINDOW_MS`：限流窗口，默认 60000 毫秒。
