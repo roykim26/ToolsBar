@@ -149,7 +149,7 @@ ToolsBar IP 查询工具：
 
 **专属推广链接：**
 
-[访问 SSRDOG 官方服务页面](https://st2.hosbb.com/#/register?code=vsf0CXi2)
+[访问 SSRDOG 服务页面](https://st2.hosbb.com/#/register?code=vsf0CXi2)
 
 进入后建议先查看：
 
