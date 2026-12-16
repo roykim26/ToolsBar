@@ -6,7 +6,7 @@
 
 ### 1. IP 地址与网络出口
 
-[IP 地址与网络出口：如何理解和检查自己的网络环境](https://toolsbar.cn/articles/ip-address-lookup-results-guide?utm_source=github)
+[IP 地址与网络出口：如何理解和检查自己的网络环境](https://github.com/roykim26/ToolsBar/blob/codex/tool-platform/docs/network-guides/ip-and-network-egress-guide.md))
 
 介绍公网 IP、内网 IP、网络出口、NAT 和代理服务之间的关系，以及公网 IP 查询方法。
 
