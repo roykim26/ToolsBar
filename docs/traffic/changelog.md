@@ -11,6 +11,14 @@
 
 ---
 
+## 2026-12-16
+
+| 日期 | 内容 | 影响面 | 判断 |
+|---|---|---|---|
+| 2026-12-16 | C3-T1 前置：`toolArticleSelections` 新增 `/tools/domain-lookup` 与 `/tools/dns-lookup` 两条（此前两页默认展示同一批 3 篇）；零展现文章 dns-to-https-failure-case-study / site-check-report-reading-workflow / dns-timeout-vs-no-data-troubleshooting 从「只在零展现工具页出现」改为挂上两个高流量工具页 | 单页（2 个工具页的相关文章块） | **待发布**（随 C3-T1 于 2027-01-05 发布，不在 12-17/18 窗口），观察 14–28 天展现 |
+
+---
+
 ## 2026-12-14
 
 | 日期 | 内容 | 影响面 | 判断 |

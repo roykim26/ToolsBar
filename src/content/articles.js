@@ -34,6 +34,19 @@ const toolArticleSelections = {
     "ip-address-lookup-results-guide",
     "public-ip-vs-private-ip",
     "reverse-dns-ptr-guide"
+  ],
+  // C3-T1 分发（2026-12-16）：把零展现文章挂到两个高流量工具页的「相关文章」，
+  // 原来 domain-lookup 与 dns-lookup 展示的是同一批 3 篇，零展现文章只在同样零展现的
+  // ssl-certificate / site-check 页上出现。-- 待 2027-01-05 随 T1 批次一起发布。
+  "/tools/domain-lookup": [
+    "dns-record-types-guide",
+    "site-check-report-reading-workflow",
+    "dns-to-https-failure-case-study"
+  ],
+  "/tools/dns-lookup": [
+    "dns-record-types-guide",
+    "dns-timeout-vs-no-data-troubleshooting",
+    "domain-resolves-but-site-unreachable"
   ]
 };
 
