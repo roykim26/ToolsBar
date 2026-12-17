@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "project": "toolsbar.cn",
   "createdAt": "2026-12-09",
-  "updatedAt": "2026-12-16",
+  "updatedAt": "2026-12-17",
   "goal": {
     "metric": "工作日日均点击",
     "from": 349,
@@ -108,12 +108,13 @@
       "due": "2026-12-17",
       "gate": "B1",
       "owner": "agent",
-      "status": "pending",
+      "status": "done",
       "auto": false,
       "why": "本周点击 -14.9% 主因是 CTR 16.4%→12.9%（曝光持平）；SERP 显示摘要与「域名查询」whois 意图错配、且被截断在 80 字",
       "note": "单变量：只改 src/config/toolsSeo.js 的 domain-lookup description 前 80 字，保留 DNS 解析后半段；不改 title。判据：域名查询 CTR 3.6%→≥4.8%，或主力页周 CTR→≥15%。窗口 12-17/12-18，12-22 冻结。 部署由两条一次性定时任务执行（12-17 09:05 主发、12-18 09:05 兜底），窗口外不得部署。",
       "window": "2026-12-17 ~ 2026-12-18",
-      "progress": "文案与代码已就绪（2026-12-14）：description 145 字，前 80 字含「域名注册信息与到期时间→whois 页」，三处（HTML/toolsSeo/快照）一致；seo:structure、seo:final、npm run check 全绿。**尚未部署**，等 12-17 窗口。 12-16：用 toolArticleSelections 给 domain-lookup/dns-lookup 两个高流量页补 3 篇零展现文章的互链（原来两页展示同一批 3 篇，零展现文章只在零展现页出现）；tool check 15/15 + seo:structure + seo:final 通过；未发布（随 01-05 T1 批次）。"
+      "progress": "文案与代码已就绪（2026-12-14）：description 145 字，前 80 字含「域名注册信息与到期时间→whois 页」，三处（HTML/toolsSeo/快照）一致；seo:structure、seo:final、npm run check 全绿。**尚未部署**，等 12-17 窗口。 12-16：用 toolArticleSelections 给 domain-lookup/dns-lookup 两个高流量页补 3 篇零展现文章的互链（原来两页展示同一批 3 篇，零展现文章只在零展现页出现）；tool check 15/15 + seo:structure + seo:final 通过；未发布（随 01-05 T1 批次）。 2026-12-17 09:02 已部署：建独立发布分支 release/a7（b3cdbae，从 origin/codex/tool-platform fcc29e3 出发、还原 eadfdcd 的 src/content/articles.js，避免 C3 互链与 A7 同发混变量），服务器执行 /root/deploy-toolsbar.sh --branch release/a7 → release_20261217_090142；/healthz version=b3cdbae9f62d6a4250870ad9c5d283cd50e045ee；线上 description 与本地 145 字逐字一致、title/h1 未变、相关文章仍为旧三篇（C3 未上）。观察判据：域名查询 CTR 3.6%→≥4.8%，或主力页周 CTR→≥15%（WMT 数据滞后约 3 天）。",
+      "updated": "2026-12-17"
     },
     {
       "id": "B1",
@@ -319,15 +320,15 @@
       "status": "done",
       "gate": "B8",
       "why": "whois 词簇是 域名查询 #6 的直接对手场，前五全是 whois 商业站；新页能否拿到曝光要看收录与排名",
-      "progress": "2026-12-10 首次观测：GetCrawlIssues 无错误；目标词「域名注册信息查询」Bing 第 9 位（上线约5h）；WMT GetQueryStats 无 whois 类查询（数据滞后）；site: 操作符不可靠已弃用。12-17 复查 keyword-track.csv。 17:04 已完成说明文案上移；每日排名探测已挂进 plan-runner（scripts/whois-rank-probe.js → docs/traffic/whois-rank.csv），12-17 直接用趋势对比。 | 2026-12-14 收口：whois 页已进 Bing 前 10 —— 域名注册信息查询 #7、域名到期时间查询 #9（plan-runner 每日探测）；GetCrawlIssues 无错误。原 12-17 复查降级为止损确认。",
+      "progress": "2026-12-10 首次观测：GetCrawlIssues 无错误；目标词「域名注册信息查询」Bing 第 9 位（上线约5h）；WMT GetQueryStats 无 whois 类查询（数据滞后）；site: 操作符不可靠已弃用。12-17 复查 keyword-track.csv。 17:04 已完成说明文案上移；每日排名探测已挂进 plan-runner（scripts/whois-rank-probe.js → docs/traffic/whois-rank.csv），12-17 直接用趋势对比。 | 2026-12-14 收口：whois 页已进 Bing 前 10 —— 域名注册信息查询 #7、域名到期时间查询 #9（plan-runner 每日探测）；GetCrawlIssues 无错误。原 12-17 复查降级为止损确认。 | 2026-12-17 复查：核心词「域名注册信息查询」第 5 位（CSV：12-15 #7、12-16 #8、12-17 #5，深度 10，链接命中 /tools/whois-lookup），稳定前 10；「域名whois查询」（12-15 #4）、「域名到期时间查询」（12-15 #9）后两日未进前 20，「whois查询」持续未进前 20 → 单日抽样波动，核心词结论「稳定」。下一步：扩词文章承接（域名whois查询/域名到期时间查询/whois查询），看 GetQueryStats 是否出 whois 类曝光。",
       "blockers": "",
-      "updated": "2026-12-10",
+      "updated": "2026-12-17",
       "note": "承接页 /tools/whois-lookup 上线 5 天即拿前 10，说明 whois 意图场可进；下一步看它周曝光（WMT 数据滞后 ~3 天）。"
     }
   ],
   "lastRun": {
-    "at": "2026-12-16T01:00:59.880Z",
-    "snapshot": "2026-12-16",
+    "at": "2026-12-17T01:00:35.186Z",
+    "snapshot": "2026-12-17",
     "fetch": "skip"
   },
   "notes": "[object Object]\n{\"at\":\"2026-12-09T08:01:13.527Z\",\"text\":\"API 打通（GetUserSites/GetCrawlStats/GetRankAndTrafficStats/GetQueryStats/GetPageStats）。归因由「抓取下降」修正为「ip 查询词簇展现归零」。B5 取消，B3 重开复核。\"}"

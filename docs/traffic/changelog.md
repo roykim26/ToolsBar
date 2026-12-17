@@ -23,7 +23,7 @@
 
 | 日期 | 内容 | 影响面 | 判断 |
 |---|---|---|---|
-| 2026-12-17 | A7 摘要意图分流：`domain-lookup` description 由 157 字改为 145 字，前 80 字含「域名注册信息与到期时间 see whois 页」，后段保留 DNS 解析；同步 `public/domain-lookup.html`、`src/config/toolsSeo.js`、SEO 快照三处 | 主力页 meta 摘要（标题不动） | **待发布**（12-17/18 窗口），观察 7 天 CTR |
+| 2026-12-17 | A7 摘要意图分流：`domain-lookup` description 由 157 字改为 145 字，前 80 字含「域名注册信息与到期时间 see whois 页」，后段保留 DNS 解析；同步 `public/domain-lookup.html`、`src/config/toolsSeo.js`、SEO 快照三处 | 主力页 meta 摘要（标题不动） | **已发布 2026-12-17**（`release/a7` b3cdbae → release_20261217_090142；线上 description 145 字逐字一致，title/h1/相关文章未变=仅 A7 单变量），观察 7 天 CTR |
 
 ---
 
