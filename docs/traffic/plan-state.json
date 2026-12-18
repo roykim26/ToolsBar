@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "project": "toolsbar.cn",
   "createdAt": "2026-12-09",
-  "updatedAt": "2026-12-17",
+  "updatedAt": "2026-12-18T01:08:00.306Z",
   "goal": {
     "metric": "工作日日均点击",
     "from": 349,
@@ -234,7 +234,7 @@
       "why": "结构性解药：当前 98% 点击来自单页；预期 +400~600 点击/周",
       "blocking": "",
       "note": "实施从 01-05 起，分 T1/T2/T3 三批各 6 个，01-26 复盘；每完成一个在 progress 追加 done:<url>。",
-      "progress": "2026-12-15 第一批目标已锁定（未发布，等 2027-01-05 冻结解除）：sitemap 113 / 12-11 周有展现 19 / 零展现 96 / 21 周从未出现 56（tools 19、articles 20、其他 17）。选定 18 个目标（15 工具页 + 3 篇已有文章），逐页给出需求词、任务型改造方向、内链对、三批节奏与 28 天验收，见 docs/traffic/plan-log/2026-12-15-c3-zero-impression-targets.md。12-17/18 窗口留给 A7，冻结期 12-22~01-04 不发布。"
+      "progress": "2026-12-15 第一批目标已锁定（未发布，等 2027-01-05 冻结解除）：sitemap 113 / 12-11 周有展现 19 / 零展现 96 / 21 周从未出现 56（tools 19、articles 20、其他 17）。选定 18 个目标（15 工具页 + 3 篇已有文章），逐页给出需求词、任务型改造方向、内链对、三批节奏与 28 天验收，见 docs/traffic/plan-log/2026-12-15-c3-zero-impression-targets.md。12-17/18 窗口留给 A7，冻结期 12-22~01-04 不发布。 12-18：预写 T1 目标 #1 文章 /articles/ssl-certificate-expiry-check-guide（src/content/articles-c3-2027-01.js + articles.js 注册），publishedAt=2027-01-05，冻结期不发布；description 150 字，check-tools-seo.js、final-seo-audit.js 通过（42 tools/113 routes），未部署。"
     },
     {
       "id": "C4",
@@ -327,7 +327,7 @@
     }
   ],
   "lastRun": {
-    "at": "2026-12-17T01:00:35.186Z",
+    "at": "2026-12-18T01:07:00.140Z",
     "snapshot": "2026-12-17",
     "fetch": "skip"
   },

@@ -11,6 +11,14 @@
 
 ---
 
+## 2026-12-18
+
+| 日期 | 内容 | 影响面 | 判断 |
+|---|---|---|---|
+| 2026-12-18 | C3-T1 目标 #1 预写：新增文章 /articles/ssl-certificate-expiry-check-guide（src/content/articles-c3-2027-01.js，注册进 src/content/articles.js），承接 /tools/ssl-certificate 的「SSL 证书到期查询 / 证书还有几天」任务词；publishedAt=2027-01-05，冻结期内不上线（isArticleLive 挡在列表/sitemap/路由之外）；description 150 字（145-168 门禁内） | 单页（新文章，未上线；不改已有页） | **待发布**（随 C3-T1 于 2027-01-05 发布），发布后推 IndexNow 并观察 28 天展现 |
+
+---
+
 ## 2026-12-16
 
 | 日期 | 内容 | 影响面 | 判断 |
