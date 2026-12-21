@@ -11,6 +11,14 @@
 
 ---
 
+## 2026-12-21
+
+| 日期 | 内容 | 影响面 | 判断 |
+|---|---|---|---|
+| 2026-12-21 | C3-T1 目标 #2 预写：新增文章 /articles/http-status-code-lookup-workflow（articles-c3-2027-01.js 第二条，publishedAt=2027-01-05，冻结期内不上线）；同时 `toolArticleSelections` 增加 /tools/ssl-certificate → ssl-certificate-expiry-check-guide、/tools/http-status-code → http-status-code-lookup-workflow 两条映射（文章 live 后才会显示） | 单页（新文章 + 两个工具页相关文章块，均未上线） | **待发布**（随 C3-T1 于 2027-01-05 发布），观察 28 天展现 |
+
+---
+
 ## 2026-12-18
 
 | 日期 | 内容 | 影响面 | 判断 |

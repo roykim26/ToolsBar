@@ -35,6 +35,12 @@ const toolArticleSelections = {
     "ip-address-lookup-results-guide",
     "public-ip-vs-private-ip",
     "reverse-dns-ptr-guide"
+  ],
+  "/tools/ssl-certificate": [
+    "ssl-certificate-expiry-check-guide"
+  ],
+  "/tools/http-status-code": [
+    "http-status-code-lookup-workflow"
   ]
 };
 
