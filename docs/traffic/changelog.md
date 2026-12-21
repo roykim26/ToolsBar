@@ -39,7 +39,15 @@
 
 | 日期 | 内容 | 影响面 | 判断 |
 |---|---|---|---|
-| 2026-12-17 | A7 摘要意图分流：`domain-lookup` description 由 157 字改为 145 字，前 80 字含「域名注册信息与到期时间 see whois 页」，后段保留 DNS 解析；同步 `public/domain-lookup.html`、`src/config/toolsSeo.js`、SEO 快照三处 | 主力页 meta 摘要（标题不动） | **已发布 2026-12-17**（`release/a7` b3cdbae → release_20261217_090142；线上 description 145 字逐字一致，title/h1/相关文章未变=仅 A7 单变量），观察 7 天 CTR |
+| 2026-12-17 | A7 摘要意图分流：`domain-lookup` description 由 157 字改为 145 字，前 80 字含「域名注册信息与到期时间 see whois 页」，后段保留 DNS 解析；同步 `public/domain-lookup.html`、`src/config/toolsSeo.js`、SEO 快照三处 | 主力页 meta 摘要（标题不动） | **已发布 2026-12-17**（`release/a7` b3cdbae → release_20261217_090142；线上 description 145 字逐字一致，title/h1/相关文章未变=仅 A7 单变量），观察 7 天 CTR。12-21 复盘：12-18 周 domain-lookup 周 CTR 11.45%（12-11 周 12.91%、12-04 周 16.40%），「域名查询」CTR 2.94%（目标 ≥4.8%），数据截至 12-18 仅含上线后 2 天，**无法归因，观察未到期** |
+
+---
+
+## 2026-12-10
+
+| 日期 | 内容 | 影响面 | 判断 |
+|---|---|---|---|
+| 2026-12-10 | B8 承接「域名 whois/注册信息」意图：新建 /tools/whois-lookup 页并接入工具索引/sitemap（**补记：上线当日漏写本日志，2026-12-21 复盘补记**） | 单页（新页） | **已发布 2026-12-10**，14 天观察到期 2026-12-24；12-17 核心词进前 5，12-21 单日探测未进前 20 |
 
 ---
 
