@@ -11,6 +11,15 @@
 
 ---
 
+## 2026-12-22
+
+| 日期 | 内容 | 影响面 | 判断 |
+|---|---|---|---|
+| 2026-12-22 | 定时文章 timezone-meeting-scheduling-guide（publishedAt=2026-12-22）按计划自动上线；重生成文章索引（54 篇 / 43 已发布）与 sitemap（114 URL） | 单页（新文章 + sitemap/文章索引自动更新） | **已发布（定时自动）**，14 天观察到期 2027-01-05；冻结期内不另做站点改动 |
+| 2026-12-22 | C3-T1 目标 #3 预写：新增文章 /articles/json-format-error-locate-guide（articles-c3-2027-01.js 第三条，publishedAt=2027-01-05，冻结期内不上线）；toolArticleSelections 增加 /tools/json-format → json-format-error-locate-guide 映射（文章 live 后才显示） | 单页（新文章 + 工具页相关文章块，均未上线） | **待发布**（随 C3-T1 于 2027-01-05 发布），观察 28 天展现 |
+
+---
+
 ## 2026-12-21
 
 | 日期 | 内容 | 影响面 | 判断 |

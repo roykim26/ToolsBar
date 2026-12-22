@@ -206,6 +206,90 @@ const c3Articles = [
       "/tools/domain-lookup",
     ],
   },
+  {
+    slug: "json-format-error-locate-guide",
+    title: "JSON 格式化与报错定位：Unexpected token 在第几行、怎么改",
+    description:
+      "讲清 JSON 格式化与报错定位：SyntaxError 的 Unexpected token、Unexpected end of input 怎么对应到具体行列，少逗号、多逗号、单引号、key 未加引号、注释等常见错误怎么改，以及在线工具粘贴、格式化、复制与报错定位的用法；免费免登录，浏览器本地解析不上传，适合接口返回与配置排错。",
+    category: "development",
+    article_type: "guide",
+    publishedAt: "2027-01-05",
+    updatedAt: "2027-01-05",
+    readingMinutes: 6,
+    summary:
+      "JSON 解析报错只告诉你「哪里不对」，却不告诉你「怎么改」。先让格式化把一行压扁的 JSON 展开，再顺着报错的行列号找结构错误，大多数 SyntaxError 都能在五分钟内定位。",
+    sections: [
+      {
+        id: "why-locate",
+        title: "为什么 JSON 报错难定位",
+        paragraphs: [
+          "接口返回的 JSON 往往被压缩成一行，JSON.parse 抛出的 SyntaxError 只带一个字符位置，人在一行几千字符里数第 528 列几乎不可能。格式化会重新缩进并标出出错的行列，把「数位置」变成「看结构」。",
+          "另一类常见情况是报错信息本身很模糊，例如 Unexpected token } in JSON at position 1024，单看这句话不知道是多了逗号还是缺了括号。把它放回格式化后的上下文，错误位置前一个字符往往就是元凶。",
+        ],
+      },
+      {
+        id: "common-errors",
+        title: "最常见的 6 类 JSON 语法错误",
+        paragraphs: [
+          "下面这些错误在接口返回、配置文件和手写数据里反复出现，按出现频率排列：",
+        ],
+        bullets: [
+          "多一个尾逗号：{\"a\":1,} 或 [1,2,] 在 JSON 里不合法，JavaScript 对象字面量里却允许",
+          "用了单引号：JSON 的字符串和 key 必须双引号，{'a':1} 会直接报 Unexpected token",
+          "key 没加引号：{a:1} 是 JS 写法，JSON 要求 {\"a\":1}",
+          "把注释写进 JSON：// 和 /* */ 都不是 JSON 语法，配置文件请换 JSONC 或 YAML",
+          "字符串里有未转义的换行或引号：需要写成 \\n 与 \\\"",
+          "Unexpected end of input：几乎总是少了一个 } 或 ]，用工具折叠括号逐层核对",
+        ],
+      },
+      {
+        id: "read-error",
+        title: "读懂报错位置：Unexpected token 与 end of input",
+        paragraphs: [
+          "Unexpected token X in JSON at position N 表示解析器在 N 处读到了预料之外的字符。通常问题不在该字符本身，而在它前面：前一个元素后面多了逗号、缺了冒号、字符串没闭合，解析器才会在这里 «卡住»。",
+          "Unexpected end of input 表示文档在结构闭合前就结束了，通常是最外层对象或数组少了一个右括号。先把光标放到末尾，看编辑器括号高亮缺哪一层，再补上即可。",
+        ],
+      },
+      {
+        id: "workflow",
+        title: "用 JSON 格式化工具定位错误的顺序",
+        paragraphs: [
+          "第 1 步，把原始 JSON 整段粘贴进本站的 JSON 格式化工具；第 2 步，先点「格式化」，工具会按缩进展开并在解析失败时给出错误位置；第 3 步，对照错误行列号回到原文修改；第 4 步，再次格式化确认能通过，再复制结果或转成其他格式。",
+          "所有解析均在浏览器本地完成，内容不会被上传到服务器，接口返回里的敏感字段可以放心粘贴；格式化后的结果也支持一键压缩，方便再贴回配置。",
+        ],
+      },
+      {
+        id: "prevent",
+        title: "怎么减少下次再踩",
+        paragraphs: [
+          "机器产生的 JSON 用 JSON.stringify 或序列化库输出，不要手拼字符串；配置文件写完后用编辑器或工具校验一次；接口联调时把响应的 Content-Type 与响应体一起存下来，方便复现报错。",
+          "如果只是要把 JSON 转成表格，可以接着用本站的 JSON 转 CSV 工具，按字段拍平成行列；两种工具的入口都在工具页。",
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: "为什么 JSON.parse 报 Unexpected end of input？",
+        answer:
+          "表示 JSON 还没读完就结束了，最常见原因是少了右括号 } 或 ]，或字符串缺少结尾的双引号。格式化工具会把已能解析的部分展开，配合括号高亮通常一眼能看出缺在哪一层。",
+      },
+      {
+        question: "JSON 里能写注释和尾逗号吗？",
+        answer:
+          "标准 JSON 不允许。浏览器里的 JSON.parse 会对 // 注释和尾逗号直接抛错；若配置需要注释，可改用 JSONC、YAML 或 TOML，而不是在标准 JSON 里硬加。",
+      },
+      {
+        question: "在线 JSON 格式化会把我的数据上传吗？",
+        answer:
+          "本站的格式化在浏览器本地完成，不上传服务器。涉及密钥或用户数据的响应体也建议先在本地脱敏，再粘贴到任何在线工具。",
+      },
+    ],
+    relatedTools: [
+      "/tools/json-format",
+      "/tools/json-to-csv",
+      "/tools/url-encode",
+    ],
+  },
 ];
 
 module.exports = { c3Articles };

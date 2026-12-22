@@ -41,6 +41,9 @@ const toolArticleSelections = {
   ],
   "/tools/http-status-code": [
     "http-status-code-lookup-workflow"
+  ],
+  "/tools/json-format": [
+    "json-format-error-locate-guide"
   ]
 };
 

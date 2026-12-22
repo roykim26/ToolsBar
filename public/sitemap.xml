@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>{{SITE_ORIGIN}}/</loc>
-    <lastmod>2026-12-10</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/articles</loc>
@@ -395,6 +395,10 @@
   <url>
     <loc>{{SITE_ORIGIN}}/articles/json-to-csv-nested-guide</loc>
     <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
+    <loc>{{SITE_ORIGIN}}/articles/timezone-meeting-scheduling-guide</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>{{SITE_ORIGIN}}/articles/whois-lookup-results-guide</loc>
