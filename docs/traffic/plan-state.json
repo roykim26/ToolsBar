@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "project": "toolsbar.cn",
   "createdAt": "2026-12-09",
-  "updatedAt": "2026-12-22T02:00:00.000Z",
+  "updatedAt": "2026-12-23T02:00:00.000Z",
   "goal": {
     "metric": "工作日日均点击",
     "from": 349,
@@ -234,7 +234,7 @@
       "why": "结构性解药：当前 98% 点击来自单页；预期 +400~600 点击/周",
       "blocking": "",
       "note": "实施从 01-05 起，分 T1/T2/T3 三批各 6 个，01-26 复盘；每完成一个在 progress 追加 done:<url>。",
-      "progress": "2026-12-15 第一批目标已锁定（未发布，等 2027-01-05 冻结解除）：sitemap 113 / 12-11 周有展现 19 / 零展现 96 / 21 周从未出现 56（tools 19、articles 20、其他 17）。选定 18 个目标（15 工具页 + 3 篇已有文章），逐页给出需求词、任务型改造方向、内链对、三批节奏与 28 天验收，见 docs/traffic/plan-log/2026-12-15-c3-zero-impression-targets.md。12-17/18 窗口留给 A7，冻结期 12-22~01-04 不发布。 12-18：预写 T1 目标 #1 文章 /articles/ssl-certificate-expiry-check-guide（src/content/articles-c3-2027-01.js + articles.js 注册），publishedAt=2027-01-05，冻结期不发布；description 150 字，check-tools-seo.js、final-seo-audit.js 通过（42 tools/113 routes），未部署。 12-21：预写 T1 目标 #2 文章 /articles/http-status-code-lookup-workflow（description 158 字）+ toolArticleSelections 补 /tools/ssl-certificate、/tools/http-status-code 两条映射（articles live 后生效）；check-tools-seo.js、final-seo-audit.js、npm run check 全绿，未部署。 12-21 周清单：冻结期（12-22~01-04）继续预写 T1 剩余 #3~#6，repo-only 不部署；01-05 解冻后发布。 2026-12-22 预写 T1 目标 #3（/tools/json-format 文章 json-format-error-locate-guide + toolArticleSelections 映射），门禁绿（42 工具/7 目录/43 文章/114 路由）；冻结期内 repo-only 不部署。"
+      "progress": "2026-12-15 第一批目标已锁定（未发布，等 2027-01-05 冻结解除）：sitemap 113 / 12-11 周有展现 19 / 零展现 96 / 21 周从未出现 56（tools 19、articles 20、其他 17）。选定 18 个目标（15 工具页 + 3 篇已有文章），逐页给出需求词、任务型改造方向、内链对、三批节奏与 28 天验收，见 docs/traffic/plan-log/2026-12-15-c3-zero-impression-targets.md。12-17/18 窗口留给 A7，冻结期 12-22~01-04 不发布。 12-18：预写 T1 目标 #1 文章 /articles/ssl-certificate-expiry-check-guide（src/content/articles-c3-2027-01.js + articles.js 注册），publishedAt=2027-01-05，冻结期不发布；description 150 字，check-tools-seo.js、final-seo-audit.js 通过（42 tools/113 routes），未部署。 12-21：预写 T1 目标 #2 文章 /articles/http-status-code-lookup-workflow（description 158 字）+ toolArticleSelections 补 /tools/ssl-certificate、/tools/http-status-code 两条映射（articles live 后生效）；check-tools-seo.js、final-seo-audit.js、npm run check 全绿，未部署。 12-21 周清单：冻结期（12-22~01-04）继续预写 T1 剩余 #3~#6，repo-only 不部署；01-05 解冻后发布。 2026-12-22 预写 T1 目标 #3（/tools/json-format 文章 json-format-error-locate-guide + toolArticleSelections 映射），门禁绿（42 工具/7 目录/43 文章/114 路由）；冻结期内 repo-only 不部署。 2026-12-23 改写 T1 目标 #4（/tools/json-to-csv 既有文章 json-to-csv-nested-guide 任务型改写，desc 146 字 + toolArticleSelections 映射），门禁绿；冻结期内 repo-only 不部署，仍待 01-05 发布。"
     },
     {
       "id": "C4",
@@ -327,8 +327,8 @@
     }
   ],
   "lastRun": {
-    "at": "2026-12-22T01:00:19.664Z",
-    "snapshot": "2026-12-22",
+    "at": "2026-12-23T01:00:26.754Z",
+    "snapshot": "2026-12-23",
     "fetch": "skip"
   },
   "notes": "[object Object]\n{\"at\":\"2026-12-09T08:01:13.527Z\",\"text\":\"API 打通（GetUserSites/GetCrawlStats/GetRankAndTrafficStats/GetQueryStats/GetPageStats）。归因由「抓取下降」修正为「ip 查询词簇展现归零」。B5 取消，B3 重开复核。\"}"

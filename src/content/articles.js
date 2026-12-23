@@ -44,6 +44,9 @@ const toolArticleSelections = {
   ],
   "/tools/json-format": [
     "json-format-error-locate-guide"
+  ],
+  "/tools/json-to-csv": [
+    "json-to-csv-nested-guide"
   ]
 };
 
