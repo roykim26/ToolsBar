@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "project": "toolsbar.cn",
   "createdAt": "2026-12-09",
-  "updatedAt": "2026-12-23T02:00:00.000Z",
+  "updatedAt": "2026-12-24T12:55:00.000Z",
   "goal": {
     "metric": "工作日日均点击",
     "from": 349,
@@ -113,7 +113,7 @@
       "why": "本周点击 -14.9% 主因是 CTR 16.4%→12.9%（曝光持平）；SERP 显示摘要与「域名查询」whois 意图错配、且被截断在 80 字",
       "note": "单变量：只改 src/config/toolsSeo.js 的 domain-lookup description 前 80 字，保留 DNS 解析后半段；不改 title。判据：域名查询 CTR 3.6%→≥4.8%，或主力页周 CTR→≥15%。窗口 12-17/12-18，12-22 冻结。 部署由两条一次性定时任务执行（12-17 09:05 主发、12-18 09:05 兜底），窗口外不得部署。",
       "window": "2026-12-17 ~ 2026-12-18",
-      "progress": "文案与代码已就绪（2026-12-14）：description 145 字，前 80 字含「域名注册信息与到期时间→whois 页」，三处（HTML/toolsSeo/快照）一致；seo:structure、seo:final、npm run check 全绿。**尚未部署**，等 12-17 窗口。 12-16：用 toolArticleSelections 给 domain-lookup/dns-lookup 两个高流量页补 3 篇零展现文章的互链（原来两页展示同一批 3 篇，零展现文章只在零展现页出现）；tool check 15/15 + seo:structure + seo:final 通过；未发布（随 01-05 T1 批次）。 2026-12-17 09:02 已部署：建独立发布分支 release/a7（b3cdbae，从 origin/codex/tool-platform fcc29e3 出发、还原 eadfdcd 的 src/content/articles.js，避免 C3 互链与 A7 同发混变量），服务器执行 /root/deploy-toolsbar.sh --branch release/a7 → release_20261217_090142；/healthz version=b3cdbae9f62d6a4250870ad9c5d283cd50e045ee；线上 description 与本地 145 字逐字一致、title/h1 未变、相关文章仍为旧三篇（C3 未上）。观察判据：域名查询 CTR 3.6%→≥4.8%，或主力页周 CTR→≥15%（WMT 数据滞后约 3 天）。 12-21 周复盘：观察中——12-18 周主力页 CTR 11.45%（前 12.91%）、周点击 1,683（-32% vs 基线）；「域名查询」CTR 2.94%（目标 ≥4.8%）；WMT 数据截至 12-18 仅含上线后 2 天，无法归因，12-24 读中间值、12-31 回填 14 天。",
+      "progress": "文案与代码已就绪（2026-12-14）：description 145 字，前 80 字含「域名注册信息与到期时间→whois 页」，三处（HTML/toolsSeo/快照）一致；seo:structure、seo:final、npm run check 全绿。**尚未部署**，等 12-17 窗口。 12-16：用 toolArticleSelections 给 domain-lookup/dns-lookup 两个高流量页补 3 篇零展现文章的互链（原来两页展示同一批 3 篇，零展现文章只在零展现页出现）；tool check 15/15 + seo:structure + seo:final 通过；未发布（随 01-05 T1 批次）。 2026-12-17 09:02 已部署：建独立发布分支 release/a7（b3cdbae，从 origin/codex/tool-platform fcc29e3 出发、还原 eadfdcd 的 src/content/articles.js，避免 C3 互链与 A7 同发混变量），服务器执行 /root/deploy-toolsbar.sh --branch release/a7 → release_20261217_090142；/healthz version=b3cdbae9f62d6a4250870ad9c5d283cd50e045ee；线上 description 与本地 145 字逐字一致、title/h1 未变、相关文章仍为旧三篇（C3 未上）。观察判据：域名查询 CTR 3.6%→≥4.8%，或主力页周 CTR→≥15%（WMT 数据滞后约 3 天）。 12-21 周复盘：观察中——12-18 周主力页 CTR 11.45%（前 12.91%）、周点击 1,683（-32% vs 基线）；「域名查询」CTR 2.94%（目标 ≥4.8%）；WMT 数据截至 12-18 仅含上线后 2 天，无法归因，12-24 读中间值、12-31 回填 14 天。 12-24 中间复查：WMT daily 仅到 12-20、page 周数据仍为 12-18 周（上线后仅 2 天），7 天有效读数未产生，顺延 12-25~12-27 读取；当前 12-18 周主力页 CTR 11.45%、域名查询 CTR 2.94%（未达 4.8%），冻结期内不回滚不部署。",
       "updated": "2026-12-17"
     },
     {
@@ -307,7 +307,7 @@
       "status": "done",
       "owner": "agent",
       "due": "2026-12-24",
-      "progress": "已上线。数据源定为 RDAP（注册局公开接口）：src/services/whoisLookup.js 走 IANA bootstrap（12h 缓存）→ 注册局 RDAP，未覆盖的后缀退 rdap.org 网关；8s 超时、512KB 上限、最多 3 跳重定向、连接地址钉住防 SSRF、10 分钟 LRU 缓存。新页 /tools/whois-lookup + 接口 /api/whois-lookup，.cn/.io 返回 404 并明确提示改用注册局 WHOIS（不做假数据）。实测 example.com 2.4s、wikipedia.org 1.0s 可查。 12-21 周复盘：上线 11 天，14 天观察 12-24 到期；核心词 12-17 #5、12-21 单日探测未进前 20；上线当日 changelog 漏记已补。",
+      "progress": "已上线。数据源定为 RDAP（注册局公开接口）：src/services/whoisLookup.js 走 IANA bootstrap（12h 缓存）→ 注册局 RDAP，未覆盖的后缀退 rdap.org 网关；8s 超时、512KB 上限、最多 3 跳重定向、连接地址钉住防 SSRF、10 分钟 LRU 缓存。新页 /tools/whois-lookup + 接口 /api/whois-lookup，.cn/.io 返回 404 并明确提示改用注册局 WHOIS（不做假数据）。实测 example.com 2.4s、wikipedia.org 1.0s 可查。 12-21 周复盘：上线 11 天，14 天观察 12-24 到期；核心词 12-17 #5、12-21 单日探测未进前 20；上线当日 changelog 漏记已补。 12-24 中间复查（14 天到期）：12-18 周 whois 页曝光 747、点击 15、位次 7；核心词 14 天内 8 天在榜最高 #5，近期 9–10 → 初步确认有效（收录+曝光成立，点击偏低），待新周数据复核完整 14 天。",
       "blockers": "",
       "note": "提交 7404eb7（功能）+ 84380e4（共享页脚修复）；release toolsbar_release_20261210_153716；healthz=84380e4；页面 200/0.18s/28.7KB；IndexNow 111 URL 提交 200。门禁 15 项全绿 + seo:final 42 tools/112 routes。"
     },
@@ -327,8 +327,8 @@
     }
   ],
   "lastRun": {
-    "at": "2026-12-23T01:00:26.754Z",
-    "snapshot": "2026-12-23",
+    "at": "2026-12-24T12:52:28.571Z",
+    "snapshot": "2026-12-24",
     "fetch": "skip"
   },
   "notes": "[object Object]\n{\"at\":\"2026-12-09T08:01:13.527Z\",\"text\":\"API 打通（GetUserSites/GetCrawlStats/GetRankAndTrafficStats/GetQueryStats/GetPageStats）。归因由「抓取下降」修正为「ip 查询词簇展现归零」。B5 取消，B3 重开复核。\"}"
