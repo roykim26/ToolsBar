@@ -4,57 +4,71 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="google-adsense-account" content="ca-pub-9280880914358196" />
-    <title>JSON 转 CSV 怎么处理嵌套对象和数组？ - {{SITE_NAME}}</title>
-    <meta name="description" content="说明 JSON 转 CSV 时如何确定表格结构，介绍嵌套对象扁平化、数组展开、字段缺失与主键重复的处理方式，并提示 Excel 打开 CSV 时的编码、分隔符和长数字精度问题；配套 JSON 转 CSV 工具可直接预览结果。转换前先想清楚一行代表什么，再固定列顺序，转换后用首行样例核对列名与数据类型，能减少返工和数据错位。" />
+    <title>JSON 转 CSV 怎么拍平嵌套对象？嵌套展开、中文乱码与 Excel 长数字处理 - {{SITE_NAME}}</title>
+    <meta name="description" content="手把手讲清 JSON 转 CSV：嵌套对象用点号拍平还是拆行、数组怎么展开、字段缺失怎么留空、主键重复怎么处理，以及中文乱码（UTF-8 BOM）、分隔符、长数字变成科学计数法怎么处理；文内给出粘贴→预览表头→复制导出的操作顺序与常见报错对照，配套在线工具免登录、浏览器本地转换不上传服务器。" />
     <meta name="robots" content="index,follow" />
     <link rel="canonical" href="{{SITE_ORIGIN}}/articles/json-to-csv-nested-guide" />
     <link rel="stylesheet" href="/assets/styles.css?v=20260720articles1" />
-    <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Article","headline":"JSON 转 CSV 怎么处理嵌套对象和数组？","description":"说明 JSON 转 CSV 时如何确定表格结构，介绍嵌套对象扁平化、数组展开、字段缺失与主键重复的处理方式，并提示 Excel 打开 CSV 时的编码、分隔符和长数字精度问题；配套 JSON 转 CSV 工具可直接预览结果。转换前先想清楚一行代表什么，再固定列顺序，转换后用首行样例核对列名与数据类型，能减少返工和数据错位。","datePublished":"2026-12-08","dateModified":"2026-12-08","inLanguage":"zh-CN","mainEntityOfPage":"{{SITE_ORIGIN}}/articles/json-to-csv-nested-guide","author":{"@type":"Organization","name":"{{SITE_NAME}}"},"publisher":{"@type":"Organization","name":"{{SITE_NAME}}"},"about":[{"@type":"SoftwareApplication","name":"JSON 转 CSV","url":"{{SITE_ORIGIN}}/tools/json-to-csv"},{"@type":"SoftwareApplication","name":"JSON 格式化","url":"{{SITE_ORIGIN}}/tools/json-format"}]},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"{{SITE_ORIGIN}}/"},{"@type":"ListItem","position":2,"name":"文章指南","item":"{{SITE_ORIGIN}}/articles"},{"@type":"ListItem","position":3,"name":"JSON 转 CSV 怎么处理嵌套对象和数组？","item":"{{SITE_ORIGIN}}/articles/json-to-csv-nested-guide"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"嵌套数组一定要拆成多行吗？","acceptedAnswer":{"@type":"Answer","text":"不一定。如果后续主要做展示或回读，序列化成一列更省事；需要统计明细时再拆行。"}},{"@type":"Question","name":"为什么 Excel 打开后中文是乱码？","acceptedAnswer":{"@type":"Answer","text":"多数是编码不匹配。改用带 BOM 的 UTF-8，或在导入时手动指定编码即可恢复。"}}]}]</script>
+    <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Article","headline":"JSON 转 CSV 怎么拍平嵌套对象？嵌套展开、中文乱码与 Excel 长数字处理","description":"手把手讲清 JSON 转 CSV：嵌套对象用点号拍平还是拆行、数组怎么展开、字段缺失怎么留空、主键重复怎么处理，以及中文乱码（UTF-8 BOM）、分隔符、长数字变成科学计数法怎么处理；文内给出粘贴→预览表头→复制导出的操作顺序与常见报错对照，配套在线工具免登录、浏览器本地转换不上传服务器。","datePublished":"2026-12-08","dateModified":"2026-12-08","inLanguage":"zh-CN","mainEntityOfPage":"{{SITE_ORIGIN}}/articles/json-to-csv-nested-guide","author":{"@type":"Organization","name":"{{SITE_NAME}}"},"publisher":{"@type":"Organization","name":"{{SITE_NAME}}"},"about":[{"@type":"SoftwareApplication","name":"JSON 转 CSV","url":"{{SITE_ORIGIN}}/tools/json-to-csv"},{"@type":"SoftwareApplication","name":"JSON 格式化","url":"{{SITE_ORIGIN}}/tools/json-format"},{"@type":"SoftwareApplication","name":"URL 编码解码","url":"{{SITE_ORIGIN}}/tools/url-encode"}]},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"{{SITE_ORIGIN}}/"},{"@type":"ListItem","position":2,"name":"文章指南","item":"{{SITE_ORIGIN}}/articles"},{"@type":"ListItem","position":3,"name":"JSON 转 CSV 怎么拍平嵌套对象？嵌套展开、中文乱码与 Excel 长数字处理","item":"{{SITE_ORIGIN}}/articles/json-to-csv-nested-guide"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"嵌套数组一定要拆成多行吗？","acceptedAnswer":{"@type":"Answer","text":"不一定。后续主要展示或回读时，序列化成一列更省事；需要按明细统计或筛选时再拆行，并保留主键避免无法回溯。"}},{"@type":"Question","name":"为什么 Excel 打开后中文是乱码？","acceptedAnswer":{"@type":"Answer","text":"多数是编码不匹配。导出或另存为带 BOM 的 UTF-8（CSV UTF-8），或在导入时手动指定 UTF-8 编码即可恢复。"}},{"@type":"Question","name":"长数字在 Excel 里变成科学计数法怎么办？","acceptedAnswer":{"@type":"Answer","text":"Excel 会按数值处理长数字导致精度丢失。可在数据前加单引号强制文本，或用「数据→从文本/CSV」导入时把该列指定为文本。"}}]}]</script>
   </head>
   <body class="article-detail-page">
     <header class="site-header"><div class="header-inner"><a class="brand" href="/" aria-label="{{SITE_NAME}} 首页"><span class="brand-mark">{{SITE_BRAND_MARK}}</span><span class="brand-name">{{SITE_NAME}}</span></a><nav class="primary-nav" aria-label="主导航"><a href="/">首页</a><a class="active" href="/articles">文章指南</a></nav><div class="header-actions"><details class="nav-menu"><summary>全部工具</summary><div class="menu-panel" aria-label="工具分类菜单"></div></details><a class="about-link" href="/about">关于本站</a></div></div></header>
 
-      <nav class="site-breadcrumbs" aria-label="面包屑"><ol class="section"><li><a href="/">首页</a></li><li class="has-separator"><a href="/articles">文章指南</a></li><li class="has-separator"><span aria-current="page">JSON 转 CSV 怎么处理嵌套对象和数组？</span></li></ol></nav>
+      <nav class="site-breadcrumbs" aria-label="面包屑"><ol class="section"><li><a href="/">首页</a></li><li class="has-separator"><a href="/articles">文章指南</a></li><li class="has-separator"><span aria-current="page">JSON 转 CSV 怎么拍平嵌套对象？嵌套展开、中文乱码与 Excel 长数字处理</span></li></ol></nav>
       <main>
         <article class="article-detail">
           <header class="article-detail-header">
             <div class="section article-detail-header-inner">
               <div class="article-label-row"><a class="article-category-label" href="/articles?category=development">开发与数据</a><span class="article-type-label">使用指南</span></div>
-              <h1>JSON 转 CSV 怎么处理嵌套对象和数组？</h1>
-              <p class="article-lead">CSV 是二维表，JSON 允许嵌套。转换的核心不是找工具，而是先决定一行代表什么：一个对象、一条子记录，还是一次事件。结构定下来，列名和展开方式才有稳定答案。</p>
+              <h1>JSON 转 CSV 怎么拍平嵌套对象？嵌套展开、中文乱码与 Excel 长数字处理</h1>
+              <p class="article-lead">JSON 转 CSV 卡住的通常不是工具，而是结构：一行代表什么、嵌套字段怎么命名、中文在 Excel 里为什么乱码。按本文的顺序先定表结构，再拍平、再检查编码与长数字。</p>
               <div class="article-meta"><span>发布于 <time datetime="2026-12-08">2026 年 12 月 8 日</time></span><span>更新于 <time datetime="2026-12-08">2026 年 12 月 8 日</time></span><span>约 6 分钟阅读</span></div>
             </div>
           </header>
           <div class="section article-layout-v2">
-            <aside class="article-toc" aria-label="文章目录"><strong>本文目录</strong><ol><li><a href="#table-shape">先确定一行代表什么</a></li><li><a href="#flatten">嵌套对象扁平化与数组展开</a></li><li><a href="#excel-compat">编码、分隔符与 Excel 兼容</a></li></ol></aside>
+            <aside class="article-toc" aria-label="文章目录"><strong>本文目录</strong><ol><li><a href="#steps">直接上手：粘贴 JSON → 预览表头 → 复制 CSV</a></li><li><a href="#one-row">第一步：确定一行代表什么</a></li><li><a href="#flatten">嵌套对象与数组怎么拍平</a></li><li><a href="#excel-bom">中文乱码（BOM）、分隔符与长数字精度</a></li><li><a href="#troubleshoot">常见错误对照</a></li></ol></aside>
             <div class="article-body">
-              <p class="article-answer">CSV 是二维表，JSON 允许嵌套。转换的核心不是找工具，而是先决定一行代表什么：一个对象、一条子记录，还是一次事件。结构定下来，列名和展开方式才有稳定答案。</p>
+              <p class="article-answer">JSON 转 CSV 卡住的通常不是工具，而是结构：一行代表什么、嵌套字段怎么命名、中文在 Excel 里为什么乱码。按本文的顺序先定表结构，再拍平、再检查编码与长数字。</p>
 
-<section id="table-shape" class="article-section">
-      <h2>先确定一行代表什么</h2>
-      <p>如果每行代表一个用户，嵌套的地址对象可以拆成 province、city、district 三列；如果每行代表一条订单明细，订单层的字段就需要重复到每一行，或拆成订单表和明细表两张表。</p>
-<p>列顺序应保持稳定，便于后续对比和导入。字段缺失时留空而不是删除列，能让不同批次的数据使用同一套模板，减少下游脚本改动。</p>
-      <ul><li>一行一个对象：适合扁平结构</li><li>一行一条子记录：适合订单、日志等数组</li><li>主表与子表分离：适合关系型导入</li><li>固定列顺序，缺失字段保留空值</li></ul>
+<section id="steps" class="article-section">
+      <h2>直接上手：粘贴 JSON → 预览表头 → 复制 CSV</h2>
+      <p>把 JSON 数组或对象整段粘贴到本站的 JSON 转 CSV 工具，工具会先解析结构再按行预览；确认列名与列顺序符合预期后，点复制或下载。整个过程在浏览器本地完成，不上传服务器，接口返回和日志里的字段可以直接粘贴。</p>
+<p>如果粘贴后提示解析失败，先用 JSON 格式化工具定位是少逗号、单引号还是括号不闭合，再回来转换。</p>
+      <ul><li>先预览再导出：检查表头与首行数据是否对得上</li><li>嵌套列会自动用点号拼接命名，如 user.name</li><li>数组默认序列化成一列，需要拆行时按下文手动展开</li></ul>
     </section>
 
 <!-- AD_SLOT:article-inline-01 -->
-<section id="flatten" class="article-section">
-      <h2>嵌套对象扁平化与数组展开</h2>
-      <p>嵌套对象常用点号连接键名，例如 user.name、user.email。层级过深时可以只保留业务需要的字段，避免列名过长和重复前缀。</p>
-<p>数组展开有两种常见做法：把数组序列化成 JSON 字符串放在一列，或者按元素拆成多行并重复主键。前者便于回读，后者便于统计，选择取决于最终用途。</p>
-      <ul><li>点号命名：user.name、address.city</li><li>数组转字符串：保留完整结构</li><li>数组拆行：便于筛选和求和</li><li>拆行时保留主键，避免无法回溯</li></ul>
+<section id="one-row" class="article-section">
+      <h2>第一步：确定一行代表什么</h2>
+      <p>CSV 是二维表，JSON 允许嵌套。转换前先定一行代表什么：一个用户、一条订单明细，还是一次事件。若每行是用户，地址对象可拍成 province、city、district 三列；若每行是订单明细，订单层字段需要重复到每一行，或拆成订单表与明细表。</p>
+<p>列顺序一旦定好就保持稳定，字段缺失时留空而不是删列，能让不同批次的数据共用同一套模板。</p>
+      <ul><li>一行一个对象：适合扁平结构</li><li>一行一条子记录：适合订单、日志等数组</li><li>主表与子表分离：适合关系型导入</li><li>固定列顺序，缺失字段保留空值</li></ul>
     </section>
 
 <!-- AD_SLOT:article-inline-02 -->
-<section id="excel-compat" class="article-section">
-      <h2>编码、分隔符与 Excel 兼容</h2>
-      <p>CSV 没有统一规定编码。中文内容建议使用带 BOM 的 UTF-8，避免 Excel 按本地编码打开时出现乱码；分隔符在部分地区会使用分号，导入前应确认目标软件的预期。</p>
-<p>订单号、身份证号、银行卡号等长数字被 Excel 识别为数值后会丢失精度或变成科学计数法。导出时可以加前缀、使用文本格式，或保留为字符串并提醒接收方按文本导入。</p>
-      <ul><li>中文优先 UTF-8 with BOM</li><li>确认逗号或分号分隔</li><li>长数字按文本处理</li><li>字段内含分隔符或换行时加引号</li></ul>
+<section id="flatten" class="article-section">
+      <h2>嵌套对象与数组怎么拍平</h2>
+      <p>嵌套对象常用点号连接键名，例如 user.name、user.email；层级过深时只保留业务需要的字段，避免列名过长和重复前缀。</p>
+<p>数组有两种常见做法：序列化成 JSON 字符串放进一列，或按元素拆成多行并重复主键。前者便于回读，后者便于筛选和统计；拆行时务必保留主键，避免记录无法回溯。</p>
+      <ul><li>点号命名：user.name、address.city</li><li>数组转字符串：保留完整结构</li><li>数组拆行：重复主键，便于统计</li><li>空数组写空串，不要写成 null 字符串</li></ul>
     </section>
-              <section class="article-tool-cta" aria-labelledby="articleToolsTitle"><p class="eyebrow">立即处理</p><h2 id="articleToolsTitle">使用相关工具</h2><div><a href="/tools/json-to-csv"><strong>JSON 转 CSV</strong><span>把 JSON 对象数组转换成 CSV 表格文本，方便粘贴到表格或报表中。</span></a><a href="/tools/json-format"><strong>JSON 格式化</strong><span>格式化、压缩并校验 JSON 文本，适合接口调试和数据清理。</span></a></div></section>
 
-              <section class="article-faq" aria-labelledby="articleFaqTitle"><p class="eyebrow">常见问题</p><h2 id="articleFaqTitle">关于这个问题</h2><div><details open><summary>嵌套数组一定要拆成多行吗？</summary><p>不一定。如果后续主要做展示或回读，序列化成一列更省事；需要统计明细时再拆行。</p></details><details><summary>为什么 Excel 打开后中文是乱码？</summary><p>多数是编码不匹配。改用带 BOM 的 UTF-8，或在导入时手动指定编码即可恢复。</p></details></div></section>
+<section id="excel-bom" class="article-section">
+      <h2>中文乱码（BOM）、分隔符与长数字精度</h2>
+      <p>CSV 没有统一编码。中文内容建议导出带 BOM 的 UTF-8，Excel 双击打开才不会按本地编码显示乱码；分隔符在部分地区会使用分号，导入前确认目标软件的预期。</p>
+<p>订单号、身份证号、银行卡号等长数字被 Excel 识别成数值后会丢精度或变成科学计数法。导出时可加前导单引号、按文本列导入，或保留为字符串并提醒接收方按文本导入。</p>
+      <ul><li>中文优先 UTF-8 with BOM</li><li>字段内含逗号、引号、换行时整体加双引号</li><li>长数字按文本处理</li><li>确认逗号或分号分隔</li></ul>
+    </section>
+
+<section id="troubleshoot" class="article-section">
+      <h2>常见错误对照</h2>
+      <p>列数对不上：多半是某些对象缺字段或数组长度不一致，先检查表头是否被某一行撑出来。中文变成问号或乱码：按上一节改用 UTF-8 with BOM。首列丢失或整行错位：字段里含未转义的逗号或引号，转回 JSON 检查后重新导出。</p>
+<p>要回读或继续加工时，把原始 JSON 留档，CSV 只作为分析产物，避免来回转换造成字段丢失。</p>
+
+    </section>
+              <section class="article-tool-cta" aria-labelledby="articleToolsTitle"><p class="eyebrow">立即处理</p><h2 id="articleToolsTitle">使用相关工具</h2><div><a href="/tools/json-to-csv"><strong>JSON 转 CSV</strong><span>把 JSON 对象数组转换成 CSV 表格文本，方便粘贴到表格或报表中。</span></a><a href="/tools/json-format"><strong>JSON 格式化</strong><span>格式化、压缩并校验 JSON 文本，适合接口调试和数据清理。</span></a><a href="/tools/url-encode"><strong>URL 编码解码</strong><span>编码和解码 URL 组件、查询字符串和链接片段。</span></a></div></section>
+
+              <section class="article-faq" aria-labelledby="articleFaqTitle"><p class="eyebrow">常见问题</p><h2 id="articleFaqTitle">关于这个问题</h2><div><details open><summary>嵌套数组一定要拆成多行吗？</summary><p>不一定。后续主要展示或回读时，序列化成一列更省事；需要按明细统计或筛选时再拆行，并保留主键避免无法回溯。</p></details><details><summary>为什么 Excel 打开后中文是乱码？</summary><p>多数是编码不匹配。导出或另存为带 BOM 的 UTF-8（CSV UTF-8），或在导入时手动指定 UTF-8 编码即可恢复。</p></details><details><summary>长数字在 Excel 里变成科学计数法怎么办？</summary><p>Excel 会按数值处理长数字导致精度丢失。可在数据前加单引号强制文本，或用「数据→从文本/CSV」导入时把该列指定为文本。</p></details></div></section>
               <!-- AD_SLOT:article-end-01 -->
             </div>
           </div>

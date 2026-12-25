@@ -9,6 +9,12 @@
 - **影响面**：`全站模板` / `单页` / `路由` / `静态资源` / `sitemap` / `纯文档`
 - **是否跟进**：`待观察` → 观察 14 天后回填 `已确认`（复盘时对照 14 天位次变化）
 
+## 2026-12-25
+
+| 日期 | 内容 | 影响面 | 判断 |
+|---|---|---|---|
+| 2026-12-25 | C3-T1 目标 #5 预写：新增文章 /articles/regex-tester-snippets-guide（titled「正则表达式在线测试：手机号、邮箱、日期常用写法与回溯风险排查」，description 136 字，5 节 + 3 问，relatedTools regex-tester / text-stats / batch-replace），toolArticleSelections 增加 /tools/regex-tester → regex-tester-snippets-guide 映射；publishedAt 2027-01-05，冻结期内并不上线 | 单页（新文章预写 + 工具页相关文章块） | **待发布**（随 C3-T1 于 2027-01-05 部署），部署后观察 28 天展现与点击 |
+
 ---
 
 ## 2026-12-23

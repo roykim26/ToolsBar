@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="google-adsense-account" content="ca-pub-9280880914358196" />
+    <title>JSON 格式化与报错定位：Unexpected token 在第几行、怎么改 - {{SITE_NAME}}</title>
+    <meta name="description" content="讲清 JSON 格式化与报错定位：SyntaxError 的 Unexpected token、Unexpected end of input 怎么对应到具体行列，少逗号、多逗号、单引号、key 未加引号、注释等常见错误怎么改，以及在线工具粘贴、格式化、复制与报错定位的用法；免费免登录，浏览器本地解析不上传，适合接口返回与配置排错。" />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="{{SITE_ORIGIN}}/articles/json-format-error-locate-guide" />
+    <link rel="stylesheet" href="/assets/styles.css?v=20260720articles1" />
+    <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Article","headline":"JSON 格式化与报错定位：Unexpected token 在第几行、怎么改","description":"讲清 JSON 格式化与报错定位：SyntaxError 的 Unexpected token、Unexpected end of input 怎么对应到具体行列，少逗号、多逗号、单引号、key 未加引号、注释等常见错误怎么改，以及在线工具粘贴、格式化、复制与报错定位的用法；免费免登录，浏览器本地解析不上传，适合接口返回与配置排错。","datePublished":"2027-01-05","dateModified":"2027-01-05","inLanguage":"zh-CN","mainEntityOfPage":"{{SITE_ORIGIN}}/articles/json-format-error-locate-guide","author":{"@type":"Organization","name":"{{SITE_NAME}}"},"publisher":{"@type":"Organization","name":"{{SITE_NAME}}"},"about":[{"@type":"SoftwareApplication","name":"JSON 格式化","url":"{{SITE_ORIGIN}}/tools/json-format"},{"@type":"SoftwareApplication","name":"JSON 转 CSV","url":"{{SITE_ORIGIN}}/tools/json-to-csv"},{"@type":"SoftwareApplication","name":"URL 编码解码","url":"{{SITE_ORIGIN}}/tools/url-encode"}]},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"{{SITE_ORIGIN}}/"},{"@type":"ListItem","position":2,"name":"文章指南","item":"{{SITE_ORIGIN}}/articles"},{"@type":"ListItem","position":3,"name":"JSON 格式化与报错定位：Unexpected token 在第几行、怎么改","item":"{{SITE_ORIGIN}}/articles/json-format-error-locate-guide"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"为什么 JSON.parse 报 Unexpected end of input？","acceptedAnswer":{"@type":"Answer","text":"表示 JSON 还没读完就结束了，最常见原因是少了右括号 } 或 ]，或字符串缺少结尾的双引号。格式化工具会把已能解析的部分展开，配合括号高亮通常一眼能看出缺在哪一层。"}},{"@type":"Question","name":"JSON 里能写注释和尾逗号吗？","acceptedAnswer":{"@type":"Answer","text":"标准 JSON 不允许。浏览器里的 JSON.parse 会对 // 注释和尾逗号直接抛错；若配置需要注释，可改用 JSONC、YAML 或 TOML，而不是在标准 JSON 里硬加。"}},{"@type":"Question","name":"在线 JSON 格式化会把我的数据上传吗？","acceptedAnswer":{"@type":"Answer","text":"本站的格式化在浏览器本地完成，不上传服务器。涉及密钥或用户数据的响应体也建议先在本地脱敏，再粘贴到任何在线工具。"}}]}]</script>
+  </head>
+  <body class="article-detail-page">
+    <header class="site-header"><div class="header-inner"><a class="brand" href="/" aria-label="{{SITE_NAME}} 首页"><span class="brand-mark">{{SITE_BRAND_MARK}}</span><span class="brand-name">{{SITE_NAME}}</span></a><nav class="primary-nav" aria-label="主导航"><a href="/">首页</a><a class="active" href="/articles">文章指南</a></nav><div class="header-actions"><details class="nav-menu"><summary>全部工具</summary><div class="menu-panel" aria-label="工具分类菜单"></div></details><a class="about-link" href="/about">关于本站</a></div></div></header>
+
+      <nav class="site-breadcrumbs" aria-label="面包屑"><ol class="section"><li><a href="/">首页</a></li><li class="has-separator"><a href="/articles">文章指南</a></li><li class="has-separator"><span aria-current="page">JSON 格式化与报错定位：Unexpected token 在第几行、怎么改</span></li></ol></nav>
+      <main>
+        <article class="article-detail">
+          <header class="article-detail-header">
+            <div class="section article-detail-header-inner">
+              <div class="article-label-row"><a class="article-category-label" href="/articles?category=development">开发与数据</a><span class="article-type-label">使用指南</span></div>
+              <h1>JSON 格式化与报错定位：Unexpected token 在第几行、怎么改</h1>
+              <p class="article-lead">JSON 解析报错只告诉你「哪里不对」，却不告诉你「怎么改」。先让格式化把一行压扁的 JSON 展开，再顺着报错的行列号找结构错误，大多数 SyntaxError 都能在五分钟内定位。</p>
+              <div class="article-meta"><span>发布于 <time datetime="2027-01-05">2027 年 1 月 5 日</time></span><span>更新于 <time datetime="2027-01-05">2027 年 1 月 5 日</time></span><span>约 6 分钟阅读</span></div>
+            </div>
+          </header>
+          <div class="section article-layout-v2">
+            <aside class="article-toc" aria-label="文章目录"><strong>本文目录</strong><ol><li><a href="#why-locate">为什么 JSON 报错难定位</a></li><li><a href="#common-errors">最常见的 6 类 JSON 语法错误</a></li><li><a href="#read-error">读懂报错位置：Unexpected token 与 end of input</a></li><li><a href="#workflow">用 JSON 格式化工具定位错误的顺序</a></li><li><a href="#prevent">怎么减少下次再踩</a></li></ol></aside>
+            <div class="article-body">
+              <p class="article-answer">JSON 解析报错只告诉你「哪里不对」，却不告诉你「怎么改」。先让格式化把一行压扁的 JSON 展开，再顺着报错的行列号找结构错误，大多数 SyntaxError 都能在五分钟内定位。</p>
+
+<section id="why-locate" class="article-section">
+      <h2>为什么 JSON 报错难定位</h2>
+      <p>接口返回的 JSON 往往被压缩成一行，JSON.parse 抛出的 SyntaxError 只带一个字符位置，人在一行几千字符里数第 528 列几乎不可能。格式化会重新缩进并标出出错的行列，把「数位置」变成「看结构」。</p>
+<p>另一类常见情况是报错信息本身很模糊，例如 Unexpected token } in JSON at position 1024，单看这句话不知道是多了逗号还是缺了括号。把它放回格式化后的上下文，错误位置前一个字符往往就是元凶。</p>
+
+    </section>
+
+<!-- AD_SLOT:article-inline-01 -->
+<section id="common-errors" class="article-section">
+      <h2>最常见的 6 类 JSON 语法错误</h2>
+      <p>下面这些错误在接口返回、配置文件和手写数据里反复出现，按出现频率排列：</p>
+      <ul><li>多一个尾逗号：{&quot;a&quot;:1,} 或 [1,2,] 在 JSON 里不合法，JavaScript 对象字面量里却允许</li><li>用了单引号：JSON 的字符串和 key 必须双引号，{&#39;a&#39;:1} 会直接报 Unexpected token</li><li>key 没加引号：{a:1} 是 JS 写法，JSON 要求 {&quot;a&quot;:1}</li><li>把注释写进 JSON：// 和 /* */ 都不是 JSON 语法，配置文件请换 JSONC 或 YAML</li><li>字符串里有未转义的换行或引号：需要写成 \n 与 \&quot;</li><li>Unexpected end of input：几乎总是少了一个 } 或 ]，用工具折叠括号逐层核对</li></ul>
+    </section>
+
+<!-- AD_SLOT:article-inline-02 -->
+<section id="read-error" class="article-section">
+      <h2>读懂报错位置：Unexpected token 与 end of input</h2>
+      <p>Unexpected token X in JSON at position N 表示解析器在 N 处读到了预料之外的字符。通常问题不在该字符本身，而在它前面：前一个元素后面多了逗号、缺了冒号、字符串没闭合，解析器才会在这里 «卡住»。</p>
+<p>Unexpected end of input 表示文档在结构闭合前就结束了，通常是最外层对象或数组少了一个右括号。先把光标放到末尾，看编辑器括号高亮缺哪一层，再补上即可。</p>
+
+    </section>
+
+<section id="workflow" class="article-section">
+      <h2>用 JSON 格式化工具定位错误的顺序</h2>
+      <p>第 1 步，把原始 JSON 整段粘贴进本站的 JSON 格式化工具；第 2 步，先点「格式化」，工具会按缩进展开并在解析失败时给出错误位置；第 3 步，对照错误行列号回到原文修改；第 4 步，再次格式化确认能通过，再复制结果或转成其他格式。</p>
+<p>所有解析均在浏览器本地完成，内容不会被上传到服务器，接口返回里的敏感字段可以放心粘贴；格式化后的结果也支持一键压缩，方便再贴回配置。</p>
+
+    </section>
+
+<section id="prevent" class="article-section">
+      <h2>怎么减少下次再踩</h2>
+      <p>机器产生的 JSON 用 JSON.stringify 或序列化库输出，不要手拼字符串；配置文件写完后用编辑器或工具校验一次；接口联调时把响应的 Content-Type 与响应体一起存下来，方便复现报错。</p>
+<p>如果只是要把 JSON 转成表格，可以接着用本站的 JSON 转 CSV 工具，按字段拍平成行列；两种工具的入口都在工具页。</p>
+
+    </section>
+              <section class="article-tool-cta" aria-labelledby="articleToolsTitle"><p class="eyebrow">立即处理</p><h2 id="articleToolsTitle">使用相关工具</h2><div><a href="/tools/json-format"><strong>JSON 格式化</strong><span>格式化、压缩并校验 JSON 文本，适合接口调试和数据清理。</span></a><a href="/tools/json-to-csv"><strong>JSON 转 CSV</strong><span>把 JSON 对象数组转换成 CSV 表格文本，方便粘贴到表格或报表中。</span></a><a href="/tools/url-encode"><strong>URL 编码解码</strong><span>编码和解码 URL 组件、查询字符串和链接片段。</span></a></div></section>
+
+              <section class="article-faq" aria-labelledby="articleFaqTitle"><p class="eyebrow">常见问题</p><h2 id="articleFaqTitle">关于这个问题</h2><div><details open><summary>为什么 JSON.parse 报 Unexpected end of input？</summary><p>表示 JSON 还没读完就结束了，最常见原因是少了右括号 } 或 ]，或字符串缺少结尾的双引号。格式化工具会把已能解析的部分展开，配合括号高亮通常一眼能看出缺在哪一层。</p></details><details><summary>JSON 里能写注释和尾逗号吗？</summary><p>标准 JSON 不允许。浏览器里的 JSON.parse 会对 // 注释和尾逗号直接抛错；若配置需要注释，可改用 JSONC、YAML 或 TOML，而不是在标准 JSON 里硬加。</p></details><details><summary>在线 JSON 格式化会把我的数据上传吗？</summary><p>本站的格式化在浏览器本地完成，不上传服务器。涉及密钥或用户数据的响应体也建议先在本地脱敏，再粘贴到任何在线工具。</p></details></div></section>
+              <!-- AD_SLOT:article-end-01 -->
+            </div>
+          </div>
+        </article>
+        <section class="article-related-band" aria-labelledby="relatedArticlesTitle"><div class="section"><div class="article-related-head"><p class="eyebrow">继续阅读</p><h2 id="relatedArticlesTitle">相关文章</h2></div><div class="article-related-grid"><a class="article-related-card" href="/articles/json-format-error-guide"><span>开发与数据 · 故障排查</span><strong>JSON 格式化报错怎么办？常见原因与排查方法</strong><small>整理 JSON 格式化失败时最常见的引号、逗号、转义字符、注释和数据类型问题，说明浏览器报错信息的阅读方式，并给出从报错位置入手的逐步排查方法，帮助快速修复配置文件和接口数据；配套在线 JSON 格式化工具可定位错误行列。排查时从报错行号入手逐项排除，比整体重写更稳妥；文末附有常见报错信息与原因的对照说明。</small></a><a class="article-related-card" href="/articles/base64-chinese-garbled-text"><span>开发与数据 · 故障排查</span><strong>Base64 解码出现中文乱码怎么办？</strong><small>说明 Base64 解码后中文乱码与字符编码的关系，解释 UTF-8、GBK 等编码在字节层面的差异如何导致乱码，并给出确认源编码、按字节流处理和浏览器解码的排查思路；配套在线 Base64 工具支持中文 UTF-8 文本编解码验证。排查的关键是先确认文本的原始编码，再选对应的解码方式；按文中步骤处理，多数中文乱码可一次修复。</small></a><a class="article-related-card" href="/articles/jwt-three-parts-explained"><span>开发与数据 · 知识参考</span><strong>JWT 为什么由三段组成？Header、Payload、Signature 详解</strong><small>详解 JWT 为何由 Header、Payload、Signature 三段组成，说明 Base64URL 编码、alg、typ、exp、iat、iss、aud、sub 等常见声明的含义，以及解码查看与签名验证的关键区别；并介绍排查 Token 过期、时钟偏差与签名不匹配问题时应注意的安全事项，帮助正确使用 JWT 而不泄露敏感信息。</small></a></div></div></section>
+      </main>
+
+    <footer class="site-footer"><span>© {{COPYRIGHT_YEAR}} {{SITE_NAME}}</span><a href="/privacy">隐私政策</a><a href="/disclaimer">免责声明</a><a href="/editorial-policy">内容方针</a><a href="/about">关于本站</a><a href="/reviews">选型测评</a><a href="/reviews/best">分类精选</a><a href="/reviews/method">测评方法</a>{{ICP_BEIAN_HTML}}{{PUBLIC_SECURITY_BEIAN_HTML}}</footer>
+    <script src="/assets/app.js?v=20260716nav3"></script>
+
+  </body>
+</html>

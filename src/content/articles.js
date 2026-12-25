@@ -47,6 +47,9 @@ const toolArticleSelections = {
   ],
   "/tools/json-to-csv": [
     "json-to-csv-nested-guide"
+  ],
+  "/tools/regex-tester": [
+    "regex-tester-snippets-guide"
   ]
 };
 

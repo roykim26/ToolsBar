@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="google-adsense-account" content="ca-pub-9280880914358196" />
+    <title>SSL 证书到期查询：证书还有几天、怎么查、到期前怎么换 - {{SITE_NAME}}</title>
+    <meta name="description" content="说明 SSL/TLS 证书到期时间怎么查：看 notAfter、签发者与证书链，区分「已过期」「中间证书缺失」「系统时间错误」三类报错，并给出到期前续签、部署、重载与外部验证的顺序及定期提醒方法；配套 SSL 证书查询工具输入域名即可看到剩余天数、证书链与 SAN 覆盖域名，免费、免登录，无需注册。" />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="{{SITE_ORIGIN}}/articles/ssl-certificate-expiry-check-guide" />
+    <link rel="stylesheet" href="/assets/styles.css?v=20260720articles1" />
+    <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Article","headline":"SSL 证书到期查询：证书还有几天、怎么查、到期前怎么换","description":"说明 SSL/TLS 证书到期时间怎么查：看 notAfter、签发者与证书链，区分「已过期」「中间证书缺失」「系统时间错误」三类报错，并给出到期前续签、部署、重载与外部验证的顺序及定期提醒方法；配套 SSL 证书查询工具输入域名即可看到剩余天数、证书链与 SAN 覆盖域名，免费、免登录，无需注册。","datePublished":"2027-01-05","dateModified":"2027-01-05","inLanguage":"zh-CN","mainEntityOfPage":"{{SITE_ORIGIN}}/articles/ssl-certificate-expiry-check-guide","author":{"@type":"Organization","name":"{{SITE_NAME}}"},"publisher":{"@type":"Organization","name":"{{SITE_NAME}}"},"about":[{"@type":"SoftwareApplication","name":"SSL Certificate Checker","url":"{{SITE_ORIGIN}}/tools/ssl-certificate"},{"@type":"SoftwareApplication","name":"HTTP Headers 查看器","url":"{{SITE_ORIGIN}}/tools/http-headers"},{"@type":"SoftwareApplication","name":"DNS 查询","url":"{{SITE_ORIGIN}}/tools/dns-lookup"},{"@type":"SoftwareApplication","name":"Website Site Check","url":"{{SITE_ORIGIN}}/tools/site-check"}]},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"{{SITE_ORIGIN}}/"},{"@type":"ListItem","position":2,"name":"文章指南","item":"{{SITE_ORIGIN}}/articles"},{"@type":"ListItem","position":3,"name":"SSL 证书到期查询：证书还有几天、怎么查、到期前怎么换","item":"{{SITE_ORIGIN}}/articles/ssl-certificate-expiry-check-guide"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"SSL 证书到期查询工具是查浏览器缓存里的证书吗？","acceptedAnswer":{"@type":"Answer","text":"不是。工具从服务器实时发起 TLS 握手读取当前出示的证书，结果反映服务器此刻配置的证书，不受你浏览器缓存的影响。"}},{"@type":"Question","name":"证书剩余天数还很多，为什么浏览器仍提示不安全？","acceptedAnswer":{"@type":"Answer","text":"最常见的原因是证书链不完整，或者 SAN 没有覆盖当前访问的域名（例如只签了根域没签 www）。剩余天数只说明叶子证书没过期，不代表整条链和域名匹配都正确。"}},{"@type":"Question","name":"证书快到期了，提前多久续签比较稳妥？","acceptedAnswer":{"@type":"Answer","text":"建议剩余 14 天左右安排续签，留出部署、重载和验证的时间。Let's Encrypt 等自动化证书可以在剩余 30 天时自动续期，但仍要确认重载步骤真的生效。"}}]}]</script>
+  </head>
+  <body class="article-detail-page">
+    <header class="site-header"><div class="header-inner"><a class="brand" href="/" aria-label="{{SITE_NAME}} 首页"><span class="brand-mark">{{SITE_BRAND_MARK}}</span><span class="brand-name">{{SITE_NAME}}</span></a><nav class="primary-nav" aria-label="主导航"><a href="/">首页</a><a class="active" href="/articles">文章指南</a></nav><div class="header-actions"><details class="nav-menu"><summary>全部工具</summary><div class="menu-panel" aria-label="工具分类菜单"></div></details><a class="about-link" href="/about">关于本站</a></div></div></header>
+
+      <nav class="site-breadcrumbs" aria-label="面包屑"><ol class="section"><li><a href="/">首页</a></li><li class="has-separator"><a href="/articles">文章指南</a></li><li class="has-separator"><span aria-current="page">SSL 证书到期查询：证书还有几天、怎么查、到期前怎么换</span></li></ol></nav>
+      <main>
+        <article class="article-detail">
+          <header class="article-detail-header">
+            <div class="section article-detail-header-inner">
+              <div class="article-label-row"><a class="article-category-label" href="/articles?category=network">网络与域名</a><span class="article-type-label">使用指南</span></div>
+              <h1>SSL 证书到期查询：证书还有几天、怎么查、到期前怎么换</h1>
+              <p class="article-lead">证书到期这件事，最怕的不是过期，而是「以为续了其实没换上」。查证书只看一个日期不够：notAfter 告诉你还有几天，证书链和 SAN 告诉你换证时会不会漏掉域名。</p>
+              <div class="article-meta"><span>发布于 <time datetime="2027-01-05">2027 年 1 月 5 日</time></span><span>更新于 <time datetime="2027-01-05">2027 年 1 月 5 日</time></span><span>约 6 分钟阅读</span></div>
+            </div>
+          </header>
+          <div class="section article-layout-v2">
+            <aside class="article-toc" aria-label="文章目录"><strong>本文目录</strong><ol><li><a href="#what-to-check">证书还有几天：先查这两个地方</a></li><li><a href="#how-to-query">用 SSL 证书查询工具看什么</a></li><li><a href="#renew-order">到期前的换证顺序</a></li><li><a href="#common-misread">三类容易误判的报错</a></li></ol></aside>
+            <div class="article-body">
+              <p class="article-answer">证书到期这件事，最怕的不是过期，而是「以为续了其实没换上」。查证书只看一个日期不够：notAfter 告诉你还有几天，证书链和 SAN 告诉你换证时会不会漏掉域名。</p>
+
+<section id="what-to-check" class="article-section">
+      <h2>证书还有几天：先查这两个地方</h2>
+      <p>HTTPS 证书的信息由服务器在 TLS 握手时返回，浏览器地址栏的锁只是一个粗略结果，看不到剩余天数。要准确知道证书还有几天，需要直接读取服务器在 443 端口出示的那张证书的 notAfter 字段。</p>
+<p>第二个要看的是签发者与证书链：同一张叶子证书可能由 Let&#39;s Encrypt、DigiCert 或云厂商签发，链上任何一张中间证书过期，浏览器一样会报错，即使叶子证书的 notAfter 还很远。</p>
+      <ul><li>notBefore / notAfter：证书生效与到期时间（UTC）</li><li>签发者（Issuer）：证书是谁签的，决定续签去哪操作</li><li>SAN：这张证书覆盖哪些域名，含通配符与子域名</li><li>证书链：叶子→中间→根是否完整，中间证书也会单独过期</li></ul>
+    </section>
+
+<!-- AD_SLOT:article-inline-01 -->
+<section id="how-to-query" class="article-section">
+      <h2>用 SSL 证书查询工具看什么</h2>
+      <p>本站的 SSL 证书查询工具做的是服务端握手：输入域名（可带端口，默认 443），服务器连上去把对方出示的证书解析出来，返回主体、签发者、有效期、剩余天数、SAN 列表和证书链，全程只需一个域名。</p>
+<p>它的价值在于「从外部看」：你在服务器上看到的是配置文件，而这里看到的是访客实际拿到的那张证书。换证之后先用它复查一遍，确认新证书已经生效，比等用户报错快得多。</p>
+      <ul><li>输入域名，不要带 https:// 也能识别</li><li>看剩余天数：少于 14 天就该安排续签</li><li>看 SAN：换证时确认多域名和 www 子域都在里面</li><li>看证书链：链不完整时部分浏览器会直接拦截</li></ul>
+    </section>
+
+<!-- AD_SLOT:article-inline-02 -->
+<section id="renew-order" class="article-section">
+      <h2>到期前的换证顺序</h2>
+      <p>续签只是拿到新证书文件，真正生效要完成「部署—重载—验证」三步。很多「证书过期」事故其实是续签成功了但 Web 服务没重载，或者只替换了证书没换私钥匹配的新链。</p>
+<p>建议的顺序是：提前 14 天续签 → 部署新证书与中间链 → 重载 Nginx/Apache 或更新 CDN 证书 → 用查询工具和 curl 各验证一次 → 再观察 24 小时浏览器报错是否归零。</p>
+      <ul><li>先续签再部署，不要在到期当天抢时间</li><li>部署后必须重载服务或刷新 CDN 证书</li><li>换证后验证 SAN 是否覆盖所有域名</li><li>用外部查询工具确认访客看到的是新证书</li></ul>
+    </section>
+
+<section id="common-misread" class="article-section">
+      <h2>三类容易误判的报错</h2>
+      <p>同样是「证书有问题」，原因可能完全不同。浏览器提示 NET::ERR_CERT_DATE_INVALID 可能是证书真的过期，也可能是访客本机系统时间错乱；提示证书链不受信任，多半是中间证书没配全；只有部分子域名报错，通常是 SAN 没覆盖到。</p>
+<p>判断顺序是先看 notAfter 是否已过，再看证书链是否完整，最后才怀疑系统时间或客户端环境。用查询工具看的是服务器出示的原始信息，不受浏览器缓存和本机时间影响。</p>
+      <ul><li>已过期：notAfter 早于当前时间，尽快续签并部署</li><li>链不完整：补上中间证书再重载</li><li>SAN 缺失：换证时把 www、子域名一起列入</li><li>系统时间错：换设备或校准时间后再判断</li></ul>
+    </section>
+              <section class="article-tool-cta" aria-labelledby="articleToolsTitle"><p class="eyebrow">立即处理</p><h2 id="articleToolsTitle">使用相关工具</h2><div><a href="/tools/ssl-certificate"><strong>SSL Certificate Checker</strong><span>检测公开网站 SSL 证书的颁发者、有效期、剩余天数、域名匹配、信任状态和证书链信息。</span></a><a href="/tools/http-headers"><strong>HTTP Headers 查看器</strong><span>检测公开网页的状态码、最终 URL、重定向、响应时间和分类响应头，并检查常见安全响应头。</span></a><a href="/tools/dns-lookup"><strong>DNS 查询</strong><span>查询 A、AAAA、CNAME、MX、TXT、NS 和 SOA 等常见 DNS 记录。</span></a><a href="/tools/site-check"><strong>Website Site Check</strong><span>输入域名或首页地址，汇总检查 DNS、IP、HTTP/HTTPS、重定向、SSL 证书、安全响应头和邮件记录，并按证据给出分级建议。</span></a></div></section>
+
+              <section class="article-faq" aria-labelledby="articleFaqTitle"><p class="eyebrow">常见问题</p><h2 id="articleFaqTitle">关于这个问题</h2><div><details open><summary>SSL 证书到期查询工具是查浏览器缓存里的证书吗？</summary><p>不是。工具从服务器实时发起 TLS 握手读取当前出示的证书，结果反映服务器此刻配置的证书，不受你浏览器缓存的影响。</p></details><details><summary>证书剩余天数还很多，为什么浏览器仍提示不安全？</summary><p>最常见的原因是证书链不完整，或者 SAN 没有覆盖当前访问的域名（例如只签了根域没签 www）。剩余天数只说明叶子证书没过期，不代表整条链和域名匹配都正确。</p></details><details><summary>证书快到期了，提前多久续签比较稳妥？</summary><p>建议剩余 14 天左右安排续签，留出部署、重载和验证的时间。Let&#39;s Encrypt 等自动化证书可以在剩余 30 天时自动续期，但仍要确认重载步骤真的生效。</p></details></div></section>
+              <!-- AD_SLOT:article-end-01 -->
+            </div>
+          </div>
+        </article>
+        <section class="article-related-band" aria-labelledby="relatedArticlesTitle"><div class="section"><div class="article-related-head"><p class="eyebrow">继续阅读</p><h2 id="relatedArticlesTitle">相关文章</h2></div><div class="article-related-grid"><a class="article-related-card" href="/articles/dns-record-types-guide"><span>网络与域名 · 知识参考</span><strong>DNS 中 A、AAAA、CNAME、MX、TXT 记录有什么区别？</strong><small>梳理 DNS 中 A、AAAA、CNAME、MX、TXT、NS、SOA 常见记录的用途、查询方法和配置排查重点，解释每种记录在网站访问、邮件收发和验证场景中的作用，帮助读懂域名解析结果；配套在线 DNS 查询工具可逐条核对记录值与 TTL。排查时建议先核对记录类型与值，再按 TTL 判断缓存何时过期。</small></a><a class="article-related-card" href="/articles/public-ip-vs-private-ip"><span>网络与域名 · 对比测试</span><strong>公网 IP 和内网 IP 有什么区别？如何判断与查询</strong><small>解释公网 IP、内网 IP、IPv4 私有地址段和 IPv6 常见地址类型的区别，说明运营商 NAT、云服务器弹性 IP 与家庭宽带的归属关系，并给出查询本机公网 IP 与判断内网地址的实用方法；配套 IP 查询工具可查看归属地与运营商参考信息。文章附 IPv4 私有地址段速记表与判断步骤，看到 IP 前缀即可快速判断属于哪一类。</small></a><a class="article-related-card" href="/articles/domain-resolves-but-site-unreachable"><span>网络与域名 · 故障排查</span><strong>域名解析正常但网站打不开？逐层排查 DNS、端口与 HTTPS</strong><small>从 DNS 解析、端口连通性、TLS 证书、反向代理和应用状态五个层级，逐层排查域名可解析但网站打不开的问题，每层给出核对命令、判断依据和常见结论，帮助把故障定位到具体环节；可配合网站综合诊断工具一次汇总多层证据。每一层都给出了对应的在线工具入口与判断标准，按顺序执行即可把问题收敛到具体环节。</small></a></div></div></section>
+      </main>
+
+    <footer class="site-footer"><span>© {{COPYRIGHT_YEAR}} {{SITE_NAME}}</span><a href="/privacy">隐私政策</a><a href="/disclaimer">免责声明</a><a href="/editorial-policy">内容方针</a><a href="/about">关于本站</a><a href="/reviews">选型测评</a><a href="/reviews/best">分类精选</a><a href="/reviews/method">测评方法</a>{{ICP_BEIAN_HTML}}{{PUBLIC_SECURITY_BEIAN_HTML}}</footer>
+    <script src="/assets/app.js?v=20260716nav3"></script>
+
+  </body>
+</html>

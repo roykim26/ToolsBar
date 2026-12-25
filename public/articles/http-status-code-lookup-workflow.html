@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="google-adsense-account" content="ca-pub-9280880914358196" />
+    <title>HTTP 状态码查询：301、404、500 分别是什么意思、该怎么排查 - {{SITE_NAME}}</title>
+    <meta name="description" content="按重定向、客户端与服务端三类整理 HTTP 状态码：301/302/307/308 怎么选，404/403/401/429 怎么查，500/502/503/504 分别是谁的问题，并给出从浏览器到 curl 的排查顺序；配套 HTTP 状态码查询工具可查常见状态码含义与处理建议，也能直接检测网址返回码，免费免登录。" />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="{{SITE_ORIGIN}}/articles/http-status-code-lookup-workflow" />
+    <link rel="stylesheet" href="/assets/styles.css?v=20260720articles1" />
+    <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Article","headline":"HTTP 状态码查询：301、404、500 分别是什么意思、该怎么排查","description":"按重定向、客户端与服务端三类整理 HTTP 状态码：301/302/307/308 怎么选，404/403/401/429 怎么查，500/502/503/504 分别是谁的问题，并给出从浏览器到 curl 的排查顺序；配套 HTTP 状态码查询工具可查常见状态码含义与处理建议，也能直接检测网址返回码，免费免登录。","datePublished":"2027-01-05","dateModified":"2027-01-05","inLanguage":"zh-CN","mainEntityOfPage":"{{SITE_ORIGIN}}/articles/http-status-code-lookup-workflow","author":{"@type":"Organization","name":"{{SITE_NAME}}"},"publisher":{"@type":"Organization","name":"{{SITE_NAME}}"},"about":[{"@type":"SoftwareApplication","name":"HTTP 状态码查询","url":"{{SITE_ORIGIN}}/tools/http-status-code"},{"@type":"SoftwareApplication","name":"HTTP Headers 查看器","url":"{{SITE_ORIGIN}}/tools/http-headers"},{"@type":"SoftwareApplication","name":"Website Site Check","url":"{{SITE_ORIGIN}}/tools/site-check"},{"@type":"SoftwareApplication","name":"域名查询","url":"{{SITE_ORIGIN}}/tools/domain-lookup"}]},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"{{SITE_ORIGIN}}/"},{"@type":"ListItem","position":2,"name":"文章指南","item":"{{SITE_ORIGIN}}/articles"},{"@type":"ListItem","position":3,"name":"HTTP 状态码查询：301、404、500 分别是什么意思、该怎么排查","item":"{{SITE_ORIGIN}}/articles/http-status-code-lookup-workflow"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"301 和 302 对 SEO 有什么区别？","acceptedAnswer":{"@type":"Answer","text":"301 表示永久迁移，浏览器和搜索引擎会倾向缓存并把权重转移到新地址；302 表示临时，仅适合短期跳转。若地址不会再变回，优先 301（需要保留请求方法时用 308）。"}},{"@type":"Question","name":"网站返回 502 是服务器坏了还是程序坏了？","acceptedAnswer":{"@type":"Answer","text":"502 表示网关收到上游服务的无效响应，常见原因是上游进程挂掉、端口配置错误或连接被重置。先确认上游服务是否存活与端口是否可达，再查应用日志，不一定是代码逻辑出错。"}},{"@type":"Question","name":"为什么浏览器里看到 404，接口工具却返回 200？","acceptedAnswer":{"@type":"Answer","text":"常见于单页应用：前端路由接管了地址而服务器返回了页面本身，或者请求带了不同的请求头、Cookie 与路径。用外部工具请求时带上同样的路径与方法，才能对比出差异。"}}]}]</script>
+  </head>
+  <body class="article-detail-page">
+    <header class="site-header"><div class="header-inner"><a class="brand" href="/" aria-label="{{SITE_NAME}} 首页"><span class="brand-mark">{{SITE_BRAND_MARK}}</span><span class="brand-name">{{SITE_NAME}}</span></a><nav class="primary-nav" aria-label="主导航"><a href="/">首页</a><a class="active" href="/articles">文章指南</a></nav><div class="header-actions"><details class="nav-menu"><summary>全部工具</summary><div class="menu-panel" aria-label="工具分类菜单"></div></details><a class="about-link" href="/about">关于本站</a></div></div></header>
+
+      <nav class="site-breadcrumbs" aria-label="面包屑"><ol class="section"><li><a href="/">首页</a></li><li class="has-separator"><a href="/articles">文章指南</a></li><li class="has-separator"><span aria-current="page">HTTP 状态码查询：301、404、500 分别是什么意思、该怎么排查</span></li></ol></nav>
+      <main>
+        <article class="article-detail">
+          <header class="article-detail-header">
+            <div class="section article-detail-header-inner">
+              <div class="article-label-row"><a class="article-category-label" href="/articles?category=network">网络与域名</a><span class="article-type-label">使用指南</span></div>
+              <h1>HTTP 状态码查询：301、404、500 分别是什么意思、该怎么排查</h1>
+              <p class="article-lead">状态码是服务器给的一次简短回答，但同一个码可能来自浏览器、代理、网关或应用本身。先分清它属于哪一类，再决定该改哪一层，比逐个背含义有用得多。</p>
+              <div class="article-meta"><span>发布于 <time datetime="2027-01-05">2027 年 1 月 5 日</time></span><span>更新于 <time datetime="2027-01-05">2027 年 1 月 5 日</time></span><span>约 6 分钟阅读</span></div>
+            </div>
+          </header>
+          <div class="section article-layout-v2">
+            <aside class="article-toc" aria-label="文章目录"><strong>本文目录</strong><ol><li><a href="#three-families">先分组：重定向、客户端、服务端</a></li><li><a href="#redirect">301、302、307、308 怎么选</a></li><li><a href="#client-errors">4xx 排查顺序：先地址、再方法、后权限</a></li><li><a href="#server-errors">5xx 排查顺序：看日志、看上游、看超时</a></li><li><a href="#how-to-query">用 HTTP 状态码查询工具怎么查</a></li></ol></aside>
+            <div class="article-body">
+              <p class="article-answer">状态码是服务器给的一次简短回答，但同一个码可能来自浏览器、代理、网关或应用本身。先分清它属于哪一类，再决定该改哪一层，比逐个背含义有用得多。</p>
+
+<section id="three-families" class="article-section">
+      <h2>先分组：重定向、客户端、服务端</h2>
+      <p>HTTP 状态码的第一位决定了大类：3xx 是重定向，4xx 是客户端请求有问题，5xx 是服务端处理失败。排查时先看大类，能少走很多弯路——4xx 通常要改请求地址、方法或权限，5xx 则要去看服务器日志、上游和配置。</p>
+<p>2xx 也不等于一切正常：204 没有响应体、206 是分段响应。做接口联调时，先确认业务是否真的完成，再庆祝状态码。</p>
+      <ul><li>3xx：资源位置变了或需要换方法再试</li><li>4xx：请求本身的问题（地址、方法、权限、频率）</li><li>5xx：服务端或网关处理失败</li><li>2xx：请求成功，但仍要看响应体与业务码</li></ul>
+    </section>
+
+<!-- AD_SLOT:article-inline-01 -->
+<section id="redirect" class="article-section">
+      <h2>301、302、307、308 怎么选</h2>
+      <p>301 是永久重定向，浏览器和搜索引擎会缓存这个决定；302 是临时重定向，但历史实现里部分客户端会把 POST 改成 GET；307 和 308 则明确要求保持原方法和请求体，其中 308 表示永久。</p>
+<p>换域名、统一 www/非 www、把 HTTP 跳到 HTTPS 用 301 或 308；做登录跳转、A/B 分流、临时维护页用 302 或 307。注意重定向链别超过两跳，循环重定向会让浏览器直接报错。</p>
+      <ul><li>301：永久，可被缓存，SEO 场景的默认选择</li><li>302：临时，历史行为可能改写方法</li><li>307：临时，保留方法与请求体</li><li>308：永久，保留方法与请求体</li></ul>
+    </section>
+
+<!-- AD_SLOT:article-inline-02 -->
+<section id="client-errors" class="article-section">
+      <h2>4xx 排查顺序：先地址、再方法、后权限</h2>
+      <p>404 是路径不存在：核对大小写、尾部斜杠、路由参数，以及反向代理是否把前缀剥掉了。403 是服务器理解了请求但拒绝执行：看目录权限、访问规则和防盗链。401 是没身份或身份过期：看 Cookie、Token 请求头。</p>
+<p>429 表示请求太频繁被限流，先看响应头里的重试时间，再调整重试退避；429 不是 500，盲目重试只会加重限流。</p>
+      <ul><li>404：先对路径与路由，再查代理转发</li><li>403：查访问规则与文件权限</li><li>401：查登录态与鉴权请求头</li><li>429：按 Retry-After 退避，不要立刻重试</li></ul>
+    </section>
+
+<section id="server-errors" class="article-section">
+      <h2>5xx 排查顺序：看日志、看上游、看超时</h2>
+      <p>500 是应用内部报错，直接看应用日志堆栈；502 是网关收到了上游的无效响应，常见于上游进程挂掉、端口不对或连接被重置；503 是服务暂时不可用，可能是过载、维护或健康检查摘除；504 是网关等上游超时，要区分是上游慢还是网络慢。</p>
+<p>排查时先确认是单条路径还是全站、近期有没有发版或配置变更，再按「负载均衡→网关→应用→数据库/缓存」逐层缩小范围。很多 502/504 的根因在网关到应用之间，而不是在应用代码里。</p>
+      <ul><li>500：查应用日志与异常堆栈</li><li>502：上游进程、端口、连接是否正常</li><li>503：过载、维护或健康检查状态</li><li>504：上游响应超时，区分慢查询与网络</li></ul>
+    </section>
+
+<section id="how-to-query" class="article-section">
+      <h2>用 HTTP 状态码查询工具怎么查</h2>
+      <p>本站的 HTTP 状态码查询工具提供两类能力：一是按数字查含义、类别与常见处理建议；二是输入网址从服务端发起请求，直接看该地址实际返回的状态码、响应头与重定向链。</p>
+<p>线上问题最怕「本机是好的」：用外部视角发起一次请求，能排除本地缓存和代理的干扰，再对照本文三类排查顺序定位到具体环节。</p>
+      <ul><li>查数字：输入 301、404、502 等状态码看含义</li><li>查网址：输入完整 URL 看实际返回码与响应头</li><li>重定向链：看最终落点与跳转次数</li><li>排查顺序：先大类，再逐层定位</li></ul>
+    </section>
+              <section class="article-tool-cta" aria-labelledby="articleToolsTitle"><p class="eyebrow">立即处理</p><h2 id="articleToolsTitle">使用相关工具</h2><div><a href="/tools/http-status-code"><strong>HTTP 状态码查询</strong><span>本地查询常见 HTTP 状态码的含义、常见原因和处理建议，覆盖重定向、客户端错误和服务器错误。</span></a><a href="/tools/http-headers"><strong>HTTP Headers 查看器</strong><span>检测公开网页的状态码、最终 URL、重定向、响应时间和分类响应头，并检查常见安全响应头。</span></a><a href="/tools/site-check"><strong>Website Site Check</strong><span>输入域名或首页地址，汇总检查 DNS、IP、HTTP/HTTPS、重定向、SSL 证书、安全响应头和邮件记录，并按证据给出分级建议。</span></a><a href="/tools/domain-lookup"><strong>域名查询</strong><span>域名查询与域名解析工具：查域名的 DNS 解析记录（A、AAAA、CNAME）、解析 IP 归属地与 CDN 识别；域名注册信息与到期时间见本站 whois 查询页。并对比 www 与非 www，附域名查询 IP 与 HTTP、SSL 摘要，免费免登录，适合排查解析未生效或换主机后的异常。</span></a></div></section>
+
+              <section class="article-faq" aria-labelledby="articleFaqTitle"><p class="eyebrow">常见问题</p><h2 id="articleFaqTitle">关于这个问题</h2><div><details open><summary>301 和 302 对 SEO 有什么区别？</summary><p>301 表示永久迁移，浏览器和搜索引擎会倾向缓存并把权重转移到新地址；302 表示临时，仅适合短期跳转。若地址不会再变回，优先 301（需要保留请求方法时用 308）。</p></details><details><summary>网站返回 502 是服务器坏了还是程序坏了？</summary><p>502 表示网关收到上游服务的无效响应，常见原因是上游进程挂掉、端口配置错误或连接被重置。先确认上游服务是否存活与端口是否可达，再查应用日志，不一定是代码逻辑出错。</p></details><details><summary>为什么浏览器里看到 404，接口工具却返回 200？</summary><p>常见于单页应用：前端路由接管了地址而服务器返回了页面本身，或者请求带了不同的请求头、Cookie 与路径。用外部工具请求时带上同样的路径与方法，才能对比出差异。</p></details></div></section>
+              <!-- AD_SLOT:article-end-01 -->
+            </div>
+          </div>
+        </article>
+        <section class="article-related-band" aria-labelledby="relatedArticlesTitle"><div class="section"><div class="article-related-head"><p class="eyebrow">继续阅读</p><h2 id="relatedArticlesTitle">相关文章</h2></div><div class="article-related-grid"><a class="article-related-card" href="/articles/dns-record-types-guide"><span>网络与域名 · 知识参考</span><strong>DNS 中 A、AAAA、CNAME、MX、TXT 记录有什么区别？</strong><small>梳理 DNS 中 A、AAAA、CNAME、MX、TXT、NS、SOA 常见记录的用途、查询方法和配置排查重点，解释每种记录在网站访问、邮件收发和验证场景中的作用，帮助读懂域名解析结果；配套在线 DNS 查询工具可逐条核对记录值与 TTL。排查时建议先核对记录类型与值，再按 TTL 判断缓存何时过期。</small></a><a class="article-related-card" href="/articles/public-ip-vs-private-ip"><span>网络与域名 · 对比测试</span><strong>公网 IP 和内网 IP 有什么区别？如何判断与查询</strong><small>解释公网 IP、内网 IP、IPv4 私有地址段和 IPv6 常见地址类型的区别，说明运营商 NAT、云服务器弹性 IP 与家庭宽带的归属关系，并给出查询本机公网 IP 与判断内网地址的实用方法；配套 IP 查询工具可查看归属地与运营商参考信息。文章附 IPv4 私有地址段速记表与判断步骤，看到 IP 前缀即可快速判断属于哪一类。</small></a><a class="article-related-card" href="/articles/domain-resolves-but-site-unreachable"><span>网络与域名 · 故障排查</span><strong>域名解析正常但网站打不开？逐层排查 DNS、端口与 HTTPS</strong><small>从 DNS 解析、端口连通性、TLS 证书、反向代理和应用状态五个层级，逐层排查域名可解析但网站打不开的问题，每层给出核对命令、判断依据和常见结论，帮助把故障定位到具体环节；可配合网站综合诊断工具一次汇总多层证据。每一层都给出了对应的在线工具入口与判断标准，按顺序执行即可把问题收敛到具体环节。</small></a></div></div></section>
+      </main>
+
+    <footer class="site-footer"><span>© {{COPYRIGHT_YEAR}} {{SITE_NAME}}</span><a href="/privacy">隐私政策</a><a href="/disclaimer">免责声明</a><a href="/editorial-policy">内容方针</a><a href="/about">关于本站</a><a href="/reviews">选型测评</a><a href="/reviews/best">分类精选</a><a href="/reviews/method">测评方法</a>{{ICP_BEIAN_HTML}}{{PUBLIC_SECURITY_BEIAN_HTML}}</footer>
+    <script src="/assets/app.js?v=20260716nav3"></script>
+
+  </body>
+</html>
